@@ -1918,6 +1918,10 @@ Desktop's VM-backed unix socket is **local**, not remote.
 | `backup_output_invalid` | output is not a writable directory or the artifact would escape it | error |
 | `backup_consumer_unsafe` | another stack, unmanaged container or paused service consumes the selected volume or bind folder | error |
 | `backup_selection_changed` | the selected source identity changed between discovery and stop | error |
+| `backup_image_unknown` | `--image` value names no Compose service or resolvable image ID of the stack | error (exit 2) |
+| `backup_image_build_only` | a selected service has a build definition and no resolvable image; run `up`/`build` first | error (exit 2) |
+| `backup_image_failed` | image discovery, inspection or `docker save` failed; the partial location is reported | error |
+| `backup_image_space_insufficient` | the output filesystem cannot hold the inspected image payloads; nothing was written | error |
 | `backup_failed` | stop, archive helper, filesystem write, publish or completion-marker failure | error |
 | `backup_integrity_failed` | archive truncation, unsafe entry or manifest mismatch | error |
 | `backup_state_restore_failed` | stopped services could not be started again after the copy | error |
@@ -1947,12 +1951,13 @@ the full `compose version` command confirms the classification.
 `service_unknown`, `invalid_option`, `secret_input_invalid`,
 `secret_unsupported`, `selection_required`, `instance_unknown`,
 `backup_output_required`, `backup_volume_required`,
-`backup_volume_unknown`, `backup_bind_unknown`, `hook_input_invalid`,
+`backup_volume_unknown`, `backup_bind_unknown`, `backup_image_unknown`,
+`backup_image_build_only`, `hook_input_invalid`,
 `generator_input_invalid` and
 `hook_content_changed`: those mean the caller must supply a different decision
 (an approval, an environment, a free name, an existing service, a valid option,
 a valid secret reference, a service/instance selection, or a backup
-volume/bind/output). dcraft never prompts to resolve them; non-interactive runs
+volume/bind/image/output). dcraft never prompts to resolve them; non-interactive runs
 fail with the explanation instead. `instance_stopped`, `logs_failed` and
 `exec_failed` are operation failures (exit 1). New categories are additive v1
 values.
@@ -1968,25 +1973,42 @@ previous record is untouched.
 ## 10.1 Data backup and backup format v1 (ticket #16)
 
 Feature: flat command `dcraft backup`; no approval (it exports data, it never
-replaces it), `RecordsHistory: true`, `Wizard: true`, and three feature-owned
+replaces it), `RecordsHistory: true`, `Wizard: true`, and four feature-owned
 flags: `--output/-o <dir>` (`FlagString`, required), repeatable `--volume <key>`
-(`FlagList`) and repeatable `--bind <path-or-mount-target>` (`FlagList`). At
-least one volume or bind is required. The CLI never invents a destination;
-a missing value is a `backup_output_required`/`backup_volume_required` failure
-(exit 2) with Korean guidance and no service stop. The TUI uses the published
-`core.Wizard` flow, not a feature-specific screen: the first read-only run
-(`Options["wizard"]="steps"`) lists named volumes and asks for the output
-directory, `WizardPreview` shows the selected volume, affected and running
-services and the effect, and only `enter` runs the same engine path with
-`wizard=apply`. A canceled wizard writes nothing.
+(`FlagList`), repeatable `--bind <path-or-mount-target>` (`FlagList`) and
+repeatable `--image <service>` (`FlagList`). At least one volume, bind or image
+is required; an image-only run is allowed and stops no service. The CLI never
+invents a destination; a missing value is a
+`backup_output_required`/`backup_volume_required` failure (exit 2) with Korean
+guidance and no service stop. The TUI uses the published `core.Wizard` flow,
+not a feature-specific screen: the first read-only run
+(`Options["wizard"]="steps"`) lists named volumes, declared bind folders and
+image entries (`image:<service>`, after the volume and bind entries), asks for
+the output directory, `WizardPreview` shows each selection's identity, the
+image ref/ID/size and "서비스 중지 없음", and only `enter` runs the same engine
+path with `wizard=apply`. A canceled wizard writes nothing.
 
 Stable stages: `output` (저장 위치 확인), `coordinate` (스택 잠금),
 `resolve_project` (프로젝트 확인), `discover` (데이터 선택),
 `recheck_selection` (선택 재확인), `check_paths` (경로 안전 확인),
-`inspect_consumers` (소비자 확인),
-`stop_consumers` (서비스 중지), `archive` (볼륨/폴더 복사),
+`preflight_space` (여유 공간 확인), `inspect_consumers` (소비자 확인),
+`stop_consumers` (서비스 중지), `archive` (볼륨/폴더 복사 또는 이미지 저장),
 `verify_archive` (무결성 확인), `publish` (백업 공개),
 `complete` (완료 표시), `restore_state` (서비스 상태 복구).
+
+### Images
+
+`--image <service>` (or the wizard's `image:<service>` entry) selects one
+artifact per unique image ID; two services on the same image are grouped and the
+manifest records every service. The data plane resolves the running container's
+exact image ID first, then a locally resolvable configured reference, and
+reports a build-only service with `backup_image_build_only` ("up 또는 build 후
+다시"); dcraft never builds during backup. Saving is read-only
+(`backup.BuildImageArtifact`, an uncompressed `docker save` stream in `image.tar`
+with size and SHA-256) so an image-only run stops nothing and, in a mixed run,
+the image save runs before the volume/bind stop. The preflight sizes every
+selected image and fails with `backup_image_space_insufficient` before writing
+anything. Artifacts are built in `.partial` and published atomically.
 
 ### Selection and consumers
 
@@ -2197,6 +2219,9 @@ characters replaced and a numeric suffix on collision; it is generated by
   `backup_volume_unsupported`, `backup_output_invalid`,
   `backup_consumer_unsafe`, `backup_failed`, `backup_integrity_failed`,
   `backup_selection_changed`, `backup_state_restore_failed` (exit 1).
+- Image categories (additive v2): `backup_image_unknown` and
+  `backup_image_build_only` (exit 2); `backup_image_failed` and
+  `backup_image_space_insufficient` (exit 1).
 
 ---
 

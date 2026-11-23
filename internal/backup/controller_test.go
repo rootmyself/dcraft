@@ -45,6 +45,19 @@ type fakeBackend struct {
 	sourcesCalls  int
 }
 
+// fakeSpace reports a fixed amount of free bytes and records the checked paths
+// so a test can prove the preflight ran before the payload was written.
+type fakeSpace struct {
+	available int64
+	err       error
+	checked   []string
+}
+
+func (f *fakeSpace) AvailableBytes(path string) (int64, error) {
+	f.checked = append(f.checked, path)
+	return f.available, f.err
+}
+
 func (f *fakeBackend) record(event string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -188,6 +201,11 @@ func (f *fakeBackend) defaultArchive(t *testing.T) {
 
 func newController(t *testing.T, backend *fakeBackend, names fakeNames, stateDir string) (*Controller, *state.Store) {
 	t.Helper()
+	return newControllerWithSpace(t, backend, names, stateDir, nil)
+}
+
+func newControllerWithSpace(t *testing.T, backend *fakeBackend, names fakeNames, stateDir string, space SpaceChecker) (*Controller, *state.Store) {
+	t.Helper()
 	if err := os.Chmod(stateDir, 0o700); err != nil {
 		t.Fatalf("chmod state dir: %v", err)
 	}
@@ -199,6 +217,7 @@ func newController(t *testing.T, backend *fakeBackend, names fakeNames, stateDir
 		Clock:   fixedClock{now: time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC)},
 		Tool:    Tool{Version: "test"},
 		PID:     4242,
+		Space:   space,
 	}), store
 }
 
@@ -218,6 +237,16 @@ func invocation(t *testing.T, projectDir, output string, volumes ...string) core
 		OptionLists: map[string][]string{"volume": volumes},
 		Reporter:    report,
 	}
+}
+
+// imageInvocation selects images instead of volumes. An empty output keeps the
+// output-required path for the free-space and no-stop tests that do not need a
+// published artifact.
+func imageInvocation(t *testing.T, projectDir, output string, images ...string) core.Invocation {
+	t.Helper()
+	in := invocation(t, projectDir, output)
+	in.OptionLists = map[string][]string{"image": images}
+	return in
 }
 
 type recordReporter struct{}

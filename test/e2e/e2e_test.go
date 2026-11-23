@@ -110,6 +110,34 @@ case "$*" in
     exit 0 ;;
   *" config --format json") cat "$DOCKER_FAKE_CONFIG"; exit 0 ;;
   *" ps --all --format json") cat "$DOCKER_FAKE_PS"; exit 0 ;;
+  "image inspect "*)
+    # docker image inspect <ref> prints the engine ID, tags and size. The
+    # backup image path resolves each service through it, so the fake reads the
+    # same JSON the real CLI would. DOCKER_FAKE_IMAGE_MISSING lists refs that
+    # must fail, which is how a build-only service is simulated.
+    ref="$3"
+    if [ -n "$DOCKER_FAKE_IMAGE_MISSING" ]; then
+      for missing in $DOCKER_FAKE_IMAGE_MISSING; do
+        if [ "$missing" = "$ref" ]; then
+          echo "Error: No such image: $ref" >&2
+          exit 1
+        fi
+      done
+    fi
+    id="${DOCKER_FAKE_IMAGE_ID:-sha256:0000000000000000000000000000000000000000000000000000000000000000}"
+    printf '[{"Id":"%s","RepoTags":["%s"],"Size":%s}]\n' "$id" "$ref" "${DOCKER_FAKE_IMAGE_SIZE:-1048576}"
+    exit 0 ;;
+  "save "*)
+    if [ -n "$DOCKER_FAKE_SAVE_FAIL" ]; then
+      echo "docker save: $DOCKER_FAKE_SAVE_FAIL" >&2
+      exit 1
+    fi
+    printf 'fake docker-save stream'
+    exit 0 ;;
+  *" ps -a -q")
+    # No containers: image resolution then falls back to each service's
+    # configured reference, and a build-only service stays build-only.
+    exit 0 ;;
   "volume inspect "*)
     if [ -n "$DOCKER_FAKE_VOLUME_MISSING" ]; then
       echo "Error: No such volume: $DOCKER_FAKE_VOLUME_MISSING" >&2

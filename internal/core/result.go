@@ -155,6 +155,7 @@ func (r Result) ExitCode() int {
 				CategoryBuildServiceInvalid, CategoryPlanStale,
 				CategoryBackupOutputRequired, CategoryBackupVolumeRequired, CategoryBackupVolumeUnknown,
 				CategoryBackupBindUnknown,
+				CategoryBackupImageUnknown, CategoryBackupImageBuildOnly,
 				CategoryRestoreBackupRequired, CategoryRestoreVolumeUnknown,
 				CategoryRestoreBindUnknown,
 				CategorySelectionRequired, CategoryInstanceUnknown,

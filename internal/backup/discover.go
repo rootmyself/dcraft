@@ -12,12 +12,19 @@ import (
 
 // Discovery is the reusable read-only data-source discovery result. Ticket #17
 // consumes the same sources (including bind mounts) and the runtime states.
+// Images are the opt-in image sources of the same stack; they are resolved
+// separately so a volume/bind operation never depends on image discovery.
 type Discovery struct {
 	ProjectName string
 	Target      core.Target
 	Sources     []DataSource
+	Images      []DataSource
 	Runtime     []data.ServiceRuntime
 	Running     []string
+	// ImageError is the read-only image discovery failure. It is reported only
+	// when the user requested an image, so an image problem never blocks a
+	// volume or bind backup.
+	ImageError error
 }
 
 // ConsumerReport separates services of the selected stack from containers
@@ -101,6 +108,37 @@ func (d Discovery) Select(volumes, binds []string) ([]DataSource, error) {
 		baseDir = filepath.Dir(d.Target.Files[0])
 	}
 	return SelectSources(d.Sources, volumes, binds, baseDir)
+}
+
+// SelectAll resolves the user's volume, bind and image selection. Volumes and
+// binds keep their existing rules and order; image artifacts follow them so one
+// run archives each requested kind once. An image-only selection is allowed.
+func (d Discovery) SelectAll(volumes, binds, images []string) ([]DataSource, error) {
+	if len(volumes) == 0 && len(binds) == 0 && len(images) == 0 {
+		return nil, ErrVolumeRequired
+	}
+	var out []DataSource
+	if len(volumes) > 0 || len(binds) > 0 {
+		selected, err := d.Select(volumes, binds)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, selected...)
+	}
+	if len(images) > 0 {
+		if d.ImageError != nil {
+			return nil, d.ImageError
+		}
+		selected, err := SelectImageSources(d.Images, images)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, selected...)
+	}
+	if len(out) == 0 {
+		return nil, ErrVolumeRequired
+	}
+	return out, nil
 }
 
 // AffectedServices is the union of the Compose services configured to mount
@@ -228,13 +266,20 @@ func (d Discovery) OutsideConsumers(ctx context.Context, backend data.Backend, s
 // DescribeSource is the shared Korean label for selection screens and plans.
 func DescribeSource(src DataSource) string {
 	var parts []string
-	if src.Kind == data.KindBind {
+	switch src.Kind {
+	case data.KindBind:
 		label := "폴더 " + src.Name
 		if src.Declared != "" && src.Declared != src.Name {
 			label += " (선언 " + src.Declared + ")"
 		}
 		parts = append(parts, label)
-	} else {
+	case data.KindImage:
+		label := "이미지 " + src.Key
+		if len(src.ImageRefs) > 0 {
+			label += " → " + src.ImageRefs[0]
+		}
+		parts = append(parts, label)
+	default:
 		parts = append(parts, src.Key+" → "+src.Name)
 	}
 	if len(src.MountTargets) > 0 {
@@ -243,6 +288,12 @@ func DescribeSource(src DataSource) string {
 	if len(src.Services) > 0 {
 		parts = append(parts, "서비스 "+strings.Join(src.Services, ", "))
 	}
+	if src.Kind == data.KindImage && src.ImageID != "" {
+		parts = append(parts, shortImageID(src.ImageID))
+	}
+	if src.Kind == data.KindImage && src.BuildOnly {
+		parts = append(parts, "이미지 없음")
+	}
 	if src.External {
 		parts = append(parts, "external")
 	}
@@ -250,4 +301,19 @@ func DescribeSource(src DataSource) string {
 		parts = append(parts, "읽기 전용")
 	}
 	return strings.Join(parts, " · ")
+}
+
+// DiscoverImages reads the opt-in image sources of the stack. A failure is
+// recorded on the result instead of returned so a volume or bind backup is not
+// coupled to image discovery; Run returns it only when an image was requested.
+func (d *Discovery) DiscoverImages(ctx context.Context, backend data.Backend) error {
+	images, err := backend.ImageSources(ctx, d.Target)
+	if err != nil {
+		d.Images = nil
+		d.ImageError = err
+		return err
+	}
+	d.Images = images
+	d.ImageError = nil
+	return nil
 }

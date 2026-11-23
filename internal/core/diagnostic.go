@@ -81,6 +81,13 @@ const (
 	CategoryBackupBindUnknown Category = "backup_bind_unknown"
 	CategoryBackupBindInvalid Category = "backup_bind_invalid"
 	CategoryBackupBindUnsafe  Category = "backup_bind_unsafe"
+	// Image backup (ticket #50/#63). backup_image_unknown and
+	// backup_image_build_only are invalid caller input (exit 2); the remaining
+	// values are operation failures and keep exit 1.
+	CategoryBackupImageUnknown   Category = "backup_image_unknown"
+	CategoryBackupImageBuildOnly Category = "backup_image_build_only"
+	CategoryBackupImageFailed    Category = "backup_image_failed"
+	CategoryBackupImageSpace     Category = "backup_image_space_insufficient"
 	// Data restore (ticket #18). restore_backup_required and
 	// restore_volume_unknown are missing/invalid caller input (exit 2); the
 	// rest are operation failures (exit 1). The values are additive.

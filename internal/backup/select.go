@@ -3,6 +3,7 @@ package backup
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/data"
@@ -133,6 +134,117 @@ func SelectableVolumes(sources []data.DataSource) []data.DataSource {
 		}
 	}
 	return out
+}
+
+// UnknownImageError reports a --image value that names no Compose service of
+// the selected stack. Available lists the service names that do.
+type UnknownImageError struct {
+	Requested []string
+	Available []string
+}
+
+func (e *UnknownImageError) Error() string {
+	return fmt.Sprintf("unknown image service %q (available: %s)",
+		strings.Join(e.Requested, ", "), strings.Join(e.Available, ", "))
+}
+
+// BuildOnlyImageError reports a service whose image cannot be resolved: it has
+// a build definition but no container, and dcraft never builds during backup.
+type BuildOnlyImageError struct{ Service string }
+
+func (e *BuildOnlyImageError) Error() string {
+	return fmt.Sprintf("service %q has no image yet: no container and the configured reference does not resolve locally", e.Service)
+}
+
+// SelectImageSources resolves --image values against the discovered image
+// sources. One artifact is one image ID: every service of the stack that
+// resolves to the selected ID is grouped so the payload is saved once and the
+// manifest records all of them. A reference may be the service name or the
+// exact image ID. A build-only service is refused explicitly, never skipped.
+func SelectImageSources(images []data.DataSource, requested []string) ([]data.DataSource, error) {
+	if len(requested) == 0 {
+		return nil, nil
+	}
+	byService := map[string]data.DataSource{}
+	byID := map[string]data.DataSource{}
+	var available []string
+	for _, src := range images {
+		if src.Kind != data.KindImage {
+			continue
+		}
+		for _, service := range append([]string{src.Key, src.Name}, src.Services...) {
+			if service != "" {
+				byService[service] = src
+				if !contains(available, service) {
+					available = append(available, service)
+				}
+			}
+		}
+		if src.ImageID != "" {
+			byID[src.ImageID] = src
+		}
+	}
+	sort.Strings(available)
+
+	// Resolve every requested reference to one image ID, in request order.
+	seenRequested := map[string]bool{}
+	var order []string
+	seenID := map[string]bool{}
+	for _, raw := range requested {
+		ref := strings.TrimSpace(raw)
+		if ref == "" || seenRequested[ref] {
+			continue
+		}
+		seenRequested[ref] = true
+		src, ok := byService[ref]
+		if !ok {
+			src, ok = byID[ref]
+		}
+		if !ok {
+			return nil, &UnknownImageError{Requested: []string{ref}, Available: available}
+		}
+		if src.BuildOnly || src.ImageID == "" {
+			return nil, &BuildOnlyImageError{Service: src.Key}
+		}
+		if !seenID[src.ImageID] {
+			seenID[src.ImageID] = true
+			order = append(order, src.ImageID)
+		}
+	}
+
+	// Build one source per selected ID, merging every service that resolves to
+	// it. The first discovered spelling supplies the identity fields.
+	var out []data.DataSource
+	for _, id := range order {
+		var merged *data.DataSource
+		for _, src := range images {
+			if src.Kind != data.KindImage || src.ImageID != id {
+				continue
+			}
+			if merged == nil {
+				selected := src
+				selected.Services = append([]string{}, src.Services...)
+				selected.ImageRefs = append([]string{}, src.ImageRefs...)
+				merged = &selected
+				continue
+			}
+			merged.Services = mergeUnique(merged.Services, src.Services...)
+			merged.ImageRefs = mergeUnique(merged.ImageRefs, src.ImageRefs...)
+			if src.ImageBytes > merged.ImageBytes {
+				merged.ImageBytes = src.ImageBytes
+			}
+		}
+		if merged == nil {
+			continue
+		}
+		if len(merged.Services) == 0 && merged.Key != "" {
+			merged.Services = []string{merged.Key}
+		}
+		sort.Strings(merged.Services)
+		sort.Strings(merged.ImageRefs)
+		out = append(out, *merged)
+	}
+	return out, nil
 }
 
 // SourceFrom resolves the manifest identity of one selected volume.
