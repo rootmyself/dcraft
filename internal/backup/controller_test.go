@@ -34,6 +34,7 @@ type fakeBackend struct {
 	consumers     map[string][]data.ContainerConsumer
 	bindConsumers map[string][]data.ContainerConsumer
 	archive       func(volume, dir string) error
+	saveImage     func(ref, dir string) error
 	events        []string
 	stops         [][]string
 	starts        [][]string
@@ -120,6 +121,52 @@ func (f *fakeBackend) HelperImage() string {
 		return f.helperImage
 	}
 	return data.VolumeHelperImage
+}
+
+// ImageSources implements data.Backend for the image artifact tests. The fake
+// keeps images separate from volumes so a test can select either surface.
+func (f *fakeBackend) ImageSources(ctx context.Context, target core.Target) ([]data.DataSource, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []data.DataSource
+	for _, src := range f.sources {
+		if src.Kind == data.KindImage {
+			out = append(out, src)
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeBackend) InspectImage(ctx context.Context, ref string) (data.ImageInfo, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, src := range f.sources {
+		if src.Kind != data.KindImage {
+			continue
+		}
+		if src.ImageID == ref {
+			return data.ImageInfo{ID: src.ImageID, Refs: append([]string{}, src.ImageRefs...), Bytes: src.ImageBytes}, nil
+		}
+		for _, imageRef := range src.ImageRefs {
+			if imageRef == ref {
+				return data.ImageInfo{ID: src.ImageID, Refs: append([]string{}, src.ImageRefs...), Bytes: src.ImageBytes}, nil
+			}
+		}
+	}
+	return data.ImageInfo{}, core.Fail(core.Diagnostic{
+		Category:    core.CategoryBackupFailed,
+		Severity:    core.SeverityError,
+		Message:     "테스트 이미지 없음.",
+		NextActions: []string{"fake에 이미지 source 추가."},
+	})
+}
+
+func (f *fakeBackend) SaveImage(ctx context.Context, target core.Target, ref, hostDir string) (data.OpResult, error) {
+	f.record("save-image:" + ref)
+	if f.saveImage == nil {
+		return data.OpResult{}, errors.New("fake save-image hook is not configured")
+	}
+	return data.OpResult{}, f.saveImage(ref, hostDir)
 }
 
 func writeValidArchive(t *testing.T, dir string) {

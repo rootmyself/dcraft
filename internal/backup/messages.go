@@ -110,6 +110,7 @@ const (
 	msgSensitiveNotice       = "선택한 데이터에는 비밀번호·토큰·개인정보가 포함될 수 있음. dcraft는 내용을 검사하거나 암호화하지 않음. 백업 파일을 안전하게 보관하고 공유 금지."
 	msgOwnershipNote         = "볼륨 백업은 컨테이너 파일의 uid/gid와 모드를 tar에 기록. 호스트에서 직접 풀면 컨테이너 소유권을 완전히 복원할 수 없으므로 복원은 dcraft restore를 사용."
 	msgBindOwnershipNote     = "연결 폴더 백업은 호스트 사용자 권한으로 직접 tar를 만들며 파일 모드·uid/gid·심볼릭 링크·하드 링크를 기록. 확장 속성(xattr)·ACL은 보존하지 않고, 일부 플랫폼에서는 소유권 복원 불가."
+	msgImageOwnershipNote    = "이미지 백업은 docker save 결과를 그대로 저장. 레지스트리 push·pull·재빌드는 하지 않으며 복원은 이미지를 load만 하고 다음 up에서 적용."
 	msgHelperImageNotice     = "볼륨 복사는 Docker 컨테이너(tar)로 수행하며 이미지는 %s."
 	msgBindHostArchiveNotice = "연결 폴더는 Docker 컨테이너를 사용하지 않고 호스트에서 직접 tar로 복사."
 	msgNoAutoDeleteNote      = "dcraft는 기존 백업을 자동으로 삭제하거나 예약·원격 업로드하지 않음."

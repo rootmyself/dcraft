@@ -45,6 +45,10 @@ type fakeBackend struct {
 	cancelOnExtract bool
 	archiveBody     []fixtureEntry
 	redact          func(string) string
+	imageExists     bool
+	imageRefs       map[string]string
+	loadedImageID   string
+	loadErr         error
 }
 
 func (f *fakeBackend) record(event string) {
@@ -103,6 +107,43 @@ func (f *fakeBackend) ArchiveVolume(_ context.Context, _ core.Target, volume, ho
 }
 
 func (f *fakeBackend) HelperImage() string { return "alpine:test" }
+
+// ImageSources is unused by the restore path but required by the shared
+// data.Backend seam. Restore reads only the image capabilities below.
+func (f *fakeBackend) ImageSources(context.Context, core.Target) ([]data.DataSource, error) {
+	return nil, nil
+}
+
+func (f *fakeBackend) InspectImage(context.Context, string) (data.ImageInfo, error) {
+	return data.ImageInfo{}, core.Fail(core.Diagnostic{
+		Category:    core.CategoryBackupFailed,
+		Severity:    core.SeverityError,
+		Message:     "테스트에 이미지 inspect 없음.",
+		NextActions: []string{"fake image 필드 사용."},
+	})
+}
+
+func (f *fakeBackend) SaveImage(context.Context, core.Target, string, string) (data.OpResult, error) {
+	f.record("save-image")
+	return data.OpResult{}, nil
+}
+
+func (f *fakeBackend) ImageExists(context.Context, string) (bool, error) {
+	return f.imageExists, nil
+}
+
+func (f *fakeBackend) ImageRefID(_ context.Context, ref string) (string, bool, error) {
+	id, ok := f.imageRefs[ref]
+	return id, ok, nil
+}
+
+func (f *fakeBackend) LoadImage(_ context.Context, artifactDir string) (data.ImageLoadResult, error) {
+	f.record("load-image:" + artifactDir)
+	if f.loadErr != nil {
+		return data.ImageLoadResult{Output: "Error processing tar file: unexpected EOF"}, f.loadErr
+	}
+	return data.ImageLoadResult{IDs: []string{f.loadedImageID}, Output: "Loaded image ID: " + f.loadedImageID}, nil
+}
 
 func (f *fakeBackend) Redact(_ context.Context, _ core.Target, text string) string {
 	if f.redact == nil {

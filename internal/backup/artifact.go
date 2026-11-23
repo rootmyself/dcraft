@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/data"
@@ -22,7 +23,7 @@ func CompareInspect(m Manifest, got InspectResult) error {
 	return nil
 }
 
-// BuildArtifact turns an already-written data.tar.gz into a complete v1
+// BuildArtifact turns an already-written data.tar.gz into a complete v2
 // artifact. The caller creates dir (normally a ".partial" directory) and writes
 // DataFile there. BuildArtifact inspects the archive, writes the completion
 // marker last and runs Verify. It is the published helper for safety backups
@@ -53,6 +54,48 @@ func BuildArtifact(dir string, source Source, stack StackState, tool Tool, creat
 		Sensitive:     true,
 		OwnershipNote: ownershipNoteFor(source.Kind),
 	}
+	return publishArtifact(dir, m)
+}
+
+// BuildImageArtifact turns an already-written image.tar (an uncompressed
+// `docker save` stream) into a complete v2 image artifact. The payload is not
+// parsed: size and SHA-256 are recorded, and Verify compares them. Image
+// entries are intentionally empty because the artifact is not a directory tree.
+func BuildImageArtifact(dir string, source Source, stack StackState, tool Tool, createdAt time.Time) (Manifest, error) {
+	if source.Kind != data.KindImage {
+		return Manifest{}, fmt.Errorf("%w: image artifact needs an image source, got %q", ErrUnsupported, source.Kind)
+	}
+	if strings.TrimSpace(source.ImageID) == "" {
+		return Manifest{}, fmt.Errorf("%w: image artifact needs an image ID", ErrUnsupported)
+	}
+	dataPath := filepath.Join(dir, ImageFile)
+	size, sum, err := fileSHA256(dataPath)
+	if err != nil {
+		return Manifest{}, fmt.Errorf("%w: %v", ErrIntegrity, err)
+	}
+	m := Manifest{
+		Schema:        Schema,
+		FormatVersion: FormatVersion,
+		Complete:      false,
+		CreatedAt:     createdAt.UTC(),
+		Tool:          tool,
+		Source:        source,
+		Stack:         stack,
+		Data: ArchiveInfo{
+			File: ImageFile, Format: DataFormatImage, SizeBytes: size, SHA256: sum,
+		},
+		Entries:       []Entry{},
+		Totals:        Totals{},
+		Sensitive:     true,
+		OwnershipNote: msgImageOwnershipNote,
+	}
+	return publishArtifact(dir, m)
+}
+
+// publishArtifact writes the incomplete manifest, then the completion marker,
+// verifies the result and syncs the directory. Both builders share it so the
+// "complete is written last" rule cannot drift between kinds.
+func publishArtifact(dir string, m Manifest) (Manifest, error) {
 	if err := WriteManifest(dir, m); err != nil {
 		return Manifest{}, err
 	}
@@ -75,6 +118,9 @@ func BuildArtifact(dir string, source Source, stack StackState, tool Tool, creat
 func ownershipNoteFor(kind data.Kind) string {
 	if kind == data.KindBind {
 		return msgBindOwnershipNote
+	}
+	if kind == data.KindImage {
+		return msgImageOwnershipNote
 	}
 	return msgOwnershipNote
 }

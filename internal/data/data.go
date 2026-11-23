@@ -19,6 +19,7 @@ type Kind string
 const (
 	KindVolume Kind = "volume"
 	KindBind   Kind = "bind"
+	KindImage  Kind = "image"
 )
 
 // DataSource is one selectable data source of a stack as resolved from the
@@ -44,6 +45,18 @@ type DataSource struct {
 	Anonymous     bool
 	ReadOnly      bool
 	Services      []string
+	// ImageID is the full engine image ID for KindImage: the authoritative
+	// content identity that restore verifies after load.
+	ImageID string
+	// ImageRefs are the repository tags/references that currently resolve to
+	// ImageID. They are host-global names, not project-scoped.
+	ImageRefs []string
+	// ImageBytes is the inspected content size. It is used only for the
+	// free-space preflight, never as an integrity check.
+	ImageBytes int64
+	// BuildOnly marks a compose service that has a build definition and no
+	// running container, so no image ID can be resolved yet.
+	BuildOnly bool
 }
 
 // ServiceRuntime is the observed state of one Compose service before a data
@@ -71,9 +84,14 @@ type OpResult struct {
 	Output string
 }
 
-// ArchiveDataFile is the fixed data payload name inside one backup artifact.
-// The backup format contract (#16) and later restore tickets use it.
+// ArchiveDataFile is the fixed data payload name inside one volume or bind
+// backup artifact. The backup format contract (#16) and later restore tickets
+// use it.
 const ArchiveDataFile = "data.tar.gz"
+
+// ArchiveImageFile is the fixed payload name inside one image artifact (#50).
+// The payload is the uncompressed `docker save` stream.
+const ArchiveImageFile = "image.tar"
 
 // HelperToken is the stable per-stack token carried by data-helper containers.
 // One stack (folder identity + environment) cannot have two concurrent data
@@ -88,6 +106,14 @@ func HelperToken(target core.Target) string {
 // It is announced in the backup plan and can be overridden with
 // DCRAFT_BACKUP_IMAGE.
 const VolumeHelperImage = "alpine:3.20"
+
+// ImageInfo is the inspected metadata of one local image. ID is the full
+// engine ID; Refs are the repository tags that currently resolve to it.
+type ImageInfo struct {
+	ID    string
+	Refs  []string
+	Bytes int64
+}
 
 // Backend is the Docker/Compose data-plane boundary consumed by the backup
 // feature. It is implemented by internal/compose and replaced by a fake in
@@ -122,6 +148,20 @@ type Backend interface {
 	ArchiveVolume(ctx context.Context, target core.Target, volumeName, hostDir string) (OpResult, error)
 	// HelperImage is the image used by ArchiveVolume; it is shown in plans.
 	HelperImage() string
+	// ImageSources resolves one selectable image artifact per Compose
+	// service that has an image. A service is resolved from its running
+	// container image ID first, then from the configured reference. A
+	// build-only service that has neither yields a source with BuildOnly
+	// set so the caller can report an actionable error.
+	ImageSources(ctx context.Context, target core.Target) ([]DataSource, error)
+	// InspectImage returns the inspected metadata for an exact image ID or a
+	// locally resolvable reference. Size is the content size; refs are every
+	// repository tag that resolves to the same ID.
+	InspectImage(ctx context.Context, ref string) (ImageInfo, error)
+	// SaveImage writes the uncompressed `docker save` stream of ref into
+	// hostDir/image.tar. It is read-only for the stack and never stops a
+	// service.
+	SaveImage(ctx context.Context, target core.Target, ref, hostDir string) (OpResult, error)
 	// Redact removes values referenced by the project's saved secret
 	// references from tool output before it becomes a diagnostic or history
 	// record. It is best-effort and never returns a value itself.
