@@ -6,11 +6,13 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/data"
 )
 
 // ErrOutputRequired is returned when no explicit output directory was chosen.
@@ -114,6 +116,17 @@ func ArtifactName(source Source, now time.Time) string {
 	}
 	if label == "" {
 		label = source.HostPath
+	}
+	if label == "" && source.Kind == data.KindImage {
+		// An image has no volume key or path. Name the folder by the services
+		// that use it so it stays identifiable; sort them so one image always
+		// produces one name, then fall back to the bare ID.
+		services := append([]string{}, source.Services...)
+		sort.Strings(services)
+		label = strings.Join(services, "_")
+		if label == "" {
+			label = strings.TrimPrefix(source.ImageID, "sha256:")
+		}
 	}
 	parts := []string{"dcraft"}
 	if project := safeComponent(source.Project); project != "" {

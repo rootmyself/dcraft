@@ -39,3 +39,32 @@ type VolumeRestorer interface {
 	// volume read-only and returns non-zero output on the first mismatch.
 	VerifyVolume(ctx context.Context, volumeName, scriptPath string) (OpResult, error)
 }
+
+// ImageRestoreBackend is the complete image restore capability consumed by the
+// image restore path (#64). Loading an image never touches a volume.
+type ImageRestoreBackend interface {
+	Backend
+	ImageRestorer
+}
+
+// ImageRestorer is the published image half of the safe-replace contract. It
+// is deliberately small: the format verification and the tag/ID policy live in
+// the caller, so the data plane only reports facts and performs the load.
+type ImageRestorer interface {
+	// ImageExists reports whether an exact image ID is present locally.
+	ImageExists(ctx context.Context, imageID string) (bool, error)
+	// ImageRefID resolves a repository reference to the image ID it points at.
+	// A missing image is reported with Found=false rather than an error so the
+	// caller can distinguish "no conflict" from "engine failed".
+	ImageRefID(ctx context.Context, ref string) (id string, found bool, err error)
+	// LoadImage writes the artifact image.tar into the local image store. It
+	// returns the IDs the stream reported; the caller verifies the expected ID
+	// is among them, and never deletes an image.
+	LoadImage(ctx context.Context, artifactDir string) (ImageLoadResult, error)
+}
+
+// ImageLoadResult is the observable output of one docker load.
+type ImageLoadResult struct {
+	IDs    []string
+	Output string
+}

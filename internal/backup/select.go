@@ -142,15 +142,19 @@ func SourceFrom(src data.DataSource, project, environment, projectDir string) So
 		Project:      project,
 		Environment:  environment,
 		ProjectDir:   projectDir,
-		VolumeKey:    src.Key,
 		MountTargets: append([]string{}, src.MountTargets...),
 		External:     src.External,
 		Anonymous:    src.Anonymous,
 		Services:     append([]string{}, src.Services...),
 	}
-	if src.Kind == data.KindBind {
+	switch src.Kind {
+	case data.KindBind:
 		source.HostPath = src.Name
-	} else {
+	case data.KindImage:
+		source.ImageID = src.ImageID
+		source.ImageRefs = append([]string{}, src.ImageRefs...)
+	default:
+		source.VolumeKey = src.Key
 		source.VolumeName = src.Name
 	}
 	return source

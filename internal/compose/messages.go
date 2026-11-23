@@ -10,6 +10,12 @@ const (
 	msgStreamUnsupported        = "실시간 입출력 연결 준비 실패."
 	msgStreamUnsupportedAction  = "dcraft를 다시 설치하거나 빌드한 뒤 실행."
 
+	msgImageRefRequired         = "이미지 참조가 필요함."
+	msgImageRefRequiredAction   = "서비스 이름 또는 이미지 참조를 지정."
+	msgImageInspectFailed       = "이미지 정보를 읽지 못함."
+	msgImageInspectFailedAction = "docker image ls로 로컬 이미지 확인. build 전용 서비스라면 dcraft up 또는 build 먼저."
+	msgImageNoID                = "이미지 ID가 비어 있음."
+
 	msgEndpointUnknown          = "Docker 연결 대상 확인 불가."
 	msgEndpointUnknownActionOne = "docker context ls로 현재 컨텍스트 확인."
 	msgEndpointUnknownActionTwo = "DOCKER_HOST 환경 변수가 올바른 로컬 소켓을 가리키는지 확인."

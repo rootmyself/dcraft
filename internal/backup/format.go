@@ -31,12 +31,22 @@ import (
 )
 
 // Format constants. They are the published archive contract.
+//
+// Format v2 adds the image artifact kind. It is not a re-layout: a v2 volume
+// or bind artifact has exactly the v1 member layout, so a v1 reader would
+// still find its payload, but the version is bumped once for every new
+// artifact so an old binary cannot silently accept a kind it cannot restore.
+// The reader accepts both versions: existing v1 backups stay restorable.
 const (
 	Schema          = "dcraft.backup"
-	FormatVersion   = 1
+	FormatVersion   = 2
+	FormatVersionV1 = 1
 	ManifestFile    = "manifest.json"
 	DataFile        = data.ArchiveDataFile
 	DataFormatTarGz = "tar.gz"
+	// ImageFile is the uncompressed docker-save payload of an image artifact.
+	ImageFile       = data.ArchiveImageFile
+	DataFormatImage = "docker-save-tar"
 	// PartialSuffix marks an artifact that is still being written or was
 	// interrupted. It is never a valid backup and never listed as one.
 	PartialSuffix = ".partial"
@@ -53,6 +63,14 @@ type Kind = data.Kind
 const (
 	KindVolume = data.KindVolume
 	KindBind   = data.KindBind
+	KindImage  = data.KindImage
+)
+
+// AcceptedFormatVersions are the versions this reader understands. It is the
+// published compatibility promise: every new writer emits the highest one.
+const (
+	FormatVersionMin = FormatVersionV1
+	FormatVersionMax = FormatVersion
 )
 
 // Entry types recorded in the manifest.
@@ -75,8 +93,10 @@ var (
 	ErrUnsupportedData = errors.New("data source cannot be archived by this command")
 )
 
-// Source identifies the archived data and its stack. Kind is "volume" today;
-// ticket #17 publishes "bind" with HostPath instead of VolumeName.
+// Source identifies the archived data and its stack. Kind is volume, bind or
+// image. An image artifact records the exact engine image ID, the repository
+// references that resolved to it and the services that use it; it has no
+// volume or host path.
 type Source struct {
 	Kind         data.Kind `json:"kind"`
 	Project      string    `json:"project"`
@@ -89,6 +109,12 @@ type Source struct {
 	External     bool      `json:"external"`
 	Anonymous    bool      `json:"anonymous"`
 	Services     []string  `json:"services"`
+	// ImageID is the authoritative content identity of an image artifact.
+	ImageID string `json:"image_id,omitempty"`
+	// ImageRefs are the repository tags recorded at backup time. They are
+	// host-global names and may be moved by another image later; ImageID is
+	// what restore trusts.
+	ImageRefs []string `json:"image_refs,omitempty"`
 }
 
 // StackState records the services that were affected and whether they were
@@ -178,9 +204,11 @@ func InspectArchive(path string) (InspectResult, error) {
 }
 
 // Verify is the published integrity entry point for restore. It requires a
-// complete v1 manifest, compares the archive hash and extracts the archive
-// into a fresh empty directory, then compares every entry hash. It does not
-// touch any restore destination.
+// complete manifest of a supported version and verifies the payload according
+// to the source kind: a volume or bind artifact is read as a tar archive and
+// every entry hash is compared, while an image artifact is checked by its
+// payload size and SHA-256 only (it is a docker-save stream, not a directory
+// tree). It does not touch any restore destination.
 func Verify(dir string) (Manifest, error) {
 	m, err := ReadManifest(dir)
 	if err != nil {
@@ -188,6 +216,12 @@ func Verify(dir string) (Manifest, error) {
 	}
 	if err := checkManifestHeader(m); err != nil {
 		return Manifest{}, err
+	}
+	if m.Source.Kind == data.KindImage {
+		if err := verifyImagePayload(dir, m); err != nil {
+			return Manifest{}, err
+		}
+		return m, nil
 	}
 	if m.Data.File != DataFile {
 		return Manifest{}, fmt.Errorf("%w: data file %q is not %q", ErrUnsupported, m.Data.File, DataFile)
@@ -212,6 +246,33 @@ func Verify(dir string) (Manifest, error) {
 		return Manifest{}, fmt.Errorf("%w: totals do not match the archive", ErrIntegrity)
 	}
 	return m, nil
+}
+
+// verifyImagePayload checks the image payload by size and hash. The image
+// stream itself is validated by Docker when it is loaded; dcraft never parses
+// it, so a hash/size match is the honest limit of an offline check.
+func verifyImagePayload(dir string, m Manifest) error {
+	if m.Data.File != ImageFile {
+		return fmt.Errorf("%w: image data file %q is not %q", ErrUnsupported, m.Data.File, ImageFile)
+	}
+	if m.Data.Format != DataFormatImage {
+		return fmt.Errorf("%w: image data format %q is not %q", ErrUnsupported, m.Data.Format, DataFormatImage)
+	}
+	if strings.TrimSpace(m.Source.ImageID) == "" {
+		return fmt.Errorf("%w: image artifact has no image ID", ErrIntegrity)
+	}
+	if len(m.Entries) != 0 || m.Totals != (Totals{}) {
+		return fmt.Errorf("%w: an image artifact must not carry filesystem entries", ErrIntegrity)
+	}
+	path := filepath.Join(dir, ImageFile)
+	size, sum, err := fileSHA256(path)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrIntegrity, err)
+	}
+	if size != m.Data.SizeBytes || !strings.EqualFold(sum, m.Data.SHA256) {
+		return fmt.Errorf("%w: image hash/size does not match the manifest", ErrIntegrity)
+	}
+	return nil
 }
 
 // ReadManifest reads manifest.json without checking integrity. Restore must
@@ -297,11 +358,16 @@ func checkManifestHeader(m Manifest) error {
 	if m.Schema != Schema {
 		return fmt.Errorf("%w: schema %q", ErrUnsupported, m.Schema)
 	}
-	if m.FormatVersion != FormatVersion {
+	if m.FormatVersion < FormatVersionMin || m.FormatVersion > FormatVersionMax {
 		return fmt.Errorf("%w: format_version %d", ErrUnsupported, m.FormatVersion)
 	}
 	if !m.Complete {
 		return ErrIncomplete
+	}
+	switch m.Source.Kind {
+	case data.KindVolume, data.KindBind, data.KindImage:
+	default:
+		return fmt.Errorf("%w: source kind %q", ErrUnsupported, m.Source.Kind)
 	}
 	return nil
 }
