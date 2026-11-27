@@ -99,12 +99,16 @@ const (
 	CategoryRestoreTargetMismatch    Category = "restore_target_mismatch"
 	CategoryRestoreTargetUnsupported Category = "restore_target_unsupported"
 	CategoryRestoreTargetInvalid     Category = "restore_target_invalid"
-	CategoryRestoreConsumerUnsafe    Category = "restore_consumer_unsafe"
-	CategoryRestoreSafetyFailed      Category = "restore_safety_failed"
-	CategoryRestoreFailed            Category = "restore_failed"
-	CategoryRestoreVerifyFailed      Category = "restore_verification_failed"
-	CategoryRestoreStateFailed       Category = "restore_state_restore_failed"
-	CategoryStackBusy                Category = "stack_busy"
+	// CategoryRestoreImageConflict means a recorded image tag already points at
+	// a different image ID. It is an operation refusal (exit 1): the artifact
+	// is valid, but replacing needs the explicit --replace-image decision.
+	CategoryRestoreImageConflict  Category = "restore_image_conflict"
+	CategoryRestoreConsumerUnsafe Category = "restore_consumer_unsafe"
+	CategoryRestoreSafetyFailed   Category = "restore_safety_failed"
+	CategoryRestoreFailed         Category = "restore_failed"
+	CategoryRestoreVerifyFailed   Category = "restore_verification_failed"
+	CategoryRestoreStateFailed    Category = "restore_state_restore_failed"
+	CategoryStackBusy             Category = "stack_busy"
 	// CategoryPlanStale means the selection changed after the plan was shown
 	// (files, env files, .dcraft.yaml, name map or resolved identity). It is a
 	// usage input problem (exit 2) and no stack change was made.

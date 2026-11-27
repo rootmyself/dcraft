@@ -49,6 +49,7 @@ type fakeBackend struct {
 	imageRefs       map[string]string
 	loadedImageID   string
 	loadErr         error
+	tagErr          error
 }
 
 func (f *fakeBackend) record(event string) {
@@ -143,6 +144,18 @@ func (f *fakeBackend) LoadImage(_ context.Context, artifactDir string) (data.Ima
 		return data.ImageLoadResult{Output: "Error processing tar file: unexpected EOF"}, f.loadErr
 	}
 	return data.ImageLoadResult{IDs: []string{f.loadedImageID}, Output: "Loaded image ID: " + f.loadedImageID}, nil
+}
+
+func (f *fakeBackend) TagImage(_ context.Context, imageID, ref string) error {
+	f.record("tag-image:" + ref)
+	if f.tagErr != nil {
+		return f.tagErr
+	}
+	if f.imageRefs == nil {
+		f.imageRefs = map[string]string{}
+	}
+	f.imageRefs[ref] = imageID
+	return nil
 }
 
 func (f *fakeBackend) Redact(_ context.Context, _ core.Target, text string) string {

@@ -21,7 +21,7 @@ func init() {
 		// The Compose adapter implements the published restore capability.
 		// A differently wired backend registers the feature but it reports a
 		// clear internal diagnostic instead of panicking at startup.
-		backend, _ := d.Data.(data.VolumeRestoreBackend)
+		backend, _ := d.Data.(data.RestoreBackend)
 		reg.MustRegister(restorefeature.New(restoreimpl.New(restoreimpl.Config{
 			Backend: backend,
 			Names:   d.Identity,

@@ -70,8 +70,13 @@ func ValidateArtifact(raw, cwd string) (Artifact, error) {
 	if err := validateSource(m.Source); err != nil {
 		return Artifact{}, err
 	}
-	if err := validateEntries(m.Entries); err != nil {
-		return Artifact{}, err
+	// An image artifact is a docker-save stream, not a directory tree. Its
+	// payload is checked by backup.Verify (size and SHA-256) and it carries no
+	// entries, so the path rules below cannot apply to it.
+	if m.Source.Kind != data.KindImage {
+		if err := validateEntries(m.Entries); err != nil {
+			return Artifact{}, err
+		}
 	}
 	return Artifact{Path: resolved, Manifest: m}, nil
 }
@@ -99,6 +104,17 @@ func validateSource(src backup.Source) error {
 	case data.KindBind:
 		if strings.TrimSpace(src.Project) == "" || strings.TrimSpace(src.HostPath) == "" {
 			return fmt.Errorf("%w: bind source identity is incomplete", ErrArtifactInvalid)
+		}
+	case data.KindImage:
+		// Image restore verifies the loaded ID against this value, so it must
+		// be a full engine ID. A bare tag can be moved by another image.
+		if !strings.HasPrefix(strings.TrimSpace(src.ImageID), "sha256:") {
+			return fmt.Errorf("%w: image source has no full image ID", ErrArtifactInvalid)
+		}
+		for _, ref := range src.ImageRefs {
+			if strings.TrimSpace(ref) == "" {
+				return fmt.Errorf("%w: image source has an empty repository reference", ErrArtifactInvalid)
+			}
 		}
 	default:
 		return fmt.Errorf("%w: unknown source kind %q", ErrArtifactInvalid, src.Kind)
@@ -148,7 +164,11 @@ func normalizeEntryPath(p string) string {
 // manifest immediately before a destructive step. It is much cheaper than a
 // full Verify and catches a file changed after approval/validation.
 func CheckArtifactData(a Artifact) error {
-	f, err := os.Open(filepath.Join(a.Path, backup.DataFile))
+	name := backup.DataFile
+	if a.Manifest.Source.Kind == data.KindImage {
+		name = backup.ImageFile
+	}
+	f, err := os.Open(filepath.Join(a.Path, name))
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrArtifactInvalid, err)
 	}

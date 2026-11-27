@@ -47,6 +47,14 @@ type ImageRestoreBackend interface {
 	ImageRestorer
 }
 
+// RestoreBackend is everything the restore feature consumes: the volume/bind
+// safe-replace capabilities and the image load capability. internal/compose is
+// the only production implementation.
+type RestoreBackend interface {
+	VolumeRestoreBackend
+	ImageRestorer
+}
+
 // ImageRestorer is the published image half of the safe-replace contract. It
 // is deliberately small: the format verification and the tag/ID policy live in
 // the caller, so the data plane only reports facts and performs the load.
@@ -61,6 +69,11 @@ type ImageRestorer interface {
 	// returns the IDs the stream reported; the caller verifies the expected ID
 	// is among them, and never deletes an image.
 	LoadImage(ctx context.Context, artifactDir string) (ImageLoadResult, error)
+	// TagImage points one repository reference at an exact local image ID and
+	// verifies the tag resolves to it. It is how a restore puts back the tags a
+	// docker-save stream lost. internal/compose already implements it for the
+	// update retention tags, so one tag rule serves both.
+	TagImage(ctx context.Context, imageID, ref string) error
 }
 
 // ImageLoadResult is the observable output of one docker load.

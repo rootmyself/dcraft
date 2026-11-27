@@ -16,6 +16,9 @@ func Present(res core.Result, width int) string {
 		return "복원 결과 표시 불가."
 	}
 	report := payload.Restore
+	if report.TargetKind == data.KindImage {
+		return presentImage(report)
+	}
 	var b strings.Builder
 	b.WriteString(msgDoneHeader)
 	b.WriteString("\n\n")
@@ -37,16 +40,8 @@ func Present(res core.Result, width int) string {
 		fmt.Fprintf(&b, "중지한 서비스: 없음\n")
 	}
 	fmt.Fprintf(&b, "복구한 서비스: %s\n", joinOrNone(report.Restarted))
-	if len(report.Warnings) > 0 {
-		b.WriteString("\n경고:\n")
-		for _, warning := range report.Warnings {
-			fmt.Fprintf(&b, "  - %s\n", warning)
-		}
-	}
-	b.WriteString("\n안내:\n")
-	for _, notice := range report.Notices {
-		fmt.Fprintf(&b, "  - %s\n", notice)
-	}
+	writeWarnings(&b, report.Warnings)
+	writeNotices(&b, report.Notices)
 	return strings.TrimRight(b.String(), "\n")
 }
 
@@ -60,4 +55,39 @@ func payloadFrom(data any) (Payload, bool) {
 		}
 	}
 	return Payload{}, false
+}
+
+// presentImage renders an image restore. It states what was loaded, the tags
+// that were applied and the one action left: the next up.
+func presentImage(report Report) string {
+	var b strings.Builder
+	b.WriteString(msgImageDoneHeader)
+	b.WriteString("\n\n")
+	fmt.Fprintf(&b, "프로젝트: %s\n", report.ProjectName)
+	fmt.Fprintf(&b, "백업: %s\n", report.ArtifactPath)
+	fmt.Fprintf(&b, msgImageDoneLoaded+"\n", report.ImageID)
+	fmt.Fprintf(&b, msgImageDoneTags+"\n", joinOrNone(report.ImageRefs))
+	fmt.Fprintf(&b, msgImageDoneService+"\n", joinOrNone(report.AffectedServices))
+	fmt.Fprintf(&b, msgImagePreviewSize+"\n", humanBytes(report.BackupContent.Bytes))
+	writeWarnings(&b, report.Warnings)
+	writeNotices(&b, report.Notices)
+	b.WriteString(msgImageDoneNext)
+	return strings.TrimRight(b.String(), "\n")
+}
+
+func writeWarnings(b *strings.Builder, warnings []string) {
+	if len(warnings) == 0 {
+		return
+	}
+	b.WriteString("\n경고:\n")
+	for _, warning := range warnings {
+		fmt.Fprintf(b, "  - %s\n", warning)
+	}
+}
+
+func writeNotices(b *strings.Builder, notices []string) {
+	b.WriteString("\n안내:\n")
+	for _, notice := range notices {
+		fmt.Fprintf(b, "  - %s\n", notice)
+	}
 }

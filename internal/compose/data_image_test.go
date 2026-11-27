@@ -267,6 +267,47 @@ func TestLoadImageReportsTheLoadedIDs(t *testing.T) {
 	}
 }
 
+// TestTagImageRestoresARecordedReference proves the tag rule a restore relies
+// on: docker tag by exact ID, then the tag must resolve back to that ID.
+func TestTagImageRestoresARecordedReference(t *testing.T) {
+	id := "sha256:" + strings.Repeat("88", 32)
+	runner := imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
+		line := cmd.Name + " " + strings.Join(cmd.Args, " ")
+		switch {
+		case line == "docker tag "+id+" acme/app:local":
+			return execx.Result{}, nil
+		case strings.Contains(line, "image inspect acme/app:local"):
+			return execx.Result{Stdout: []byte(id + "\n")}, nil
+		default:
+			return execx.Result{Stderr: []byte("unexpected: " + line), ExitCode: 1}, nil
+		}
+	})
+	c := New(runner, nil)
+	if err := c.TagImage(context.Background(), id, "acme/app:local"); err != nil {
+		t.Fatalf("TagImage: %v", err)
+	}
+	for _, line := range runner.CallLines() {
+		if strings.Contains(line, " push") || strings.Contains(line, " pull") || strings.Contains(line, " rmi") {
+			t.Fatalf("tagging reached the network or removed an image: %q", line)
+		}
+	}
+}
+
+func TestTagImageRefusesATagThatResolvesElsewhere(t *testing.T) {
+	id := "sha256:" + strings.Repeat("88", 32)
+	other := "sha256:" + strings.Repeat("99", 32)
+	c := New(imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
+		line := cmd.Name + " " + strings.Join(cmd.Args, " ")
+		if strings.HasPrefix(line, "docker tag ") {
+			return execx.Result{}, nil
+		}
+		return execx.Result{Stdout: []byte(other + "\n")}, nil
+	}), nil)
+	if err := c.TagImage(context.Background(), id, "acme/app:local"); err == nil {
+		t.Fatal("a tag that resolves to another image was accepted")
+	}
+}
+
 func TestLoadImageFailsWhenThePayloadIsMissing(t *testing.T) {
 	c := New(imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
 		return execx.Result{}, nil
