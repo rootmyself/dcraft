@@ -16,7 +16,22 @@ func Present(res core.Result, width int) string {
 // Document implements core.ViewPresenter: the saved path, the validated command
 // and the next command are declared kinds. The CLI keeps the same text.
 func Document(res core.Result) core.Document {
-	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: presentLines(res)}}}
+	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: documentLines(res)}}}
+}
+
+// documentLines is the saved-file screen in the interactive surface's terms.
+// The saved file, its path and the validated state are the report. Starting it
+// is the next screen's decision, so the success document does not repeat a
+// command or name the menu entry; the CLI keeps both.
+func documentLines(res core.Result) []core.ValueLine {
+	lines := presentLines(res)
+	for i, line := range lines {
+		if len(line) == 0 || line[0].Text != msgPreviewNext+": " {
+			continue
+		}
+		return lines[:i]
+	}
+	return lines
 }
 
 func presentLines(res core.Result) []core.ValueLine {

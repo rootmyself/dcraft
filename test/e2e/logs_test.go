@@ -69,11 +69,32 @@ case "$sub" in
           sleep 0.3
           echo "live-project-web-1  | $DOCKER_FAKE_LOG_FOLLOW_LINE"
         fi
+        if [ -n "$DOCKER_FAKE_LOG_HOSTILE" ]; then
+          # A carriage return, a tab, a cursor move and an OSC title on one line.
+          printf 'live-project-web-1  | boot\033[2A100%%\r90%%\tdone\033]0;title\007\n'
+        fi
         while :; do sleep 1; done ;;
     esac
     exit 0 ;;
   exec)
     if [ -n "$DOCKER_FAKE_EXEC_BLOCK" ]; then sleep 30; fi
+    # The pre-attach probe runs the same argv0 with --version and no terminal;
+    # it must answer and exit so the real attach can follow.
+    case "$*" in
+      *"--version"*) echo "GNU bash, version 5.2"; exit 0 ;;
+    esac
+    if [ -n "$DOCKER_FAKE_EXEC_SHELL" ]; then
+      # A shell-like child: a long banner that scrolls off the screen, then the
+      # sequence a shell's clear sends, then a prompt with no newline.
+      i=0
+      while [ "$i" -lt "$DOCKER_FAKE_EXEC_SHELL" ]; do
+        printf 'banner line %02d\r\n' "$i"
+        i=$((i+1))
+      done
+      printf '\033[H\033[2J'
+      printf 'probe:/ # '
+      while :; do sleep 1; done
+    fi
     if [ -n "$DOCKER_FAKE_EXEC_ECHO" ]; then
       echo "ready"
       IFS= read -r line
@@ -263,7 +284,7 @@ func TestLogsIndexWithoutASingleServiceFailsWithExitTwo(t *testing.T) {
 	if res.code != 2 {
 		t.Fatalf("exit = %d, want 2 (stderr=%q stdout=%q)", res.code, res.stderr, res.stdout)
 	}
-	for _, want := range []string{"서비스 하나만", "-s"} {
+	for _, want := range []string{"서비스 하나 이상", "-s"} {
 		if !strings.Contains(res.stderr, want) {
 			t.Fatalf("stderr missing %q:\n%s", want, res.stderr)
 		}

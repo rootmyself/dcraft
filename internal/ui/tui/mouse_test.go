@@ -127,64 +127,62 @@ func TestMouseEnvironmentClickSelectsAndDoubleClickRuns(t *testing.T) {
 	}
 }
 
-// The environment administration screen is a selectable list too: a click
-// moves the marker, a double click takes the action, and a switch never runs
-// the primary feature.
-func TestMouseEnvironmentAdministrationSelectsAndSwitchesWithoutRunning(t *testing.T) {
+// The switch list is a selectable list too: a click moves the marker, a double
+// click switches, and the switch never runs the primary feature while the
+// primary is not read-only.
+func TestMouseEnvironmentSwitchSelectsAndSwitchesWithoutRunning(t *testing.T) {
 	status := &stubFeature{desc: descriptor("status", true), body: "old result"}
 	adminDesc := descriptor("aliases", false)
-	adminDesc.EnvironmentAdmin = true
+	adminDesc.Menu = []core.MenuEntry{
+		{Kind: core.MenuRun, Feature: "aliases", Label: "실행환경 생성", Summary: "별칭 생성."},
+		{Kind: core.MenuSwitchEnvironment, Feature: "aliases", Label: "실행환경 전환", Summary: "대상 전환.", Order: 1},
+	}
 	admin := &stubFeature{desc: adminDesc}
 	resolver := envResolver()
 	m := newEnvTestModel(t, resolver, core.TargetRequest{Environment: "dev"}, status, admin)
 	m.theme = *plainTheme()
 	initModel(t, m)
 	resize(t, m, 120, 30)
-	m.Update(tea.KeyMsg{Type: tea.KeyDown})
-	m.Update(tea.KeyMsg{Type: tea.KeyEnter})
-	if m.phase != phaseEnvironmentActions {
-		t.Fatalf("phase = %v, want the administration screen", m.phase)
+	// The switch entry is the last visible menu row; walk to it by name.
+	for _, entry := range m.nav().entries {
+		if entry.menu.Entry.Kind == core.MenuSwitchEnvironment {
+			m.selected = entry.index
+		}
 	}
-	// The primary feature runs once on startup, before the screen opened.
+	if entry, ok := m.selectedMenu(); !ok || entry.menu.Entry.Kind != core.MenuSwitchEnvironment {
+		t.Fatalf("cursor is not on the switch entry")
+	}
+	cmd := m.startSelected()
+	feed(t, m, execute(t, cmd))
+	if m.phase != phaseSelectingEnvironment || m.envScreen != envScreenSwitch {
+		t.Fatalf("phase=%v screen=%v, want the switch list", m.phase, m.envScreen)
+	}
+	// The primary feature runs once on startup, before the list opened.
 	baseline := status.runs
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	wheel(t, m, 10, 8, true)
-	if m.envAction != 1 {
-		t.Fatalf("wheel left the action at %d, want 1", m.envAction)
-	}
-	clickRow(t, m, msgEnvNewAlias, now)
-	if m.envAction != 0 {
-		t.Fatalf("click selected action %d, want 0", m.envAction)
-	}
-	if m.phase != phaseEnvironmentActions || status.runs != baseline {
-		t.Fatalf("single click took the action: phase=%v runs=%d want %d", m.phase, status.runs, baseline)
-	}
-	clickRow(t, m, msgEnvSwitch, now.Add(time.Second))
-	if m.envAction != 1 {
-		t.Fatalf("click selected action %d, want 1", m.envAction)
-	}
-	cmd := clickRow(t, m, msgEnvSwitch, now.Add(time.Second+100*time.Millisecond))
-	feed(t, m, execute(t, cmd))
-	if m.phase != phaseSelectingEnvironment || !m.envSwitch {
-		t.Fatalf("double click did not open the switch list: phase=%v switch=%v", m.phase, m.envSwitch)
-	}
-	clickRow(t, m, "prod", now.Add(2*time.Second))
+	clickRow(t, m, "prod", now)
 	if m.envSelected != 1 || m.phase != phaseSelectingEnvironment {
 		t.Fatalf("click did not select prod without switching: selected=%d phase=%v", m.envSelected, m.phase)
 	}
-	clickRow(t, m, "prod", now.Add(2*time.Second+100*time.Millisecond))
-	if m.phase != phaseReady || m.envSwitch {
-		t.Fatalf("double click did not finish the switch: phase=%v switch=%v", m.phase, m.envSwitch)
+	cmd = clickRow(t, m, "prod", now.Add(100*time.Millisecond))
+	feed(t, m, execute(t, cmd))
+	if m.phase != phaseReady {
+		t.Fatalf("double click did not finish the switch: phase=%v", m.phase)
 	}
 	if m.target.Environment != "prod" || m.facts.Environment != "prod" {
 		t.Fatalf("target=%q header=%q, want prod", m.target.Environment, m.facts.Environment)
 	}
-	if status.runs != baseline {
-		t.Fatalf("the switch ran the primary feature: runs=%d, want %d", status.runs, baseline)
+	// A read-only primary reopens on the new target, so it runs once more; the
+	// environment feature behind the switch must never run.
+	if status.runs != baseline+1 {
+		t.Fatalf("the switch did not reopen the primary screen: runs=%d, want %d", status.runs, baseline+1)
 	}
-	if view := m.View(); strings.Contains(view, "old result") {
-		t.Fatalf("the switch kept the stale result:\n%s", view)
+	if admin.runs != 0 {
+		t.Fatalf("the switch ran the environment feature: %d", admin.runs)
+	}
+	if view := m.View(); !strings.Contains(view, "전환 완료") {
+		t.Fatalf("the switch did not state it completed:\n%s", view)
 	}
 }
 
@@ -290,11 +288,11 @@ func TestMouseFormFocusesFieldsAndChoices(t *testing.T) {
 	m := form.m
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
-	clickRow(t, m, "명령:", now)
+	clickRow(t, m, "명령", now)
 	if m.form.focus != 1 {
 		t.Fatalf("click focused %d, want 1", m.form.focus)
 	}
-	clickRow(t, m, "서비스 인스턴스:", now.Add(time.Second))
+	clickRow(t, m, "서비스 인스턴스", now.Add(time.Second))
 	if m.form.focus != 0 {
 		t.Fatalf("click focused %d, want 0", m.form.focus)
 	}
@@ -448,5 +446,149 @@ func TestMouseHelpHasNoButtonsAndFooterIsNotClickable(t *testing.T) {
 	wheel(t, m, 10, 8, true)
 	if !m.helpOpen {
 		t.Fatal("wheel closed the help panel")
+	}
+}
+
+// A list step is a selectable list: its items have no options and allow a
+// custom value, so it looks like a text field to the wizard, but the wheel
+// must move the cursor over the items plus the new-item row instead of
+// scrolling the body. A plain text field keeps the wheel for the body.
+func TestMouseWheelMovesTheListEditorCursor(t *testing.T) {
+	desc := descriptor("secrets", false)
+	desc.Wizard = true
+	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
+		Title: "목록",
+		Steps: []core.WizardStep{{
+			Name: "items", Title: "항목", List: true, AllowCustom: true, Optional: true,
+			Default: "alpha\nbeta\ngamma",
+		}},
+	}}
+	m := newWizardModel(t, wiz)
+	m.theme = *plainTheme()
+	openWizard(t, m)
+	resize(t, m, 120, 36)
+	if m.phase != phaseWizardStep || len(m.wizardItems) != 3 || !m.wizardSpec.Steps[0].List {
+		t.Fatalf("fixture is not a 3-item list step: phase=%v items=%v", m.phase, m.wizardItems)
+	}
+	// The list starts on the new-item row, below the last item.
+	if m.wizardChoice != len(m.wizardItems) {
+		t.Fatalf("cursor starts at %d, want the new-item row %d", m.wizardChoice, len(m.wizardItems))
+	}
+
+	// Up moves one item at a time, the same direction the keyboard takes. The
+	// pointer is over the body; the sidebar owns its own wheel meaning.
+	wheel(t, m, 60, 8, false)
+	if m.wizardChoice != 2 {
+		t.Fatalf("wheel up left the cursor at %d, want 2", m.wizardChoice)
+	}
+	wheel(t, m, 60, 8, true)
+	if m.wizardChoice != 3 {
+		t.Fatalf("wheel down left the cursor at %d, want the new-item row 3", m.wizardChoice)
+	}
+
+	// Both ends clamp: the wheel never wraps past the first item or the
+	// new-item row, exactly like Up/Down on the same list.
+	for i := 0; i < 5; i++ {
+		wheel(t, m, 60, 8, false)
+	}
+	if m.wizardChoice != 0 {
+		t.Fatalf("wheel up wrapped past the first item to %d, want 0", m.wizardChoice)
+	}
+	for i := 0; i < 6; i++ {
+		wheel(t, m, 60, 8, true)
+	}
+	if m.wizardChoice != len(m.wizardItems) {
+		t.Fatalf("wheel down wrapped past the new-item row to %d, want %d", m.wizardChoice, len(m.wizardItems))
+	}
+
+	// A plain text field keeps the wheel for body scrolling: the cursor is not
+	// a list position there.
+	text := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
+		Title: "참조",
+		Steps: []core.WizardStep{{
+			Name: "ref", Title: "원본 참조", Prompt: "원본 참조 입력.", AllowCustom: true,
+		}},
+	}}
+	m2 := newWizardModel(t, text)
+	m2.theme = *plainTheme()
+	openWizard(t, m2)
+	resize(t, m2, 120, 36)
+	if !m2.wizardTextInput() || m2.wizardSpec.Steps[0].List {
+		t.Fatalf("fixture is not a plain text field: %+v", m2.wizardSpec.Steps[0])
+	}
+	choice := m2.wizardChoice
+	wheel(t, m2, 10, 8, true)
+	if m2.wizardChoice != choice {
+		t.Fatalf("wheel moved the cursor of a text field: %d -> %d", choice, m2.wizardChoice)
+	}
+}
+
+// While a list item is being edited the keyboard blocks Up/Down, so a card
+// click must not move the selection either: Enter would otherwise write the
+// buffer into a different item than the one the user was editing. The click is
+// ignored, exactly like the keys.
+func TestMouseCardClickDoesNotMoveTheSelectionWhileEditing(t *testing.T) {
+	desc := descriptor("secrets", false)
+	desc.Wizard = true
+	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
+		Title: "목록",
+		Steps: []core.WizardStep{{
+			Name: "items", Title: "항목", List: true, AllowCustom: true, Optional: true,
+			Default: "alpha\nbeta\ngamma",
+		}},
+	}}
+	m := newWizardModel(t, wiz)
+	m.theme = *plainTheme()
+	openWizard(t, m)
+	resize(t, m, 120, 36)
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+
+	// Enter edit on item 0: select it, then double click to open the field.
+	clickRow(t, m, "* alpha", now)
+	clickRow(t, m, "* alpha", now.Add(100*time.Millisecond))
+	if !m.wizardEditing || m.wizardChoice != 0 {
+		t.Fatalf("fixture did not enter edit on item 0: editing=%v choice=%d", m.wizardEditing, m.wizardChoice)
+	}
+	typeKeys(t, m, "-edited")
+
+	// A single click on item 2 must leave the selection on item 0.
+	clickRow(t, m, "* gamma", now.Add(time.Second))
+	if m.wizardChoice != 0 {
+		t.Fatalf("card click moved the edit selection to %d, want 0", m.wizardChoice)
+	}
+	if !m.wizardEditing {
+		t.Fatal("card click cancelled the edit instead of ignoring it")
+	}
+
+	// The second press of a double click is ignored for the same reason, so the
+	// edit stays on item 0 until Enter.
+	clickRow(t, m, "* gamma", now.Add(time.Second+100*time.Millisecond))
+	if !m.wizardEditing || m.wizardChoice != 0 {
+		t.Fatalf("double click escaped the edit on item 0: editing=%v choice=%d", m.wizardEditing, m.wizardChoice)
+	}
+	if got := m.wizardItems[2]; got != "gamma" {
+		t.Fatalf("item 2 = %q, want it unchanged", got)
+	}
+
+	// The new-item row is the same list cursor: clicking it while editing would
+	// point the cursor past the items, and Enter would index out of range.
+	clickRow(t, m, cursorGlyph, now.Add(2*time.Second))
+	if m.wizardChoice != 0 {
+		t.Fatalf("new-item click moved the edit cursor to %d, want 0", m.wizardChoice)
+	}
+
+	pressKey(t, m, tea.KeyMsg{Type: tea.KeyEnter})
+	if got := m.wizardItems[0]; got != "alpha-edited" {
+		t.Fatalf("item 0 = %q, want the edited buffer", got)
+	}
+	if got := m.wizardItems[2]; got != "gamma" {
+		t.Fatalf("item 2 = %q, want it unchanged", got)
+	}
+
+	// Outside an edit the new-item row is still clickable: the cursor moves
+	// there and a typed value adds an item.
+	clickRow(t, m, cursorGlyph, now.Add(2*time.Second))
+	if m.wizardChoice != len(m.wizardItems) {
+		t.Fatalf("new-item click left the cursor at %d, want %d", m.wizardChoice, len(m.wizardItems))
 	}
 }

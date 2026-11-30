@@ -1,127 +1,357 @@
 package tui
 
 import (
-	"fmt"
-	"io"
+	"sort"
 	"strings"
 	"sync"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/ui/tui/termview"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
-// liveState is the TUI side of an attached process: the child writes to a
-// liveWriter, and for core.LiveAttach the user's keys are forwarded through a
-// byte reader. Nothing here owns stack lifetime: leaving the screen cancels
-// the run context and detaches, it never stops a service.
+// liveState is the TUI side of an attached command or a set of log streams. Its
+// output is a terminal screen, not a list of lines: a child writes a prompt with
+// no newline, echoes each key and redraws the line, and none of that survives a
+// line-buffered reader. The grid in termview keeps the child's cursor and cells,
+// and this file lays those rows out in the frame.
+//
+// A log run may watch several services at once. Each service gets its own grid
+// and its own stream, drawn as one tab at a time: the reader compares services
+// by switching tabs, and one failing stream never blanks the others.
+//
+// Nothing here owns stack lifetime: leaving the screen cancels the run context
+// and detaches, it never stops a service.
 type liveState struct {
-	mode     core.LiveMode
-	writer   *liveWriter
-	keys     *keyReader
-	ch       chan string
-	lines    []string
-	dropped  int
-	notice   string
+	mode core.LiveMode
+	// streams are the grids of this screen in tab order. An attached command
+	// has exactly one; a log screen has one per selected service, capped by
+	// liveMaxTabs.
+	streams []*liveStream
+	// selected is the tab index the screen draws. It is the only stream the
+	// scroll keys move.
+	selected int
+	// notice is the one state message under the output, such as "중단 중".
+	notice string
+	// stopping reports that a detach has been requested.
 	stopping bool
-	once     sync.Once
+	// once closes the streams exactly once when the run ends.
+	once sync.Once
 }
 
-const liveLineLimit = 400
+// liveStream is one service's grid plus the state of its own process. The
+// writer and the exit state are per stream because a log run opens one stream
+// per service: one may end while the others keep following.
+type liveStream struct {
+	// name is the service name, or empty for an attached command.
+	name string
+	// view is the child's terminal screen.
+	view *termview.View
+	// writer feeds the grid and signals the repaint.
+	writer *liveWriter
+	// done reports that this stream's process has ended on its own.
+	done bool
+	// err is the failure this stream ended with, empty for a clean exit.
+	err string
+}
 
-// liveChannelCapacity is the buffered delivery channel between the child and the
-// render loop. It absorbs a burst without blocking the child; a longer burst
-// drops lines, which the indicator then states.
-const liveChannelCapacity = 512
+// liveMaxTabs is how many log streams one screen may show. A single screen
+// compares a handful of services; past that the tabs stop being readable and a
+// selection mistake costs more than it saves.
+const liveMaxTabs = 4
 
-// append adds one output line and keeps the tail bounded. Dropped lines are
-// counted so the position indicator can say that older output is no longer
-// reachable instead of pretending the stream started at the cap.
-func (l *liveState) append(line string) {
-	l.lines = append(l.lines, line)
-	if over := len(l.lines) - liveLineLimit; over > 0 {
-		l.lines = l.lines[over:]
-		l.dropped += over
+// liveNotifyCapacity is the repaint signal's buffer. One is enough: the signal
+// coalesces a burst of output into a single repaint, and a full buffer means a
+// repaint is already pending.
+const liveNotifyCapacity = 1
+
+// liveTailRows is how many of the child's screen rows the management view keeps
+// as the last output after a detach. It is a memory of what was on screen, not a
+// log, so forty rows is plenty.
+const liveTailRows = 40
+
+// liveWriter fans the child's bytes into the grid and signals the render loop.
+// The signal is non-blocking, so a child that prints faster than the screen
+// repaints never waits on the interface.
+type liveWriter struct {
+	view   *termview.View
+	notify chan struct{}
+	mu     sync.Mutex
+	closed bool
+}
+
+func (w *liveWriter) Write(p []byte) (int, error) {
+	n, err := w.view.Write(p)
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return n, err
+	}
+	select {
+	case w.notify <- struct{}{}:
+	default:
+	}
+	return n, err
+}
+
+// close stops the writer signalling the render loop. The caller closes the
+// channel after this returns, so no send can follow the close: a feature
+// goroutine may still be writing when its run is cancelled.
+func (w *liveWriter) close() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.closed = true
+}
+
+// fanout is the TUI's implementation of core.Fanout: it hands a feature one
+// stream per service and records how each stream ended, so a log screen can
+// label a finished tab and keep the others running.
+type fanout struct {
+	m *Model
+	// labels are the streams the screen draws, in tab order.
+	labels []string
+}
+
+func (f *fanout) Stream(label string) core.IO {
+	stream := f.stream(label)
+	if stream == nil {
+		return core.IO{}
+	}
+	return core.IO{Stdout: stream.writer, Stderr: stream.writer, Width: f.m.bodyWidth(), Height: f.m.liveBandRows()}
+}
+
+// stream finds the live stream a label names, creating none: setupLive already
+// made exactly the tabs the selection declared, in the same order.
+func (f *fanout) stream(label string) *liveStream {
+	if f.m.live == nil {
+		return nil
+	}
+	for _, stream := range f.m.live.streams {
+		if stream.name == label {
+			return stream
+		}
+	}
+	return nil
+}
+
+func (f *fanout) StreamDone(label string, err error) {
+	stream := f.stream(label)
+	if stream == nil {
+		return
+	}
+	stream.done = true
+	if err != nil {
+		stream.err = err.Error()
+	}
+	// A finished stream repaints once so the tab row states the new state even
+	// when the child wrote nothing else.
+	f.m.signalLive()
+}
+
+// signalLive asks the render loop for one repaint without blocking a feature
+// goroutine.
+func (m *Model) signalLive() {
+	if m.liveCh == nil {
+		return
+	}
+	select {
+	case m.liveCh <- struct{}{}:
+	default:
 	}
 }
 
-func (l *liveState) close() {
-	l.once.Do(func() {
-		l.writer.close()
-		close(l.ch)
-		if l.keys != nil {
-			l.keys.close()
-		}
-	})
-}
-
-// setupLive wires a live feature's streams. Only LiveAttach receives an input
-// pipe and TTY semantics; logs are output-only and stay colorless.
+// setupLive wires a live feature's streams. Both modes get a grid: a log stream
+// and an attached command differ in whether the child reads input, not in how
+// its output is drawn.
 func (m *Model) setupLive(f core.Feature) {
 	live, ok := f.(core.LiveFeature)
 	if !ok {
 		m.req.IO = core.IO{}
 		return
 	}
-	ch := make(chan string, liveChannelCapacity)
-	writer := &liveWriter{ch: ch}
+	// The screen state exists before the size is measured: the header block is
+	// part of the row budget and liveHeaderLines reads the screen kind. Measuring
+	// first would size the child's terminal too tall, so a full-screen child would
+	// draw under the header and footer.
+	ch := make(chan struct{}, liveNotifyCapacity)
 	m.liveCh = ch
-	m.live = &liveState{mode: live.LiveMode(), writer: writer, ch: ch, lines: []string{}}
+	m.live = &liveState{mode: live.LiveMode()}
+
+	if live.LiveMode() == core.LiveAttach {
+		stream := m.newLiveStream("")
+		m.live.streams = []*liveStream{stream}
+		// Keys reach the child through the grid's input stream, which is also
+		// where the terminal's own replies to the child travel.
+		m.req.IO = core.IO{
+			Stdin: stream.view.Input(), Stdout: stream.writer, Stderr: stream.writer,
+			TTY: true, Width: m.bodyWidth(), Height: m.liveBandRows(),
+		}
+		return
+	}
+
+	// A log screen opens one stream per selected service. The streams are
+	// created in name order so a tab's position never depends on selection
+	// order, and the feature receives the same labels through the fanout.
+	names := logStreamNames(m.req.Services)
+	if len(names) == 0 {
+		// A log screen normally names its services. A caller that runs one
+		// stream without a selection still needs a surface, so it gets one
+		// unnamed tab instead of an empty screen.
+		names = []string{""}
+	}
+	streams := make([]*liveStream, 0, len(names))
+	for _, name := range names {
+		streams = append(streams, m.newLiveStream(name))
+	}
+	m.live.streams = streams
+	m.live.selected = 0
 	// A live screen starts at the tail: the newest output is what the reader
 	// came to see. Scrolling up stops following until the bottom is reached.
 	m.liveTop = 0
 	m.liveFollow = true
 	m.req.IO = core.IO{
-		Stdout: writer,
-		Stderr: writer,
-		Width:  m.width,
-		Height: m.height,
+		Width:  m.bodyWidth(),
+		Height: m.liveBandRows(),
+		Fanout: &fanout{m: m, labels: names},
 	}
-	if m.live.mode == core.LiveAttach {
-		m.live.keys = newKeyReader()
-		m.req.IO.Stdin = m.live.keys
-		m.req.IO.TTY = true
+	// The single-stream case also fills Stdout/Stderr: a feature that watches
+	// one service does not need the fanout, and a plain writer keeps that path
+	// the same as before.
+	if len(streams) == 1 {
+		m.req.IO.Stdout = streams[0].writer
+		m.req.IO.Stderr = streams[0].writer
 	}
 }
 
-func (m *Model) closeLive() {
+// newLiveStream creates one grid sized to the body band. An attach stream owns a
+// pseudo-terminal; a log stream is a pipe, so the view applies the terminal
+// driver's newline rule itself.
+func (m *Model) newLiveStream(name string) *liveStream {
+	cols, rows := m.liveGridSize()
+	var view *termview.View
+	if m.live != nil && m.live.mode == core.LiveAttach {
+		view = termview.New(cols, rows)
+	} else {
+		view = termview.NewPipe(cols, rows)
+	}
+	return &liveStream{name: name, view: view, writer: &liveWriter{view: view, notify: m.liveCh}}
+}
+
+// logStreamNames orders the selected services for the tab row: a name repeated
+// twice is one tab, and the order is the name order so the row is predictable.
+func logStreamNames(services []string) []string {
+	seen := map[string]bool{}
+	out := make([]string, 0, len(services))
+	for _, raw := range services {
+		name := strings.TrimSpace(raw)
+		if name == "" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	if len(out) > liveMaxTabs {
+		out = out[:liveMaxTabs]
+	}
+	return out
+}
+
+// liveGridSize is the grid the child draws into: the body region the screen has
+// for it, not the whole terminal. A child sized to the full window would draw
+// under dcraft's header and footer.
+func (m *Model) liveGridSize() (cols, rows int) {
+	cols = m.bodyWidth()
+	if cols < 1 {
+		cols = 80
+	}
+	rows = m.liveBandRows()
+	if rows < 1 {
+		rows = 24
+	}
+	return cols, rows
+}
+
+// resizeLive keeps the children's grids the size of the band they are drawn in,
+// so a full-screen child such as an editor fills the band and a resize reaches
+// it.
+func (m *Model) resizeLive() {
 	if m.live != nil {
-		m.live.writer.flush()
-		m.live.close()
-		m.live = nil
-		m.liveCh = nil
-	}
-}
-
-// drainLive moves already-produced lines into the render list before the
-// channel is closed. A fast command can finish before the TUI processes every
-// live message; its output still belongs on screen.
-func (m *Model) drainLive() {
-	if m.live == nil || m.liveCh == nil {
-		return
-	}
-	for {
-		select {
-		case line, ok := <-m.liveCh:
-			if !ok {
-				return
-			}
-			m.live.append(line)
-		default:
-			return
+		cols, rows := m.liveGridSize()
+		for _, stream := range m.live.streams {
+			stream.view.Resize(cols, rows)
+		}
+		if m.live.mode == core.LiveAttach && m.req.IO.TTY {
+			// The grid never shrinks (a shorter buffer would truncate the newest
+			// rows), so the recorded size is the grid's, not the window's.
+			m.req.IO.Width, m.req.IO.Height = m.live.streams[0].view.Size()
 		}
 	}
+	// The running `up` log is a grid too: a resize must reach it or its lines
+	// wrap at the old column count.
+	if m.progress != nil && m.progress.view != nil {
+		cols := m.bodyWidth()
+		if cols < 1 {
+			cols = 80
+		}
+		rows := m.progressLogRows()
+		if rows < 1 {
+			rows = 8
+		}
+		m.progress.view.Resize(cols, rows)
+	}
 }
 
-func lastLines(lines []string, limit int) []string {
-	if len(lines) == 0 {
+// closeLive ends the screen: the children's input closes, the grids are released
+// and the screen state is cleared. The caller keeps what it wants first.
+func (m *Model) closeLive() {
+	if m.live == nil {
+		return
+	}
+	m.live.once.Do(func() {
+		// Stop the writers signalling before the channel closes: a feature
+		// goroutine may still be writing when its run is cancelled.
+		for _, stream := range m.live.streams {
+			stream.writer.close()
+			_ = stream.view.Close()
+		}
+		if m.liveCh != nil {
+			close(m.liveCh)
+		}
+	})
+	m.live = nil
+	m.liveCh = nil
+}
+
+// currentStream is the stream the screen is drawing: the selected log tab, or
+// the single attach stream.
+func (m *Model) currentStream() *liveStream {
+	if m.live == nil || len(m.live.streams) == 0 {
 		return nil
 	}
-	if len(lines) > limit {
-		lines = lines[len(lines)-limit:]
+	if m.live.selected < 0 || m.live.selected >= len(m.live.streams) {
+		return m.live.streams[0]
 	}
-	return append([]string{}, lines...)
+	return m.live.streams[m.live.selected]
+}
+
+// moveLiveTab moves the log tab selection by delta, wrapping at both ends. It
+// never changes an attach screen, which has one stream and forwards tab to the
+// child.
+func (m *Model) moveLiveTab(delta int) {
+	if m.live == nil || m.live.mode == core.LiveAttach || len(m.live.streams) < 2 {
+		return
+	}
+	next := (m.live.selected + delta + len(m.live.streams)) % len(m.live.streams)
+	if next == m.live.selected {
+		return
+	}
+	m.live.selected = next
+	// Each tab keeps its own window: arriving at a tab starts at its tail.
+	m.liveTop = 0
+	m.liveFollow = true
 }
 
 func tailOrKeep(tail, previous []string) []string {
@@ -144,33 +374,41 @@ func (m *Model) requestFor(f core.Feature) core.Request {
 	return req
 }
 
-func waitLiveCmd(ch chan string) tea.Cmd {
+// waitLiveCmd asks for one repaint. The grid is written by the child's own
+// goroutine, so the screen learns about new output through this signal rather
+// than through a per-line message: a burst of output costs one repaint, not
+// hundreds.
+func waitLiveCmd(ch chan struct{}) tea.Cmd {
 	return func() tea.Msg {
-		line, ok := <-ch
-		if !ok {
+		if _, ok := <-ch; !ok {
 			return nil
 		}
-		return liveLineMsg{line: line}
+		return liveTickMsg{}
 	}
 }
 
 func (m *Model) updateLiveKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	if msg.String() == "?" && m.helpAvailable() {
-		// The live row advertises help; the overlay opens over the output
-		// instead of being forwarded to the attached process.
-		m.openHelp()
-		return m, nil
-	}
+	// An attached command owns the keyboard. The only key dcraft keeps is the
+	// detach chord, because every other key is something a shell or an editor
+	// needs: "?" is a character, ctrl+c interrupts the child, tab completes.
 	if m.live.mode == core.LiveAttach {
 		if msg.String() == "ctrl+]" {
 			return m.stopLive(), nil
 		}
-		if bytes := keyBytes(msg); len(bytes) > 0 && m.live.keys != nil {
-			m.live.keys.write(bytes)
+		if stream := m.currentStream(); stream != nil {
+			if bytes := keyBytes(msg); len(bytes) > 0 {
+				stream.view.SendText(string(bytes))
+			}
 		}
 		return m, nil
 	}
 	switch msg.String() {
+	case "tab":
+		m.moveLiveTab(1)
+		return m, nil
+	case "shift+tab":
+		m.moveLiveTab(-1)
+		return m, nil
 	case "pgup", "pgdown", "home", "end", "g", "G":
 		// The log screen owns these keys: they move the output window and
 		// never reach the child (logs has no input stream). A short log that
@@ -185,10 +423,11 @@ func (m *Model) updateLiveKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// liveScrolls reports whether the output band overflows the window. It is the
-// same computation the frame draws, so a key is never advertised by accident.
+// liveScrolls reports whether the output overflows the band. It is the same
+// computation the frame draws, so a key is never advertised by accident.
 func (m *Model) liveScrolls() bool {
-	if m.live == nil {
+	stream := m.currentStream()
+	if stream == nil {
 		return false
 	}
 	return m.liveViewport().Overflow()
@@ -196,7 +435,7 @@ func (m *Model) liveScrolls() bool {
 
 // liveScroll moves the output window and records whether the reader is still
 // following the tail. Following resumes at the bottom; scrolling up stops it so
-// arriving lines do not drag the reader away from what they were reading.
+// arriving output does not drag the reader away from what they were reading.
 func (m *Model) liveScroll(key string) {
 	v := m.liveViewport()
 	switch key {
@@ -221,14 +460,49 @@ func (m *Model) stopLive() *Model {
 	}
 	m.live.stopping = true
 	m.live.notice = msgCanceling
-	m.lastLive = lastLines(m.live.writer.tailLines(), 12)
+	m.lastLive = m.captureLiveTail()
 	if m.runCancel != nil {
 		m.runCancel()
 	}
-	if m.live.keys != nil {
-		m.live.keys.close()
+	for _, stream := range m.live.streams {
+		_ = stream.view.Close()
 	}
 	return m
+}
+
+// captureLiveTail is what the management screen keeps after a detach: the rows
+// the child's screen was showing, so the reader keeps the context they left in.
+func (m *Model) captureLiveTail() []string {
+	stream := m.currentStream()
+	if stream == nil {
+		return nil
+	}
+	total := stream.view.Window(0, 0).Total
+	start := total - liveTailRows
+	if start < 0 {
+		start = 0
+	}
+	// Only the tail is needed, so only the tail is read: the scrollback can hold
+	// thousands of rows the panel will never show.
+	win := stream.view.Window(start, total)
+	palette := m.livePalette()
+	out := make([]string, 0, len(win.Rows))
+	for _, line := range win.Rows {
+		if text := termview.Paint(line.Cells, palette); text != "" {
+			out = append(out, text)
+		}
+	}
+	return out
+}
+
+// livePalette is the paint decision for the child's cells. A colorless terminal
+// gets text only, so NO_COLOR and TERM=dumb keep their no-escape guarantee: the
+// child's own colours never smuggle an escape into dcraft's frame.
+func (m *Model) livePalette() termview.Palette {
+	if !m.theme.Color {
+		return nil
+	}
+	return termview.NewPalette()
 }
 
 // liveHeaderLines is the fixed block above the output. It states the screen
@@ -236,13 +510,20 @@ func (m *Model) stopLive() *Model {
 // instance and the command. None of these scroll: the context of what is being
 // watched stays on screen while the output moves.
 func (m *Model) liveHeaderLines() []string {
+	if m.live == nil {
+		// setupLive measures the band before the screen exists; the header is
+		// empty then and the measurement uses the same row count either way.
+		return nil
+	}
 	var state []string
 	if m.live.mode == core.LiveAttach {
 		// msgLiveAttached is the existing attach text; the running-state line
-		// repeats the promise the stream sentence carries in one line.
-		state = append(state, m.title(msgLiveAttached), m.hintText(msgLiveKeepsRunning))
+		// repeats the promise the stream sentence carries in one line and adds
+		// the detach key, so an attached shell always says how to leave it even
+		// when a full-screen child covers the frame's keycaps.
+		state = append(state, m.title(msgLiveAttached), m.hintText(msgLiveKeepsRunningAndDetach))
 	} else {
-		state = append(state, m.title(msgLiveStreaming))
+		state = append(state, m.title(msgLiveStreaming), m.liveTabRow())
 	}
 	instance := msgLiveAllInstances
 	if index := strings.TrimSpace(m.req.Options["index"]); index != "" {
@@ -253,6 +534,32 @@ func (m *Model) liveHeaderLines() []string {
 		msgLiveInstance+": "+instance,
 		msgLiveCommand+": "+m.liveCommandText(),
 	)
+}
+
+// liveTabRow is the one-line tab strip: every selected service in name order,
+// the current one marked, and a finished stream labelled so the reader knows why
+// it stopped moving. With one service the row is the service name alone, so a
+// single-service screen keeps its former shape.
+func (m *Model) liveTabRow() string {
+	if m.live == nil || len(m.live.streams) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(m.live.streams))
+	for i, stream := range m.live.streams {
+		label := stream.name
+		switch {
+		case stream.err != "":
+			label += msgLiveTabFailed
+		case stream.done:
+			label += msgLiveTabDone
+		}
+		if i == m.live.selected {
+			parts = append(parts, m.theme.Bold(visual.TokenAccent, "["+label+"]"))
+			continue
+		}
+		parts = append(parts, m.hintText(" "+label+" "))
+	}
+	return strings.Join(parts, " ")
 }
 
 // liveCommandText names what is running: the attached argv when the screen
@@ -305,31 +612,42 @@ func (m *Model) liveBandRows() int {
 	return available
 }
 
-// liveNeedsPositionRow reports whether the position row is shown. It appears
-// when the output overflows or when the tail cap dropped older lines, because
-// both are facts the reader cannot see in the band alone.
-func (m *Model) liveNeedsPositionRow() bool {
-	if m.live == nil {
-		return false
-	}
-	return m.liveDropped() > 0 || len(m.live.lines) > m.liveBandRows()
-}
-
 // liveViewport is the output window: the band, minus the position row when it is
 // shown. Following is applied last so the window reaches the final line instead
 // of stopping one short.
 func (m *Model) liveViewport() visual.Viewport {
-	if m.live == nil {
+	stream := m.currentStream()
+	if stream == nil {
 		return visual.Viewport{}
 	}
-	total := len(m.live.lines)
+	return m.liveViewportOf(stream.view.Window(0, 0).Total)
+}
+
+// liveRowCount is how many rows the current grid holds, read without
+// materialising them so a key handler that only needs the window never pays for
+// the rows.
+func (m *Model) liveRowCount() int {
+	stream := m.currentStream()
+	if stream == nil {
+		return 0
+	}
+	return stream.view.Window(0, 0).Total
+}
+
+// liveViewportOf is the one window computation over a given total. The layout
+// pass reads the total once and draws a window of the same grid, so the counter,
+// the drawn rows and the keys cannot describe different moments.
+func (m *Model) liveViewportOf(total int) visual.Viewport {
+	if m.live == nil || m.currentStream() == nil {
+		return visual.Viewport{}
+	}
 	height := m.liveBandRows()
 	if height <= 0 {
 		// Unknown size: nothing is off screen yet, and the next WindowSizeMsg
 		// reflows it.
 		return visual.Viewport{Height: total, Total: total}
 	}
-	if m.liveNeedsPositionRow() {
+	if total > height {
 		// The indicator gets its own row instead of covering the last output
 		// line: a covered line would be unreachable at the bottom.
 		height--
@@ -344,49 +662,14 @@ func (m *Model) liveViewport() visual.Viewport {
 	return v
 }
 
-// liveCounter is the position statement: the visible range, the reachable
-// total, and an explicit note when the tail cap forced older lines out. Dropped
-// output is stated rather than silently missing.
-func (m *Model) liveCounter(v visual.Viewport) string {
-	counter := v.Counter()
-	if counter == "" {
-		return ""
-	}
-	if dropped := m.liveDropped(); dropped > 0 {
-		counter += " · " + fmt.Sprintf(msgLiveDropped, dropped)
-	}
-	return counter
-}
-
-// liveDropped is how many produced lines the window can no longer reach: the
-// ones the tail cap evicted plus the ones a full delivery channel skipped. Both
-// are output the reader could have seen, so the indicator states their sum
-// instead of implying the stream started at the cap.
-func (m *Model) liveDropped() int {
-	if m.live == nil {
-		return 0
-	}
-	dropped := m.live.dropped
-	if m.live.writer != nil {
-		dropped += m.live.writer.droppedLines()
-	}
-	return dropped
-}
-
 // livePositionRow is the one-row position indicator directly above the keycap
 // footer: `46-59/60` on the left and the keys that move it on the right. It is
-// empty when everything fits and nothing was dropped, so a short log costs no
-// row.
+// empty when everything fits, so a short screen costs no row.
 func (m *Model) livePositionRow(v visual.Viewport) string {
-	if !m.liveNeedsPositionRow() {
+	if !v.Overflow() {
 		return ""
 	}
-	left := m.liveCounter(v)
-	if left == "" {
-		// Only the dropped-lines note remains, which is still a fact worth
-		// stating even when the retained lines fit.
-		left = fmt.Sprintf(msgLiveDropped, m.liveDropped())
-	}
+	left := v.Counter()
 	right := msgLiveScrollKeys
 	if m.live.mode == core.LiveAttach {
 		// Every key belongs to the child here; naming the TUI's scroll keys
@@ -410,40 +693,15 @@ func (m *Model) livePositionRow(v visual.Viewport) string {
 	return m.hintText(left) + strings.Repeat(" ", gap) + m.hintText(right)
 }
 
-// attachLogScrollbar paints the approved one-cell gutter over the log band. The
-// output lines are arbitrary child text and are never re-wrapped, so the gutter
-// takes the last body cell and a line that already reached it is cut with the
-// explicit marker; the reader keeps the position row and the counter.
-func (m *Model) attachLogScrollbar(rows []string, vp visual.Viewport) []string {
-	width := m.bodyWidth()
-	if width <= 1 {
-		return rows
-	}
-	gutter := visual.Scrollbar(m.theme, len(rows), vp.Top, vp.Visible(), vp.Total)
-	if len(gutter) == 0 {
-		return rows
-	}
-	out := make([]string, len(rows))
-	for i, line := range rows {
-		cell := " "
-		if i < len(gutter) {
-			cell = gutter[i]
-		}
-		out[i] = visual.Fit(line, width-1, m.theme.Glyphs.Ell) + cell
-	}
-	return out
-}
-
-// liveLayout is the live screen: fixed header, scrolling output band, position
-// row and the stopping notice. It is one layout pass; the keys and the
-// indicator use liveViewport too, so what is drawn and what PgUp moves cannot
-// disagree.
+// liveLayout is the live screen: fixed header, the child's screen, position row
+// and the stopping notice. It is one layout pass; the keys and the indicator use
+// liveViewport too, so what is drawn and what PgUp moves cannot disagree.
 //
 // The position row sits flush above the keycap footer, not directly under the
 // output: it is the last thing before the keys, where a status line belongs, and
-// a short log leaves it in the same place instead of floating mid-screen.
+// a short screen leaves it in the same place instead of floating mid-screen.
 func (m *Model) liveLayout() bodyLayout {
-	vp := m.liveViewport()
+	vp := m.liveViewportOf(m.liveRowCount())
 	header := m.liveHeaderLines()
 	notice := m.liveNoticeLines()
 	position := m.livePositionRow(vp)
@@ -459,15 +717,8 @@ func (m *Model) liveLayout() bodyLayout {
 	}
 	lines = append(lines, header...)
 	lines = append(lines, "")
-	start, end := vp.Window()
-	output := append([]string{}, m.live.lines[start:end]...)
-	// The log viewport is the second scrolling content list the contract gives
-	// a scrollbar. The output band is the live feed, not a table, so the gutter
-	// is added over the drawn rows instead of narrowing the child's own output.
-	if vp.Overflow() && len(output) > 0 {
-		output = m.attachLogScrollbar(output, vp)
-	}
-	lines = append(lines, output...)
+
+	lines = append(lines, m.liveOutputRows(vp)...)
 
 	if position != "" {
 		// Pad the gap so the position and the notice are the final body rows.
@@ -483,7 +734,75 @@ func (m *Model) liveLayout() bodyLayout {
 	lines = append(lines, notice...)
 
 	m.liveTop = vp.Top
-	return bodyLayout{lines: lines, viewport: vp, scrolls: m.liveNeedsPositionRow()}
+	return bodyLayout{lines: lines, viewport: vp, scrolls: vp.Overflow()}
+}
+
+// liveOutputRows draws the window's rows from the current child's grid. The
+// cursor is painted into the cell it sits on when the child still shows it, so
+// the reader can see where typing will land; a full-screen child that hides it
+// keeps its own highlight.
+func (m *Model) liveOutputRows(vp visual.Viewport) []string {
+	stream := m.currentStream()
+	if stream == nil {
+		return nil
+	}
+	start, end := vp.Window()
+	// One snapshot carries the rows and the caret, so a write cannot move the
+	// caret onto a row from a different moment than the cells drawn.
+	win := stream.view.Window(start, end)
+	palette := m.livePalette()
+	// Only an attached command has a caret, and only a painted screen can show
+	// one: the inversion is an escape, and NO_COLOR promises none.
+	cursorLine, cursorX := -1, 0
+	if m.live.mode == core.LiveAttach && palette != nil {
+		cursorLine, cursorX = win.CursorRow, win.CursorX
+	}
+
+	width := m.bodyWidth()
+	out := make([]string, 0, len(win.Rows))
+	for i, line := range win.Rows {
+		cells := line.Cells
+		if start+i == cursorLine {
+			cells = withCursorAt(cells, cursorX)
+		}
+		row := termview.Paint(cells, palette)
+		// The scrolling band carries the approved one-cell gutter. The child
+		// drew to the full grid width, so the last cell is what the gutter
+		// takes; the row is cut with the explicit marker instead of widening.
+		if width > 1 && vp.Overflow() {
+			row = visual.Fit(row, width-1, m.theme.Glyphs.Ell)
+		}
+		out = append(out, row)
+	}
+	if width > 1 && vp.Overflow() && len(out) > 0 {
+		gutter := visual.Scrollbar(m.theme, len(out), vp.Top, vp.Visible(), vp.Total)
+		for i := range out {
+			cell := " "
+			if i < len(gutter) {
+				cell = gutter[i]
+			}
+			out[i] += cell
+		}
+	}
+	return out
+}
+
+// withCursorAt inverts the cell at x, so a shell prompt shows where typing
+// lands. A colorless terminal never reaches here: the inversion is an escape
+// sequence, and NO_COLOR promises none.
+func withCursorAt(cells []termview.Cell, x int) []termview.Cell {
+	// A wide rune owns a cell plus a placeholder that draws nothing. Inverting
+	// the placeholder would have to materialise a space, making the row one cell
+	// wider than the grid, so the caret belongs on the rune.
+	if x > 0 && x < len(cells) && cells[x].Width == 0 {
+		x--
+	}
+	if x < 0 || x >= len(cells) {
+		return cells
+	}
+	out := append([]termview.Cell{}, cells...)
+	out[x].Color.Attrs ^= termview.AttrReverse
+	return out
 }
 
 // keyBytes converts a Bubble Tea key to the bytes a terminal would send. It
@@ -520,6 +839,40 @@ func keyBytes(msg tea.KeyMsg) []byte {
 		return []byte("\x1b[5~")
 	case tea.KeyPgDown:
 		return []byte("\x1b[6~")
+	case tea.KeyShiftTab:
+		return []byte("\x1b[Z")
+	case tea.KeyShiftUp:
+		return []byte("\x1b[1;2A")
+	case tea.KeyShiftDown:
+		return []byte("\x1b[1;2B")
+	case tea.KeyShiftRight:
+		return []byte("\x1b[1;2C")
+	case tea.KeyShiftLeft:
+		return []byte("\x1b[1;2D")
+	case tea.KeyF1:
+		return []byte("\x1bOP")
+	case tea.KeyF2:
+		return []byte("\x1bOQ")
+	case tea.KeyF3:
+		return []byte("\x1bOR")
+	case tea.KeyF4:
+		return []byte("\x1bOS")
+	case tea.KeyF5:
+		return []byte("\x1b[15~")
+	case tea.KeyF6:
+		return []byte("\x1b[17~")
+	case tea.KeyF7:
+		return []byte("\x1b[18~")
+	case tea.KeyF8:
+		return []byte("\x1b[19~")
+	case tea.KeyF9:
+		return []byte("\x1b[20~")
+	case tea.KeyF10:
+		return []byte("\x1b[21~")
+	case tea.KeyF11:
+		return []byte("\x1b[23~")
+	case tea.KeyF12:
+		return []byte("\x1b[24~")
 	}
 	s := msg.String()
 	if len(s) == 6 && strings.HasPrefix(s, "ctrl+") {
@@ -529,128 +882,4 @@ func keyBytes(msg tea.KeyMsg) []byte {
 		}
 	}
 	return nil
-}
-
-// liveWriter turns arbitrary process output into whole lines for the TUI. It
-// never blocks the child: if the renderer falls behind, lines are dropped
-// rather than stalling the stream.
-type liveWriter struct {
-	mu      sync.Mutex
-	partial string
-	closed  bool
-	ch      chan string
-	tail    []string
-	// dropped counts lines the delivery channel skipped because the renderer
-	// fell behind. They are real output, so the indicator states them.
-	dropped int
-}
-
-func (w *liveWriter) Write(p []byte) (int, error) {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	w.partial += string(p)
-	for {
-		index := strings.IndexByte(w.partial, '\n')
-		if index < 0 {
-			break
-		}
-		line := strings.TrimSuffix(w.partial[:index], "\r")
-		w.partial = w.partial[index+1:]
-		w.emit(line)
-	}
-	return len(p), nil
-}
-
-func (w *liveWriter) flush() {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if w.partial != "" {
-		w.emit(strings.TrimSuffix(w.partial, "\r"))
-		w.partial = ""
-	}
-}
-
-func (w *liveWriter) emit(line string) {
-	if w.closed {
-		return
-	}
-	w.tail = append(w.tail, line)
-	if len(w.tail) > liveLineLimit {
-		w.tail = w.tail[len(w.tail)-liveLineLimit:]
-	}
-	select {
-	case w.ch <- line:
-	default:
-		// The renderer is behind. Dropping is what keeps the child from
-		// blocking, and the count makes the loss visible.
-		w.dropped++
-	}
-}
-
-// droppedLines reports how many lines the delivery channel skipped.
-func (w *liveWriter) droppedLines() int {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	return w.dropped
-}
-
-func (w *liveWriter) tailLines() []string {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	return append([]string{}, w.tail...)
-}
-
-func (w *liveWriter) close() {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	w.closed = true
-}
-
-// keyReader is an in-memory stdin for an attached process. The TUI writes
-// bytes with write; close makes Read return EOF, which detaches a command
-// waiting on stdin.
-type keyReader struct {
-	mu     sync.Mutex
-	ch     chan []byte
-	buf    []byte
-	closed bool
-}
-
-func newKeyReader() *keyReader {
-	return &keyReader{ch: make(chan []byte, 64)}
-}
-
-func (k *keyReader) Read(p []byte) (int, error) {
-	for len(k.buf) == 0 {
-		chunk, ok := <-k.ch
-		if !ok {
-			return 0, io.EOF
-		}
-		k.buf = chunk
-	}
-	n := copy(p, k.buf)
-	k.buf = k.buf[n:]
-	return n, nil
-}
-
-func (k *keyReader) write(bytes []byte) {
-	k.mu.Lock()
-	defer k.mu.Unlock()
-	if k.closed {
-		return
-	}
-	select {
-	case k.ch <- bytes:
-	default:
-	}
-}
-
-func (k *keyReader) close() {
-	k.mu.Lock()
-	defer k.mu.Unlock()
-	if k.closed {
-		return
-	}
-	k.closed = true
-	close(k.ch)
 }

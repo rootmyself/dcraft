@@ -5,11 +5,19 @@ package environments
 const (
 	msgTitle   = "실행환경 별칭"
 	msgSummary = "Compose 파일·환경 파일·프로필 조합을 실행환경 별칭으로 만들고 확인·제거."
-	msgUsage   = "dcraft environments --add --name <별칭> [--file <Compose 파일> ...] [--env-file <파일> ...] [--profile <프로필> ...]\n" +
+	// The TUI menu offers two entries over this one feature, under one
+	// heading. They are menu labels only: each screen keeps its own title.
+	msgMenuGroup         = "실행환경"
+	msgMenuGroupSummary  = "Compose 입력 조합을 별칭으로 관리."
+	msgMenuCreate        = "생성"
+	msgMenuCreateSummary = "실행환경 별칭을 만들거나 제거."
+	msgMenuSwitch        = "전환"
+	msgMenuSwitchSummary = "작업할 실행환경을 골라 대상 전환."
+	msgUsage             = "dcraft environments --add --name <별칭> [--file <Compose 파일> ...] [--env-file <파일> ...] [--profile <프로필> ...]\n" +
 		"  dcraft environments --list\n" +
 		"  dcraft environments --remove --name <별칭>\n\n" +
 		"별칭은 Compose 입력만 묶음. 병합 규칙이나 별도 배포 명세가 아님.\n" +
-		"별칭을 하나라도 등록하면 모든 작업에서 --env 또는 TUI 선택이 필요하며, 첫 항목을 자동 선택하지 않음.\n" +
+		"별칭이 하나라도 있으면 모든 작업에서 --env 또는 TUI 선택 필요. 첫 항목은 자동 선택하지 않음.\n" +
 		"외부 볼륨·bind mount·네트워크·고정 호스트 포트는 별칭으로 격리되지 않음.\n" +
 		"환경 파일의 값은 읽거나 저장하지 않고 파일 경로만 설정에 기록."
 
@@ -28,7 +36,7 @@ const (
 	msgInputActionOne = "dcraft environments --help로 입력 형식 확인."
 	msgInputActionTwo = "별칭 이름과 Compose 파일·환경 파일 경로 확인."
 
-	msgWizardTitle          = "실행환경 별칭 만들기"
+	msgWizardTitle          = "실행환경 생성·제거"
 	msgWizardNameTitle      = "별칭 이름"
 	msgWizardNamePrompt     = "이 별칭을 부를 이름을 직접 입력. 자동으로 정해지지 않음."
 	msgWizardNameHint       = "예: local · staging · production"
@@ -45,7 +53,7 @@ const (
 	msgWizardPreviewTitle   = "실행환경 별칭 저장 확인"
 	msgWizardConfigPrefix   = "저장 위치: "
 	msgWizardPreviewConfirm = "enter 저장 · left 이전 단계 · esc 취소"
-	msgDisclosure           = "안내: 실행환경은 Compose 파일·환경 파일·프로필 입력만 묶는 선택 입력. 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 격리하지 않음. 환경끼리 같은 자원을 쓰는지 확인."
+	msgDisclosure           = "주의: 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 실행환경끼리 공유될 수 있음."
 
 	msgPresentTitle     = "실행환경 별칭"
 	msgPresentConfig    = "설정 파일"
@@ -59,5 +67,5 @@ const (
 	msgPresentNone      = "(없음)"
 	msgPresentAddHint   = "추가: dcraft environments --add --name <별칭> [--file ...] [--env-file ...] [--profile ...]"
 	msgPresentTUIHint   = "대화형 화면에서는 같은 내용을 단계별로 입력하고 저장 전에 미리 볼 수 있음."
-	msgPresentLimits    = "실행환경은 Compose 입력과 dcraft 상태·이력을 구분하지만, 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 격리하지 않음."
+	msgPresentLimits    = "실행환경은 Compose 입력과 dcraft 상태·이력을 구분하지만 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 격리하지 않음."
 )

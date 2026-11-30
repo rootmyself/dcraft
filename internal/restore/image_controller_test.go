@@ -372,3 +372,38 @@ func TestImagePlanShowsTheConflictingImageID(t *testing.T) {
 		t.Fatalf("plan does not show the current image ID:\n%s", plan.Text)
 	}
 }
+
+// The interactive result screen must describe an image restore, not claim a
+// volume was replaced and a safety backup was made.
+func TestImageDocumentDescribesTheImageResult(t *testing.T) {
+	backend, artifact, _ := imageBackend(t)
+	controller, _, _ := newRestoreController(t, backend, "proj", &fakeSpace{available: 1 << 30})
+	payload, err := controller.Run(context.Background(), restoreInvocation(t, t.TempDir(), artifact, nil))
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	doc := Document(core.Result{Data: payload})
+	var text strings.Builder
+	text.WriteString(doc.Title)
+	for _, block := range doc.Blocks {
+		text.WriteString("\n")
+		text.WriteString(block.Text)
+		for _, pair := range block.Pairs {
+			text.WriteString("\n" + pair.Key + ": " + pair.Value)
+		}
+		for _, badge := range block.Badges {
+			text.WriteString("\n" + badge.Text)
+		}
+	}
+	got := text.String()
+	for _, want := range []string{"이미지 복원 완료", "이미지 ID", "태그", "다음 up"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("image document missing %q:\n%s", want, got)
+		}
+	}
+	for _, unwanted := range []string{"교체 후 데이터 상태", "안전 백업:"} {
+		if strings.Contains(got, unwanted) {
+			t.Fatalf("image document claims volume restore (%q):\n%s", unwanted, got)
+		}
+	}
+}

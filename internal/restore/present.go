@@ -41,8 +41,11 @@ func Present(res core.Result, width int) string {
 	}
 	fmt.Fprintf(&b, "복구한 서비스: %s\n", joinOrNone(report.Restarted))
 	writeWarnings(&b, report.Warnings)
-	writeNotices(&b, report.Notices)
-	return strings.TrimRight(b.String(), "\n")
+	core.WriteSection(&b, "안내:")
+	for _, notice := range report.Notices {
+		fmt.Fprintf(&b, "  - %s\n", notice)
+	}
+	return core.NormalizeSections(b.String())
 }
 
 func payloadFrom(data any) (Payload, bool) {
@@ -70,24 +73,22 @@ func presentImage(report Report) string {
 	fmt.Fprintf(&b, msgImageDoneService+"\n", joinOrNone(report.AffectedServices))
 	fmt.Fprintf(&b, msgImagePreviewSize+"\n", humanBytes(report.BackupContent.Bytes))
 	writeWarnings(&b, report.Warnings)
-	writeNotices(&b, report.Notices)
+	core.WriteSection(&b, "안내:")
+	for _, notice := range report.Notices {
+		fmt.Fprintf(&b, "  - %s\n", notice)
+	}
 	b.WriteString(msgImageDoneNext)
-	return strings.TrimRight(b.String(), "\n")
+	return core.NormalizeSections(b.String())
 }
 
+// writeWarnings renders the one section both result kinds share. The section
+// helper owns the separator so the document renderer never draws a double gap.
 func writeWarnings(b *strings.Builder, warnings []string) {
 	if len(warnings) == 0 {
 		return
 	}
-	b.WriteString("\n경고:\n")
+	core.WriteSection(b, "경고:")
 	for _, warning := range warnings {
 		fmt.Fprintf(b, "  - %s\n", warning)
-	}
-}
-
-func writeNotices(b *strings.Builder, notices []string) {
-	b.WriteString("\n안내:\n")
-	for _, notice := range notices {
-		fmt.Fprintf(b, "  - %s\n", notice)
 	}
 }

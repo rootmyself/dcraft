@@ -69,6 +69,11 @@ func (f *Feature) Descriptor() core.Descriptor {
 		TargetOptional: true,
 		Approval:       core.ApprovalFileOverwrite,
 		Wizard:         true,
+		// Generated host scripts live under the host-script heading with the
+		// script this project already has.
+		Menu: []core.MenuEntry{
+			{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: msgMenuLabel, Summary: msgMenuSummary, Parent: "hooks", Order: 1},
+		},
 		Flags: []core.Flag{
 			{Name: "source", Kind: core.FlagString, Required: true, Usage: msgFlagSource},
 			{Name: "mode", Kind: core.FlagString, Required: true, Usage: msgFlagMode},
@@ -308,7 +313,7 @@ func commandPreview(gen s3gen.Generated) string {
 		fmt.Fprintf(&b, "      tar -xzf <임시 폴더>/artifact.tar.gz -C <빈 임시 폴더>\n")
 		fmt.Fprintf(&b, "      cp -R <빈 임시 폴더>/. %s/\n", dest)
 		b.WriteString("  - 절대 경로, .. 경로, 밖을 가리키는 심볼릭/하드 링크, 지원하지 않는 파일 형식을 거부.\n")
-		b.WriteString("  - 압축은 빈 임시 폴더에만 풀고, 검증 후 받을 폴더로 복사. 받을 폴더에 심볼릭 링크가 있으면 복사하지 않음.\n")
+		b.WriteString("  - 압축은 빈 임시 폴더에만 풀고 검증 후 받을 폴더로 복사. 받을 폴더에 심볼릭 링크가 있으면 복사하지 않음.\n")
 		b.WriteString("  - 원본에 없는 받을 폴더의 기존 파일은 삭제하지 않음.\n")
 		b.WriteString("  - 임시 파일과 임시 폴더는 스크립트 종료 시 정리.\n")
 		return b.String()
@@ -374,7 +379,21 @@ func (f *Feature) Present(res core.Result, width int) string {
 // and destination are paths, and the next commands are commands; the CLI text
 // is unchanged.
 func (f *Feature) Document(res core.Result) core.Document {
-	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: presentLines(res)}}}
+	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: documentLines(res)}}}
+}
+
+// documentLines is the saved-script screen in the interactive surface's terms.
+// Creating a script is not registering or running it, and the next decision is a
+// screen of its own; the success report stops at the saved file.
+func documentLines(res core.Result) []core.ValueLine {
+	lines := presentLines(res)
+	for i, line := range lines {
+		if len(line) != 1 || line[0].Text != "다음 명령:" {
+			continue
+		}
+		return lines[:i]
+	}
+	return lines
 }
 
 func presentLines(res core.Result) []core.ValueLine {

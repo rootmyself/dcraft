@@ -41,11 +41,9 @@ func Document(res core.Result) core.Document {
 			Text:    msgObserveFailed,
 		})
 	}
-	blocks = append(blocks, core.Block{
-		Kind:    core.BlockCallout,
-		Callout: core.CalloutInfo,
-		Text:    strings.Join(numbered(nextActions(action, report.State == nil)), "\n"),
-	})
+	// A successful run states what happened and stops there. The screen's own
+	// keys lead to the next action, so a list of "next steps" would only repeat
+	// the menu.
 	return core.Document{Title: msgTitle, Blocks: blocks}
 }
 
@@ -96,7 +94,7 @@ func StateTable(snap stack.Snapshot) *core.Table {
 			Selectable: svc.Configured,
 			Cells: []core.Cell{
 				{Text: svc.Name, Detail: svc.Name, Kind: core.ValueService},
-				{Text: present.StateLabel(svc.State), Badge: present.StateBadge(svc.State)},
+				{Text: present.StateLabel(svc.State), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
 				{Text: fmt.Sprintf("%d", len(svc.Instances))},
 				{Text: present.HealthLabel(svc.Health), Badge: present.HealthBadge(svc.Health)},
 				{Text: svc.Image, Detail: svc.Image, Kind: core.ValueImage},
@@ -148,13 +146,4 @@ func portDetail(svc stack.Service) string {
 		return ""
 	}
 	return strings.Join(lines, "\n")
-}
-
-// numbered turns guidance into the numbered list the callout renders.
-func numbered(lines []string) []string {
-	out := make([]string, len(lines))
-	for i, line := range lines {
-		out[i] = fmt.Sprintf("%d. %s", i+1, line)
-	}
-	return out
 }

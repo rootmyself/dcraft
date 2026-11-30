@@ -8,9 +8,9 @@ const (
 	MsgSummary = "검증한 백업으로 지정한 데이터 볼륨·연결 폴더를 안전 백업 후 교체하거나, 이미지 백업을 load."
 	MsgUsage   = `dcraft restore --backup <백업 폴더> [--volume <볼륨 키> | --bind <연결 폴더> | --replace-image] [--safety-output <폴더>] [--allow-path-mismatch] [--approve data_restore] [--path <스택 폴더>]
 
-완료된 dcraft 백업만 복원. 덮어쓰기 전에 백업 형식·완료·무결성·원본/대상
-대응·경로를 검사하고, 대상 서비스를 잠시 중지한 뒤 현재 데이터의 별도 안전 백업을
-완성해야 교체. 복원은 병합이 아니라 교체이며, 실패·중단 시 남은 상태와 안전
+완료된 dcraft 백업(v1·v2)만 복원. 덮어쓰기 전에 백업 형식·완료·무결성·원본/대상
+대응·경로 검사. 대상 서비스를 잠시 중지하고 현재 데이터의 별도 안전 백업을
+완성해야 교체. 복원은 병합이 아니라 교체. 실패·중단 시 남은 상태와 안전
 백업 위치를 보고.
 
 이미지 백업은 load만 수행. 서비스를 중지하지 않고 안전 백업·대상 폴더 단계를
@@ -19,9 +19,9 @@ const (
 push·pull과 이미지 삭제는 하지 않음.
 
 연결 폴더 복원 대상은 현재 스택의 Compose 파일이 선언한 폴더뿐. 백업에 기록된
-호스트 경로는 컴퓨터마다 다르므로 기본은 현재 선언 경로와 같아야 하며, 다른 선언
-폴더로 복원하려면 --bind로 대상을 지정하고 --allow-path-mismatch를 함께 명시해야
-. 이때 경고와 매핑이 결과에 표시됨.`
+호스트 경로는 컴퓨터마다 다르므로 기본은 현재 선언 경로와 같아야 함. 다른 선언
+폴더로 복원하려면 --bind로 대상을 지정하고 --allow-path-mismatch를 함께 명시.
+이때 경고와 매핑이 결과에 표시됨.`
 
 	msgNoBackend       = "복원 기능이 데이터 경계와 연결되지 않았음."
 	msgNoBackendAction = "dcraft를 다시 빌드하거나 설치한 뒤 실행."
@@ -52,7 +52,7 @@ push·pull과 이미지 삭제는 하지 않음.
 	msgTargetUnsupportedAction = "백업은 이름 있는 볼륨 또는 연결 폴더 중 하나. 종류에 맞게 --volume 또는 --bind를 사용."
 
 	msgTargetMismatch       = "백업의 원본과 복원 대상이 일치하지 않음."
-	msgTargetMismatchAction = "같은 프로젝트·실행환경·볼륨/폴더의 백업을 선택하거나, 프로젝트·실행환경이 다르면 복원 불가. 연결 폴더 경로만 --bind와 --allow-path-mismatch로 명시적으로 매핑 가능. dcraft는 다른 대상을 덮어쓰지 않음."
+	msgTargetMismatchAction = "같은 프로젝트·실행환경·볼륨/폴더의 백업을 선택하거나 프로젝트·실행환경이 다르면 복원 불가. 연결 폴더 경로만 --bind와 --allow-path-mismatch로 명시적으로 매핑 가능. dcraft는 다른 대상을 덮어쓰지 않음."
 
 	msgBindUnknown       = "복원 대상 연결 폴더가 현재 스택에 선언되어 있지 않음."
 	msgBindUnknownAction = "docker compose config --format json의 bind source에 있는 폴더나 마운트 대상 경로를 --bind로 지정. dcraft는 임의의 호스트 폴더를 복원 대상으로 추가하지 않음."
@@ -129,12 +129,31 @@ push·pull과 이미지 삭제는 하지 않음.
 	msgWizardArtifactIn  = "복원할 백업 폴더 경로 입력."
 	msgWizardArtifactDef = "./dcraft-backups"
 	msgWizardTarget      = "복원 대상 선택"
-	msgWizardTargetWhy   = "백업에 기록된 대상(볼륨 또는 현재 스택이 선언한 연결 폴더)을 기본으로 사용. 다른 대상에 명시적으로 매핑하려면 대상 항목 선택. 프로젝트·실행환경은 항상 같아야 하며, 연결 폴더 경로가 다르면 CLI에서 --bind와 --allow-path-mismatch 사용 필요."
+	msgWizardTargetWhy   = "백업에 기록된 대상(볼륨 또는 현재 스택이 선언한 연결 폴더)을 기본으로 사용. 다른 대상에 명시적으로 매핑하려면 대상 항목 선택. 프로젝트·실행환경은 항상 같아야 하며 연결 폴더 경로가 다르면 CLI에서 --bind와 --allow-path-mismatch 사용 필요."
 	msgWizardTargetAuto  = "백업에 기록된 대상 사용 (권장)"
 	msgWizardSafety      = "안전 백업 폴더"
 	msgWizardSafetyWhy   = "현재 볼륨 데이터를 복원 전에 백업할 별도 호스트 폴더. 대상 볼륨 안은 사용 불가."
 	msgWizardSafetyDef   = "./dcraft-safety"
 	msgWizardRecheck     = "실행 직전에 백업 무결성·대상 볼륨·소비자·서비스 상태를 다시 확인. 선택이 바뀌면 복원하지 않음."
+
+	// The interactive document's own labels. The CLI keeps present.go's sentence
+	// form; these are the label/value pairs of the structured screen.
+	msgDocProject      = "프로젝트"
+	msgDocBackup       = "백업"
+	msgDocTarget       = "대상"
+	msgDocDataState    = "교체 후 데이터 상태"
+	msgDocSafetyBackup = "안전 백업"
+	msgDocWarnings     = "경고"
+	msgDocNoPayload    = "복원 결과 표시 불가."
+	msgDocWarningCount = "경고 %d개"
+
+	// The statements the interactive screen keeps. They change a later
+	// decision; the rest of the CLI notice list describes this run.
+	msgTUIReplace         = "대상 데이터를 백업 내용으로 교체. 이전 파일을 남기는 병합이 아님."
+	msgTUISafety          = "교체 전 현재 데이터는 안전 백업에 남아 있음."
+	msgTUIKeepOld         = "안전 백업을 포함한 기존 백업을 자동으로 삭제하지 않음."
+	msgTUIOwnershipLimit  = "볼륨 복원은 uid/gid·모드를 보존하지만 xattr·ACL·특수 파일은 플랫폼에 따라 완전히 복원되지 않을 수 있음."
+	msgTUIHostFolderLimit = "연결 폴더 복원은 uid/gid·xattr·ACL·특수 모드 비트가 보존되지 않을 수 있음."
 
 	// Exported text for the registration unit.
 	MsgNoBackend       = msgNoBackend

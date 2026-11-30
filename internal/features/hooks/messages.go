@@ -5,10 +5,17 @@ package hooks
 const (
 	msgTitle   = "호스트 스크립트"
 	msgSummary = "up/update 전후에 실행할 로컬 스크립트를 명시적으로 등록."
-	msgUsage   = "dcraft hooks [--list|--add|--remove] [--stage pre|post] [--script 경로]\n\n" +
+	// Menu labels. The group heading owns the generated-script features that
+	// declare it as Parent; this feature's own entry is the "custom" child that
+	// registers a script the project already has.
+	msgMenuGroup         = "스크립트"
+	msgMenuGroupSummary  = "up/update 전후에 실행할 스크립트."
+	msgMenuCustom        = "커스텀"
+	msgMenuCustomSummary = "이미 있는 스크립트를 경로로 등록."
+	msgUsage             = "dcraft hooks [--list|--add|--remove] [--stage pre|post] [--script 경로]\n\n" +
 		"등록한 스크립트만 up/update 전후에 실행. 파일명만으로는 실행하지 않음.\n" +
 		"처음 실행하거나 내용이 바뀌면 별도의 스크립트 신뢰 승인이 필요.\n" +
-		"스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며, dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+		"스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
 
 	msgFlagList   = "등록된 스크립트와 신뢰 상태를 표시 (기본)."
 	msgFlagAdd    = "스크립트 등록."
@@ -28,11 +35,11 @@ const (
 	msgInputActionOne  = "dcraft hooks --help로 입력 형식 확인."
 	msgInputActionTwo  = "경로와 실행 시점(pre/post)을 확인."
 
-	msgAdded        = "스크립트 등록. 등록과 신뢰 승인은 별개이며, 다음 up/update에서 경로·시점·내용 식별자를 확인한 뒤 승인 필요."
+	msgAdded        = "스크립트 등록. 등록과 신뢰 승인은 별개이며 다음 up/update에서 경로·시점·내용 식별자를 확인한 뒤 승인 필요."
 	msgRemoved      = "스크립트 등록 제거."
 	msgNoHooks      = "등록된 호스트 스크립트가 없음. up/update는 스크립트를 실행하지 않음."
 	msgTrustPending = "아직 승인되지 않았거나 내용이 바뀐 스크립트가 있음. up/update 전에 별도 스크립트 신뢰 승인이 필요."
-	msgDisclosure   = "호스트 스크립트는 up/update에서만 실행됨. 사용자 권한으로 프로젝트 폴더에서 실행되며, dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+	msgDisclosure   = "호스트 스크립트는 up/update에서만 실행됨. 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
 
 	msgWizardTitle        = "호스트 스크립트 등록"
 	msgWizardActionTitle  = "동작 선택"
@@ -45,7 +52,7 @@ const (
 	msgWizardPostLabel    = "사후 (본 작업 완료 후)"
 	msgWizardScriptTitle  = "스크립트 경로 입력"
 	msgWizardScriptPrompt = "프로젝트 기준 상대 경로 또는 절대 로컬 경로 입력."
-	msgWizardScriptHint   = "예: scripts/pre-deploy.sh · hooks/migrate.sh · ./scripts/check-db.sh"
+	msgWizardScriptHint   = "한 줄에 하나 · 예: scripts/pre-deploy.sh · hooks/migrate.sh · ./scripts/check-db.sh"
 	msgWizardPreviewTitle = "등록 적용 확인"
 
 	msgWizardWorkdirPrefix = "실행 위치: "
@@ -54,6 +61,7 @@ const (
 	msgWizardDirectory     = "스크립트 경로가 폴더: %s"
 	msgWizardNotExecutable = "실행 권한이 없음. 등록할 수는 있지만 실행 전에 chmod +x가 필요."
 	msgWizardNotRegistered = "등록된 스크립트 찾지 못함: %s (%s)"
+	msgPartialScripts      = "%d개 저장한 뒤 실패: %s. 저장된 항목은 그대로 남음."
 
 	msgStagePreLabel  = "사전 (up/update 전)"
 	msgStagePostLabel = "사후 (up/update 후)"

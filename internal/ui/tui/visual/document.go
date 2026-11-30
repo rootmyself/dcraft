@@ -209,11 +209,21 @@ func LayoutTableOptions(th Theme, table core.Table, width int, opts TableOptions
 				}
 				layout.Truncations = append(layout.Truncations, DetailEntry{Label: label, Value: value, Kind: cell.Kind})
 			}
+			if cell.DetailNote != "" {
+				label := p.col.Header
+				if p.orig != 0 && lead != "" {
+					label = lead + " · " + p.col.Header
+				}
+				layout.Truncations = append(layout.Truncations, DetailEntry{Label: label, Value: cell.DetailNote})
+			}
 			cells[i] = alignCell(p.col.Align, text, widths[i], ell)
-			if cell.Badge != core.BadgeNone {
+			switch {
+			case cell.Emphasis == core.EmphasisDanger:
+				cells[i] = th.Paint(TokenDanger, cells[i])
+			case cell.Badge != core.BadgeNone:
 				_, token := badgeGlyph(th, cell.Badge)
 				cells[i] = th.Paint(token, cells[i])
-			} else if !row.Selectable {
+			case !row.Selectable:
 				cells[i] = th.Paint(TokenMuted, cells[i])
 			}
 		}
@@ -669,4 +679,12 @@ func trimTrailingBlank(lines []string) []string {
 		lines = lines[:len(lines)-1]
 	}
 	return lines
+}
+
+// collapseBlankRuns keeps at most one blank line in a row. A paragraph may
+// already carry a leading blank line, and the block gap adds another one; the
+// combined result would be a two-line hole instead of a section boundary. The
+// rule itself lives in core, which the feature presenters share.
+func collapseBlankRuns(lines []string) []string {
+	return core.CollapseBlankRuns(lines)
 }

@@ -191,7 +191,10 @@ func TestRestoreImageTUIWizardSelectsAnImageArtifactAndShowsThePlan(t *testing.T
 		{wait: "이미지 복원 계획", send: ""},
 		{wait: "안전 백업", send: "\r"}, // preview is not an approval
 		{wait: "승인 확인", send: ""},
-		{wait: "데이터 복원 (data_restore)", send: "\r"},
+		{wait: "데이터 복원 (data_restore)", send: "\x1b[D"}, // the panel starts on cancel
+		{wait: "▸ [ 승인 ]", send: "\r"},
+		// A successful data run holds its progress screen; enter opens the report.
+		{wait: "데이터 복원 완료 · enter 계속", send: "\r"},
 		{wait: "이미지 복원 완료", send: ""},
 	}
 	output, code := runLifecyclePTYSteps(t, project, env, steps)

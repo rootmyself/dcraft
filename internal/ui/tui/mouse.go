@@ -24,7 +24,6 @@ type hitKind int
 const (
 	hitNavItem hitKind = iota
 	hitEnvItem
-	hitEnvAction
 	hitServiceRow
 	hitWizardCard
 	hitWizardInput
@@ -34,10 +33,6 @@ const (
 	hitModalApprove
 	hitModalCancel
 )
-
-// hitWizardNewItem is the input row of a list question; it shares the list
-// row action with the typed-value row.
-const hitWizardNewItem = hitWizardInput
 
 // hitTarget is one resolved click region in terminal cells. index and aux name
 // the item inside the screen (feature, environment, field, option).
@@ -120,10 +115,14 @@ func (m *Model) mouseTargets() []hitTarget {
 			x: bodyX + hit.x, y: 1 + hit.row, w: w, h: h,
 		})
 	}
-	if m.sidebarVisible() && m.navMenuVisible() {
-		_, navHits := visual.SidebarWithHits(m.theme, visual.SidebarWidth(m.width), visual.BodyRows(m.height), m.nav())
+	if m.sidebarVisible() {
+		// The sidebar is drawn in every phase, so a click on it resolves in
+		// every phase. Whether that click moves, asks first, or only reports a
+		// running operation is decided by the phase, not by whether a hit
+		// exists.
+		_, navHits := visual.SidebarWithHits(m.theme, visual.SidebarWidth(m.width), visual.BodyRows(m.height), m.navView())
 		for _, nav := range navHits {
-			index := m.featureIndex(nav.Name)
+			index := m.menuIndexForFeature(nav.Name)
 			if index < 0 {
 				continue
 			}
@@ -190,13 +189,10 @@ func isWheel(button tea.MouseButton) bool {
 func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 	switch hit.kind {
 	case hitNavItem:
-		if hit.index < 0 || hit.index >= len(m.features) {
+		if hit.index < 0 || !m.menuIndexExists(hit.index) {
 			return nil
 		}
-		m.selected = hit.index
-		if double {
-			return m.start(m.features[hit.index])
-		}
+		return m.activateNav(hit.index, double)
 	case hitEnvItem:
 		if hit.index < 0 || hit.index >= len(m.envs) {
 			return nil
@@ -204,14 +200,6 @@ func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 		m.envSelected = hit.index
 		if double {
 			return m.chooseEnvironment()
-		}
-	case hitEnvAction:
-		if m.phase != phaseEnvironmentActions || hit.index < 0 || hit.index > 1 {
-			return nil
-		}
-		m.envAction = hit.index
-		if double {
-			return m.chooseEnvironmentAction()
 		}
 	case hitServiceRow:
 		if double {
@@ -222,6 +210,12 @@ func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 		return m.clickWizardCard(hit.index, double)
 	case hitWizardInput:
 		if m.phase != phaseWizardStep {
+			return nil
+		}
+		// The new-item row is part of the same list cursor. While a list item
+		// is being edited, moving the cursor there would commit the buffer to
+		// an index past the items, so the click is ignored like Up/Down.
+		if m.wizardEditing {
 			return nil
 		}
 		m.wizardChoice = len(m.wizardItems)
@@ -259,18 +253,32 @@ func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 		if double {
 			return m.modalKey(tea.KeyMsg{Type: tea.KeyEnter})
 		}
+		m.focusModalButton(confirmButtonApprove)
 	case hitModalCancel:
 		if double {
 			return m.modalKey(tea.KeyMsg{Type: tea.KeyEsc})
 		}
+		m.focusModalButton(confirmButtonCancel)
 	}
 	return nil
+}
+
+// focusModalButton moves the panel's button focus to a click. The keyboard
+// still owns the decision; a single click only says which answer is selected,
+// exactly as an arrow key does.
+func (m *Model) focusModalButton(index int) {
+	if m.confirmOpen() || m.discardOpen {
+		m.confirmButton = index
+	}
 }
 
 // selectServiceRow moves the scope cursor and toggles the clicked service. The
 // whole-stack row clears every individual choice, exactly like Space on it.
 func (m *Model) selectServiceRow(index int) {
 	if index < 0 || index >= len(m.serviceOptions) {
+		if m.serviceScope != scopeWholeStack {
+			return
+		}
 		m.serviceCursor = 0
 		m.serviceWhole = true
 		for i := range m.serviceChecked {
@@ -279,10 +287,16 @@ func (m *Model) selectServiceRow(index int) {
 		m.followServiceCursor()
 		return
 	}
-	m.serviceCursor = index + 1
+	m.serviceCursor = index + m.wholeRowOffset()
 	if m.serviceOptions[index].Configured && index < len(m.serviceChecked) {
+		if !m.serviceChecked[index] && m.serviceCap > 0 && countChecked(m.serviceChecked) >= m.serviceCap {
+			m.notice = fmt.Sprintf(msgServiceCap, m.serviceCap)
+			m.followServiceCursor()
+			return
+		}
+		m.notice = ""
 		m.serviceChecked[index] = !m.serviceChecked[index]
-		m.serviceWhole = !anyChecked(m.serviceChecked)
+		m.serviceWhole = m.serviceScope != scopeRequired && !anyChecked(m.serviceChecked)
 	}
 	m.followServiceCursor()
 }
@@ -297,6 +311,12 @@ func (m *Model) clickWizardCard(index int, double bool) tea.Cmd {
 	step := m.wizardSpec.Steps[m.wizardStep]
 	if step.List {
 		if index < 0 || index >= len(m.wizardItems) {
+			return nil
+		}
+		// The keyboard blocks Up/Down while editing, so a click must not move
+		// the selection either: the next Enter would write the buffer into a
+		// different item. The click is ignored, the same as the keys.
+		if m.wizardEditing {
 			return nil
 		}
 		m.wizardChoice = index
@@ -344,6 +364,10 @@ func (m *Model) formEnter() tea.Cmd {
 }
 
 func (m *Model) modalKey(msg tea.KeyMsg) tea.Cmd {
+	if m.discardOpen {
+		_, cmd := m.updateDiscardKey(msg)
+		return cmd
+	}
 	_, cmd := m.updateConfirmKey(msg)
 	return cmd
 }
@@ -363,7 +387,9 @@ func (m *Model) updateWheel(msg tea.MouseMsg) tea.Cmd {
 		m.scrollOverlay(delta * mouseWheelRows)
 		return nil
 	}
-	if m.sidebarVisible() && m.navMenuVisible() && msg.X < visual.SidebarWidth(m.width) {
+	if m.sidebarVisible() && msg.X < visual.SidebarWidth(m.width) {
+		// The wheel over the pane always means the same thing: move the menu
+		// cursor. It never scrolls the body underneath, on any screen.
 		m.moveSelection(delta)
 		return nil
 	}
@@ -381,11 +407,8 @@ func (m *Model) updateWheel(msg tea.MouseMsg) tea.Cmd {
 			}
 		}
 		return nil
-	case phaseEnvironmentActions:
-		m.envAction = 1 - m.envAction
-		return nil
 	case phaseSelectingServices:
-		total := len(m.serviceOptions) + 1
+		total := m.serviceRowCount()
 		m.serviceCursor = (m.serviceCursor + delta + total) % total
 		m.followServiceCursor()
 		return nil
@@ -396,17 +419,31 @@ func (m *Model) updateWheel(msg tea.MouseMsg) tea.Cmd {
 		}
 		return nil
 	}
-	if m.phase == phaseWizardStep && !m.wizardTextInput() && m.wizardStep < len(m.wizardSpec.Steps) && !m.wizardEditing {
+	if m.phase == phaseWizardStep && m.wizardStep < len(m.wizardSpec.Steps) && !m.wizardEditing {
 		step := m.wizardSpec.Steps[m.wizardStep]
-		total := len(step.Options)
-		if step.List {
-			total = len(m.wizardItems) + 1
-		}
-		if total > 0 {
-			m.wizardChoice = (m.wizardChoice + delta + total) % total
+		if m.wizardStepIsList() {
+			// A list is a selectable list for the wheel: items plus the
+			// new-item row, clamped instead of wrapping like the arrows.
+			total := len(m.wizardItems) + 1
+			next := m.wizardChoice + delta
+			if next < 0 {
+				next = 0
+			}
+			if next >= total {
+				next = total - 1
+			}
+			m.wizardChoice = next
 			m.followWizardCursor()
+			return nil
 		}
-		return nil
+		if !m.wizardTextInput() {
+			total := len(step.Options)
+			if total > 0 {
+				m.wizardChoice = (m.wizardChoice + delta + total) % total
+				m.followWizardCursor()
+			}
+			return nil
+		}
 	}
 	if m.bodyScrolls() {
 		m.applyScroll(func(v *visual.Viewport) { v.Move(delta * mouseWheelRows) })

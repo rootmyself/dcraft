@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -211,6 +212,14 @@ func TestWizardCollectsAndPreviewsCreation(t *testing.T) {
 	if strings.Join(names, ",") != "name,files,env_files,profiles" {
 		t.Fatalf("steps = %v", names)
 	}
+	// A successful apply issues the alias this step collects, and the step name
+	// is what the TUI reads, so the declaration must name a real step.
+	if spec.EnvironmentAnswer != "name" {
+		t.Fatalf("environment answer step = %q, want name", spec.EnvironmentAnswer)
+	}
+	if !slices.Contains(names, spec.EnvironmentAnswer) {
+		t.Fatalf("environment answer step %q is not a step: %v", spec.EnvironmentAnswer, names)
+	}
 	if spec.Steps[0].Default != "" {
 		t.Fatalf("alias name has an implicit default: %q", spec.Steps[0].Default)
 	}
@@ -232,7 +241,7 @@ func TestWizardCollectsAndPreviewsCreation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("preview: %v", err)
 	}
-	for _, want := range []string{"environments:", "dev:", "compose.yaml", "compose,extra.yaml", "compose.dev.yaml", ".env.dev", "profiles", "격리하지 않음"} {
+	for _, want := range []string{"environments:", "dev:", "compose.yaml", "compose,extra.yaml", "compose.dev.yaml", ".env.dev", "profiles", "공유될 수 있음"} {
 		if !strings.Contains(preview, want) {
 			t.Fatalf("preview missing %q:\n%s", want, preview)
 		}

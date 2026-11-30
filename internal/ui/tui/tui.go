@@ -54,7 +54,6 @@ const (
 	phaseNoPrimary phase = iota
 	phaseLoadingEnvironments
 	phaseSelectingEnvironment
-	phaseEnvironmentActions
 	phaseLoadingServices
 	phaseSelectingServices
 	phaseLoading
@@ -66,6 +65,25 @@ const (
 	phaseWizardStep
 	phaseWizardPreview
 	phaseReady
+)
+
+// envScreen is why the environment list is open. The two openings share one row
+// list but not one title or one outcome: the startup screen picks the target the
+// session starts on, and the menu entry switches the current one.
+type envScreen int
+
+const (
+	// envScreenStartup is the opening selection when no active alias applies.
+	envScreenStartup envScreen = iota
+	// envScreenSwitch is the menu entry's switch list.
+	envScreenSwitch
+)
+
+// Confirmation buttons are fixed positions in the panel's pinned row. The
+// default focus is cancel: one Enter must never approve a stack change.
+const (
+	confirmButtonApprove = 0
+	confirmButtonCancel  = 1
 )
 
 // Model is the Bubble Tea model. It is exported for behavior tests.
@@ -89,9 +107,19 @@ type Model struct {
 
 	envs        []core.Environment
 	envSelected int
-	envSwitch   bool
-	envAction   int
-	envCreated  string
+	// envScreen is why the environment list is open. It decides the title and
+	// what confirming a row does.
+	envScreen envScreen
+	// envNotice is the one line shown above the environment list, for a saved
+	// active alias that could not be used and for an environment screen that
+	// had nothing to open.
+	envNotice string
+	// envCreated is the alias a successful wizard apply issued; the reload
+	// selects it and the run starts on it.
+	envCreated string
+	// envNotices are the one-time completions of an environment change. They
+	// are drawn under the result and cleared by the next key or run.
+	envNotices []string
 
 	phase        phase
 	result       *core.Result
@@ -127,6 +155,11 @@ type Model struct {
 	// nothing re-reads the environment during a redraw.
 	theme visual.Theme
 	facts visual.Facts
+	// stackRunning reports the last observation that at least one service was
+	// running. It is the TUI's own reading of the snapshot it drew, used to warn
+	// a guided flow that the folder is not a blank slate; it is never a Docker
+	// query of its own.
+	stackRunning bool
 
 	// The body scrolls: body is the viewport over the scrollable rows, and
 	// detailOpen switches the result body to the full-value view. The detail's
@@ -144,6 +177,16 @@ type Model struct {
 	// starts at the top.
 	helpOpen      bool
 	confirmScroll int
+	// confirmButton is the focused button of an open confirmation panel. It
+	// starts on cancel so Enter never approves a destructive action by
+	// accident, and the arrow keys move it.
+	confirmButton int
+	// discardOpen is the sidebar-click confirmation. It is a one-decision
+	// panel: accept discards the collected answers and navigates, cancel
+	// returns to the screen with every answer intact. pendingNav is the feature
+	// the click asked for.
+	discardOpen bool
+	pendingNav  int
 
 	// pendingApproval and planText hold the generic confirmation state. Any
 	// approval-gated feature that implements core.Planner reuses this screen;
@@ -168,10 +211,17 @@ type Model struct {
 	serviceCursor  int
 	serviceChecked []bool
 	serviceWhole   bool
+	// serviceScope is how the current scope screen behaves: most features keep
+	// the whole-stack row, and a feature that needs a named service demands a
+	// selection instead.
+	serviceScope scopeMode
+	// serviceCap caps how many services the screen may collect. Zero means no
+	// cap.
+	serviceCap int
 	// live is non-nil while a feature attaches to a running process. The TUI
 	// renders its output and forwards keys for core.LiveAttach.
 	live   *liveState
-	liveCh chan string
+	liveCh chan struct{}
 	// liveTop is the first visible output row and liveFollow keeps the window
 	// on the tail. The header above the output is fixed and never scrolls, so
 	// the service, instance, command and the "still running" state stay
@@ -181,9 +231,22 @@ type Model struct {
 	// progress is the opt-in output of a long `up` run. It is cleared when the
 	// run completes: there is no post-run log panel.
 	progress       *progressState
-	progressCh     chan string
+	progressCh     chan struct{}
 	progressTop    int
 	progressFollow bool
+	// heldResult is a successful result waiting for the reader: the progress
+	// screen stays as it finished, with the run's own log still readable, until
+	// Enter opens the result. A failure is shown at once, because the cause is
+	// what the reader needs next.
+	heldResult *core.Result
+	// progressDone reports that the run finished and its log is being kept for
+	// the reader instead of being replaced by the result screen.
+	progressDone bool
+	// pendingEnvAlias and pendingEnvRemoval remember an environment change that
+	// arrived with a held result, so releasing the hold can finish the same
+	// destination the run would have reached directly.
+	pendingEnvAlias   string
+	pendingEnvRemoval string
 	// lastLive keeps the tail of the last live output so the management view
 	// still shows what the process printed after the screen closes.
 	lastLive []string
@@ -233,7 +296,7 @@ func NewModel(ctx context.Context, opts Options) *Model {
 		m.marqueeTick = tea.Tick
 	}
 	if m.marqueeInterval <= 0 {
-		m.marqueeInterval = 100 * time.Millisecond
+		m.marqueeInterval = defaultMarqueeInterval
 	}
 	if m.spinnerInterval <= 0 {
 		m.spinnerInterval = defaultSpinnerInterval
@@ -250,12 +313,11 @@ func NewModel(ctx context.Context, opts Options) *Model {
 		m.phase = phaseNoPrimary
 		return m
 	}
-	for i, f := range m.features {
-		if f.Descriptor().Name == m.primary.Descriptor().Name {
-			m.selected = i
-			break
-		}
-	}
+	// The cursor follows the primary feature, never registration order: the
+	// screen opening on the primary entry is what the menu says is running. It
+	// is set before any startup screen can return early, so the first menu frame
+	// always marks the feature whose result is about to arrive.
+	m.selected = m.primaryMenuIndex()
 	if opts.Engine != nil && opts.Target.Environment == "" && opts.Engine.SupportsEnvironments() {
 		m.phase = phaseLoadingEnvironments
 		return m
@@ -276,13 +338,20 @@ type inputsMsg struct {
 	report  core.InputsReport
 }
 
-type liveLineMsg struct{ line string }
+type liveTickMsg struct{}
 
-type progressLineMsg struct{ line string }
+type progressTickMsg struct{}
 
 type environmentListMsg struct {
 	envs []core.Environment
 	err  error
+	// active is the alias the project recorded as active. It is read in the
+	// same pass as the list so the startup screen can start on it directly.
+	active core.EnvironmentActive
+	// startup marks the one list read that opens the session. Only that read
+	// consults the recorded alias; the switch list and a post-wizard reload
+	// always show the list.
+	startup bool
 }
 
 type servicesMsg struct {
@@ -324,6 +393,9 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
+		// The child's grid is the body band, so a resize must reach it: a
+		// full-screen child that keeps the old size draws outside its region.
+		m.resizeLive()
 		return m, nil
 	case stageMsg:
 		st := msg.stage
@@ -373,6 +445,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.phase = phaseConfirm
 		m.confirmScroll = 0
+		m.confirmButton = confirmButtonCancel
 		return m, nil
 	case environmentListMsg:
 		if m.phase != phaseLoadingEnvironments {
@@ -390,24 +463,48 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.phase = phaseReady
 			return m, nil
 		}
-		if m.envSwitch {
-			if msg.err != nil || len(msg.envs) == 0 {
-				m.envSwitch = false
+		if msg.startup && msg.err == nil && msg.active.Name != "" && !msg.active.Invalid {
+			// A recorded alias the project still registers starts the session
+			// directly: the reader already made this choice once.
+			m.target.Environment = msg.active.Name
+			m.facts.Environment = msg.active.Name
+			return m, m.start(m.primary)
+		}
+		if msg.startup && msg.err == nil && msg.active.Name != "" {
+			// The value no longer names a usable alias. It is stated above the
+			// list and left in the file: this screen does not edit a value the
+			// reader has not chosen again.
+			m.envNotice = fmt.Sprintf(msgEnvActiveInvalid, msg.active.Name)
+		}
+		if msg.err != nil {
+			m.envNotice = ""
+			if m.envScreen == envScreenSwitch {
 				m.phase = phaseReady
 				m.notice = msgEnvSwitchFailed
 				return m, nil
 			}
+			return m, m.start(m.primary)
+		}
+		if m.envScreen == envScreenSwitch {
+			if len(msg.envs) == 0 {
+				// Nothing to switch to: the menu states the next action
+				// instead of opening an empty list.
+				m.phase = phaseReady
+				m.notice = msgEnvSwitchEmpty
+				return m, nil
+			}
 			m.envs = msg.envs
-			m.envSelected = -1
+			m.envSelected = m.currentEnvironmentIndex()
 			m.phase = phaseSelectingEnvironment
 			return m, nil
 		}
-		// On startup the primary feature reports catalog failures through the engine.
-		if msg.err != nil || len(msg.envs) == 0 {
-			return m, m.start(m.primary)
-		}
 		m.envs = msg.envs
 		m.envSelected = -1
+		if len(msg.envs) == 0 {
+			// No alias exists, so there is nothing to choose: the primary
+			// screen starts on the standard Compose inputs.
+			return m, m.start(m.primary)
+		}
 		m.phase = phaseSelectingEnvironment
 		return m, nil
 	case servicesMsg:
@@ -429,6 +526,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.observeTarget(msg.report.Target)
 		m.observeTools(msg.report.Tools)
+		m.observeServices(msg.report.Services)
 		m.serviceOptions = append([]core.ServiceStatus{}, msg.report.Services...)
 		m.serviceChecked = make([]bool, len(m.serviceOptions))
 		m.serviceCursor = 0
@@ -453,17 +551,15 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.form = newFormState(msg.feature, msg.report.Fields, m.req)
 		m.phase = phaseForm
 		return m, nil
-	case liveLineMsg:
+	case liveTickMsg:
 		if m.live == nil {
 			return m, nil
 		}
-		m.live.append(msg.line)
 		return m, waitLiveCmd(m.liveCh)
-	case progressLineMsg:
+	case progressTickMsg:
 		if m.progress == nil {
 			return m, nil
 		}
-		m.progress.append(msg.line)
 		return m, waitProgressCmd(m.progressCh)
 	case resultMsg:
 		if m.wizardCanceled {
@@ -484,6 +580,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.observeTarget(res.Target)
 		m.observeTools(res.Tools)
+		m.observeResultRunning(res)
 		if m.runCancel != nil {
 			m.runCancel()
 			m.runCancel = nil
@@ -491,15 +588,23 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		// The running log belongs to the run. It is dropped before the result
 		// is drawn, so no stale pane competes with the result document.
-		m.closeProgress()
+		held := !m.wizardAwaiting && m.holdCompletion(res)
+		if !held {
+			m.closeProgress()
+		}
 		if m.wizardAwaiting {
 			m.wizardAwaiting = false
 			m.beginWizardSteps(res)
 			return m, nil
 		}
 		created := ""
-		if m.wizardApplying && res.Outcome == core.OutcomeSuccess && m.wizardFeature != nil && m.wizardFeature.Descriptor().EnvironmentAdmin {
-			created = strings.TrimSpace(m.wizardAnswers["name"])
+		removedAlias := ""
+		if m.wizardApplying && res.Outcome == core.OutcomeSuccess && m.wizardSpec.EnvironmentAnswer != "" {
+			if action := strings.TrimSpace(m.wizardAnswers["action"]); action == "remove" {
+				removedAlias = strings.TrimSpace(m.wizardAnswers[m.wizardSpec.EnvironmentAnswer])
+			} else {
+				created = strings.TrimSpace(m.wizardAnswers[m.wizardSpec.EnvironmentAnswer])
+			}
 		}
 		if m.wizardApplying {
 			m.wizardApplying = false
@@ -509,33 +614,63 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.wizardPreview = ""
 			m.wizardPreviewErr = nil
 		}
+		if held {
+			// The success report waits for Enter. The screen keeps the finished
+			// progress log, so the run's own output is still there when the
+			// reader decides to look at the result.
+			if created != "" {
+				m.heldResult = &res
+				m.pendingEnvAlias = created
+				return m, nil
+			}
+			if removedAlias != "" {
+				m.heldResult = &res
+				m.pendingEnvRemoval = removedAlias
+				return m, nil
+			}
+			return m, nil
+		}
 		m.result = &res
 		m.phase = phaseReady
 		m.notice = ""
 		m.resultDismissed = false
 		m.resetScrollState()
 		if m.live != nil {
-			m.live.writer.flush()
-			m.drainLive()
 			if res.Outcome == core.OutcomeCanceled {
 				m.notice = msgLiveStopped
 			}
-			m.lastLive = tailOrKeep(lastLines(m.live.writer.tailLines(), 12), m.lastLive)
-			m.live.close()
-			m.live = nil
-			m.liveCh = nil
+			// A detach already kept the screen; a run that ended on its own
+			// keeps it here, before the view is released.
+			m.lastLive = tailOrKeep(m.captureLiveTail(), m.lastLive)
+			m.closeLive()
 		}
-		if created != "" && m.engine != nil && m.engine.SupportsEnvironments() {
-			m.envCreated = created
-			m.phase = phaseLoadingEnvironments
-			return m, m.listEnvironmentsCmd()
+		// An alias change is the same destination as a switch: the alias becomes
+		// active, the project config records it, and the primary screen reopens
+		// on it. A removal clears the record so the project returns to the
+		// standard Compose inputs.
+		if created != "" {
+			return m, m.activateCreatedEnvironment(created)
+		}
+		if removedAlias != "" {
+			return m, m.clearRemovedEnvironment(removedAlias)
 		}
 		return m, nil
 	case tea.KeyMsg:
+		// A completion notice lives until the next key: it described the change
+		// that just happened, and the first action afterwards starts a new
+		// screen state.
+		if len(m.envNotices) > 0 {
+			m.envNotices = nil
+		}
 		// The help panel is the outermost layer: while it is open it owns
 		// every key, and closing it runs nothing.
 		if m.helpOpen {
 			return m, m.updateHelpKey(msg)
+		}
+		// The sidebar-click confirmation is a one-decision panel: it owns the
+		// keys so esc keeps the answers and enter is the only accept.
+		if m.discardOpen {
+			return m.updateDiscardKey(msg)
 		}
 		// The filter owns the keyboard while "/" is active: q and r are text,
 		// not commands, so a search can contain any letter.
@@ -549,6 +684,17 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateLiveKey(msg)
 		}
 		if m.updateProgressKey(msg) {
+			return m, nil
+		}
+		if m.progressDone {
+			// The run finished and its log is on screen. Enter opens the report;
+			// q ends the session without it. No other key has a meaning here.
+			switch msg.String() {
+			case "enter":
+				return m.releaseHeldResult()
+			case "q", "ctrl+c":
+				return m, tea.Quit
+			}
 			return m, nil
 		}
 		// Body scrolling runs before the phase handlers: PgUp/PgDn, Home/End
@@ -599,9 +745,9 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, tea.Quit
 		case "esc":
-			if m.phase == phaseEnvironmentActions || (m.phase == phaseSelectingEnvironment && m.envSwitch) {
-				m.envSwitch = false
+			if m.phase == phaseSelectingEnvironment {
 				m.phase = phaseReady
+				m.envNotice = ""
 				return m, nil
 			}
 			if m.isWizardPhase() {
@@ -650,19 +796,6 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.isWizardPhase() {
 			return m, m.updateWizard(msg)
 		}
-		if m.phase == phaseEnvironmentActions {
-			switch msg.String() {
-			case "?":
-				m.openHelp()
-			case "up", "k":
-				m.envAction = 1 - m.envAction
-			case "down", "j":
-				m.envAction = 1 - m.envAction
-			case "enter":
-				return m, m.chooseEnvironmentAction()
-			}
-			return m, nil
-		}
 		if m.phase == phaseSelectingEnvironment {
 			switch msg.String() {
 			case "?":
@@ -707,14 +840,17 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		case "r":
-			if m.active == nil || m.phase != phaseReady {
+			if m.phase != phaseReady {
 				return m, nil
 			}
 			if m.resultDismissed && m.result != nil {
 				m.resultDismissed = false
 				return m, nil
 			}
-			return m, m.start(m.active)
+			// Refresh follows the selected menu entry: switching an environment
+			// is a screen, so r reopens that list instead of running the
+			// feature behind it.
+			return m, m.startSelected()
 		case "up", "k":
 			if m.navMenuVisible() {
 				if m.selectionVisible() {
@@ -738,9 +874,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// the navigation, the highlighted feature is not visible; running
 			// it would act on an unseen selection.
 			if m.selectionVisible() {
-				if f := m.selectedFeature(); f != nil {
-					return m, m.start(f)
-				}
+				return m, m.startSelected()
 			}
 			return m, nil
 		}
@@ -748,44 +882,180 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// chooseEnvironment is Enter on an environment row: it either runs the primary
-// feature against the chosen target or, when the screen was opened to switch,
-// only changes the target. Mouse and keyboard share this one path so a switch
-// can never start a run.
+// chooseEnvironment is Enter on an environment row. The screen's reason decides
+// the outcome: the startup screen starts the primary feature on the chosen
+// target, and the switch list only changes the target and reopens the primary
+// screen so the switch is never a blank body.
 func (m *Model) chooseEnvironment() tea.Cmd {
-	if m.envSelected < 0 || m.envSelected >= len(m.envs) || m.primary == nil {
+	if m.envSelected < 0 || m.envSelected >= len(m.envs) {
 		return nil
 	}
-	m.target.Environment = m.envs[m.envSelected].Name
-	if m.envSwitch {
-		m.envSwitch = false
-		m.facts.Environment = m.target.Environment
-		m.result = nil
-		m.resultDismissed = false
-		m.resetScrollState()
+	chosen := m.envs[m.envSelected].Name
+	if m.envScreen == envScreenSwitch {
+		return m.switchEnvironment(chosen)
+	}
+	return m.startWithEnvironment(chosen)
+}
+
+// currentEnvironmentIndex is the row of the target's environment, or -1 when the
+// target has none. The switch list opens on the current one so the reader sees
+// where they are before moving.
+func (m *Model) currentEnvironmentIndex() int {
+	for i, env := range m.envs {
+		if env.Name == m.target.Environment {
+			return i
+		}
+	}
+	return -1
+}
+
+// switchEnvironment moves the target to name, records it as the active alias and
+// reopens the primary screen. A failure to record the alias never undoes the
+// switch: the target already moved, so the reader keeps it and is told the alias
+// did not stick.
+func (m *Model) switchEnvironment(name string) tea.Cmd {
+	m.envNotice = ""
+	if name == m.target.Environment {
 		m.phase = phaseReady
+		m.notice = fmt.Sprintf(msgEnvAlreadyCurrent, name)
+		return nil
+	}
+	m.target.Environment = name
+	m.facts.Environment = name
+	m.result = nil
+	m.resultDismissed = false
+	m.resetScrollState()
+	notices := []string{fmt.Sprintf(msgEnvSwitched, name)}
+	if err := m.saveActiveEnvironment(name); err != nil {
+		notices = append(notices, msgEnvActiveSaveFailed)
+	}
+	return m.finishEnvironmentChange(notices)
+}
+
+// activateCreatedEnvironment adopts the alias a successful apply issued: it
+// becomes the target, the project config records it as active, and the primary
+// screen reopens on it. The wizard itself only creates the alias; activating it
+// uses the same path as a switch.
+func (m *Model) activateCreatedEnvironment(name string) tea.Cmd {
+	m.target.Environment = name
+	m.facts.Environment = name
+	m.result = nil
+	m.resultDismissed = false
+	m.resetScrollState()
+	notices := []string{fmt.Sprintf(msgEnvCreatedNotice, name)}
+	if err := m.saveActiveEnvironment(name); err != nil {
+		notices = append(notices, msgEnvActiveSaveFailed)
+	}
+	return m.finishEnvironmentChange(notices)
+}
+
+// clearRemovedEnvironment handles the removal of an alias. Removing the active
+// one clears the record and returns the project to the standard Compose inputs,
+// because a target naming a removed alias would fail on the next run.
+func (m *Model) clearRemovedEnvironment(name string) tea.Cmd {
+	notices := []string{fmt.Sprintf(msgEnvRemovedNotice, name)}
+	if m.target.Environment == name {
+		m.target.Environment = ""
+		m.facts.Environment = ""
+	}
+	if err := m.saveActiveEnvironment(m.target.Environment); err != nil {
+		notices = append(notices, msgEnvActiveSaveFailed)
+	}
+	m.result = nil
+	m.resultDismissed = false
+	m.resetScrollState()
+	return m.finishEnvironmentChange(notices)
+}
+
+// saveActiveEnvironment records the chosen alias so the next session opens on it.
+// The engine writes the project config through the resolver's own layer; the TUI
+// never touches the file. A resolver without the capability is not an error,
+// just a choice that does not persist.
+func (m *Model) saveActiveEnvironment(name string) error {
+	if m.engine == nil {
+		return nil
+	}
+	_, err := m.engine.SetActiveEnvironment(m.ctx, m.target, name)
+	return err
+}
+
+// startWithEnvironment is the startup screen's confirm: it starts the primary
+// feature on the chosen target and records the choice so the next session opens
+// on it.
+func (m *Model) startWithEnvironment(name string) tea.Cmd {
+	m.target.Environment = name
+	m.facts.Environment = name
+	if err := m.saveActiveEnvironment(name); err != nil {
+		m.notice = msgEnvActiveSaveFailed
+	} else {
+		m.envNotice = ""
+	}
+	return m.start(m.primary)
+}
+
+// finishEnvironmentChange shows the completed notices and reopens the primary
+// screen when it is safe to run on its own. A mutating primary would ask for a
+// confirmation or open a wizard, so an environment change never launches it by
+// itself.
+func (m *Model) finishEnvironmentChange(notices []string) tea.Cmd {
+	m.envNotices = notices
+	m.selected = m.primaryMenuIndex()
+	m.phase = phaseReady
+	if m.primary == nil || !m.primary.Descriptor().ReadOnly {
 		return nil
 	}
 	return m.start(m.primary)
 }
 
-// chooseEnvironmentAction is Enter on the environment administration screen.
-func (m *Model) chooseEnvironmentAction() tea.Cmd {
-	if m.envAction == 0 {
-		return m.startRunPath(m.active)
+// startSelected opens the menu entry the cursor points at.
+func (m *Model) startSelected() tea.Cmd {
+	entry, ok := m.selectedMenu()
+	if !ok {
+		return nil
 	}
-	m.envSwitch = true
+	return m.startMenu(entry.menu)
+}
+
+// startMenu opens one menu entry. A switch entry opens the list instead of
+// running the feature behind it.
+func (m *Model) startMenu(menu core.Menu) tea.Cmd {
+	if menu.Entry.Kind == core.MenuSwitchEnvironment {
+		return m.openEnvironmentSwitch()
+	}
+	return m.start(menu.Feature)
+}
+
+// openEnvironmentSwitch opens the switch list from the menu.
+func (m *Model) openEnvironmentSwitch() tea.Cmd {
+	m.envScreen = envScreenSwitch
+	m.envNotice = ""
+	m.envSelected = -1
 	m.phase = phaseLoadingEnvironments
 	return m.listEnvironmentsCmd()
+}
+
+// primaryMenuIndex is the navigation index of the primary feature's first entry.
+func (m *Model) primaryMenuIndex() int {
+	if m.primary == nil {
+		return -1
+	}
+	return m.menuIndexForFeature(m.primary.Descriptor().Name)
 }
 
 func (m *Model) listEnvironmentsCmd() tea.Cmd {
 	engine := m.engine
 	ctx := m.ctx
 	req := m.target
+	// Only the startup read consults the recorded alias. The switch list and
+	// the post-wizard reload always show the list.
+	startup := m.envScreen == envScreenStartup && m.phase == phaseLoadingEnvironments && m.envCreated == ""
 	return func() tea.Msg {
 		envs, _, err := engine.Environments(ctx, req)
-		return environmentListMsg{envs: envs, err: err}
+		msg := environmentListMsg{envs: envs, err: err, startup: startup}
+		if startup && err == nil {
+			msg.active, _ = engine.ActiveEnvironment(ctx, req)
+		}
+		return msg
 	}
 }
 
@@ -830,12 +1100,6 @@ func (m *Model) start(f core.Feature) tea.Cmd {
 	}
 	m.ensureRequest(f)
 	m.pending = nil
-	if f.Descriptor().EnvironmentAdmin && m.engine != nil && m.engine.SupportsEnvironments() {
-		m.active = f
-		m.envAction = 0
-		m.phase = phaseEnvironmentActions
-		return nil
-	}
 	if m.wantsServiceSelection(f) {
 		return m.beginServiceSelection(f)
 	}
@@ -876,6 +1140,7 @@ func (m *Model) startRunPath(f core.Feature) tea.Cmd {
 	m.planStages = nil
 	m.phase = phaseConfirm
 	m.confirmScroll = 0
+	m.confirmButton = confirmButtonCancel
 	m.notice = ""
 	return nil
 }
@@ -900,7 +1165,20 @@ func (m *Model) beginServiceSelection(f core.Feature) tea.Cmd {
 	m.serviceOptions = nil
 	m.serviceCursor = 0
 	m.serviceChecked = nil
-	m.serviceWhole = true
+	m.serviceScope = scopeWholeStack
+	m.serviceCap = 0
+	if scope, ok := f.(core.ServiceScope); ok {
+		if scope.RequiresServiceScope() {
+			m.serviceScope = scopeRequired
+		}
+		m.serviceCap = scope.MaxServices()
+	}
+	// A scope that demands a selection starts with nothing chosen and the
+	// cursor on the first service; the whole-stack mode starts on that row.
+	m.serviceWhole = m.serviceScope == scopeWholeStack
+	if m.serviceScope == scopeRequired {
+		m.serviceCursor = 0
+	}
 	// The table starts at its first row, never at the previous screen's scroll
 	// position: the select screen measures different rows than a result body.
 	m.body = visual.Viewport{}
@@ -925,18 +1203,35 @@ func (m *Model) resetServiceSelection() {
 	m.serviceCursor = 0
 	m.serviceChecked = nil
 	m.serviceWhole = true
+	m.serviceScope = scopeWholeStack
+	m.serviceCap = 0
 	// The table window is reset with the rows it measured: a later screen with
 	// a different service count must not start mid-list.
 	m.body = visual.Viewport{}
 }
 
-// updateServiceKey drives the scope table. The first row is the whole stack and
-// is selected until an individual service is checked; space on the whole row
-// clears every individual choice. Enter feeds Request.Services, esc returns to
-// the menu, and q/ctrl+c quit without running anything. The cursor window follows
-// the selection, so every row stays reachable on a large stack.
+// serviceRowCount is how many cursor positions the scope table has: the whole
+// stack row when it exists, plus one per service.
+func (m *Model) serviceRowCount() int {
+	return len(m.serviceOptions) + m.wholeRowOffset()
+}
+
+// wholeRowOffset is 1 when the whole-stack row is the first target, 0 when the
+// screen requires a named service.
+func (m *Model) wholeRowOffset() int {
+	if m.serviceScope == scopeWholeStack {
+		return 1
+	}
+	return 0
+}
+
+// updateServiceKey drives the scope table. When the screen offers the whole
+// stack, that row is the first target and space on it clears every individual
+// choice. Enter feeds Request.Services, esc returns to the menu, and q/ctrl+c
+// quit without running anything. The cursor window follows the selection, so
+// every row stays reachable on a large stack.
 func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	total := len(m.serviceOptions) + 1
+	total := m.serviceRowCount()
 	switch msg.String() {
 	case "up", "k":
 		m.serviceCursor = (m.serviceCursor - 1 + total) % total
@@ -963,18 +1258,29 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.followServiceCursor()
 		return m, nil
 	case " ":
-		if m.serviceCursor == 0 {
+		if offset := m.wholeRowOffset(); offset == 1 && m.serviceCursor == 0 {
 			m.serviceWhole = true
 			for i := range m.serviceChecked {
 				m.serviceChecked[i] = false
 			}
 			return m, nil
 		}
-		index := m.serviceCursor - 1
+		index := m.serviceCursor - m.wholeRowOffset()
 		if index < 0 || index >= len(m.serviceOptions) || !m.serviceOptions[index].Configured {
 			return m, nil
 		}
+		// A cap keeps the selection readable: the earliest choices stay, and
+		// the screen says why the extra one was refused.
+		if !m.serviceChecked[index] && m.serviceCap > 0 && countChecked(m.serviceChecked) >= m.serviceCap {
+			m.notice = fmt.Sprintf(msgServiceCap, m.serviceCap)
+			return m, nil
+		}
+		m.notice = ""
 		m.serviceChecked[index] = !m.serviceChecked[index]
+		if m.serviceScope == scopeRequired {
+			m.serviceWhole = false
+			return m, nil
+		}
 		m.serviceWhole = !anyChecked(m.serviceChecked)
 		return m, nil
 	case "enter":
@@ -989,6 +1295,13 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 					services = append(services, svc.Name)
 				}
 			}
+		}
+		if len(services) == 0 && m.serviceScope == scopeRequired {
+			// Nothing selected: the screen says what is missing and stays open.
+			// A required-scope screen never runs against every service, because
+			// that is exactly the whole-stack case it removed.
+			m.notice = msgServiceRequired
+			return m, nil
 		}
 		m.resetServiceSelection()
 		m.req.Feature = feature.Descriptor().Name
@@ -1005,6 +1318,29 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	return m, nil
 }
+
+func countChecked(checked []bool) int {
+	n := 0
+	for _, ok := range checked {
+		if ok {
+			n++
+		}
+	}
+	return n
+}
+
+// scopeMode is how a supporting feature's service screen behaves. Most
+// features act on the whole stack by default, so their screen offers that row;
+// a feature whose work is meaningless without a named service requires a
+// selection instead.
+type scopeMode int
+
+const (
+	// scopeWholeStack offers the whole-stack row (the default).
+	scopeWholeStack scopeMode = iota
+	// scopeRequired demands at least one service and hides the whole-stack row.
+	scopeRequired
+)
 
 // pageRows is how far PgUp/PgDn move on the scope table: one visible window.
 func (m *Model) pageRows() int {
@@ -1139,15 +1475,18 @@ func (m *Model) resetRunState() {
 	m.notice = ""
 	m.helpOpen = false
 	m.confirmScroll = 0
-	m.closeLive()
-	m.closeProgress()
-	m.form = nil
-	m.lastLive = nil
+	// Cancel first: the run's own goroutine may still be writing to the live or
+	// progress stream, and closing a stream before its writer stops would race
+	// the close.
 	if m.runCancel != nil {
 		m.runCancel()
 		m.runCancel = nil
 		m.runCtx = nil
 	}
+	m.closeLive()
+	m.closeProgress()
+	m.form = nil
+	m.lastLive = nil
 	m.events = make(chan core.Stage, 64)
 }
 
@@ -1202,6 +1541,64 @@ func (m *Model) declineApproval() {
 	m.req.PlanFingerprint = ""
 	m.confirmScroll = 0
 	m.phase = phaseReady
+}
+
+// holdCompletion decides whether a finished run keeps the progress screen. A
+// successful stack or data operation holds its result until the reader presses
+// Enter; everything else — a failure, a cancellation, a read-only run, a
+// settings save — shows its screen immediately, because those either need the
+// cause now or have no process output worth keeping.
+func (m *Model) holdCompletion(res core.Result) bool {
+	if res.Outcome != core.OutcomeSuccess || m.active == nil {
+		return false
+	}
+	d := m.active.Descriptor()
+	if d.ReadOnly || !d.RecordsHistory {
+		return false
+	}
+	// Only the sections that change the running stack or its data hold their
+	// result. A settings save (an alias, a hook, a secret reference, the first
+	// Compose file) has no process output to keep, and its report is the whole
+	// point of the run.
+	switch d.Section {
+	case core.SectionOperate, core.SectionData:
+	default:
+		return false
+	}
+	// A live stream's own screen is the content; its result is a short summary
+	// and does not replace a process log.
+	if m.live != nil {
+		return false
+	}
+	m.heldResult = &res
+	m.progressDone = true
+	m.phase = phaseLoading
+	return true
+}
+
+// releaseHeldResult opens the report the reader asked for with Enter.
+func (m *Model) releaseHeldResult() (tea.Model, tea.Cmd) {
+	res := m.heldResult
+	if res == nil {
+		return m, nil
+	}
+	m.heldResult = nil
+	m.progressDone = false
+	m.closeProgress()
+	created, removed := m.pendingEnvAlias, m.pendingEnvRemoval
+	m.pendingEnvAlias, m.pendingEnvRemoval = "", ""
+	m.result = res
+	m.phase = phaseReady
+	m.notice = ""
+	m.resultDismissed = false
+	m.resetScrollState()
+	if created != "" {
+		return m, m.activateCreatedEnvironment(created)
+	}
+	if removed != "" {
+		return m, m.clearRemovedEnvironment(removed)
+	}
+	return m, nil
 }
 
 func (m *Model) runCmd(f core.Feature, approvals []core.ApprovalKind, options map[string]string, events chan core.Stage, ctx context.Context) tea.Cmd {
@@ -1342,7 +1739,7 @@ func (m *Model) menuLines(budget int) ([]string, []visual.NavHit) {
 	if budget <= 0 {
 		budget = menuWindow
 	}
-	return visual.MenuLinesWithHits(m.theme, m.bodyWidth(), m.nav(), budget, !m.compact())
+	return visual.MenuLinesWithHits(m.theme, m.bodyWidth(), m.navView(), budget, !m.compact())
 }
 
 // compactByHeight reports a terminal too short for the decorated layout. The
@@ -1369,7 +1766,7 @@ func (m *Model) navLine() string {
 	if !m.navMenuVisible() {
 		return ""
 	}
-	return visual.NavRow(m.theme, m.bodyWidth(), m.nav(), m.navExpanded)
+	return visual.NavRow(m.theme, m.bodyWidth(), m.navView(), m.navExpanded)
 }
 
 // serviceSelectCellWidth is the exact width of the selection column. It is
@@ -1410,9 +1807,10 @@ func (m *Model) serviceTable(compact bool) core.Table {
 		}
 		state := present.StateLabelValue(svc.State)
 		stateBadge := present.StateBadgeValue(svc.State)
+		stateEmphasis := present.StateEmphasisValue(svc.State)
 		if compact {
 			if folded, ok := serviceFoldedHealth(svc.Health); ok {
-				state, stateBadge = folded, present.HealthBadgeValue(svc.Health)
+				state, stateBadge, stateEmphasis = folded, present.HealthBadgeValue(svc.Health), core.EmphasisNone
 			}
 		}
 		table.Rows = append(table.Rows, core.Row{
@@ -1420,7 +1818,7 @@ func (m *Model) serviceTable(compact bool) core.Table {
 			Cells: []core.Cell{
 				{Text: marker + checked},
 				{Text: svc.Name, Detail: svc.Name},
-				{Text: state, Badge: stateBadge},
+				{Text: state, Badge: stateBadge, Emphasis: stateEmphasis},
 				{Text: fmt.Sprintf("%d", svc.Instances)},
 				{Text: present.HealthLabelValue(svc.Health), Badge: present.HealthBadgeValue(svc.Health)},
 				{Text: serviceImageLabel(svc), Detail: svc.Image},
@@ -1464,11 +1862,19 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 		fixed = append(fixed, msgConfirmEnvironment+": "+m.target.Environment)
 	}
 	if !compact {
-		fixed = append(fixed, "", m.hintText(msgServiceSelectIntro))
+		fixed = append(fixed, "", m.hintText(m.serviceIntro()))
+	}
+	if m.notice != "" {
+		// A refusal ("select a service", "the cap is four") is the reason Enter
+		// did nothing. It belongs above the table, where it is always drawn,
+		// rather than in the tail a compact screen drops.
+		fixed = append(fixed, "", m.noticeText(m.notice))
 	}
 	fixed = append(fixed, "")
 	wholeRow := len(fixed)
-	fixed = append(fixed, m.wholeStackRow())
+	if m.serviceScope == scopeWholeStack {
+		fixed = append(fixed, m.wholeStackRow())
+	}
 
 	table := m.serviceTable(compact)
 	tail := m.serviceTail(compact)
@@ -1480,12 +1886,20 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 		}, 0)
 		return serviceScreenLayout{screen: screenLines{Fixed: fixed, Band: rows, Tail: tail}, wholeRow: wholeRow}
 	}
+	cursor := m.serviceCursor
+	if m.serviceScope == scopeWholeStack {
+		// The whole-stack row is pinned above the table, so the cursor is a
+		// table row only when it points at a service.
+		cursor = m.serviceCursor
+	} else {
+		// Without the whole row the cursor indexes the table directly, and the
+		// table's cursor is one-based.
+		cursor++
+	}
 	layout := visual.LayoutTableOptions(th, table, width, visual.TableOptions{
 		Compact:        compact,
 		CompactColumns: 3,
-		// The whole-stack row is pinned above the table, so the cursor is a
-		// table row only when it points at a service.
-		CursorRow: m.serviceCursor,
+		CursorRow:      cursor,
 	})
 	if layout.Header != "" {
 		fixed = append(fixed, layout.Header)
@@ -1493,16 +1907,21 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 	return serviceScreenLayout{screen: screenLines{Fixed: fixed, Band: layout.Rows, Tail: tail}, wholeRow: wholeRow}
 }
 
+// serviceIntro is the one-line explanation above the table. A screen that
+// requires a named service must not claim that "전체 선택 시 스택 전체" applies.
+func (m *Model) serviceIntro() string {
+	if m.serviceScope == scopeRequired {
+		return msgServiceIntroLogs
+	}
+	return msgServiceSelectIntro
+}
+
 // serviceTail is the guidance below the table. Compact keeps only the
-// unconfigured marker, because it states a fact about a visible row; the note
-// about engine revalidation can wait for a decorated screen.
+// unconfigured marker, because it states a fact about a visible row.
 func (m *Model) serviceTail(compact bool) []string {
 	var tail []string
 	if flag := m.unconfiguredFlag(); flag != "" {
 		tail = append(tail, flag)
-	}
-	if !compact {
-		tail = append(tail, "", m.hintText(msgServiceSelectionNote))
 	}
 	return tail
 }
@@ -1566,7 +1985,7 @@ func (m *Model) followServiceCursor() {
 		m.body.Top = v.Top
 		return
 	}
-	v.Follow(m.serviceCursor - 1)
+	v.Follow(m.serviceCursor - m.wholeRowOffset())
 	m.body.Top = v.Top
 }
 
