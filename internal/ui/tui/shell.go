@@ -19,6 +19,11 @@ func (m *Model) footerPhase() visual.Phase {
 	if m.live != nil {
 		return visual.PhaseLive
 	}
+	if m.progressDone {
+		// The run finished: the screen offers the report and a plain quit, not
+		// the busy row that advertises a cancel key nothing can cancel.
+		return visual.PhaseMenu
+	}
 	switch m.phase {
 	case phaseConfirm:
 		return visual.PhaseConfirm
@@ -55,25 +60,42 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 			{Key: "enter", Label: msgKeyCommit, Priority: 0},
 		}
 	}
+	if m.progressDone {
+		// The run finished: Enter opens the report, q leaves without it. The
+		// log's scroll keys still work, so the row keeps them when it overflows.
+		items := []visual.Keycap{
+			{Key: "enter", Label: msgKeyShowResult, Priority: 0},
+			{Key: "q", Label: msgKeyQuit, Priority: 0},
+		}
+		if m.progressScrolls() {
+			items = append(items,
+				visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
+				visual.Keycap{Key: "g/G", Label: msgKeyEnds, Priority: 3},
+			)
+		}
+		return items
+	}
 	if m.live != nil && m.live.mode == core.LiveAttach {
-		// Attach ends with ctrl+], never with ctrl+c (which is forwarded to
-		// the child), so the live row would be wrong.
+		// Attach ends with ctrl+], never with ctrl+c (which is forwarded to the
+		// child), so the live row would be wrong. "?" is a character a shell
+		// needs, so it is forwarded too and the help chip is gone: advertising a
+		// key that types into the child would be a lie.
 		return []visual.Keycap{
 			{Key: "ctrl+]", Label: msgKeyDetach, Priority: 0},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
 		}
 	}
 	if m.live != nil && m.liveScrolls() {
 		// A log stream owns the scroll keys when its output does not fit. The
 		// approved live row keeps its mandatory chips and gains only the keys
 		// this screen actually accepts.
-		return []visual.Keycap{
+		items := []visual.Keycap{
 			{Key: "q", Label: msgKeyCloseScreen, Priority: 0},
 			{Key: "ctrl+c", Label: msgKeyStop, Priority: 1},
 			{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
 			{Key: "g/G", Label: msgKeyEnds, Priority: 3},
 			{Key: "?", Label: msgKeyHelp, Priority: 3},
 		}
+		return append(items, m.liveTabKeycaps()...)
 	}
 	if m.live == nil && (m.phase == phaseLoading || m.phase == phasePlanning) &&
 		m.active != nil && m.active.Descriptor().ReadOnly {
@@ -84,7 +106,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 			{Key: "q", Label: msgKeyQuit, Priority: 0},
 		}
 	}
-	if m.phase == phaseSelectingEnvironment || m.phase == phaseEnvironmentActions {
+	if m.phase == phaseSelectingEnvironment {
 		// The environment screen ignores "/", "r" and "tab"; advertising the
 		// menu row here would name keys that do nothing.
 		keys := []visual.Keycap{
@@ -93,7 +115,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 			{Key: "q", Label: msgKeyQuit, Priority: 0},
 			{Key: "?", Label: msgKeyHelp, Priority: 3},
 		}
-		if m.envSwitch || m.phase == phaseEnvironmentActions {
+		if m.envScreen == envScreenSwitch {
 			keys = append(keys, visual.Keycap{Key: "esc", Label: msgKeyCancel, Priority: 0})
 		}
 		return keys
@@ -154,7 +176,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 			{Key: "q", Label: msgKeyQuit, Priority: 0},
 			{Key: "?", Label: msgKeyHelp, Priority: 3},
 		}
-		if m.wizardTextInput() && m.wizardSpec.Steps[m.wizardStep].List {
+		if m.wizardStepIsList() {
 			esc := msgListCancel
 			if m.wizardEditing {
 				esc = msgListCancelEdit
@@ -186,6 +208,11 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		return items
 	}
 	items := m.resultScrollKeycaps(visual.FooterItems(m.footerPhase()))
+	if m.live != nil && m.live.mode != core.LiveAttach {
+		// A log screen switches between service tabs. The chips are part of the
+		// approved live row only when there is more than one tab to switch to.
+		items = append(items, m.liveTabKeycaps()...)
+	}
 	if m.progressScrolls() {
 		// The log viewport is the only surface PgUp/PgDn move while a run is
 		// in flight; state the keys next to the mandatory cancel/quit chips.
@@ -195,6 +222,15 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		)
 	}
 	return items
+}
+
+// liveTabKeycaps is the tab-switch chips for a log screen with more than one
+// service. With one tab, tab does nothing, so the row stays as it was.
+func (m *Model) liveTabKeycaps() []visual.Keycap {
+	if m.live == nil || m.live.mode == core.LiveAttach || len(m.live.streams) < 2 {
+		return nil
+	}
+	return []visual.Keycap{{Key: "tab", Label: msgLiveNextTab, Priority: 1}}
 }
 
 // withoutHelp drops the help chip from a row for a screen that cannot open the
@@ -367,8 +403,6 @@ func (m *Model) phaseBodyWithHits() ([]string, []bodyHit) {
 	switch m.phase {
 	case phaseSelectingEnvironment:
 		return m.environmentLines()
-	case phaseEnvironmentActions:
-		return m.environmentActionLines()
 	case phaseForm:
 		return m.formLines()
 	}
@@ -439,6 +473,12 @@ func (m *Model) resultBody() bodyLayout {
 			hits = append(hits, bodyHit{row: bandStart, h: len(drawn), kind: hitResultRow})
 		}
 	}
+	// The completion of an environment change is the last line of the body: it
+	// belongs to the screen that followed the change, not to a panel that would
+	// hide the result the reader came to verify.
+	for _, notice := range m.envNotices {
+		lines = append(lines, m.successText(notice))
+	}
 
 	// The full list is drawn wherever the navigation is not already a list:
 	// the wide layout has the persistent sidebar. The medium layout keeps the
@@ -459,7 +499,7 @@ func (m *Model) resultBody() bodyLayout {
 		menuLines, navHits := m.menuLines(budget)
 		base := len(lines)
 		for _, nav := range navHits {
-			if index := m.featureIndex(nav.Name); index >= 0 {
+			if index := m.menuIndexForFeature(nav.Name); index >= 0 {
 				hits = append(hits, bodyHit{row: base + nav.Row, kind: hitNavItem, index: index})
 			}
 		}
@@ -672,9 +712,10 @@ const minTableRows = 3
 // The returned viewport always describes the rows the frame draws, so the
 // counter, the hint and the keys read one computation instead of guessing.
 func (m *Model) fitBand(headerRows int, screen screenLines) bandGeometry {
-	// A pinned table band has a fixed header above scrolling rows and guidance
-	// below them. That shape is what the approved scrollbar gutter belongs to.
-	table := len(screen.Fixed) > 0 && len(screen.Tail) > 0
+	// A pinned table band has a fixed header above scrolling rows. That shape
+	// is what the approved scrollbar gutter belongs to. A tail below the table
+	// is not required: a result that ends at the table is still a table band.
+	table := len(screen.Fixed) > 0
 	tail := screen.Tail
 	budget := m.bodyBudget()
 	if budget <= 0 {
@@ -858,8 +899,15 @@ func (m *Model) featureListVisible() bool {
 	return m.navMenuVisible() && !m.sidebarVisible() && !m.menuHidden()
 }
 
+// selectionVisible reports whether a menu entry is drawn, so the selection keys
+// and Enter act only on what the renderer shows. A filter that matches no entry
+// draws the empty state instead of a cursor; the predicate reads the same
+// filtered grouping the renderer draws, so the two cannot disagree.
 func (m *Model) selectionVisible() bool {
-	return m.navMenuVisible() && (m.sidebarVisible() || m.navLine() != "" || m.featureListVisible())
+	if !m.navMenuVisible() || len(m.navIndexes()) == 0 {
+		return false
+	}
+	return m.sidebarVisible() || m.navLine() != "" || m.featureListVisible()
 }
 
 // screenTitle is the current feature's title. The stack identity lives in the
@@ -899,9 +947,6 @@ func (m *Model) phaseBody() string {
 		return msgEnvChecking
 	case phaseSelectingEnvironment:
 		return m.environmentView()
-	case phaseEnvironmentActions:
-		lines, _ := m.environmentActionLines()
-		return strings.Join(lines, "\n") + "\n"
 	case phaseLoadingServices:
 		return msgServiceLoading
 	case phaseSelectingServices:
@@ -915,7 +960,7 @@ func (m *Model) phaseBody() string {
 	case phaseLoading:
 		// A live screen is laid out as a body (fixed header plus a scrolling
 		// band) by layoutBody; phaseBody only handles non-live work.
-		return m.workingBody(msgWorking)
+		return m.workingBody(m.progressHeadingText())
 	default:
 		// phaseReady has no single-string body: its document is rendered as
 		// lines by renderBody so the table can scroll under a fixed header.
@@ -923,10 +968,22 @@ func (m *Model) phaseBody() string {
 	}
 }
 
-// environmentLines lists named environments; nothing is preselected. Each row
-// carries its index so a click selects the same environment the marker names.
+// environmentLines lists named environments. The screen's reason decides the
+// title and the intro: the startup screen picks the session's target, the menu
+// entry switches the current one. A saved active alias that could not be used is
+// stated above the list instead of being silently dropped.
 func (m *Model) environmentLines() ([]string, []bodyHit) {
-	lines := []string{m.title(msgEnvSelectTitle), msgEnvSelectIntro}
+	title := msgEnvSelectTitle
+	intro := msgEnvSelectIntro
+	if m.envScreen == envScreenSwitch {
+		title = msgEnvSwitchTitle
+		intro = msgEnvSwitchIntro
+	}
+	lines := []string{m.title(title)}
+	if m.envNotice != "" {
+		lines = append(lines, m.noticeText(m.envNotice))
+	}
+	lines = append(lines, intro)
 	hits := make([]bodyHit, 0, len(m.envs))
 	for i, env := range m.envs {
 		marker := "  "
@@ -944,24 +1001,7 @@ func (m *Model) environmentLines() ([]string, []bodyHit) {
 	return lines, hits
 }
 
-// environmentActionLines is the administration screen: two selectable actions
-// drawn with the marker the keyboard moves, plus the same rows as mouse
-// targets.
-func (m *Model) environmentActionLines() ([]string, []bodyHit) {
-	markers := [2]string{"  ", "  "}
-	markers[m.envAction] = "> "
-	lines := []string{
-		m.title(msgEnvActionsTitle),
-		markers[0] + msgEnvNewAlias,
-		markers[1] + msgEnvSwitch,
-	}
-	return lines, []bodyHit{
-		{row: 1, kind: hitEnvAction, index: 0},
-		{row: 2, kind: hitEnvAction, index: 1},
-	}
-}
-
-// environmentView lists named environments; nothing is preselected.
+// environmentView lists named environments.
 func (m *Model) environmentView() string {
 	lines, _ := m.environmentLines()
 	return strings.Join(lines, "\n") + "\n"
@@ -972,10 +1012,11 @@ func (m *Model) environmentView() string {
 // panel that fills the frame would hide the event the reader came to read.
 const minResultRows = 6
 
-// liveTailLines is the kept live output shown on the management screen. The
-// content is raw process output and is passed through unchanged; only the frame
-// around it is the TUI's. It is drawn as a titled panel so the retained output
-// reads as one block with the rest of the screen instead of a bare list.
+// liveTailLines is the kept live output shown on the management screen. Its
+// content is the child's terminal screen, rendered to text and paint by
+// termview, so it is the rows the reader just saw rather than the raw bytes the
+// child wrote. It is drawn as a titled panel so the retained output reads as one
+// block with the rest of the screen instead of a bare list.
 //
 // reserve is how many body rows the screen below the panel still needs. The
 // panel keeps what is left, states the lines it had to leave out, and never
@@ -1043,4 +1084,10 @@ func (m *Model) hintText(s string) string {
 
 func (m *Model) noticeText(s string) string {
 	return m.theme.Bold(visual.TokenWarning, s)
+}
+
+// successText is the completion channel: a change that finished as asked. It is
+// a color channel, not a word change, so a colorless screen still reads.
+func (m *Model) successText(s string) string {
+	return m.theme.Bold(visual.TokenSuccess, s)
 }

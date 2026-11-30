@@ -26,7 +26,7 @@ Dockerfile 방식:
 기존 Compose 파일이 있으면 덮어쓰지 않음. 파일을 직접 확인하거나
 --output <기존 파일> --approve file_overwrite를 함께 지정 필요.
 Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직접 입력한
-값만 기록하며, 이미지/Dockerfile에서 포트나 데이터 경로를 추측하지 않음.`
+값만 기록하며 이미지/Dockerfile에서 포트나 데이터 경로를 추측하지 않음.`
 
 	msgStageCollect  = "입력 확인"
 	msgStagePreview  = "생성 미리보기"
@@ -65,7 +65,7 @@ Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직�
 	msgComposeRejectedAct = "표시된 Compose 오류의 필드를 수정한 뒤 다시 실행."
 	msgComposeNoFile      = "저장된 파일은 없으며 기존 파일도 변경되지 않았음."
 	msgComposeMissing     = "Docker Compose 찾지 못함. dcraft init은 생성 내용을 Compose로 검증."
-	msgComposeMissingAct  = "Docker Compose를 설치한 뒤 다시 실행하거나, 설치를 승인해 dcraft install-compose를 사용."
+	msgComposeMissingAct  = "Docker Compose를 설치한 뒤 다시 실행하거나 설치를 승인해 dcraft install-compose를 사용."
 	msgComposeOutput      = "Compose 검증 결과 해석 실패. 파일을 저장하지 않았음."
 	msgComposeServiceMiss = "생성한 서비스가 Compose 검증 결과에 없음. 파일을 저장하지 않았음."
 	msgComposeNameMiss    = "Compose가 프로젝트 이름 확인 실패. 파일을 저장하지 않았음."
@@ -110,6 +110,8 @@ Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직�
 	msgPreviewInDir      = "프로젝트 폴더에서 실행."
 
 	msgWizardTitle          = "최초 Compose 설정"
+	msgWizardExistingNotice = "이미 Compose 설정이 있음: %s. 최초 구성은 기존 파일을 덮어쓰지 않으므로 저장 직전에 거부됨."
+	msgWizardRunningNotice  = "이 프로젝트의 스택이 이미 실행 중임."
 	msgWizardModeTitle      = "구성 방식"
 	msgWizardModePrompt     = "Dockerfile을 빌드할지, 직접 입력한 이미지를 실행할지 선택. 포트와 데이터 경로는 자동으로 추측하지 않음."
 	msgWizardModeDocker     = "Dockerfile로 빌드"
@@ -140,7 +142,7 @@ Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직�
 	msgWizardEnvHint        = "한 줄에 하나 · 예: NODE_ENV=production · POSTGRES_DB=app · ALLOWED_HOSTS=web,api"
 	msgWizardCommandTitle   = "명령"
 	msgWizardCommandPrompt  = "이미지의 기본 CMD를 덮어쓸 명령. 비우면 이미지 기본값 사용."
-	msgWizardCommandHint    = "예: nginx -g 'daemon off;' · node server.js · postgres -c log_statement=all"
+	msgWizardCommandHint    = "한 줄에 하나 · 예: nginx -g 'daemon off;' · node server.js · postgres -c log_statement=all"
 	msgWizardRestartTitle   = "재시작 정책"
 	msgWizardRestartPrompt  = "컨테이너 재시작 정책 선택. 지정하지 않으면 Compose 기본값 사용."
 	msgWizardRestartNone    = "지정 안 함 (Compose 기본값)"
@@ -150,7 +152,7 @@ Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직�
 	msgWizardRestartFailure = "on-failure"
 
 	msgNoticeOtherExisting = "기존 Compose 파일이 여러 개 있음. 이번에는 선택한 파일만 바꾸며 나머지는 그대로 둠."
-	msgNoticeOverride      = "기존 override 파일이 있음: %s. dcraft는 수정하지 않으며, 생성 후 Compose가 이 파일을 자동으로 병합."
+	msgNoticeOverride      = "기존 override 파일이 있음: %s. dcraft는 수정하지 않으며 생성 후 Compose가 이 파일을 자동으로 병합."
 
 	msgSaved        = "Compose 파일 저장."
 	msgSavedPath    = "저장 경로"

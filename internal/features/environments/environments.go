@@ -60,10 +60,17 @@ func (f *Feature) Descriptor() core.Descriptor {
 		Section: core.SectionConfig,
 		// Alias editing is local project-config work. It needs no engine or
 		// Compose, so it declares the smallest published preflight set.
-		Requires:         core.Requirements{core.RequirementDockerCLI},
-		TargetOptional:   true,
-		Wizard:           true,
-		EnvironmentAdmin: true,
+		Requires:       core.Requirements{core.RequirementDockerCLI},
+		TargetOptional: true,
+		Wizard:         true,
+		// One feature offers two entry points: creating (and removing) an
+		// alias, and switching the active target to one. They sit under one
+		// heading so the section reads as groups instead of a flat list.
+		Menu: []core.MenuEntry{
+			{Kind: core.MenuGroup, Feature: "environments", Label: msgMenuGroup, Summary: msgMenuGroupSummary, Order: 1},
+			{Kind: core.MenuRun, Feature: "environments", Label: msgMenuCreate, Summary: msgMenuCreateSummary, Parent: "environments"},
+			{Kind: core.MenuSwitchEnvironment, Feature: "environments", Label: msgMenuSwitch, Summary: msgMenuSwitchSummary, Parent: "environments", Order: 1},
+		},
 		Flags: []core.Flag{
 			{Name: "add", Kind: core.FlagBool, Usage: msgFlagAdd},
 			{Name: "list", Kind: core.FlagBool, Usage: msgFlagList},
@@ -184,6 +191,9 @@ func nonNil(values []string) []string {
 func (f *Feature) wizardSteps(in core.Invocation) core.WizardSpec {
 	return core.WizardSpec{
 		Title: msgWizardTitle,
+		// A successful apply issues the alias named by this step, so the TUI
+		// selects it without branching on the feature.
+		EnvironmentAnswer: "name",
 		Steps: []core.WizardStep{
 			{
 				Name: "name", Title: msgWizardNameTitle, Prompt: msgWizardNamePrompt,

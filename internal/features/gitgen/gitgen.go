@@ -71,6 +71,11 @@ func (f *Feature) Descriptor() core.Descriptor {
 		TargetOptional: true,
 		Approval:       core.ApprovalFileOverwrite,
 		Wizard:         true,
+		// Generated host scripts live under the host-script heading with the
+		// script this project already has.
+		Menu: []core.MenuEntry{
+			{Kind: core.MenuRun, Feature: "generate-git-hook", Label: msgMenuLabel, Summary: msgMenuSummary, Parent: "hooks", Order: 0},
+		},
 		Flags: []core.Flag{
 			{Name: "repo", Kind: core.FlagString, Required: true, Usage: msgFlagRepo},
 			{Name: "ref", Kind: core.FlagString, Required: true, Usage: msgFlagRef},
@@ -351,7 +356,21 @@ func (f *Feature) Present(res core.Result, width int) string {
 // Document implements core.ViewPresenter: the script paths and the next
 // commands are declared kinds, while the CLI keeps the same text.
 func (f *Feature) Document(res core.Result) core.Document {
-	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: presentLines(res)}}}
+	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: documentLines(res)}}}
+}
+
+// documentLines is the saved-script screen in the interactive surface's terms.
+// Creating a script is not registering or running it, and the next decision is a
+// screen of its own; the success report stops at the saved file.
+func documentLines(res core.Result) []core.ValueLine {
+	lines := presentLines(res)
+	for i, line := range lines {
+		if len(line) != 1 || line[0].Text != "다음 명령:" {
+			continue
+		}
+		return lines[:i]
+	}
+	return lines
 }
 
 func presentLines(res core.Result) []core.ValueLine {

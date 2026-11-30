@@ -131,11 +131,11 @@ func TestPTYTUIResizeReflowsAndKeepsTheFrame(t *testing.T) {
 	env := fake.env(t, t.TempDir())
 
 	s := startPTY(t, project, env)
-	s.waitFor("[↑↓] 이동", 15*time.Second)
-	s.waitFor("스택 상태", 15*time.Second)
+	s.waitFor("마지막 조회", 15*time.Second)
+	s.waitFor("서비스 상태", 15*time.Second)
 
 	// Wide: the persistent sidebar is drawn.
-	if !screenContains(s.out.String(), "╭ 기능") {
+	if !screenContains(s.out.String(), "╭ 메뉴") {
 		t.Fatalf("wide layout has no sidebar:\n%s", visibleText(s.out.String()))
 	}
 
@@ -159,7 +159,7 @@ func TestPTYTUIResizeReflowsAndKeepsTheFrame(t *testing.T) {
 		// The breakpoint is a layout switch, not a resize artefact: below 100
 		// columns the sidebar is gone and the one-row navigation is drawn.
 		wantSidebar := size.cols >= 100
-		if got := strings.Contains(frame, "╭ 기능"); got != wantSidebar {
+		if got := strings.Contains(frame, "╭ 메뉴"); got != wantSidebar {
 			t.Fatalf("%dx%d: sidebar present = %v, want %v:\n%s", size.cols, size.rows, got, wantSidebar, frame)
 		}
 	}
@@ -180,20 +180,20 @@ func TestPTYTUIReturningToAScreenKeepsTheCursorAndResult(t *testing.T) {
 	env := fake.env(t, t.TempDir())
 
 	s := startPTY(t, project, env)
-	s.waitFor("[↑↓] 이동", 15*time.Second)
-	s.waitFor("스택 상태", 15*time.Second)
+	s.waitFor("마지막 조회", 15*time.Second)
+	s.waitFor("서비스 상태", 15*time.Second)
 
 	// Walk to stop and open the scope table, then leave it with esc.
-	s.pressMenuDown(menuDownPresses(t, "stop"))
+	s.openMenuFeature(t, "stop")
 	s.waitFor("서비스 선택", 15*time.Second)
 	s.send("\x1b")
 	time.Sleep(400 * time.Millisecond)
 
 	tail := s.out.String()
-	if !screenContains(tail, "▸ 스택 중지") {
+	if !screenContains(tail, "▸ 서비스 중지") {
 		t.Fatalf("the cursor did not stay on the feature that was left:\n%s", visibleText(tail))
 	}
-	if !screenContains(tail, "스택 상태") {
+	if !screenContains(tail, "서비스 상태") {
 		t.Fatalf("the last result was lost on return:\n%s", visibleText(tail))
 	}
 	if screenContains(tail[safeIndex(tail, "서비스 선택"):], "선택 서비스") {
@@ -225,8 +225,8 @@ func TestPTYTUINoColorStillRendersStructure(t *testing.T) {
 	env := append(fake.env(t, t.TempDir()), "NO_COLOR=1")
 
 	s := startPTY(t, project, env)
-	s.waitFor("[↑↓] 이동", 15*time.Second)
-	s.waitFor("스택 상태", 15*time.Second)
+	s.waitFor("마지막 조회", 15*time.Second)
+	s.waitFor("서비스 상태", 15*time.Second)
 
 	tail := s.out.String()
 	if sgr := sgrOnly.FindAllString(tail, -1); len(sgr) > 0 {
@@ -277,15 +277,15 @@ func TestPTYTUIRendersPerColorProfile(t *testing.T) {
 			// the same helper and then override TERM by starting the process
 			// with the profile's TERM already in the environment.
 			s := startPTYWithTerm(t, project, env, tc.term)
-			s.waitFor("[↑↓] 이동", 15*time.Second)
-			s.waitFor("스택 상태", 15*time.Second)
+			s.waitFor("마지막 조회", 15*time.Second)
+			s.waitFor("서비스 상태", 15*time.Second)
 
 			tail := s.out.String()
 			cols := 120
 			if bad := overWideRows(tail, cols); len(bad) > 0 {
 				t.Fatalf("%s: row wider than the terminal: %q", tc.name, bad[0])
 			}
-			for _, want := range []string{"dcraft", "스택 상태", "[q] 종료"} {
+			for _, want := range []string{"dcraft", "서비스 상태", "[q] 종료"} {
 				if !screenContains(tail, want) {
 					t.Fatalf("%s: frame missing %q:\n%s", tc.name, want, visibleText(tail))
 				}
@@ -323,7 +323,7 @@ func TestPTYTUIRawModeIsRestoredAfterSeveralResizes(t *testing.T) {
 	env := fake.env(t, t.TempDir())
 
 	s := startPTY(t, project, env)
-	s.waitFor("[↑↓] 이동", 15*time.Second)
+	s.waitFor("마지막 조회", 15*time.Second)
 	for i := 0; i < 3; i++ {
 		if err := pty.Setsize(s.master, &pty.Winsize{Rows: 30, Cols: 100}); err != nil {
 			t.Fatalf("Setsize: %v", err)
@@ -336,6 +336,37 @@ func TestPTYTUIRawModeIsRestoredAfterSeveralResizes(t *testing.T) {
 	}
 	if !screenContains(s.out.String(), "dcraft") {
 		t.Fatalf("header lost after the resize loop:\n%s", visibleText(s.out.String()))
+	}
+	s.send("q")
+	if code := s.wait(); code != 0 {
+		t.Fatalf("TUI exit = %d", code)
+	}
+	s.assertRestored()
+}
+
+// The 16-color profile receives the reviewed per-token slot table, not a nearest
+// RGB guess: every state token keeps a distinct code, and no 256-color or
+// truecolor sequence appears.
+func TestPTY16ColorKeepsDistinctStateTokens(t *testing.T) {
+	fake := newFakeDocker(t)
+	project := t.TempDir()
+	writeProject(t, project)
+	env := fake.env(t, t.TempDir())
+	s := startPTYWithTerm(t, project, env, "xterm")
+	s.waitFor("마지막 조회", 15*time.Second)
+	s.waitFor("서비스 상태", 15*time.Second)
+	tail := s.out.String()
+	for _, bad := range []string{"38;2", "38;5", "48;2", "48;5"} {
+		if strings.Contains(tail, bad) {
+			t.Fatalf("16-color terminal received %q:\n%q", bad, tail)
+		}
+	}
+	// The status screen paints a running service green and the accent
+	// somewhere on the menu. Both must arrive as their own slots.
+	for _, code := range []string{"\x1b[0;92m", "\x1b[0;94m"} {
+		if !strings.Contains(tail, code) {
+			t.Fatalf("16-color output lacks %q:\n%q", code, tail)
+		}
 	}
 	s.send("q")
 	if code := s.wait(); code != 0 {

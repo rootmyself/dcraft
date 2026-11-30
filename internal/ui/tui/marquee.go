@@ -8,11 +8,29 @@ import (
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
+// The sidebar summary animation. The timings are named here so the screen and
+// its tests agree on the cadence: the summary rests before its first movement,
+// moves one cell per tick, rests at the end, and then rests again before each
+// repeat.
+const (
+	// defaultMarqueeInterval is one movement step.
+	defaultMarqueeInterval = 100 * time.Millisecond
+	// marqueeInitialDelay is the rest before the first movement, on every
+	// appearance, selection change and repeat. Reading the first cell is the
+	// point of the rest, so a cycle never starts already moving.
+	marqueeInitialDelay = time.Second
+	// marqueeHold is the rest at the end. It gives the reader the whole
+	// summary, then the repeat starts over with the initial delay.
+	marqueeHold = 2 * time.Second
+)
+
 type marqueeState struct {
 	name, summary string
 	offset, hold  int
-	generation    uint64
-	scheduled     bool
+	// delay counts the scheduled ticks that still pass without movement.
+	delay      int
+	generation uint64
+	scheduled  bool
 }
 
 type marqueeTickMsg struct{ generation uint64 }
@@ -21,12 +39,25 @@ func (m *Model) marqueeTarget() (string, string, int) {
 	if !m.sidebarVisible() || visual.BodyRows(m.height)-2 < 22 {
 		return "", "", 0
 	}
-	f := m.selectedFeature()
-	if f == nil || !m.navFilterMatches(f.Descriptor()) {
+	entry, ok := m.selectedMenu()
+	if !ok {
 		return "", "", 0
 	}
-	d := f.Descriptor()
-	return d.Name, d.Summary, visual.SidebarWidth(m.width) - 4
+	return entry.menu.Entry.Label, entry.menu.Entry.Summary, visual.SidebarWidth(m.width) - 4
+}
+
+// marqueeRestTicks converts a rest into the number of ticks that pass without
+// movement. The tick causally after them is the one that moves, so a one-second
+// rest at a 100ms interval is nine silent ticks and a tenth that moves.
+func (m *Model) marqueeRestTicks(d time.Duration) int {
+	if m.marqueeInterval <= 0 {
+		return 0
+	}
+	rest := int((d + m.marqueeInterval - 1) / m.marqueeInterval)
+	if rest > 0 {
+		rest--
+	}
+	return rest
 }
 
 func (m *Model) scheduleMarquee() tea.Cmd {
@@ -35,16 +66,17 @@ func (m *Model) scheduleMarquee() tea.Cmd {
 	if name != s.name || summary != s.summary {
 		s.name, s.summary = name, summary
 		s.offset, s.hold = 0, 0
+		s.delay = m.marqueeRestTicks(marqueeInitialDelay)
 		s.generation++
 		s.scheduled = false
 	}
-	if name == "" || visual.Width(summary) <= width || m.helpOpen || m.confirmOpen() {
+	if name == "" || visual.Width(summary) <= width || m.overlayOpen() {
 		if s.scheduled {
 			s.generation++
 			s.scheduled = false
 		}
-		if visual.Width(summary) <= width {
-			s.offset, s.hold = 0, 0
+		if name == "" || visual.Width(summary) <= width {
+			s.offset, s.hold, s.delay = 0, 0, 0
 		}
 		return nil
 	}
@@ -68,7 +100,11 @@ func (m *Model) advanceMarquee(tick marqueeTickMsg) {
 	}
 	s.scheduled = false
 	name, summary, width := m.marqueeTarget()
-	if m.helpOpen || m.confirmOpen() || name != s.name || summary != s.summary || width <= 0 {
+	if m.overlayOpen() || name != s.name || summary != s.summary || width <= 0 {
+		return
+	}
+	if s.delay > 0 {
+		s.delay--
 		return
 	}
 	max := visual.Width(summary) - width
@@ -77,7 +113,10 @@ func (m *Model) advanceMarquee(tick marqueeTickMsg) {
 		return
 	}
 	s.hold++
-	if time.Duration(s.hold)*m.marqueeInterval >= 3*time.Second {
+	if time.Duration(s.hold)*m.marqueeInterval >= marqueeHold {
+		// Back to the start with the same rest the first appearance paid, so a
+		// repeat never begins mid-movement.
 		s.offset, s.hold = 0, 0
+		s.delay = m.marqueeRestTicks(marqueeInitialDelay)
 	}
 }

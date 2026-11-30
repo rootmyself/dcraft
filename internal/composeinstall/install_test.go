@@ -415,8 +415,24 @@ func TestComposeInstallDocumentTagsURLAndPath(t *testing.T) {
 	if kinds[core.ValueURL] != 1 || kinds[core.ValuePath] != 1 {
 		t.Fatalf("kinds = %v, want one url and one path", kinds)
 	}
-	if got, want := strings.Join(text, "\n"), feature.Present(res, 0); got != want {
-		t.Fatalf("document text = %q, want presenter text %q", got, want)
+	// The facts are shared with the CLI. The interactive success screen stops
+	// at them: the CLI keeps its command line, and the standing limit statement
+	// stays on both.
+	docText := strings.Join(text, "\n")
+	cliText := feature.Present(res, 0)
+	if strings.Contains(docText, "다음 행동") {
+		t.Fatalf("the document still carries next-action guidance: %q", docText)
+	}
+	if !strings.Contains(cliText, "\n다음 행동: ") {
+		t.Fatalf("the CLI lost its guidance line: %q", cliText)
+	}
+	docFacts, _, _ := strings.Cut(docText, "\n\ndcraft는")
+	cliFacts, _, _ := strings.Cut(cliText, "\n\n다음 행동: ")
+	if docFacts != cliFacts {
+		t.Fatalf("document facts = %q, want %q", docFacts, cliFacts)
+	}
+	if !strings.Contains(docText, msgGuidanceTwo) {
+		t.Fatalf("the document lost the standing limit statement: %q", docText)
 	}
 }
 

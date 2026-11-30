@@ -29,6 +29,7 @@ cmd/dcraft                 process entry, signal context, TTY check, exit codes
   internal/app             wiring: deps, registry, engine
   internal/ui/cli          Cobra commands derived from the registry
   internal/ui/tui          Bubble Tea model derived from the registry
+  internal/ui/tui/termview a child process's terminal grid (attach, logs, up)
   internal/ui/view         shared Korean render helpers (no feature branches)
         |
         v
@@ -437,6 +438,19 @@ Rules:
 - With no aliases, `Target.Environment` stays empty and standard Compose
   defaults apply. `--env` with no registered aliases is an error, never a
   fallback.
+- `active_environment: <alias>` is an optional top-level TUI convenience: the
+  alias the reader last chose or created. A value that names a registered alias
+  starts the session on it without the selection screen; an unregistered or
+  empty value is reported above the screen and ignored, never an error, and is
+  left in the file until the reader chooses again. Removing the active alias
+  clears the record and returns the project to the standard Compose inputs.
+  The CLI never reads it: `--env` stays mandatory, so a stored screen state can
+  never change what a non-interactive run applies.
+- The record is written only by the TUI, through `core.Engine`'s
+  `ActiveEnvironment`/`SetActiveEnvironment` seam, which the target resolver
+  implements over `internal/environments`. The write takes the same project
+  config lock and atomic replacement as every other `.dcraft.yaml` edit, so a
+  concurrent alias edit cannot lose the record.
 - `--env` cannot be combined with `-f`, `--env-file` or `--profile`: the alias
   is the single source of those inputs, so there is no second merge language.
 - The resolved `core.Target` carries `Environment=alias` plus the expanded
@@ -548,6 +562,8 @@ type core.Feature interface {
 | `TargetOptional` | feature does not operate on a Compose project; a folder without Compose files is valid |
 | `AcceptsArgs` | allows positional args; flags then stop at the first arg |
 | `Wizard` | TUI entry uses the generic guided flow (`core.Wizard`) instead of the generic confirmation screen; the CLI path is unchanged |
+| `Menu` | the TUI menu entries this feature declares (`MenuEntry`: kind, label, summary, parent, order). Empty means one `run` entry under `Title`/`Summary`. A feature may declare two entries (create/switch an environment) and a `group` entry that other features name as their `Parent` |
+| `StreamsProgress` | the feature can report its own tool output through `Invocation.IO.Progress` while it runs (`up`); the CLI never supplies that writer, so its captured output is unchanged |
 | `Flags []core.Flag` | feature-owned flags parsed by the shared CLI |
 | `Hooks` | registered host-script scope; `HookUpUpdate` only on `up`/`update`, rejected on read-only features |
 | `Destructive` | irreversibly destroys or replaces user data or a running stack; independent of `Approval`, rejected on read-only features |
@@ -614,8 +630,11 @@ own Korean usage diagnostic (exit 2). For `AcceptsArgs` features, options come
 before positional args (the rest is passed through unchanged, e.g. `exec`).
 Interactive collection uses the published `core.Wizard` flow (§14): the feature
 supplies steps and an effect preview, the TUI only collects answers and runs the
-same engine path with `wizard=apply`. A feature must not add a TUI branch or a
-second engine path for input.
+same engine path with `wizard=apply`. `WizardSpec.EnvironmentAnswer` names the
+step whose answer becomes the current environment after a successful apply, so
+the TUI selects a newly issued alias without branching on the feature or its
+step names. A feature must not add a TUI branch or a second engine path for
+input.
 
 Contract changes (new shared service, new flag kind, new approval kind, new
 result field) must be requested from the integration owner with the reason and
@@ -733,7 +752,7 @@ is in the payload and in every Compose call.
   (path/files/profiles/project name), the exact scope and the effect. `enter`
   runs the same engine path, `esc` cancels, `q` quits without running.
   The TUI is not whole-stack-only: any feature whose descriptor declares
-  `SupportsServices` (up/stop/restart/update/logs at minimum) first shows the
+  `SupportsServices` (up/stop/restart/update at minimum) first shows the
   current stack as a read-only table with `선택 · 서비스 · 상태 · 인스턴스 ·
   health · 이미지 · 포트`, so the choice is informed by state and ports. The
   whole-stack row `전체 (스택 전체)` is pinned above the table and selected by
@@ -744,9 +763,23 @@ is in the payload and in every Compose call.
   the confirmation panel states the exact scope (`스택 전체` or the service
   names), so an explicit selection never silently widens back to the whole
   stack. A list that cannot be read is shown as a failure and blocks the
-  operation. Features that collect their own service input keep it: the exec
-  form and wizard steps are unchanged. Instance-level selection remains
-  specific to logs/exec.
+  operation.
+
+  Two declared capabilities narrow that screen instead of a feature name.
+  `core.ServiceScope` states that a feature needs a named service and how many
+  one screen may collect: logs requires a selection, so its screen has no
+  whole-stack row and refuses an empty confirm, and it caps the selection at
+  four. Features that collect their own service input keep it: the exec form and
+  wizard steps are unchanged.
+
+  A log screen watches up to four services at once. `core.IO.Fanout` gives the
+  feature one stream per service, each service runs its own child, and the
+  screen draws one tab per service in name order. `tab`/`shift+tab` switch tabs,
+  `q` cancels every stream, and a finished stream is labelled `종료` or `실패` on
+  its own tab while the others keep following. The CLI keeps one child for the
+  whole `-s` selection and is not limited by the tab cap. A non-running service
+  state is drawn with the danger token as well as its icon and Korean label, and
+  a running service that is not verified states the reason in its row detail.
 - During an in-flight mutating operation, `q` explains that the operation is
   running and that quitting can leave partial effects (it does not orphan the
   Compose process). `ctrl+c` requests safe cancellation: the per-run context is
@@ -864,12 +897,32 @@ row H            footer   (one row of keycaps)
 - Wide (`≥100`): a persistent left sidebar of `clamp(width×22/100, 26, 30)`
   cells plus a one-cell gap, so the body gets `width − sidebar − 1`. The sidebar
   lists the four sections the descriptors declare (`조회`/`운영`/`데이터`/`설정`)
-  in that fixed order, registration order inside each section, with the focused
-  entry's summary in a pinned band. A sidebar too short for both keeps its
-  entries and drops the band. Its title bar carries `esc 닫기` on the right; the
-  hint is dropped before the title when the pane is too narrow for both.
+  in that fixed order, the declared menu entries inside each section, with the
+  focused entry's summary in a pinned band. A sidebar too short for both keeps
+  its entries and drops the band. Its title bar carries `esc 닫기` on the right;
+  the hint is dropped before the title when the pane is too narrow for both.
+- The menu is the registry's declared entries, not one row per feature: a
+  feature may declare two entries and a `group` entry is a heading for the
+  features that name it as their `Parent`. The heading keeps its own feature's
+  registration position, is drawn one step quieter than a section heading, is
+  indented two cells above its children, and is never a target: the cursor skips
+  it and a click on it does nothing. Child order inside one parent is the
+  declared `Order`, then registration order. A heading whose children are all
+  hidden (by the filter or by a capability the runtime lacks) is dropped with
+  them.
+- The cursor is an index into the drawn entry list, not into registration order,
+  so it can never point at a row that is not on screen. The count in the title is
+  the number of selectable entries (`메뉴 · 19`); a heading is not counted.
+- `/` matches an entry's label or summary. A match on a child keeps its parent
+  heading, and a match on a heading keeps every child, so a filtered menu still
+  shows where an entry lives. The query accepts a space like any other
+  character: `KeySpace` stringifies to a space, not to the word `space`.
+- The entry's kind decides what Enter does: `run` opens the feature, and
+  `switch-environment` opens the environment switch list (and `r` reopens it).
+  An entry the runtime cannot serve (the switch row on an engine without the
+  environment write seam) is left out entirely.
 - Medium (`60–99`) and compact-by-height (`<18` rows): a one-row navigation
-  summary under the header (`메뉴 · ▸ <title> · N개 기능` … `tab 펼치기`).
+  summary under the header (`메뉴 · ▸ <title> · N개 항목` … `tab 펼치기`).
   `tab`/`shift+tab` expands it in place into per-section counts; the row count
   never changes, so opening the menu never costs the body a line. The summary
   stays at every height because the current position must remain visible: without
@@ -891,10 +944,16 @@ row H            footer   (one row of keycaps)
 #### Document model
 
 `core.Document` is the neutral body a feature can publish: heading, paragraph,
-key-value list, table, badges, callout, divider — seven blocks, no color, no
-width, no terminal knowledge. `core.ViewPresenter` is the optional capability
-(`Document(core.Result) core.Document`); the existing `core.Presenter` interface
-and its signature are unchanged.
+key-value list, table, badges, callout, divider and value-lines — eight blocks,
+no color, no width, no terminal knowledge. `core.ViewPresenter` is the optional
+capability (`Document(core.Result) core.Document`); the existing `core.Presenter`
+interface and its signature are unchanged.
+
+Value-lines is the block that carries the classified value runs: a feature
+declares each run's `core.ValueKind` (`path`, `url`, `image`, `command`, `time`,
+`service`, `project`) and the renderer only paints it. A kind is never inferred
+from the text. `path` and `time` reuse the `info`/`muted` tokens; `image` reuses
+`code` and `service` reuses `name`.
 
 The resolution order is fixed and applied in one place
 (`resolveResult`): `ViewPresenter`, then `Presenter`, then
@@ -921,21 +980,28 @@ cut, so `○ 컨테이너 없음` becomes `○ 미생성` rather than `○ 컨�
 
 #### Theme
 
-The theme is six semantic tokens (`accent`, `success`, `warning`, `danger`,
-`muted`, `surface`), a light and a dark palette, a color on/off decision and the
-UTF-8/ASCII glyph set. Background and foreground are the terminal's own colors;
-`surface` is the only token painted as a background plate.
+The theme is twelve semantic tokens — the six state tokens `accent`, `success`,
+`warning`, `danger`, `muted`, `surface`, and the six value-classification tokens
+`info`, `code`, `name`, `url`, `command`, `project` — a light and a dark palette,
+a color on/off decision and the UTF-8/ASCII glyph set. Background and foreground
+are the terminal's own colors; `surface` is the only token painted as a
+background plate. The 4.5:1 contrast floor is asserted for every token, `muted` included;
+`muted` also keeps 2.5:1 from the foreground so secondary text reads as
+secondary. The value tokens are not held to a contrast floor, but each carries
+more chroma than `muted` and resolves to a color no other value token uses.
 
 `visual.Resolve` is a pure function of explicit inputs: `DCRAFT_THEME`
 (`auto|light|dark`), `NO_COLOR`, `TERM`, the terminal color profile, the
 detected background brightness and the locale. `visual.Detect` gathers those
 inputs through an injected `getenv`, so no renderer reads the environment.
 `internal/ui/tui.resolveTheme` calls it once in `NewModel` and injects the
-result; a redraw cannot change color mid-session. Color is off for `NO_COLOR`,
-`TERM=dumb`, 16-color and non-TTY output, and `Theme.Paint`/`Bold` then return
+result; a redraw cannot change color mid-session. Color is off only for
+`NO_COLOR`, `TERM=dumb` and non-TTY output, and `Theme.Paint`/`Bold` then return
 the string unchanged — so no escape sequence can reach a colorless path. A
-non-UTF-8 locale swaps only the decorative glyphs for one-cell ASCII forms; the
-Korean labels stay.
+16-color terminal keeps color: each token is mapped to its own reviewed slot
+among the 16 basic ANSI colors instead of a 24-bit value. Nearest-RGB was tried
+and rejected because it collapsed dark accent, warning and URL onto plain white. A non-UTF-8 locale swaps only the
+decorative glyphs for one-cell ASCII forms; the Korean labels stay.
 
 Every state is an icon plus a Korean label plus a color, in that order of
 reliability: color is the third channel, never the only one.
@@ -994,7 +1060,17 @@ reliability: color is the third channel, never the only one.
   close a log stream; an attached command forwards keys and detaches with
   `ctrl+]`. Closing a live screen cancels the run context and never stops a
   service. The last output stays visible as a titled panel on the management
-  screen, and the lines it had to omit are stated.
+  screen.
+- The output band is a terminal grid, not a list of lines. A shell writes its
+  prompt with no newline, echoes each key and redraws the line when the user
+  edits it; a line-buffered reader would show none of that until Enter. The grid
+  in `internal/ui/tui/termview` applies cursor moves, line erasure, colour and
+  alternate screens as cell state, so the child's escape bytes never reach
+  dcraft's own terminal. Both a log stream and an attached command use it; a log
+  stream adds the newline translation a terminal driver would apply to a pipe.
+- The grid keeps what scrolled off the top (10000 lines), so a long run stays
+  reachable with PgUp instead of being dropped. Its rows scroll under the fixed
+  header with the approved scrollbar gutter.
 - The wizard is the generic guided flow: `단계 1/4` (counted over the visible
   steps, so a conditional step changes the denominator), the step title, the
   prompt, choice cards or `[ ]`/`[x]` checkboxes, and a visible end caret for a
@@ -1002,6 +1078,9 @@ reliability: color is the third channel, never the only one.
   preview panel lists every collected answer as the apply will send it; a long
   preview scrolls. An approval-gated apply routes through the same generic
   confirmation panel — there is exactly one approval surface.
+- A sidebar click on a screen that holds answers raises the one-decision
+  discard panel: `enter` discards them and navigates, `esc` keeps them and
+  stays. It reuses the confirmation surface and its two buttons.
 - `?` opens a help panel that lists the keycaps of the screen it was opened from
   (it reads the same row the footer draws); `esc` closes it and runs nothing. A
   screen whose `?` is text (a filter field, a wizard answer) does not advertise
@@ -1014,19 +1093,33 @@ reliability: color is the third channel, never the only one.
 
 Every pre-redesign key keeps its meaning: `↑`/`↓`/`j`/`k`, `enter`, `esc`, `r`,
 `q`, `ctrl+c`, `ctrl+]`, `space`, `tab`/`shift+tab`. Added: `/` filter, `PgUp`/
-`PgDn`, `g`/`G`, `home`/`end`, `d` detail, `?` help. Mouse input is out of
-scope.
+`PgDn`, `g`/`G`, `home`/`end`, `d` detail, `?` help.
+
+Mouse input is supported and only ever mirrors a key that already works. A
+single click on a drawn row or card selects or focuses it; a second click on the
+same target within 500ms activates it, exactly as `enter` would. The wheel
+scrolls the viewport under the pointer, or moves the cursor over a list. Click
+targets are resolved from the same layout functions that paint the rows, so a
+click cannot land somewhere the screen did not draw, and an overlay owns every
+click while it is open. The footer keycaps stay labels: they are not clickable,
+so the advertised keys are the only way to act from the footer.
+
+Mouse drags are the terminal's, not the TUI's: copy with `Shift` drag (most
+terminals) or `Option` drag (iTerm2).
 
 #### Approval: one key, on purpose
 
-The approved decision sheet's confirm footer says `[space] 승인`. The shipped
+The approved decision sheet's confirm footer says `[enter] 실행`. The shipped
 screen approves with `enter` only, and `space` deliberately does nothing. The
 reason is the constraint that approval and safety rules must not change: `enter`
 was the accept key before the redesign, the footer advertises exactly the keys
 that act, and a second accept key would widen the surface that can run an
-approval-gated operation. Declining is `esc`/`n`, and it produces the existing
-canceled result that states nothing ran. `q`/`ctrl+c` on the confirmation quit
-without running anything, because a confirmation is not an operation.
+approval-gated operation. A double click on the drawn `[ 승인 ]` button is not a
+second accept key: it resolves to the same single `enter` decision, through the
+same handler, and it cannot approve anything `enter` could not. Declining is
+`esc`/`n`, and it produces the existing canceled result that states nothing ran.
+`q`/`ctrl+c` on the confirmation quit without running anything, because a
+confirmation is not an operation.
 
 This is a recorded decision, not an oversight. `TestInvariantApprovalStaysOneKey`
 and `TestSpaceDoesNotApprove` pin it, and the footer assertion fails if a
@@ -1052,14 +1145,16 @@ Approval flow (generic, engine-enforced):
 
 #### Verification
 
-`internal/ui/tui/testdata/golden` commits the layout contract: eight main
-screens (menu+status, service selection, confirmation panel, progress, wizard,
-failure, empty stack, logs) at 40/80/120/200 columns × 18/30/50 rows, once with
-the painted theme and once with the colorless one. The committed text has
-escape sequences stripped, so a diff is a layout change rather than an ANSI byte
-change; `TestGoldenStructureDoesNotDependOnPaint` asserts that stripping the
-painted frame yields the colorless frame byte for byte, which is the NO_COLOR
-proof. The matrix is one table-driven list, so adding a screen is one entry.
+`internal/ui/tui/testdata/golden` commits the layout contract: fifteen main
+screens (menu+status, service selection, confirmation panel, progress,
+progress-logs, wizard, wizard-list, wizard-examples, environment-actions,
+environment-switch, failure, empty stack, logs, detail, long value) at
+40/80/120/200 columns × 18/30/50 rows, once with the painted theme and once with
+the colorless one. The committed text has escape sequences stripped, so a diff is
+a layout change rather than an ANSI byte change;
+`TestGoldenStructureDoesNotDependOnPaint` asserts that stripping the painted
+frame yields the colorless frame byte for byte, which is the NO_COLOR proof. The
+matrix is one table-driven list, so adding a screen is one entry.
 
 Regenerate with:
 
@@ -1663,9 +1758,30 @@ Published for later screens; do not create a second selection model.
   positional arguments and the shared `--` terminator; `-s/--service`,
   `-i/--index`, `-T/--no-tty`.
 - The argv is passed to `docker compose exec` unchanged after the service.
-  dcraft never invokes `sh -c` and never guesses a shell. The image must
-  contain the command; a missing command is `exec_failed` (exit 1) with Korean
-  guidance, not a silent shell fallback.
+  dcraft never invokes `sh -c`. The interactive screen offers `/bin/bash` and
+  `/bin/sh` as pinned choices, and `/bin/bash` is the default; a CLI run still
+  requires the argv after `--` and is never guessed. The form's typed command
+  field is declared with `DependsOn: command-choice, DependsValue: ""`: a pinned
+  shell or a remembered command already names the exact argv, so confirming the
+  command choice runs it and the extra field appears only for
+  `새 명령 직접 입력`.
+- Before an *interactive* attach whose argv starts with `/bin/bash` or `bash`,
+  dcraft asks the instance once by running that same argv0 with `--version`,
+  through the same streaming boundary, with both outputs discarded and no TTY.
+  This is not a stage and prints nothing. Exit 0 runs the requested argv
+  unchanged. Exit 126 or 127, the runtime's own "cannot start it" statuses, runs
+  `/bin/sh` with the rest of the same argv and the result states the
+  substitution, so the OCI "no such file" error never reaches the screen. The
+  probe uses the argv0 the reader chose rather than a fixed path list, so a bash
+  on `PATH` is not mistaken for a missing one. Any other exit, a stream error, or
+  a cancellation is inconclusive: the requested argv runs unchanged and the retry
+  below stays the safety net. A probe never fails the run, and a non-interactive
+  or JSON run never probes.
+- The retry remains for a bash that is absent at attach time after a probe that
+  said otherwise: when an interactive attach that starts with bash reports the
+  command missing, the one retry runs the same argv with `/bin/sh` and the
+  result states the substitution; any other failure is reported unchanged. A
+  non-interactive or JSON run never retries.
 - A pseudo-terminal is allocated only when the caller can relay an interactive
   terminal and `-T` is absent. `-T`, piped input, and JSON mode never allocate
   one.
@@ -1686,11 +1802,51 @@ Published for later screens; do not create a second selection model.
 ### TUI
 
 - A `core.LiveFeature` opens a live screen. Logs stop with `q`/`esc`/`ctrl+c`;
-  an attached command forwards keys and detaches with `ctrl+]` (or exits by
-  itself). The last output lines remain visible in the management view.
+  an attached command forwards every key except `ctrl+]`, which detaches (or the
+  command exits by itself). `?` is a character a shell needs, so the attach
+  screen has no help chip. The last screen remains visible in the management
+  view. The attach header states the detach key in its fixed line
+  (`서비스는 계속 실행 중 · 종료: ctrl+]`), so a full-screen child that covers
+  the keycap footer cannot hide the one key that leaves the shell.
+- An attached shell's `clear` (`ESC[2J`) empties the scrollback as well as the
+  screen. A shell's clear means "start from an empty screen", and keeping the
+  cleared rows one PgUp away is what made it look like only half the screen was
+  cleared; the emulator's own handler would push the visible rows into the
+  scrollback first. A full-screen child's clear stays screen-only (the shell
+  history behind it is not that child's to erase), a log stream keeps its
+  history (a clear sequence inside container output is just output), and
+  `ESC[3J` always empties both. Erase-below/above (`ESC[J`, `ESC[1J`) are
+  cursor-relative edits and never touch the history.
+- A `core.InputProvider` feature opens a generic form. Fields are separated by
+  one blank line so unrelated groups read as sections. A field may declare
+  `DependsOn`/`DependsValue` (the same vocabulary as `WizardStep`): it is hidden
+  until the named field holds that exact value, is skipped by `tab`, is not
+  validated, and contributes no value to the request. The typed command of the
+  exec form uses this: a pinned shell or a remembered command is a complete
+  argv, so the extra field appears only for the `새 명령 직접 입력` row.
+- The child's grid starts at the size of the band it is drawn in, not the whole
+  terminal: a child sized to the window would draw under dcraft's header and
+  footer. It then only grows: the emulator truncates the bottom of its buffer
+  when the grid gets shorter, which is where a shell's prompt and a log's newest
+  lines live, so a shrink would destroy the output a reader is watching. A
+  smaller window draws the tail of the largest grid instead, and a narrower one
+  cuts each row at the frame's marker so widening restores it. The child's own
+  pseudo-terminal keeps the size it was started with: `execx.RunStream` sizes it
+  once and has no `TIOCSWINSZ` path, so a full-screen child that redraws on
+  `SIGWINCH` does not follow a resize yet. That is a known bound, not a promise.
+- `NO_COLOR`, `TERM=dumb` and a non-TTY output keep their no-escape guarantee:
+  the grid's cells are painted only when the theme may emit paint, so a child's
+  own colour can never smuggle an escape into a colorless frame. The caret is
+  paint too, so a colorless attach shows no visible cursor position.
+- A full-screen child (an editor, a pager, `top`) owns the whole grid: the main
+  screen's scrollback is not drawn above it, and a row painted with a background
+  or reverse video is content, not blank space. Such a child has no scrollback of
+  its own, so the 10000-line history applies to a shell or a log, not to it.
 - A `core.InputProvider` feature opens a generic form (choice and text fields)
   that shows the resolved values before running; `esc` runs nothing, and the
-  feature validates the values again through `WithInputs`.
+  feature validates the values again through `WithInputs`. A field hidden by its
+  `DependsOn`/`DependsValue` dependency is absent from that request, so the
+  feature can never act on a value the reader could not see.
 - The TUI never passes JSON mode, never uses the CLI's standard streams for a
   live feature, and normal quit touches no service.
 
@@ -2568,27 +2724,34 @@ Tested seams:
   remote non-zero mapping with `exit_code`, missing command and stopped service;
 - execx streaming: piped and pty modes, input forwarding, output capture and
   context cancellation, and terminal restoration after success and failure;
-- TUI visual system: golden snapshot matrix of eight main screens (menu+status,
-  service selection, confirmation panel, progress, wizard, failure, empty stack,
-  logs) at 40/80/120/200 columns × 18/30/50 rows, committed once with the painted
-  theme and once colorless, with the colorless set asserted to be the stripped
-  painted set byte for byte; 40-column frame integrity on every screen; Korean
-  display-cell width (a syllable is two cells, never split by truncation); long
-  path truncation with an explicit marker and the full value in the detail view;
-  a 25-service stack scrolled end to end with a header that never moves; the
-  theme decision as a pure function of `DCRAFT_THEME`, `NO_COLOR`, `TERM`,
-  profile, background and locale; the modal gutter never widening a row on a
-  straddling wide glyph. CLI invariants are pinned structurally: `internal/ui/cli`
-  and `internal/ui/view` have no dependency on the TUI or its visual layer,
-  `--json` keeps schema `1` and its exact key set, exit codes stay 0/1/2/130,
-  and the shared Korean failure text is identical in both interfaces.
+- TUI visual system: golden snapshot matrix of sixteen main screens (menu+status,
+  service selection, confirmation panel, progress, progress-logs, wizard,
+  wizard-list, wizard-examples, environment-actions, environment-switch, failure,
+  empty stack, logs, live-hostile, detail, long value) at 40/80/120/200 columns
+  × 18/30/50 rows, committed once with the painted theme and once colorless, with the
+  colorless set asserted to be the stripped painted set byte for byte;
+  40-column frame integrity on every screen; Korean display-cell width (a
+  syllable is two cells, never split by truncation); long path truncation with
+  an explicit marker and the full value in the detail view; a 25-service stack
+  scrolled end to end with a header that never moves; the theme decision as a
+  pure function of `DCRAFT_THEME`, `NO_COLOR`, `TERM`, profile, background and
+  locale; the modal gutter never widening a row on a straddling wide glyph. CLI
+  invariants are pinned structurally: `internal/ui/cli` and `internal/ui/view`
+  have no dependency on the TUI or its visual layer, `--json` keeps schema `1`
+  and its exact key set, exit codes stay 0/1/2/130, and the shared Korean
+  failure text is identical in both interfaces.
 - pty process tests for the TUI layout: SIGWINCH resize reflowing across the
   100-column breakpoint with no row wider than the terminal, returning to a
   screen with the cursor and the last result intact, raw-mode restoration after
   a resize loop, `NO_COLOR` producing no SGR sequence, and rendering under the
   truecolor, 256-color, 16-color and `dumb` profiles.
 - TUI live screens: logs streaming, quit to the management view, attach key
-  forwarding and `ctrl+]` detach, generic input form, no run before confirm;
+  forwarding and `ctrl+]` detach, generic input form, no run before confirm.
+  The attach screen is driven with no Enter pressed: the child's prompt and each
+  typed character must be on screen before any newline arrives, which is the
+  defect a line-buffered band could not represent. The child's grid is also
+  sized to its band, so a narrowed window reaches the child instead of drawing
+  under the header;
 - real Docker logs/exec: a scaled `web=2` stack with distinct instances, logs
   follow streaming a new line and ctrl+c leaving both containers running,
   exec reaching the right instance in both indexes, literal argv (no shell),
@@ -2681,8 +2844,8 @@ as verified.
   generic plan because it declares the hook scope; with no hooks the plan text
   is empty and only the ordinary confirmation remains. TUI service selection
   is generic for every `SupportsServices` feature that does not collect its own
-  input; it is a convenience over the same engine rules and the selected scope
-  is shown on the plan/confirm screen. Instance-level selection remains
+  input; the selected scope is shown on the plan/confirm screen. Logs requires
+  its scope through `core.ServiceScope`, and instance-level selection remains
   logs/exec-specific.
 - Docker itself (installation, repair, replacement), administrator escalation,
   Docker Desktop/WSL integration changes.
@@ -3335,3 +3498,25 @@ Validation and save:
 Cancellation uses the shared canceled/exit-130 contract with an
 init-specific message about the atomic save window. The feature never writes
 history, because creating a configuration file is not a stack change.
+
+## Interactive confirmation and completion
+
+The confirmation panel owns a focused button instead of one fixed accept key.
+`←/→`, `h/l` and `tab`/`shift+tab` move the focus, `enter` presses the focused
+button, and `esc` cancels. The default focus is cancel, so a bare `enter` never
+approves a stack change. The focused button carries a `▸` marker as well as the
+accent token, so a colorless terminal still shows which answer is selected; a
+single click focuses a button and a double click presses it. The footer states
+`[←→] 버튼` and the panel keeps its risk band.
+
+A successful stack or data run keeps its progress screen instead of replacing it
+immediately. The final stages and the run's own log stay readable, the heading
+states `<작업> 완료 · enter 계속`, `enter` opens the result and `q` leaves without
+it. A failure, a cancellation, a read-only run and a settings save show their
+screen immediately: the first two need the cause next, and the last two have no
+process output worth keeping. A held screen stops its spinner.
+
+An attached shell treats erase-display 0 and 2 as `clear`. ncurses on a screen,
+tmux, linux or ansi terminal and busybox send `ESC[H ESC[J`, so the scrollback is
+emptied there as well; ED 1 stays a scroll-region edit and a log stream keeps its
+history.
