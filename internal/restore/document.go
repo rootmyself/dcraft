@@ -71,8 +71,10 @@ func imageDocument(report Report) core.Document {
 	blocks = append(blocks, core.Block{
 		Kind:    core.BlockCallout,
 		Callout: core.CalloutNote,
-		Text:    numberedList([]string{msgImageNoStop, msgImageNoSafety, msgImageNoDelete}),
+		Text:    numberedList([]string{msgImageNoStop, msgImageNoSafety, msgImageNoDelete, msgImageRegistryLimit}),
 	})
+	// The next up is the one action left, so the interactive screen states it
+	// with the same weight the CLI result gives it.
 	blocks = append(blocks, core.Block{Kind: core.BlockParagraph, Text: msgImageDoneNext})
 	return core.Document{Title: msgImageDoneHeader, Blocks: blocks}
 }

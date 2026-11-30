@@ -67,8 +67,13 @@ type Report struct {
 	Stopped          []string         `json:"stopped"`
 	Restarted        []string         `json:"restarted"`
 	Artifacts        []ArtifactReport `json:"artifacts"`
-	SensitiveData    bool             `json:"sensitive_data"`
-	Notices          []string         `json:"notices"`
+	// TotalBytes is the sum of every artifact's payload plus its manifest, so
+	// one number answers "how big was this backup". ImageCount counts the
+	// published image artifacts, which carry no entries.
+	TotalBytes    int64    `json:"total_bytes"`
+	ImageCount    int      `json:"image_count"`
+	SensitiveData bool     `json:"sensitive_data"`
+	Notices       []string `json:"notices"`
 }
 
 // Payload is the feature payload. JSON consumers read data.backup.
@@ -414,6 +419,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		Stopped:          stopped,
 		Restarted:        restarted,
 		Artifacts:        artifacts,
+		TotalBytes:       totalArtifactBytes(artifacts),
+		ImageCount:       imageArtifactCount(artifacts),
 		SensitiveData:    true,
 		Notices:          notices,
 	}}, nil
@@ -522,7 +529,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		b.WriteString(msgImagePlanLine)
 		b.WriteString("\n")
 	}
-	b.WriteString(msgPlanStopStep)
+	b.WriteString(planStepLine(anyVolume, anyBind, anyImage))
 	b.WriteString("\n")
 	b.WriteString(msgPlanLock)
 	b.WriteString("\n")
@@ -536,6 +543,41 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	b.WriteString("\n")
 	b.WriteString(msgPlanNoAutoDelete)
 	return core.Plan{Text: b.String()}, nil
+}
+
+// totalArtifactBytes is the backup's on-disk size: every payload plus its
+// manifest.
+func totalArtifactBytes(artifacts []ArtifactReport) int64 {
+	var total int64
+	for _, art := range artifacts {
+		total += art.ArtifactSizeBytes
+	}
+	return total
+}
+
+// imageArtifactCount is the number of published image artifacts.
+func imageArtifactCount(artifacts []ArtifactReport) int {
+	count := 0
+	for _, art := range artifacts {
+		if art.Source.Kind == data.KindImage {
+			count++
+		}
+	}
+	return count
+}
+
+// planStepLine states the stages this selection will pass through. An
+// image-only run stops nothing, so it must not print the stop step; a mixed
+// run saves the image before the volume/bind stop.
+func planStepLine(hasVolume, hasBind, hasImage bool) string {
+	switch {
+	case hasImage && !hasVolume && !hasBind:
+		return msgPlanStepImageOnly
+	case hasImage:
+		return msgPlanStopStep
+	default:
+		return msgPlanStepNoStop
+	}
 }
 
 func (c *Controller) effectiveName(ctx context.Context, target core.Target) (string, error) {
@@ -1506,6 +1548,7 @@ func (c *Controller) WizardPreview(answers map[string]string) string {
 }
 
 func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
+	var hasBind, hasVolume, hasImage bool
 	output := strings.TrimSpace(answers["output"])
 	if output == "" {
 		output = msgWizardOutputDefault
@@ -1553,6 +1596,14 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 		b.WriteString("\n")
 	} else {
 		for _, src := range selected {
+			switch src.Kind {
+			case data.KindBind:
+				hasBind = true
+			case data.KindImage:
+				hasImage = true
+			default:
+				hasVolume = true
+			}
 			fmt.Fprintf(&b, "  - %s\n", DescribeSource(src))
 			if src.Kind == data.KindBind && cached != nil {
 				outside := cached.shared[src.Name]
@@ -1578,19 +1629,6 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 		fmt.Fprintf(&b, msgPlanServices+"\n", joinOrNone(affected))
 		fmt.Fprintf(&b, msgPlanRunning+"\n", joinOrNone(running))
 		fmt.Fprintf(&b, msgPlanStopped+"\n", joinOrNone(stopped))
-		hasBind := false
-		hasVolume := false
-		hasImage := false
-		for _, src := range selected {
-			switch src.Kind {
-			case data.KindBind:
-				hasBind = true
-			case data.KindImage:
-				hasImage = true
-			default:
-				hasVolume = true
-			}
-		}
 		if hasVolume {
 			fmt.Fprintf(&b, msgPlanHelper+"\n", c.cfg.Backend.HelperImage())
 		}
@@ -1606,20 +1644,12 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 		}
 	}
 	fmt.Fprintf(&b, msgPlanOutput+"\n", output)
-	b.WriteString(msgPlanStopStep)
+	b.WriteString(planStepLine(hasVolume, hasBind, hasImage))
 	b.WriteString("\n")
 	b.WriteString(msgPlanSensitive)
 	b.WriteString("\n")
 	b.WriteString(msgPlanNoAutoDelete)
 	return b.String(), nil
-}
-
-// ParseWizardSources splits the mixed TUI answer into volume keys and bind
-// paths. Values are prefixed so a host path can never be mistaken for a
-// Compose volume key. Image entries are ignored; use ParseWizardSelection.
-func ParseWizardSources(raw string) (volumes, binds []string) {
-	volumes, binds, _ = ParseWizardSelection(raw)
-	return volumes, binds
 }
 
 // ParseWizardSelection splits the mixed TUI answer into volume keys, bind paths

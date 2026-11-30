@@ -2,6 +2,7 @@ package restore
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"strings"
@@ -396,7 +397,7 @@ func TestImageDocumentDescribesTheImageResult(t *testing.T) {
 		}
 	}
 	got := text.String()
-	for _, want := range []string{"이미지 복원 완료", "이미지 ID", "태그", "다음 up"} {
+	for _, want := range []string{"이미지 복원 완료", "이미지 ID", "태그", "다음 up", "레지스트리"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("image document missing %q:\n%s", want, got)
 		}
@@ -404,6 +405,59 @@ func TestImageDocumentDescribesTheImageResult(t *testing.T) {
 	for _, unwanted := range []string{"교체 후 데이터 상태", "안전 백업:"} {
 		if strings.Contains(got, unwanted) {
 			t.Fatalf("image document claims volume restore (%q):\n%s", unwanted, got)
+		}
+	}
+}
+
+// The plan screen must refuse the image-only flag for a volume artifact, or a
+// caller sees a preview for a run that will be rejected.
+func TestPlanRefusesReplaceImageForAVolumeArtifact(t *testing.T) {
+	artifact, _ := writeArtifact(t, referenceEntries(), nil)
+	backend := defaultBackend()
+	controller, _, _ := newRestoreController(t, backend, "proj", &fakeSpace{available: 1 << 30})
+	_, err := controller.Plan(context.Background(), restoreInvocation(t, t.TempDir(), artifact, map[string]string{"replace-image": "true"}))
+	if err == nil || !hasCategory(err, core.CategoryInvalidOption) {
+		t.Fatalf("volume plan with --replace-image err = %v", err)
+	}
+	if len(backend.events) != 0 {
+		t.Fatalf("refused plan touched the backend: %v", backend.events)
+	}
+}
+
+// image_loaded is serialized even when false so automation can tell "not
+// loaded" from "not applicable".
+func TestImageReportSerializesImageLoadedFalse(t *testing.T) {
+	backend, artifact, _ := imageBackend(t)
+	backend.loadErr = errors.New("unexpected EOF")
+	controller, _, _ := newRestoreController(t, backend, "proj", &fakeSpace{available: 1 << 30})
+	if _, err := controller.Run(context.Background(), restoreInvocation(t, t.TempDir(), artifact, nil)); err == nil {
+		t.Fatal("a failed load was accepted")
+	}
+	raw, err := json.Marshal(controller.LastReport())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"image_loaded":false`) {
+		t.Fatalf("image_loaded false was omitted: %s", raw)
+	}
+}
+
+// A canceled image restore must not print the volume cancellation text, which
+// names a safety backup an image restore never makes.
+func TestImageCancellationStatesItsOwnPartialEffect(t *testing.T) {
+	backend, artifact, _ := imageBackend(t)
+	backend.tagErr = errors.New("context canceled")
+	controller, _, _ := newRestoreController(t, backend, "proj", &fakeSpace{available: 1 << 30})
+	if _, err := controller.Run(context.Background(), restoreInvocation(t, t.TempDir(), artifact, nil)); err == nil {
+		t.Fatal("tag failure was accepted")
+	}
+	diagnostic := controller.CanceledDiagnostic()
+	if strings.Contains(diagnostic.Message, "안전 백업 위치") {
+		t.Fatalf("image cancellation claimed a safety backup: %q", diagnostic.Message)
+	}
+	for _, want := range []string{"이미지", "안전 백업은 만들지 않음"} {
+		if !strings.Contains(diagnostic.Message, want) {
+			t.Fatalf("image cancellation missing %q: %q", want, diagnostic.Message)
 		}
 	}
 }

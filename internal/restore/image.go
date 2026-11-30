@@ -20,6 +20,7 @@ const (
 	stageApplyTags   = "apply_tags"
 	stageVerifyImage = "verify_image"
 	stageSelectImage = "select_image"
+	stageCoordinate  = "coordinate"
 )
 
 // imageTarget is the resolved image restore input: the artifact's recorded
@@ -29,7 +30,6 @@ type imageTarget struct {
 	source       backup.Source
 	currentID    string
 	projectName  string
-	conflict     bool
 	conflictRefs []string
 	sameID       bool
 	warnings     []string
@@ -49,7 +49,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	replace := in.BoolOption("replace-image")
 
 	var lock *state.StackLock
-	err := core.RunStage(in.Reporter, "coordinate", msgStageCoordinate, func() error {
+	err := core.RunStage(in.Reporter, stageCoordinate, msgStageCoordinate, func() error {
 		acquired, lockErr := c.cfg.Locks.AcquireStackLock(ctx, in.Target, state.LockHolder{
 			Action: "restore", PID: c.cfg.PID, StartedAt: c.cfg.Clock.Now(),
 		})
@@ -71,7 +71,11 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	}
 	defer func() { _ = lock.Release() }()
 
-	target, err := c.resolveImageTarget(ctx, in, artifact)
+	projectName, err := c.effectiveName(ctx, in.Target)
+	if err != nil {
+		return core.Plan{}, err
+	}
+	target, err := c.resolveImageTarget(ctx, in.Reporter, projectName, artifact)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +114,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 		if loadErr != nil {
 			return imageLoadError(loadErr, res.Output, &report)
 		}
-		if err := imageLoaded(artifact.Manifest.Source.ImageID, res.IDs); err != nil {
+		if err := checkLoadedImage(artifact.Manifest.Source.ImageID, res.IDs); err != nil {
 			return imageVerifyError(err, &report)
 		}
 		return nil
@@ -188,17 +192,9 @@ func invalidOptionError(message string) error {
 
 // resolveImageTarget reads the current host image store read-only and reports
 // a tag/ID conflict, a same-ID image and the cross-project warning.
-func (c *Controller) resolveImageTarget(ctx context.Context, in core.Invocation, artifact Artifact) (imageTarget, error) {
-	projectName, err := c.effectiveName(ctx, in.Target)
-	if err != nil {
-		return imageTarget{}, err
-	}
-	return c.resolveImageTargetFor(ctx, in.Reporter, projectName, artifact)
-}
-
-// resolveImageTargetFor is the shared read-only resolution. A nil reporter
-// skips the stage so the wizard preview does not claim a restore stage ran.
-func (c *Controller) resolveImageTargetFor(ctx context.Context, reporter core.Reporter, projectName string, artifact Artifact) (imageTarget, error) {
+// resolveImageTarget is the shared read-only resolution. A nil reporter skips
+// the stage so the wizard preview does not claim a restore stage ran.
+func (c *Controller) resolveImageTarget(ctx context.Context, reporter core.Reporter, projectName string, artifact Artifact) (imageTarget, error) {
 	resolved := imageTarget{source: artifact.Manifest.Source}
 	resolved.projectName = projectName
 	if projectName != resolved.source.Project {
@@ -234,9 +230,10 @@ func (c *Controller) resolveImageTargetFor(ctx context.Context, reporter core.Re
 	return resolved, nil
 }
 
-// imageLoaded verifies the expected ID appears in what docker load reported.
-// A different ID is never success: the artifact recorded content identity.
-func imageLoaded(want string, got []string) error {
+// checkLoadedImage returns an error unless the recorded image ID appears in
+// what docker load reported. A different ID is never success: the artifact
+// recorded content identity.
+func checkLoadedImage(want string, got []string) error {
 	if len(got) == 0 {
 		return fmt.Errorf("docker load reported no image ID")
 	}
@@ -254,7 +251,11 @@ func (c *Controller) planImage(ctx context.Context, in core.Invocation, artifact
 	if err := validateImageFlags(in); err != nil {
 		return core.Plan{}, err
 	}
-	target, err := c.resolveImageTarget(ctx, in, artifact)
+	projectName, err := c.effectiveName(ctx, in.Target)
+	if err != nil {
+		return core.Plan{}, err
+	}
+	target, err := c.resolveImageTarget(ctx, in.Reporter, projectName, artifact)
 	if err != nil {
 		return core.Plan{}, err
 	}
@@ -269,7 +270,7 @@ func (c *Controller) previewImage(ctx context.Context, artifact Artifact, cache 
 	// The wizard has no --replace-image answer of its own, so the image preview
 	// states the conflict and points at the CLI flag. Approval alone never
 	// grants a tag overwrite.
-	target, err := c.resolveImageTargetFor(ctx, nil, cache.projectName, artifact)
+	target, err := c.resolveImageTarget(ctx, nil, cache.projectName, artifact)
 	if err != nil {
 		return "", err
 	}
@@ -301,7 +302,7 @@ func imageInspectError(err error) error {
 }
 
 func imageIntegrityError(err error, report *ExecutionReport) error {
-	detail := imageFailureDetail(report, stageLoadImage+"/artifact")
+	detail := imageFailureDetail(report, "validate_artifact")
 	detail = strings.TrimSpace(detail + "\n" + err.Error())
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreIntegrityFailed,
@@ -413,19 +414,23 @@ func buildImagePreview(project string, artifact Artifact, target imageTarget, re
 	return strings.TrimRight(b.String(), "\n")
 }
 
-// shortID is the display form of a full engine ID, long enough to stay
-// unambiguous in a list and short enough for a terminal row.
+// shortID is the list display form of a full engine ID. It matches the update
+// plan's rule (drop the algorithm prefix, keep 16 characters) so one identity
+// looks the same everywhere; the packages are separate, so the rule is stated
+// once here rather than imported from a feature.
 func shortID(id string) string {
-	const keep = 19
-	if len(id) > keep {
-		return id[:keep]
+	trimmed := strings.TrimPrefix(strings.TrimSpace(id), "sha256:")
+	if len(trimmed) > 16 {
+		trimmed = trimmed[:16]
 	}
-	return id
+	return trimmed
 }
 
-// IsImageArtifact reports whether the given backup path is a complete image
-// artifact. An unreadable path is not an image artifact: the controller
-// classifies it with its own diagnostic when the real run starts.
+// IsImageArtifact reports whether the given backup path names an image
+// artifact. It reads only the manifest header, so the wizard can drop
+// volume-only answers before the apply run. It is a reading of the same
+// manifest.Source.Kind that ValidateArtifact checks; an unreadable path is not
+// an image artifact and the controller reports the real diagnostic on apply.
 func IsImageArtifact(raw string) bool {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {

@@ -81,8 +81,10 @@ type ExecutionReport struct {
 	ImageRefs []string `json:"image_refs,omitempty"`
 	// ImageLoaded reports that the payload was loaded and the ID verified. A
 	// tag failure after a verified load keeps it true and DataReplaced, so
-	// automation can tell the bytes arrived from the tag being applied.
-	ImageLoaded bool     `json:"image_loaded,omitempty"`
+	// automation can tell the bytes arrived from the tag being applied. It is
+	// serialized even when false: an absent field would read as "not
+	// applicable" rather than "not loaded".
+	ImageLoaded bool     `json:"image_loaded"`
 	Warnings    []string `json:"warnings"`
 	Notices     []string `json:"notices"`
 }

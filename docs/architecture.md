@@ -2166,6 +2166,15 @@ the image save runs before the volume/bind stop. The preflight sizes every
 selected image and fails with `backup_image_space_insufficient` before writing
 anything. Artifacts are built in `.partial` and published atomically.
 
+The report adds `total_bytes` (every payload plus its manifest) and
+`image_count`, so one number and one count answer "how big was this backup"
+without summing the artifact rows. The interactive result table labels an image
+row `이미지 <service>`, prints `이미지` instead of a zero file count (an image
+artifact has no directory tree), and carries the no-stop/no-build/no-push
+statements. The plan's step line follows the selection: image-only prints no
+stop step, a mixed run prints the image save before the stop, and a
+volume/bind-only run prints neither.
+
 ### Selection and consumers
 
 - The selected stack is the same identity as `status`/lifecycle: explicit `-p`,
@@ -2532,7 +2541,8 @@ Stable stages: `validate_artifact` (백업 검증), `coordinate` (스택 잠금)
 `select_image` (이미지 확인), `load_image` (이미지 load),
 `apply_tags` (태그 적용), `verify_image` (이미지 검증).
 
-Sequence: verify the payload hash again (`CheckArtifactData` reads `image.tar`),
+Sequence: verify the payload hash again (`CheckArtifactData` reads `image.tar`
+and reports `validate_artifact`, the last published stage before the lock),
 `docker load --input <artifact>/image.tar`, require the recorded image ID among
 the loaded IDs, `docker tag <id> <ref>` for each recorded tag, then `docker
 image inspect <ref>` to prove every tag resolves to that ID. dcraft never
@@ -2547,8 +2557,9 @@ Policy:
 - A different project is allowed with a warning: image tags are host-global.
 - `--volume`, `--bind` and `--allow-path-mismatch` are refused with
   `invalid_option` (exit 2) for an image artifact, and `--replace-image` is
-  refused for a volume/bind artifact. `--safety-output` is accepted and
-  ignored; the result states that no safety backup was made.
+  refused for a volume/bind artifact in both `Run` and `Plan`.
+  `--safety-output` is accepted and ignored; the result states that no safety
+  backup was made.
 - `DataState` is `untouched` before the load, `uncertain_partial` once a load
   may have started, and `replaced_verified` after the ID is verified. A
   verified load followed by a tag failure keeps `replaced_verified` and says
@@ -2569,7 +2580,9 @@ Published interfaces: `internal/data` adds `ImageRestorer.TagImage(ctx,
 imageID, ref)` (the same method `internal/compose` already implements for
 update retention tags) and `RestoreBackend` (`VolumeRestoreBackend` +
 `ImageRestorer`). `restore.Report`/`ExecutionReport` gain additive `image_id`,
-`image_refs` and `image_loaded` fields. New category (additive):
+`image_refs` and `image_loaded` fields (`image_loaded` is serialized as `false`
+when the payload never loaded, so automation can tell it from "not
+applicable"). New category (additive):
 `restore_image_conflict` (exit 1).
 
 ## 10.3 Bind-folder backup (ticket #17)

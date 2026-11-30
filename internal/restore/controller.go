@@ -88,6 +88,21 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 		stage = "validate_artifact"
 	}
 	state := string(rep.DataState)
+	// An image restore makes no safety backup by design. The volume wording
+	// would print an empty path and claim a recovery source that never
+	// existed, so the image path states its own honest partial effect.
+	if rep.TargetKind == data.KindImage {
+		if rep.ImageLoaded {
+			return core.Diagnostic{
+				Message:     fmt.Sprintf(msgCanceledImageLoaded, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state), rep.ImageID),
+				NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			}
+		}
+		return core.Diagnostic{
+			Message:     fmt.Sprintf(msgCanceledImageNoLoad, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
+			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+		}
+	}
 	switch rep.DataState {
 	case DataUntouched:
 		if rep.SafetyBackup != "" {
@@ -271,6 +286,11 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	}
 	if artifact.Manifest.Source.Kind == data.KindImage {
 		return c.planImage(ctx, in, artifact)
+	}
+	// The plan is the first screen a caller sees, so the same flag rule runs
+	// there; otherwise the refusal would only arrive after the preview.
+	if in.BoolOption("replace-image") {
+		return core.Plan{}, invalidOptionError(msgImageFlagReplaceImage)
 	}
 	target := in.Target
 	name, err := c.effectiveName(ctx, target)

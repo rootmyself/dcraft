@@ -39,8 +39,8 @@ const (
 	msgOutputInvalidAction = "폴더 경로와 쓰기 권한, 남은 공간을 확인한 뒤 다시 실행."
 
 	msgSourceRequired       = "백업할 데이터를 지정하지 않았음."
-	msgSourceRequiredAction = "--volume으로 이름 있는 볼륨을, --bind로 호스트 연결 폴더를 하나 이상 지정."
-	msgSourceListAction     = "대화형 화면에서는 사용 가능한 볼륨과 연결 폴더를 함께 선택 가능."
+	msgSourceRequiredAction = "--volume으로 이름 있는 볼륨, --bind로 호스트 연결 폴더, --image로 서비스 이미지를 하나 이상 지정."
+	msgSourceListAction     = "대화형 화면에서는 사용 가능한 볼륨·연결 폴더·이미지를 함께 선택 가능."
 
 	msgVolumeUnknown       = "선택한 데이터 볼륨 찾지 못함."
 	msgVolumeUnknownAction = "볼륨 키는 docker compose config의 volumes 키. 컨테이너 경로가 아니라 키 지정."
@@ -153,9 +153,12 @@ const (
 	msgColumnPath     = "경로"
 	msgColumnSize     = "크기"
 	msgColumnEntries  = "파일"
-	msgComplete       = "완료"
-	msgIncomplete     = "미완료"
-	msgNoPayload      = "백업 결과 표시 불가."
+	// msgColumnImagePayload stands in for the file count on an image row: an
+	// image artifact has no directory tree.
+	msgColumnImagePayload = "이미지"
+	msgComplete           = "완료"
+	msgIncomplete         = "미완료"
+	msgNoPayload          = "백업 결과 표시 불가."
 
 	// The three statements the interactive screen keeps. They change a later
 	// decision; the rest of the CLI notice list describes this run.
@@ -164,14 +167,18 @@ const (
 	msgTUIKeepOld         = "dcraft는 기존 백업을 자동으로 삭제하지 않음."
 	msgFilesLabel         = "파일"
 
-	msgPlanHeader        = "백업 계획"
-	msgPlanProject       = "프로젝트: %s"
-	msgPlanOutput        = "저장 폴더: %s"
-	msgPlanFormat        = "형식: dcraft 백업 v2 (manifest.json + data.tar.gz 또는 image.tar, SHA-256 및 항목별 무결성)"
-	msgPlanSources       = "백업 대상:"
-	msgPlanServices      = "영향 서비스: %s"
-	msgPlanRunning       = "실행 중(중지 예정): %s"
-	msgPlanStopped       = "이미 중지됨(시작하지 않음): %s"
+	msgPlanHeader   = "백업 계획"
+	msgPlanProject  = "프로젝트: %s"
+	msgPlanOutput   = "저장 폴더: %s"
+	msgPlanFormat   = "형식: dcraft 백업 v2 (manifest.json + data.tar.gz 또는 image.tar, SHA-256 및 항목별 무결성)"
+	msgPlanSources  = "백업 대상:"
+	msgPlanServices = "영향 서비스: %s"
+	msgPlanRunning  = "실행 중(중지 예정): %s"
+	msgPlanStopped  = "이미 중지됨(시작하지 않음): %s"
+	// One step line per selection shape: the text must never promise a stop
+	// that this run does not perform.
+	msgPlanStepImageOnly = "이미지 저장(docker save, 서비스 중지 없음) → 무결성 확인 → 원자적 공개"
+	msgPlanStepNoStop    = "데이터 복사(볼륨은 tar 컨테이너, 연결 폴더는 호스트 tar) → 추출·무결성 확인 → 원자적 공개"
 	msgPlanStopStep      = "이미지 저장(docker save, 서비스 중지 없음) → 서비스 중지 → 데이터 복사(볼륨은 tar 컨테이너, 연결 폴더는 호스트 tar) → 추출·무결성 확인 → 원자적 공개 → 중지한 서비스만 다시 시작"
 	msgPlanHelper        = "복사 도구: 읽기 전용 볼륨 마운트 + tar 컨테이너 이미지 %s"
 	msgPlanHostTar       = "연결 폴더 복사 도구: 호스트 tar (Docker 컨테이너 사용 안 함)"

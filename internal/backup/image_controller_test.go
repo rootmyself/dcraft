@@ -541,3 +541,34 @@ func TestSelectImageSourcesDedupesByIDAndKeepsRequestOrder(t *testing.T) {
 		t.Fatalf("unknown service was not refused: %v", err)
 	}
 }
+
+// US31: the report states total bytes and how many image artifacts it holds,
+// so one number answers "how big was this backup" without summing rows.
+func TestReportStatesTotalBytesAndImageCount(t *testing.T) {
+	projectDir := t.TempDir()
+	output := filepath.Join(t.TempDir(), "backups")
+	id := "sha256:" + strings.Repeat("ab", 32)
+	backend := &fakeBackend{
+		projectName: "proj",
+		sources:     []data.DataSource{imageSource("app", id, "app", 1<<20, "acme/app:local")},
+		runtime:     []data.ServiceRuntime{{Service: "app", State: "running"}},
+	}
+	backend.defaultImages(t)
+	controller, _ := newControllerWithSpace(t, backend, fakeNames{name: "proj"}, t.TempDir(), &fakeSpace{available: 1 << 30})
+
+	payload, err := controller.Run(context.Background(), imageInvocation(t, projectDir, output, "app"))
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	report := payload.(Payload).Backup
+	if report.ImageCount != 1 {
+		t.Fatalf("image_count = %d", report.ImageCount)
+	}
+	var sum int64
+	for _, art := range report.Artifacts {
+		sum += art.ArtifactSizeBytes
+	}
+	if report.TotalBytes != sum || report.TotalBytes <= 0 {
+		t.Fatalf("total_bytes = %d, want %d", report.TotalBytes, sum)
+	}
+}

@@ -25,6 +25,9 @@ const (
 	msgImageTagFailedAction  = "docker image tag로 같은 태그를 직접 지정한 뒤 확인. 이미지 자체는 load되어 있음."
 	msgImageLoadedTagMissing = "이미지는 load·검증됨. 태그만 적용되지 않아 다음 up이 아직 이 이미지를 찾지 못할 수 있음."
 
+	msgCanceledImageLoaded = "이미지 복원이 중단되었음. %s, %s, load한 이미지 ID: %s. 이미지는 로컬 저장소에 있으며 안전 백업은 만들지 않음. 다음 up이 이 이미지를 사용."
+	msgCanceledImageNoLoad = "이미지 복원이 중단되었음. %s, %s. 이미지 저장소는 변경되지 않았을 수 있으며 안전 백업은 만들지 않음."
+
 	msgImageVerifyFailed       = "load한 이미지 ID가 백업과 일치하지 않음."
 	msgImageVerifyFailedAction = "이미지 저장소를 확인하고 같은 백업으로 다시 실행. dcraft는 이 상태를 복원 성공으로 표시하지 않음."
 
