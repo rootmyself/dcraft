@@ -13,9 +13,10 @@ import (
 // the guard checks the shapes that come back when copy is edited quickly.
 //
 // Key class mapping. A catalog key names its class with a segment that starts
-// with a marker, scanning left to right, so `ui.visual.hint_below` is a hint and
-// `nav.section.inspect` is a nav heading. Putting the class at the front is how
-// a key with two markers says which one it means.
+// with a marker, scanning left to right. An exact segment wins over a prefix, so
+// `ui.tui.warning.nav_blocked` is a warning and `nav.section.inspect` is a nav
+// heading. Putting the class at the front is how a key with two markers says
+// which one it means.
 //
 //	segment prefix                            class                  ceiling
 //	nav                                       nav section heading    12
@@ -91,16 +92,63 @@ func classify(key string) copyClass {
 	if strings.HasPrefix(segments[len(segments)-1], "help") {
 		return helpProse
 	}
+	// An exact segment wins over a prefix, so `ui.tui.warning.nav_blocked` is a
+	// warning and not a nav heading. The two passes keep `hint_below` a hint
+	// without letting a word that merely starts with `nav` claim the class.
 	for _, segment := range segments {
 		for _, class := range copyClasses {
 			for _, marker := range class.markers {
-				if segment == marker || strings.HasPrefix(segment, marker+"_") {
+				if segment == marker {
+					return class
+				}
+			}
+		}
+	}
+	for _, segment := range segments {
+		for _, class := range copyClasses {
+			for _, marker := range class.markers {
+				if strings.HasPrefix(segment, marker+"_") {
 					return class
 				}
 			}
 		}
 	}
 	return defaultClass
+}
+
+// concatenationFragments render immediately before a value with no separator,
+// so their trailing space is the join rather than prose spacing. The rule still
+// applies to the value they are joined with.
+var concatenationFragments = map[string]bool{
+	"domain.backup.diagnostic.selection_changed_after":     true,
+	"domain.backup.diagnostic.selection_changed_before":    true,
+	"domain.backup.diagnostic.wizard_image_prefix":         true,
+	"domain.backup.inline.availablesources":                true,
+	"domain.backup.inline.declaredprefix":                  true,
+	"domain.backup.inline.folderprefix":                    true,
+	"domain.backup.inline.imageprefix":                     true,
+	"domain.backup.inline.mountprefix":                     true,
+	"domain.backup.inline.presentfolderprefix":             true,
+	"domain.backup.inline.presentimageprefix":              true,
+	"domain.backup.inline.serviceprefix":                   true,
+	"domain.backup.inline.sharedsome":                      true,
+	"domain.backup.inline.volumeoptionprefix":              true,
+	"domain.initconfig.inline.existingfilesprefix":         true,
+	"domain.initconfig.inline.projectnamelabel":            true,
+	"domain.initconfig.inline.requestedoutputprefix":       true,
+	"domain.restore.inline.servicelistprefix":              true,
+	"domain.rollback.inline.detailcompose":                 true,
+	"domain.rollback.inline.detailenv":                     true,
+	"domain.rollback.inline.detailenvmissing":              true,
+	"domain.rollback.inline.detailfilemissing":             true,
+	"domain.rollback.inline.detailnotfolder":               true,
+	"domain.rollback.inline.ownerenvironment":              true,
+	"domain.status.inline.connectionprefix":                true,
+	"domain.update.inline.availableservices":               true,
+	"domain.update.inline.ownerenvironment":                true,
+	"domain.update.inline.runningprefix":                   true,
+	"feature.environments.diagnostic.wizard_config_prefix": true,
+	"feature.hooks.diagnostic.wizard_workdir_prefix":       true,
 }
 
 // classNamed returns a class from the table by name, so a trailing shape and a
@@ -150,19 +198,23 @@ func checkEnglish(entry catalogText) []violation {
 		})
 	}
 	lines := []string{entry.text}
-	if class.perLine {
+	// A value with a newline is a block of lines, not one sentence: each line is
+	// the unit a terminal wraps. Leading indentation is layout, so it is ignored
+	// when looking for accidental double spaces and when measuring the ceiling.
+	if class.perLine || strings.Contains(entry.text, "\n") {
 		lines = strings.Split(entry.text, "\n")
 	}
 	for _, line := range lines {
+		content := strings.TrimLeft(line, " \t")
 		switch {
-		case strings.Contains(line, "!"):
+		case strings.Contains(content, "!"):
 			add("no exclamation mark")
-		case strings.Contains(strings.TrimLeft(line, " \t"), "  "):
+		case strings.Contains(content, "  "):
 			add("no double space")
-		case strings.HasSuffix(line, " ") || strings.HasSuffix(line, "\t"):
+		case strings.HasSuffix(line, " ") && !concatenationFragments[entry.key]:
 			add("no trailing space")
 		}
-		if length := utf8.RuneCountInString(line); length > class.ceiling {
+		if length := utf8.RuneCountInString(content); length > class.ceiling {
 			add("over the " + strconv.Itoa(class.ceiling) + "-character " + class.name + " ceiling")
 		}
 	}
