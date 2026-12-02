@@ -229,12 +229,12 @@ func invalidatePublished(final string, cause error) error {
 		partial := final + PartialSuffix
 		if _, existErr := os.Lstat(partial); errors.Is(existErr, os.ErrNotExist) {
 			if renameErr := os.Rename(final, partial); renameErr == nil {
-				detail += "\n" + fmt.Sprintf(text(msgPartialLocation), partial)
+				detail += "\n" + text(msgPartialLocation, partial)
 			} else {
-				detail += "\n" + fmt.Sprintf(text(msgPartialLocation), final) + " (" + text(msgPartialKept) + ")"
+				detail += "\n" + text(msgPartialLocation, final) + " (" + text(msgPartialKept) + ")"
 			}
 		} else {
-			detail += "\n" + fmt.Sprintf(text(msgPartialLocation), final) + " (" + text(msgPartialKept) + ")"
+			detail += "\n" + text(msgPartialLocation, final) + " (" + text(msgPartialKept) + ")"
 		}
 	}
 	return core.FailCause(cause, core.Diagnostic{

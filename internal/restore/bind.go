@@ -106,7 +106,7 @@ func (d *BindDestination) Match(m backup.Manifest, explicitSource bool) ([]strin
 		if !explicitSource {
 			return fmt.Errorf("%w: %s %q, target %q", ErrTargetMismatch, field, have, want)
 		}
-		warnings = append(warnings, fmt.Sprintf(text(msgDestinationMapped), field, have, want))
+		warnings = append(warnings, text(msgDestinationMapped, field, have, want))
 		return nil
 	}
 	if err := mismatch("project", m.Source.Project, d.project); err != nil {
@@ -119,7 +119,7 @@ func (d *BindDestination) Match(m backup.Manifest, explicitSource bool) ([]strin
 		if !d.explicitPath {
 			return nil, fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgBindPathMismatch, m.Source.HostPath, d.currentPath()))
 		}
-		warnings = append(warnings, fmt.Sprintf(text(msgBindPathMapped), m.Source.HostPath, d.currentPath()))
+		warnings = append(warnings, text(msgBindPathMapped, m.Source.HostPath, d.currentPath()))
 	}
 	return warnings, nil
 }

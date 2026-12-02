@@ -222,7 +222,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	err = core.RunStage(in.Reporter, "safety_check", text(msgStageSafetyCheck), func() error {
 		usage, usageErr := req.Destination.Usage(ctx)
 		if usageErr != nil {
-			report.Warnings = append(report.Warnings, fmt.Sprintf(text(msgDataSizeFailed), redact(usageErr.Error())))
+			report.Warnings = append(report.Warnings, text(msgDataSizeFailed, redact(usageErr.Error())))
 			return nil
 		}
 		report.CurrentContent = usage
@@ -232,7 +232,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 		}
 		available, spaceErr := checker.AvailableBytes(req.SafetyDir)
 		if spaceErr != nil {
-			report.Warnings = append(report.Warnings, fmt.Sprintf(text(msgSafetySpaceFailed), redact(spaceErr.Error())))
+			report.Warnings = append(report.Warnings, text(msgSafetySpaceFailed, redact(spaceErr.Error())))
 			return nil
 		}
 		if needed := requiredSpace(usage); available < needed {
@@ -438,7 +438,7 @@ func outsideConsumerError(outside []data.ContainerConsumer) error {
 		if service == "" {
 			service = "-"
 		}
-		lines = append(lines, fmt.Sprintf(text(msgConsumerSummary), c.Name, project, service, c.State))
+		lines = append(lines, text(msgConsumerSummary, c.Name, project, service, c.State))
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreConsumerUnsafe,
@@ -464,7 +464,7 @@ func spaceError(needed, available int64) error {
 		Category:    core.CategoryRestoreSafetyFailed,
 		Severity:    core.SeverityError,
 		Message:     text(msgSpaceInsufficient),
-		Detail:      fmt.Sprintf(text(msgSpaceNeeded), needed, available),
+		Detail:      text(msgSpaceNeeded, needed, available),
 		NextActions: []string{text(msgSpaceInsufficientAction)},
 	})
 }
@@ -482,7 +482,7 @@ func stopError(err error, output string) error {
 func safetyError(err error, path string) error {
 	detail := err.Error()
 	if path != "" {
-		detail += "\n" + fmt.Sprintf(text(msgSafetyPartial), path)
+		detail += "\n" + text(msgSafetyPartial, path)
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreSafetyFailed,

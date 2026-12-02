@@ -94,7 +94,7 @@ func documentPairs(report Report) []core.Pair {
 		pairs = append(pairs, core.Pair{Key: text(msgDocSafetyBackup), Value: report.SafetyBackup, Kind: core.ValuePath})
 	}
 	if len(report.Warnings) > 0 {
-		pairs = append(pairs, core.Pair{Key: text(msgDocWarnings), Value: fmt.Sprintf(text(msgDocWarningCount), len(report.Warnings))})
+		pairs = append(pairs, core.Pair{Key: text(msgDocWarnings), Value: text(msgDocWarningCount, len(report.Warnings))})
 	}
 	return pairs
 }

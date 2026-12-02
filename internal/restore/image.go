@@ -283,7 +283,7 @@ func imageConflictError(target imageTarget) error {
 		Category:    core.CategoryRestoreImageConflict,
 		Severity:    core.SeverityError,
 		Message:     text(msgImageConflict),
-		Detail:      fmt.Sprintf(text(msgImageTagPlan), target.source.ImageRefs, target.currentID, target.source.ImageID),
+		Detail:      text(msgImageTagPlan, target.source.ImageRefs, target.currentID, target.source.ImageID),
 		NextActions: []string{text(msgImageConflictAction)},
 	})
 }

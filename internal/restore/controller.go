@@ -95,12 +95,12 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 	if rep.TargetKind == data.KindImage {
 		if rep.ImageLoaded {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(text(msgCanceledImageLoaded), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.ImageID),
+				Message:     text(msgCanceledImageLoaded, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.ImageID),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(text(msgCanceledImageNoLoad), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledImageNoLoad, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}
@@ -108,28 +108,28 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 	case DataUntouched:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(text(msgCanceledUntouched), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+				Message:     text(msgCanceledUntouched, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(text(msgCanceledNoSafety), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledNoSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	case DataReplaced:
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(text(msgCanceledReplaced), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
+			Message:     text(msgCanceledReplaced, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	default:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(text(msgCanceledWithSafety), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
+				Message:     text(msgCanceledWithSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(text(msgCanceledNoSafety), fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledNoSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}
@@ -382,7 +382,7 @@ func (c *Controller) selectVolumeTarget(ctx context.Context, in core.Invocation,
 		}
 		usage, usageErr := dest.Usage(ctx)
 		if usageErr != nil {
-			sel.warnings = append(sel.warnings, fmt.Sprintf(text(msgDataSizeFailed), usageErr.Error()))
+			sel.warnings = append(sel.warnings, text(msgDataSizeFailed, usageErr.Error()))
 		} else {
 			sel.current = usage
 		}
@@ -475,7 +475,7 @@ func (c *Controller) selectBindTarget(ctx context.Context, in core.Invocation, t
 		}
 		usage, usageErr := dest.Usage(ctx)
 		if usageErr != nil {
-			sel.warnings = append(sel.warnings, fmt.Sprintf(text(msgFolderSizeFailed), usageErr.Error()))
+			sel.warnings = append(sel.warnings, text(msgFolderSizeFailed, usageErr.Error()))
 		} else {
 			sel.current = usage
 		}
@@ -618,7 +618,7 @@ func selectVolumeSource(sources []data.DataSource, requested string, manifest ba
 		Category:    core.CategoryRestoreTargetMismatch,
 		Severity:    core.SeverityError,
 		Message:     text(msgTargetMismatch),
-		Detail:      fmt.Sprintf(text(msgVolumeNotInStack), manifest.Source.VolumeKey, manifest.Source.VolumeName),
+		Detail:      text(msgVolumeNotInStack, manifest.Source.VolumeKey, manifest.Source.VolumeName),
 		NextActions: []string{text(msgTargetMismatchAction)},
 	})
 }
@@ -905,17 +905,17 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 			case data.KindImage:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: i18n.Raw(fmt.Sprintf(text(msgTargetImageSummary), filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
+					Label: i18n.Raw(text(msgTargetImageSummary, filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			case data.KindBind:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: i18n.Raw(fmt.Sprintf(text(msgTargetFolderSummary), filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
+					Label: i18n.Raw(text(msgTargetFolderSummary, filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			default:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: i18n.Raw(fmt.Sprintf(text(msgTargetVolumeSummary), filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
+					Label: i18n.Raw(text(msgTargetVolumeSummary, filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			}
 		}

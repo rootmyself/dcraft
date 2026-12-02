@@ -82,7 +82,7 @@ func MatchSource(m backup.Manifest, target backup.Source, explicit bool) ([]stri
 		if !explicit {
 			return fmt.Errorf("%w: %s %q, target %q", ErrTargetMismatch, field, have, want)
 		}
-		warnings = append(warnings, fmt.Sprintf(text(msgDestinationMapped), field, have, want))
+		warnings = append(warnings, text(msgDestinationMapped, field, have, want))
 		return nil
 	}
 	if err := mismatch("project", src.Project, target.Project); err != nil {
