@@ -3,6 +3,9 @@
 dcraft's product copy is short and fragment-style. The reader scans it in a
 terminal; a formal sentence ending costs a line and adds nothing.
 
+English copy is governed by [copy-tone.en.md](copy-tone.en.md). A Korean string is
+never judged by that file and an English string is never judged by this one.
+
 ## Scope
 
 Applies to:
