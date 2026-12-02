@@ -158,7 +158,7 @@ func (h History) IgnoreGuidance() string {
 	if !h.created {
 		return ""
 	}
-	return fmt.Sprintf(text(h.cat, msgHistoryIgnore), historyIgnoreLine)
+	return text(h.cat, msgHistoryIgnore, historyIgnoreLine)
 }
 
 func dedupeCommands(values []string) []string {

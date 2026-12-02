@@ -1070,17 +1070,17 @@ messages:
   - id: ui.visual.document.help_empty
     en: "Nothing to show."
   - id: ui.visual.badge.not_created
-    en: "not created"
+    en: " missing"
   - id: ui.visual.badge.running
-    en: "running"
+    en: " running"
   - id: ui.visual.badge.stopped
-    en: "stopped"
+    en: " stopped"
   - id: ui.visual.badge.unhealthy
-    en: "unhealthy"
+    en: " unhealthy"
   - id: ui.visual.badge.starting
-    en: "starting"
+    en: " starting"
   - id: ui.visual.badge.risk
-    en: "destructive"
+    en: " destructive"
   - id: ui.visual.callout.warn
     en: "Caution"
   - id: ui.visual.callout.danger
@@ -1162,7 +1162,7 @@ messages:
   - id: ui.tui.list.editing
     en: " (editing)"
   - id: ui.tui.list.hint
-    en: "%d items · ↑↓ pick · enter add/edit · d delete · esc cancel"
+    en: "%d · ↑↓ pick · enter add/edit/done · d delete · esc cancel"
   - id: ui.tui.list.cancel
     en: "Cancel wizard"
   - id: ui.tui.list.cancel_edit
@@ -1316,7 +1316,7 @@ messages:
   - id: ui.tui.progress.done_suffix
     en: " done · enter to continue"
   - id: ui.tui.service.column.select
-    en: "Select"
+    en: "Pick"
   - id: ui.tui.service.column.service
     en: "Service"
   - id: ui.tui.service.column.state
@@ -1426,7 +1426,7 @@ messages:
   - id: ui.tui.key.detail
     en: "detail"
   - id: ui.tui.environment.count
-    en: "%s %d"
+    en: "%s: %d"
   - id: ui.tui.environment.local_endpoint
     en: "local"
   - id: domain.lifecycle.stage.resolve_project
@@ -4336,7 +4336,7 @@ messages:
   - id: feature.status.diagnostic.badge_unhealthy
     en: "%d unhealthy"
   - id: feature.status.diagnostic.badge_unverified
-    en: "%d unproven"
+    en: "%d unverified"
   - id: feature.status.diagnostic.badge_stopped
     en: "%d stopped"
   - id: feature.status.diagnostic.badge_not_created
@@ -4894,9 +4894,9 @@ messages:
   - id: domain.status.inline.staterunningcount
     en: "%d running"
   - id: domain.status.inline.stateinstancecount
-    en: "%d instances: %s"
+    en: "%d instances"
   - id: domain.status.inline.statehealthycount
-    en: "%d unhealthy"
+    en: "%d healthy"
   - id: domain.status.inline.stateunverifiedcount
     en: "%d app unverified"
   - id: domain.status.inline.stateunhealthycount

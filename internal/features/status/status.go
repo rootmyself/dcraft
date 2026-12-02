@@ -157,13 +157,13 @@ func writeHeader(b *strings.Builder, res core.Result, snap stack.Snapshot, cat *
 	if name == "" {
 		name = text(cat, msgUnknownProject)
 	}
-	fmt.Fprintf(b, text(cat, msgHeaderProject), name)
+	fmt.Fprintf(b, "%s", text(cat, msgHeaderProject, name))
 	dir := snap.ProjectDir
 	if dir == "" {
 		dir = res.Target.ProjectDir
 	}
 	if dir != "" {
-		fmt.Fprintf(b, text(cat, msgHeaderFolder), dir)
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderFolder, dir))
 	}
 	b.WriteString(text(cat, msgHeaderComposeFiles))
 	if len(res.Target.Files) == 0 {
@@ -174,19 +174,19 @@ func writeHeader(b *strings.Builder, res core.Result, snap stack.Snapshot, cat *
 		}
 	}
 	if len(res.Target.EnvFiles) > 0 {
-		fmt.Fprintf(b, text(cat, msgHeaderEnvFile), strings.Join(res.Target.EnvFiles, ", "))
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderEnvFile, strings.Join(res.Target.EnvFiles, ", ")))
 	} else if res.Target.DefaultEnvFile != "" {
 		fmt.Fprintf(b, "%s", text(cat, msgHeaderEnvFileAuto, res.Target.DefaultEnvFile))
 	} else {
-		fmt.Fprintf(b, text(cat, msgHeaderEnvFile), text(cat, msgNone))
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderEnvFile, text(cat, msgNone)))
 	}
 	if len(res.Target.Profiles) > 0 {
-		fmt.Fprintf(b, text(cat, msgHeaderProfile), strings.Join(res.Target.Profiles, ", "))
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderProfile, strings.Join(res.Target.Profiles, ", ")))
 	} else {
-		fmt.Fprintf(b, text(cat, msgHeaderProfile), text(cat, msgNone))
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderProfile, text(cat, msgNone)))
 	}
 	if snap.Environment != "" {
-		fmt.Fprintf(b, text(cat, msgHeaderEnvironment), snap.Environment)
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderEnvironment, snap.Environment))
 	}
 	if tools := toolLine(res.Tools, cat); tools != "" {
 		fmt.Fprintf(b, "%s\n", tools)
@@ -239,32 +239,32 @@ func writeService(b *strings.Builder, svc stack.Service, cat *i18n.Catalog) {
 	fmt.Fprintf(b, "%s\n", svc.Name)
 	state := present.StateLabel(svc.State, cat)
 	health := healthLabel(svc, cat)
-	fmt.Fprintf(b, text(cat, msgServiceState), state)
+	fmt.Fprintf(b, "%s", text(cat, msgServiceState, state))
 	if health != "" {
 		fmt.Fprintf(b, " · %s", health)
 	}
 	b.WriteString("\n")
 	if !svc.Configured {
-		fmt.Fprintf(b, text(cat, msgServiceConfig), text(cat, msgUnconfigured))
+		fmt.Fprintf(b, "%s", text(cat, msgServiceConfig, text(cat, msgUnconfigured)))
 	}
 	switch {
 	case svc.Build && svc.Image != "":
-		fmt.Fprintf(b, text(cat, msgServiceImageLocal), svc.Image, text(cat, msgLocalBuild))
+		fmt.Fprintf(b, "%s", text(cat, msgServiceImageLocal, svc.Image, text(cat, msgLocalBuild)))
 	case svc.Build:
-		fmt.Fprintf(b, text(cat, msgServiceImage), text(cat, msgLocalBuild))
+		fmt.Fprintf(b, "%s", text(cat, msgServiceImage, text(cat, msgLocalBuild)))
 	case svc.Image != "":
-		fmt.Fprintf(b, text(cat, msgServiceImage), svc.Image)
+		fmt.Fprintf(b, "%s", text(cat, msgServiceImage, svc.Image))
 	}
 	if len(svc.Instances) == 0 {
 		fmt.Fprintf(b, "  %s\n", text(cat, msgNoInstances))
 	} else {
-		fmt.Fprintf(b, text(cat, msgServiceInstances), len(svc.Instances))
+		fmt.Fprintf(b, "%s", text(cat, msgServiceInstances, len(svc.Instances)))
 		for _, in := range svc.Instances {
 			fmt.Fprintf(b, "    - %s%s\n", in.Name, instanceDetail(in, cat))
 		}
 	}
 	if len(svc.Connections) == 0 {
-		fmt.Fprintf(b, text(cat, msgServiceConnections), text(cat, msgNone))
+		fmt.Fprintf(b, "%s", text(cat, msgServiceConnections, text(cat, msgNone)))
 	} else {
 		b.WriteString(text(cat, msgServiceConnectionsHeading))
 		for _, c := range svc.Connections {
