@@ -2431,3 +2431,146 @@ messages:
     ko: "region(리전) 항목은 source: aws일 때만 사용 가능."
   - id: domain.secretref.diagnostic.validation_aws_profile_only
     ko: "profile 항목은 source: aws일 때만 사용 가능."
+  - id: feature.install_compose.plan.title
+    ko: "Compose 설치 계획"
+  - id: feature.install_compose.stage.plan
+    ko: "설치 계획"
+  - id: feature.install_compose.stage.download
+    ko: "내려받기"
+  - id: feature.install_compose.stage.verify
+    ko: "무결성 확인"
+  - id: feature.install_compose.stage.install
+    ko: "설치"
+  - id: feature.install_compose.stage.recheck
+    ko: "기능 재확인"
+  - id: feature.install_compose.diagnostic.release_unavailable
+    ko: "공식 Compose 릴리스 정보 확인 실패."
+  - id: feature.install_compose.diagnostic.release_asset_missing
+    ko: "이 운영체제·아키텍처에 맞는 공식 Compose 배포물 찾지 못함."
+  - id: feature.install_compose.diagnostic.platform_unsupported
+    ko: "이 운영체제·아키텍처에는 안전한 자동 설치를 지원하지 않음."
+  - id: feature.install_compose.diagnostic.integrity_unavailable
+    ko: "공식 릴리스의 무결성 정보를 확인할 수 없어 설치를 중단."
+  - id: feature.install_compose.diagnostic.integrity_conflicting
+    ko: "공식 릴리스의 무결성 정보가 서로 일치하지 않아 설치를 중단."
+  - id: feature.install_compose.diagnostic.download_failed
+    ko: "Compose 배포물 내려받지 못함."
+  - id: feature.install_compose.diagnostic.checksum_mismatch
+    ko: "내려받은 파일의 SHA-256이 공식 체크섬과 다름."
+  - id: feature.install_compose.diagnostic.artifact_invalid
+    ko: "내려받은 파일이 이 운영체제에서 실행할 수 있는 형식이 아님."
+  - id: feature.install_compose.diagnostic.artifact_arch
+    ko: "내려받은 파일의 아키텍처가 이 컴퓨터와 다름."
+  - id: feature.install_compose.diagnostic.install_exists
+    ko: "대상 경로에 이미 Compose 관련 파일이 있어 dcraft는 덮어쓰지 않음."
+  - id: feature.install_compose.diagnostic.install_permission
+    ko: "Compose를 설치할 경로에 쓸 권한이 없음."
+  - id: feature.install_compose.diagnostic.install_failed
+    ko: "Compose 파일 설치 실패."
+  - id: feature.install_compose.diagnostic.recheck_failed
+    ko: "Compose 파일은 설치되었지만 docker compose version 확인에 실패."
+  - id: feature.install_compose.diagnostic.already_available
+    ko: "Docker Compose가 이미 사용 가능하여 아무것도 변경하지 않았음."
+  - id: feature.install_compose.diagnostic.no_docker_cli
+    ko: "Docker CLI를 찾을 수 없어 Compose 플러그인 설치 불가."
+  - id: feature.install_compose.plan.source
+    ko: "출처"
+  - id: feature.install_compose.plan.version
+    ko: "버전"
+  - id: feature.install_compose.plan.target
+    ko: "대상 경로"
+  - id: feature.install_compose.plan.permission
+    ko: "필요한 권한"
+  - id: feature.install_compose.plan.effect
+    ko: "변경 내용"
+  - id: feature.install_compose.plan.integrity
+    ko: "무결성"
+  - id: feature.install_compose.plan.no_change
+    ko: "변경 내용: 없음 (이미 사용 가능)"
+  - id: feature.install_compose.note.permission_user_area
+    ko: "현재 사용자 계정의 사용자 영역에 파일 1개를 만듦. 관리자 권한(sudo)은 필요하지 않음."
+  - id: feature.install_compose.note.effect_install
+    ko: "공식 Compose 플러그인 파일 1개 추가. Docker CLI·Engine·Desktop과 WSL 통합은 변경하지 않음."
+  - id: feature.install_compose.note.integrity_sha256
+    ko: "공식 릴리스가 게시한 SHA-256 체크섬과 파일 크기를 확인한 뒤 설치."
+  - id: feature.install_compose.status.installed
+    ko: "설치됨"
+  - id: feature.install_compose.status.unchanged
+    ko: "변경 없음"
+  - id: feature.install_compose.report.guidance_status
+    ko: "다음 행동: dcraft status 로 Compose 사용 가능 여부를 다시 확인."
+  - id: feature.install_compose.report.guidance_no_sudo
+    ko: "dcraft는 Docker 자체를 설치·교체하거나 관리자 권한을 올리지 않음."
+  - id: feature.install_compose.diagnostic.install_canceled
+    ko: "설치가 중단되었음. 설치 대상에는 완전한 파일만 나타나며 중단된 다운로드나 검증 단계의 임시 파일은 정리됨."
+  - id: feature.install_compose.next_action.canceled_check
+    ko: "대상 경로에 docker-compose 파일이 없으면 설치되지 않은 것. 있으면 설치가 완료된 뒤 중단된 것이므로 docker compose version으로 확인."
+  - id: feature.install_compose.next_action.canceled_no_change
+    ko: "Docker CLI·Engine·Desktop은 이 작업으로 변경되지 않았음."
+  - id: feature.install_compose.next_action.manual_download
+    ko: "공식 릴리스(https://github.com/docker/compose/releases)에서 운영체제와 아키텍처에 맞는 docker-compose 파일을 직접 내려받으."
+  - id: feature.install_compose.next_action.manual_command
+    args: [folder:string, first:string, second:string]
+    ko: "mkdir -p %s && mv <내려받은 파일> %s/docker-compose && chmod +x %s/docker-compose"
+  - id: feature.install_compose.next_action.manual_verify
+    ko: "docker compose version 으로 설치 확인."
+  - id: feature.install_compose.next_action.manual_no_sudo
+    ko: "dcraft는 관리자 권한(sudo) 상승이나 Docker 교체를 대신 수행하지 않음."
+  - id: feature.install_compose.next_action.artifact_retry
+    ko: "다시 시도하고 같은 오류가 반복되면 공식 릴리스 페이지에서 파일을 직접 확인."
+  - id: feature.install_compose.next_action.artifact_not_installed
+    ko: "dcraft는 검증에 실패한 파일을 설치하지 않았음."
+  - id: feature.install_compose.next_action.arch_check
+    ko: "이 컴퓨터의 운영체제와 아키텍처(uname -m)를 확인."
+  - id: feature.install_compose.next_action.arch_retry
+    ko: "다시 시도하고 같은 오류가 반복되면 공식 릴리스 페이지에서 맞는 파일을 직접 내려받으."
+  - id: feature.install_compose.next_action.arch_not_installed
+    ko: "dcraft는 다른 아키텍처의 파일을 설치하지 않았음."
+  - id: feature.install_compose.next_action.docker_check
+    ko: "docker --version이 성공하는지 확인하고 새 터미널에서 다시 실행."
+  - id: feature.install_compose.next_action.docker_no_replace
+    ko: "dcraft는 Docker 자체를 설치하거나 교체하지 않음."
+  - id: feature.install_compose.plan.integrity_verified
+    ko: "- 무결성: SHA-256 확인됨"
+  - id: feature.install_compose.plan.recheck
+    args: [result:string]
+    ko: "- 재확인: %s"
+  - id: feature.install_compose.next_action.network_retry
+    ko: "네트워크 연결과 GitHub 접근 가능 여부를 확인한 뒤 다시 시도."
+  - id: feature.install_compose.next_action.network_no_install
+    ko: "실패한 다운로드의 임시 파일은 정리되며 Compose 플러그인은 설치되지 않음."
+  - id: feature.install_compose.next_action.network_manual
+    ko: "계속 실패하면 공식 릴리스 페이지에서 직접 내려받아 수동으로 설치."
+  - id: feature.install_compose.next_action.checksum_retry
+    ko: "다시 시도하고 같은 오류가 반복되면 네트워크 프록시나 공식 릴리스 페이지 확인."
+  - id: feature.install_compose.next_action.checksum_no_install
+    ko: "dcraft는 체크섬이 맞지 않는 파일을 설치하지 않았음."
+  - id: feature.install_compose.next_action.checksum_cleaned
+    ko: "임시 다운로드 파일은 정리되었음."
+  - id: feature.install_compose.next_action.already_status
+    ko: "dcraft status로 Compose 사용 가능 여부 확인."
+  - id: feature.install_compose.next_action.exists_check
+    ko: "docker compose version으로 현재 설치 확인."
+  - id: feature.install_compose.next_action.exists_update
+    ko: "기존 Compose를 직접 업데이트하거나 제거한 뒤 다시 실행. dcraft는 기존 설치를 덮어쓰지 않음."
+  - id: feature.install_compose.next_action.exists_no_standalone
+    ko: "dcraft는 과거 독립 실행형 docker-compose로 대체하지 않음."
+  - id: feature.install_compose.next_action.permission_prefix
+    args: [folder:string]
+    ko: "설치 대상 폴더의 쓰기 권한 확인: %s"
+  - id: feature.install_compose.next_action.permission_no_sudo
+    ko: "dcraft는 관리자 권한(sudo)을 요청하지 않음. 권한을 직접 조정한 뒤 다시 실행."
+  - id: feature.install_compose.next_action.permission_no_change
+    ko: "변경된 내용은 없음. 임시 파일은 정리됨."
+  - id: feature.install_compose.next_action.install_retry
+    ko: "대상 폴더의 상태와 여유 공간을 확인한 뒤 다시 시도."
+  - id: feature.install_compose.next_action.install_atomic
+    ko: "dcraft는 부분 설치 파일을 남기지 않도록 원자적으로 설치."
+  - id: feature.install_compose.next_action.install_manual
+    ko: "계속 실패하면 공식 릴리스 페이지의 수동 설치 안내를 따르."
+  - id: feature.install_compose.next_action.recheck_run
+    ko: "docker compose version을 직접 실행해 출력과 원인 확인."
+  - id: feature.install_compose.next_action.recheck_docker_config
+    ko: "DOCKER_CONFIG와 cli-plugins 경로가 일치하는지 확인."
+  - id: feature.install_compose.next_action.recheck_path
+    ko: "플러그인 파일은 설치되어 있을 수 있음. 임의로 삭제하기 전에 경로와 버전 확인."

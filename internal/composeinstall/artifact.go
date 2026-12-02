@@ -127,7 +127,7 @@ func artifactError(cause error, detail string) error {
 	return core.FailCause(cause, core.Diagnostic{
 		Category: core.CategoryComposeArtifactInvalid,
 		Severity: core.SeverityError,
-		Message:  msgArtifactInvalid,
+		Message:  text(msgArtifactInvalid),
 		Detail:   detail,
 		NextActions: []string{
 			"다시 시도하고 같은 오류가 반복되면 공식 릴리스 페이지에서 파일을 직접 확인.",
@@ -140,7 +140,7 @@ func archError(detail string) error {
 	return core.Fail(core.Diagnostic{
 		Category: core.CategoryComposeArchMismatch,
 		Severity: core.SeverityError,
-		Message:  msgArtifactArch,
+		Message:  text(msgArtifactArch),
 		Detail:   detail,
 		NextActions: []string{
 			"이 컴퓨터의 운영체제와 아키텍처(uname -m)를 확인.",

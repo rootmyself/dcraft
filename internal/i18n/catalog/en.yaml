@@ -2270,3 +2270,143 @@ messages:
     en: "The region key is only valid with source: aws."
   - id: domain.secretref.diagnostic.validation_aws_profile_only
     en: "The profile key is only valid with source: aws."
+  - id: feature.install_compose.plan.title
+    en: "Compose install plan"
+  - id: feature.install_compose.stage.plan
+    en: "Install plan"
+  - id: feature.install_compose.stage.download
+    en: "Download"
+  - id: feature.install_compose.stage.verify
+    en: "Integrity check"
+  - id: feature.install_compose.stage.install
+    en: "Install"
+  - id: feature.install_compose.stage.recheck
+    en: "Recheck feature"
+  - id: feature.install_compose.diagnostic.release_unavailable
+    en: "Checking the official Compose release failed."
+  - id: feature.install_compose.diagnostic.release_asset_missing
+    en: "No official Compose asset matches this OS and architecture."
+  - id: feature.install_compose.diagnostic.platform_unsupported
+    en: "Safe automatic install is not supported on this OS and architecture."
+  - id: feature.install_compose.diagnostic.integrity_unavailable
+    en: "The official integrity data is unavailable, so the install stopped."
+  - id: feature.install_compose.diagnostic.integrity_conflicting
+    en: "The official integrity data disagrees with itself, so the install stopped."
+  - id: feature.install_compose.diagnostic.download_failed
+    en: "Downloading the Compose asset failed."
+  - id: feature.install_compose.diagnostic.checksum_mismatch
+    en: "The downloaded SHA-256 differs from the official checksum."
+  - id: feature.install_compose.diagnostic.artifact_invalid
+    en: "The downloaded file is not executable on this OS."
+  - id: feature.install_compose.diagnostic.artifact_arch
+    en: "The downloaded file targets a different architecture."
+  - id: feature.install_compose.diagnostic.install_exists
+    en: "A Compose file already exists at the target, and dcraft never overwrites it."
+  - id: feature.install_compose.diagnostic.install_permission
+    en: "No write permission for the Compose install path."
+  - id: feature.install_compose.diagnostic.install_failed
+    en: "Installing the Compose file failed."
+  - id: feature.install_compose.diagnostic.recheck_failed
+    en: "The Compose file was installed, but docker compose version did not confirm it."
+  - id: feature.install_compose.diagnostic.already_available
+    en: "Docker Compose already works, so nothing was changed."
+  - id: feature.install_compose.diagnostic.no_docker_cli
+    en: "The Docker CLI was not found, so the Compose plugin cannot be installed."
+  - id: feature.install_compose.plan.source
+    en: "Source"
+  - id: feature.install_compose.plan.version
+    en: "Version"
+  - id: feature.install_compose.plan.target
+    en: "Target path"
+  - id: feature.install_compose.plan.permission
+    en: "Permission needed"
+  - id: feature.install_compose.plan.effect
+    en: "Change"
+  - id: feature.install_compose.plan.integrity
+    en: "Integrity"
+  - id: feature.install_compose.plan.no_change
+    en: "Change: none (already available)"
+  - id: feature.install_compose.note.permission_user_area
+    en: "Creates one file in your user area; no sudo needed"
+  - id: feature.install_compose.note.effect_install
+    en: "Adds one official Compose plugin file; Docker itself stays unchanged"
+  - id: feature.install_compose.note.integrity_sha256
+    en: "Verifies the official release SHA-256 checksum and file size before installing"
+  - id: feature.install_compose.status.installed
+    en: "Installed"
+  - id: feature.install_compose.status.unchanged
+    en: "Unchanged"
+  - id: feature.install_compose.report.guidance_status
+    en: "Next action: run dcraft status to check that Compose is available"
+  - id: feature.install_compose.report.guidance_no_sudo
+    en: "dcraft never installs or replaces Docker and never raises privileges"
+  - id: feature.install_compose.diagnostic.install_canceled
+    en: "The install was interrupted. Only a complete file reaches the target; temporary files are removed."
+  - id: feature.install_compose.next_action.canceled_check
+    en: "If the target has no docker-compose file, nothing was installed. If it has one, check docker compose version."
+  - id: feature.install_compose.next_action.canceled_no_change
+    en: "The Docker CLI, Engine and Desktop were not changed by this work."
+  - id: feature.install_compose.next_action.manual_download
+    en: "Download the matching docker-compose from github.com/docker/compose/releases."
+  - id: feature.install_compose.next_action.manual_command
+    en: "mkdir -p %s && mv <downloaded file> %s/docker-compose && chmod +x %s/docker-compose"
+  - id: feature.install_compose.next_action.manual_verify
+    en: "Check the install with docker compose version."
+  - id: feature.install_compose.next_action.manual_no_sudo
+    en: "dcraft never raises sudo or replaces Docker for you."
+  - id: feature.install_compose.next_action.artifact_retry
+    en: "Try again; if the same error repeats, check the file on the official releases page."
+  - id: feature.install_compose.next_action.artifact_not_installed
+    en: "dcraft did not install a file that failed verification."
+  - id: feature.install_compose.next_action.arch_check
+    en: "Check this computer's OS and architecture (uname -m)."
+  - id: feature.install_compose.next_action.arch_retry
+    en: "Try again; if the same error repeats, download the matching file from the official releases page."
+  - id: feature.install_compose.next_action.arch_not_installed
+    en: "dcraft did not install a file for another architecture."
+  - id: feature.install_compose.next_action.docker_check
+    en: "Check that docker --version succeeds, then run it again in a new terminal."
+  - id: feature.install_compose.next_action.docker_no_replace
+    en: "dcraft never installs or replaces Docker itself."
+  - id: feature.install_compose.plan.integrity_verified
+    en: "- Integrity: SHA-256 verified"
+  - id: feature.install_compose.plan.recheck
+    en: "- Recheck: %s"
+  - id: feature.install_compose.next_action.network_retry
+    en: "Check the network and GitHub access, then try again."
+  - id: feature.install_compose.next_action.network_no_install
+    en: "Temporary download files are removed and the Compose plugin is not installed."
+  - id: feature.install_compose.next_action.network_manual
+    en: "If it keeps failing, download from the official releases page and install manually."
+  - id: feature.install_compose.next_action.checksum_retry
+    en: "Try again; if the same error repeats, check the network proxy and the official releases page."
+  - id: feature.install_compose.next_action.checksum_no_install
+    en: "dcraft did not install a file whose checksum did not match."
+  - id: feature.install_compose.next_action.checksum_cleaned
+    en: "The temporary download file was removed."
+  - id: feature.install_compose.next_action.already_status
+    en: "Run dcraft status to check that Compose is available."
+  - id: feature.install_compose.next_action.exists_check
+    en: "Check the current install with docker compose version."
+  - id: feature.install_compose.next_action.exists_update
+    en: "Update or remove the existing Compose yourself, then run it again. dcraft never overwrites an existing install."
+  - id: feature.install_compose.next_action.exists_no_standalone
+    en: "dcraft never falls back to the old standalone docker-compose."
+  - id: feature.install_compose.next_action.permission_prefix
+    en: "Check write permission on the install folder: %s"
+  - id: feature.install_compose.next_action.permission_no_sudo
+    en: "dcraft never asks for sudo. Adjust the permission yourself, then run it again."
+  - id: feature.install_compose.next_action.permission_no_change
+    en: "Nothing changed. Temporary files are removed."
+  - id: feature.install_compose.next_action.install_retry
+    en: "Check the target folder state and free space, then try again."
+  - id: feature.install_compose.next_action.install_atomic
+    en: "dcraft installs atomically so no partial file is left."
+  - id: feature.install_compose.next_action.install_manual
+    en: "If it keeps failing, follow the manual install instructions on the official releases page."
+  - id: feature.install_compose.next_action.recheck_run
+    en: "Run docker compose version yourself to see the output and cause."
+  - id: feature.install_compose.next_action.recheck_docker_config
+    en: "Check that DOCKER_CONFIG and the cli-plugins path agree."
+  - id: feature.install_compose.next_action.recheck_path
+    en: "The plugin file may already be installed. Check the path and version before deleting anything."
