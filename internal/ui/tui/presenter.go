@@ -82,7 +82,15 @@ func (m *Model) catalogForResult(res core.Result) *i18n.Catalog {
 	if m.resultCat != nil && m.resultLocale == res.Locale {
 		return m.resultCat
 	}
-	m.resultCat = i18n.NewIn(i18n.Locale(res.Locale))
+	// For shares the loaded messages and fixes only the active language, so a
+	// finished result resolves in its own locale without switching the frame.
+	next := m.catalog.For(i18n.Locale(res.Locale))
+	if next == m.catalog {
+		// A locale with no loaded catalog has no pinned text to offer; never
+		// cache the active catalog under another locale.
+		return next
+	}
+	m.resultCat = next
 	m.resultLocale = res.Locale
 	return m.resultCat
 }

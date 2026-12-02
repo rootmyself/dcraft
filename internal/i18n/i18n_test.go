@@ -96,6 +96,35 @@ func TestCatalogDefaultsToKoreanAndSwitchesImmediately(t *testing.T) {
 	}
 }
 
+// For answers "how does this text read in that locale" without switching the
+// catalog the UI is drawing in. A displayed result resolves through it so a
+// language switch cannot retranslate what is already on screen.
+func TestForResolvesAnExplicitLocaleWithoutSwitching(t *testing.T) {
+	cat := mustLoad(t, fixtureKO, fixtureEN)
+	en := cat.For(i18n.LocaleEN)
+	if got := en.Text("feature.status.title"); got != "Stack status" {
+		t.Fatalf("For(en) title = %q", got)
+	}
+	if got := en.Active(); got != i18n.LocaleEN {
+		t.Fatalf("For(en) Active() = %q", got)
+	}
+	if got := cat.Active(); got != i18n.LocaleKO {
+		t.Fatalf("For(en) switched the source catalog to %q", got)
+	}
+	if got := cat.Text("feature.status.title"); got != "서비스 상태" {
+		t.Fatalf("source catalog title after For = %q", got)
+	}
+	// A locale that names no loaded catalog leaves the source language alone
+	// instead of silently becoming the first loaded one.
+	if got := cat.For(i18n.Locale("fr")).Active(); got != i18n.LocaleKO {
+		t.Fatalf("For(unknown) Active() = %q", got)
+	}
+	cat.SetLocale(i18n.LocaleEN)
+	if got := cat.For(i18n.Locale("fr")).Active(); got != i18n.LocaleEN {
+		t.Fatalf("For(unknown) from English Active() = %q", got)
+	}
+}
+
 // A message renders its declared arguments; a raw value is data and never
 // depends on the catalog.
 func TestTextRendersArgumentsAndRawValues(t *testing.T) {

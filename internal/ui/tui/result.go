@@ -225,6 +225,18 @@ func (m *Model) resetScrollState() {
 	m.detailScroll = visual.Viewport{}
 }
 
+// noteLanguageSwitch refreshes the state that cached words from the language
+// the frame was drawn in. The navigation tree itself is rebuilt from the
+// descriptors by every nav() call; the selected label is the only text held
+// between frames, so dropping it lets the next frame resolve the new language.
+// The reader's selection and scroll stay where they were: a switch re-renders
+// the screen, it does not recreate it.
+func (m *Model) noteLanguageSwitch() {
+	m.marquee = marqueeState{}
+	m.resultCat = nil
+	m.resultLocale = ""
+}
+
 // detailViewKeycaps is the row shown while the full-value view is open. It
 // replaces the menu row because none of the menu keys act on that screen.
 func (m *Model) detailViewKeycaps() []visual.Keycap {

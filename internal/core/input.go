@@ -14,6 +14,11 @@ type InputKind string
 const (
 	InputChoice InputKind = "choice"
 	InputText   InputKind = "text"
+	// InputNote is a read-only value the screen displays with its label. It is
+	// never focused, edited or submitted: the feature states a fact (the value
+	// in effect, the source it came from) that the reader needs before
+	// choosing. A note's text is InputField.Value.
+	InputNote InputKind = "note"
 )
 
 // InputOption is one selectable value.
@@ -32,6 +37,13 @@ type InputField struct {
 	Kind     InputKind     `json:"kind"`
 	Options  []InputOption `json:"options,omitempty"`
 	Required bool          `json:"required"`
+	// Value is the read-only text an InputNote displays. Other kinds leave it
+	// empty: what the reader enters or picks is the value.
+	Value string `json:"value,omitempty"`
+	// Default is what a field starts with: the option value a choice selects,
+	// or the initial text of a text field. Empty means the first option or no
+	// text. The reader can always change it; a default never runs by itself.
+	Default string `json:"default,omitempty"`
 	// DependsOn and DependsValue hide the field until another answered field
 	// has the exact value. The same vocabulary as WizardStep.DependsOn: an
 	// empty DependsOn always shows the field, and a hidden field contributes no
@@ -52,6 +64,13 @@ func (f InputField) Visible(answer func(key string) string) bool {
 		return false
 	}
 	return answer(f.DependsOn) == f.DependsValue
+}
+
+// Collectable reports whether the reader supplies this field's value. A note is
+// drawn but never focused or submitted, so every screen agrees on which fields
+// take input.
+func (f InputField) Collectable() bool {
+	return f.Kind == InputChoice || f.Kind == InputText
 }
 
 // InputDependsOn is the dependency of one field expressed as a lookup. It is

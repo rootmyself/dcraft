@@ -758,6 +758,20 @@ messages:
     ko: "사용 중인 언어, 그 근거, 저장된 값을 보여 줌.\n--set은 값을 저장하고 이 실행의 언어를 바로 바꿈.\n설정 파일은 상태 폴더의 config.yaml."
   - id: feature.language.flag.set.usage
     ko: "저장할 언어: auto, ko, en. auto는 시스템 로케일을 따름."
+  - id: feature.language.input.effective
+    ko: "적용"
+  - id: feature.language.input.source
+    ko: "근거"
+  - id: feature.language.input.choice
+    ko: "언어 선택"
+  - id: feature.language.input.choice.help
+    ko: "저장할 언어를 고름. 마지막 항목에서 enter로 저장. auto는 시스템 로케일을 따름."
+  - id: feature.language.input.option.auto
+    ko: "auto (시스템 로케일)"
+  - id: feature.language.input.option.ko
+    ko: "ko (한국어)"
+  - id: feature.language.input.option.en
+    ko: "en (English)"
   - id: feature.language.present.title
     ko: "언어 설정"
   - id: feature.language.present.effective
@@ -777,6 +791,8 @@ messages:
     ko: "언어 설정 저장 실패. 설정 파일 권한과 여유 공간 확인."
   - id: feature.language.diagnostic.unavailable
     ko: "언어 설정 연결이 준비되지 않았음."
+  - id: feature.language.diagnostic.set_missing
+    ko: "저장할 언어를 고르지 않았음. 제시된 값 중 하나 선택."
   - id: feature.language.next_action.report
     ko: "dcraft language로 현재 값 확인."
   - id: core.stage.resolve_target
