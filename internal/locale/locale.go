@@ -71,9 +71,18 @@ func Resolve(in Inputs, englishReady bool) Resolved {
 	}
 	if res.Stored != "" {
 		if req, ok := ParseRequest(res.Stored); ok {
-			return settle(res, in, req, i18n.SourceConfig, englishReady)
+			// The stored value obeys the same gate as every other source. An
+			// English request before English ships is unusable, so it warns and
+			// falls through instead of silently selecting a catalog that is not
+			// approved (docs/i18n.md §5.2).
+			if req == i18n.LocaleEN && !englishReady {
+				res.Warnings = append(res.Warnings, i18n.Msg("locale.warning.stored_not_ready"))
+			} else {
+				return settle(res, in, req, i18n.SourceConfig, englishReady)
+			}
+		} else {
+			res.Warnings = append(res.Warnings, i18n.Msg("locale.warning.stored_invalid", res.Stored))
 		}
-		res.Warnings = append(res.Warnings, i18n.Msg("locale.warning.stored_invalid", res.Stored))
 	}
 	return system(res, in.System, englishReady)
 }

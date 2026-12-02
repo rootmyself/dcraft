@@ -153,12 +153,13 @@ func (s *Store) Load() (Config, *Problem) {
 }
 
 // StoredLanguage returns the persisted request value, or "" when nothing has
-// been stored. The problem is reduced to an error for a caller that only needs
-// the value; the startup read has already printed the one warning line.
+// been stored. The startup read has already printed the one warning line, so an
+// unknown key does not hide a language the file does declare. A file this
+// version cannot parse carries no language and returns the empty value.
 func (s *Store) StoredLanguage() (string, error) {
 	cfg, problem := s.Load()
-	if problem != nil {
-		return cfg.Language, fmt.Errorf("user config: %s", problem.Key)
+	if problem != nil && cfg.Language == "" {
+		return "", fmt.Errorf("user config: %s", problem.Key)
 	}
 	return cfg.Language, nil
 }

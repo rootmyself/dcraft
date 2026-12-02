@@ -53,29 +53,6 @@ func TestEnglishReadyIsEnabled(t *testing.T) {
 	}
 }
 
-// A usage line may carry a prose note after a blank line. A zero Text adds
-// nothing, so a command with no note is not followed by a stray paragraph.
-func TestUsageRendersAnOptionalNote(t *testing.T) {
-	const ko = fixtureKO + `  - id: usage.note
-    ko: 인스턴스를 지정하지 않으면 전체 대상
-`
-	const en = fixtureEN + `  - id: usage.note
-    en: Omitting the instance targets everything
-`
-	cat := mustLoad(t, ko, en)
-	base := i18n.Usage{Segments: []i18n.UsageSegment{{Literal: "dcraft exec"}}}
-	if got, want := base.String(cat), "dcraft exec"; got != want {
-		t.Fatalf("usage without a note = %q, want %q", got, want)
-	}
-	withNote := i18n.Usage{
-		Segments: []i18n.UsageSegment{{Literal: "dcraft exec"}},
-		Note:     i18n.Msg("usage.note"),
-	}
-	if got, want := withNote.String(cat), "dcraft exec\n\n인스턴스를 지정하지 않으면 전체 대상"; got != want {
-		t.Fatalf("usage with a note = %q, want %q", got, want)
-	}
-}
-
 // A new catalog starts in Korean and a switch is visible on the next lookup,
 // without rebuilding the catalog.
 func TestCatalogDefaultsToKoreanAndSwitchesImmediately(t *testing.T) {
@@ -175,36 +152,6 @@ func TestUnknownMessageIDIsVisible(t *testing.T) {
 	cat := mustLoad(t, fixtureKO, fixtureEN)
 	if got := cat.Text("feature.status.missing"); got != "feature.status.missing" {
 		t.Fatalf("unknown id rendered %q, want the id itself", got)
-	}
-}
-
-// A usage line is a command skeleton plus translated placeholders. The literal
-// segments are identical in both languages and the brackets stay in the literal.
-func TestUsageKeepsTheSkeletonAndResolvesPlaceholders(t *testing.T) {
-	const ko = fixtureKO + `  - id: usage.arg.service
-    ko: 서비스
-  - id: usage.arg.instance
-    ko: 인스턴스
-`
-	const en = fixtureEN + `  - id: usage.arg.service
-    en: service
-  - id: usage.arg.instance
-    en: instance
-`
-	cat := mustLoad(t, ko, en)
-	usage := i18n.Usage{Segments: []i18n.UsageSegment{
-		{Literal: "dcraft exec -s "},
-		{Arg: "usage.arg.service"},
-		{Literal: " [-i "},
-		{Arg: "usage.arg.instance"},
-		{Literal: "]"},
-	}}
-	if got, want := usage.String(cat), "dcraft exec -s 서비스 [-i 인스턴스]"; got != want {
-		t.Fatalf("Korean usage = %q, want %q", got, want)
-	}
-	cat.SetLocale(i18n.LocaleEN)
-	if got, want := usage.String(cat), "dcraft exec -s service [-i instance]"; got != want {
-		t.Fatalf("English usage = %q, want %q", got, want)
 	}
 }
 

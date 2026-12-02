@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 func TestEnginePassesTerminalIOAndJSONMode(t *testing.T) {
@@ -158,6 +159,27 @@ func TestEngineInputsReportsResolutionFailureWithoutCallingFeature(t *testing.T)
 	}
 	if report.Result().ExitCode() != 1 {
 		t.Fatalf("exit = %d", report.Result().ExitCode())
+	}
+}
+
+// A failed input document is still a result the UI draws, so it must carry the
+// locale it was produced in; an empty locale would retranslate the diagnostics
+// when the screen is rendered (docs/i18n.md §6.3).
+func TestEngineInputsPinsTheLocaleOnFailure(t *testing.T) {
+	feature := &inputFeature{testFeature: &testFeature{desc: readOnlyDescriptor("attach")}}
+	h := newHarness(t, feature)
+	h.engine.Catalog = i18n.NewIn(i18n.LocaleEN)
+	h.resolver.err = core.Fail(core.Diagnostic{
+		Category: core.CategoryNoConfiguration,
+		Severity: core.SeverityError,
+		Message:  "Compose configuration not found.",
+	})
+	report := h.engine.Inputs(context.Background(), core.Request{Feature: "attach"}, nil)
+	if report.Locale != string(i18n.LocaleEN) {
+		t.Fatalf("InputsReport.Locale = %q, want en", report.Locale)
+	}
+	if res := report.Result(); res.Locale != string(i18n.LocaleEN) {
+		t.Fatalf("Result.Locale = %q, want en", res.Locale)
 	}
 }
 

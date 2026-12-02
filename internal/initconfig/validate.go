@@ -91,7 +91,7 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 			Severity:    core.SeverityError,
 			Message:     text(msgComposeRejected),
 			Detail:      truncateText(output, 800),
-			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 
@@ -111,7 +111,7 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 			Severity:    core.SeverityError,
 			Message:     text(msgComposeOutput),
 			Detail:      truncateText(string(res.Stdout)+"\n"+err.Error(), 800),
-			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 	if strings.TrimSpace(parsed.Name) == "" {
@@ -120,7 +120,7 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 			Severity:    core.SeverityError,
 			Message:     text(msgComposeNameMiss),
 			Detail:      truncateText(string(res.Stdout), 800),
-			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 	services := make([]string, 0, len(parsed.Services))
@@ -178,6 +178,6 @@ func validationError(validation Validation, service string) error {
 		Severity:    core.SeverityError,
 		Message:     text(msgComposeServiceMiss),
 		Detail:      text(msgServiceResult, service, strings.Join(validation.Services, ", ")),
-		NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
+		NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 	})
 }

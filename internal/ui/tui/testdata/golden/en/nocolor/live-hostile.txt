@@ -252,14 +252,14 @@ api-1  | error connection refused
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
+│  Install Compose       │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
 
@@ -284,16 +284,16 @@ api-1  | error connection refused
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │  Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ api-1  | error connection refused
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
 
@@ -356,14 +356,14 @@ api-1  | error connection refused
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
+│  Install Compose           │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
 
@@ -388,16 +388,16 @@ api-1  | error connection refused
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │  Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ api-1  | error connection refused
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help

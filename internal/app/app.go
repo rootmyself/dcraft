@@ -18,6 +18,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/hooks"
 	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/identity"
+	"github.com/rootmyself/dcraft/internal/initconfig"
 	"github.com/rootmyself/dcraft/internal/lifecycle"
 	"github.com/rootmyself/dcraft/internal/locale"
 	"github.com/rootmyself/dcraft/internal/restore"
@@ -118,6 +119,7 @@ func New(opts Options) (*App, error) {
 	backup.SetCatalog(catalog)
 	compose.SetCatalog(catalog)
 	composeinstall.SetCatalog(catalog)
+	initconfig.SetCatalog(catalog)
 	generators.SetCatalog(catalog)
 	restore.SetCatalog(catalog)
 	rollback.SetCatalog(catalog)

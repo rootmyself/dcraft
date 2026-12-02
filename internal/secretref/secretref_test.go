@@ -1,6 +1,7 @@
 package secretref
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -637,5 +638,22 @@ func TestFailedWriteLeavesOldConfigIntact(t *testing.T) {
 	}
 	if string(after) != string(before) {
 		t.Fatalf("old config changed after a failed write:\n%s", after)
+	}
+}
+
+// The migration moves strings; it does not rewrite them. The build-time
+// prepare failure keeps "빌드 시점" and the ref-character failure keeps the
+// offending value, both as the pre-migration code printed them.
+func TestRestoredKoreanWording(t *testing.T) {
+	if got, want := text(msgBuildPrepareFailed), "빌드 시점 비밀값 전달 준비 불가."; got != want {
+		t.Fatalf("build prepare failure = %q, want %q", got, want)
+	}
+	err := validateAWSSelector(Reference{Source: SourceAWS, Ref: "bad value!"})
+	var invalid *ValidationError
+	if !errors.As(err, &invalid) {
+		t.Fatalf("validateAWSSelector error = %v, want a ValidationError", err)
+	}
+	if got, want := invalid.Reason, "ref 값에 사용할 수 없는 문자가 있음: bad value!"; got != want {
+		t.Fatalf("ref character failure = %q, want %q", got, want)
 	}
 }

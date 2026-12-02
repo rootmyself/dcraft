@@ -192,6 +192,9 @@ func (c *Catalog) Text(id MsgID, args ...any) string {
 // caller that stores a format string and formats it per draw (a hint whose
 // counts change every frame) needs the template, not a rendering with no
 // arguments, which would leave %!d(MISSING) in the text.
+//
+// It always returns the single/one form, so it must not be used for a count
+// that can be 1; use Text, which selects the plural form.
 func (c *Catalog) Template(id MsgID) string {
 	if c == nil {
 		return string(id)

@@ -98,6 +98,10 @@ type InputProvider interface {
 // Plan and Run, but never runs the feature, checks an approval or writes
 // history.
 type InputsReport struct {
+	// Locale is the language this report was produced in, the same contract
+	// Result.Locale carries. A failed input document is still rendered, so it
+	// must not retranslate when the screen is drawn.
+	Locale      string       `json:"locale"`
 	Feature     string       `json:"feature"`
 	Outcome     Outcome      `json:"outcome"`
 	Target      Target       `json:"target"`
@@ -119,6 +123,7 @@ func (r InputsReport) Result() Result {
 	}
 	res := Result{
 		SchemaVersion: SchemaVersion,
+		Locale:        r.Locale,
 		Action:        r.Feature,
 		Outcome:       outcome,
 		Target:        r.Target,

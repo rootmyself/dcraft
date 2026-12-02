@@ -252,14 +252,14 @@ Not in the current config: svc-25
 │  Previ… ▲ destructive  │  [ ] svc-07             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9006→8080
 │                        │  [ ] svc-08             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
 │Settings                │  [ ] svc-09             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
-│  Create environment    │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
-│  Host scripts          │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
-│    Custom              │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
-│    Git                 │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
-│    S3                  │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│  Scripts               │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
+│    Custom              │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│    Git                 │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│    S3                  │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
+│  Install Compose       │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
 │────────────────────────│  [ ] svc-15             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
 │ ▸ Stop stack           │  [ ] svc-16             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9015→8080
-│ Stop selected services │                                                                      9 more below · PgUp/PgDn
+│ Stop the stack or sele │                                                                      9 more below · PgUp/PgDn
 ╰────────────────────────╯ Not in the current config: svc-25
 [↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
 
@@ -284,16 +284,16 @@ Not in the current config: svc-25
 │  Previ… ▲ destructive  │  [ ] svc-07             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9006→8080
 │                        │  [ ] svc-08             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
 │Settings                │  [ ] svc-09             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
-│  Create environment    │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
-│  Host scripts          │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
-│    Custom              │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
-│    Git                 │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
-│    S3                  │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
-│  Install Compose       │  [ ] svc-15             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
-│  Secrets               │  [ ] svc-16             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9015→8080
-│  First setup           │  [ ] svc-17             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
-│  Switch environment    │  [ ] svc-18             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
-│                        │  [ ] svc-19             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9018→8080
+│  Scripts               │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
+│    Custom              │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│    Git                 │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│    S3                  │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
+│  Install Compose       │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│  Secrets               │  [ ] svc-15             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│  First setup           │  [ ] svc-16             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9015→8080
+│  Environments          │  [ ] svc-17             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│    Create              │  [ ] svc-18             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│    Switch              │  [ ] svc-19             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9018→8080
 │                        │  [ ] svc-20             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
 │                        │  [ ] svc-21             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
 │                        │  [ ] svc-22             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9021→8080
@@ -311,7 +311,7 @@ Not in the current config: svc-25
 │                        │
 │────────────────────────│
 │ ▸ Stop stack           │
-│ Stop selected services │
+│ Stop the stack or sele │
 ╰────────────────────────╯
 [↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
 
@@ -356,14 +356,14 @@ Not in the current config: svc-25
 │  Previous … ▲ destructive  │  [ ] svc-07                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-07:2026… 9006→8080
 │                            │  [ ] svc-08                   ○ created          0 ◐        ghcr.io/acme/platform-svc-08:2026… -
 │Settings                    │  [ ] svc-09                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-09:2026… -
-│  Create environment        │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
-│  Host scripts              │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
-│    Custom                  │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
-│    Git                     │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
-│    S3                      │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
+│  Scripts                   │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
+│    Custom                  │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
+│    Git                     │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
+│    S3                      │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
+│  Install Compose           │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
 │────────────────────────────│  [ ] svc-15                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-15:2026… -
 │ ▸ Stop stack               │  [ ] svc-16                   ○ created          0 ◐        ghcr.io/acme/platform-svc-16:2026… 9015→8080
-│ Stop selected services or  │                                                                                                                                                  9 more below · PgUp/PgDn
+│ Stop the stack or selected │                                                                                                                                                  9 more below · PgUp/PgDn
 ╰────────────────────────────╯ Not in the current config: svc-25
 [↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
 
@@ -388,16 +388,16 @@ Not in the current config: svc-25
 │  Previous … ▲ destructive  │  [ ] svc-07                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-07:2026… 9006→8080
 │                            │  [ ] svc-08                   ○ created          0 ◐        ghcr.io/acme/platform-svc-08:2026… -
 │Settings                    │  [ ] svc-09                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-09:2026… -
-│  Create environment        │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
-│  Host scripts              │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
-│    Custom                  │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
-│    Git                     │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
-│    S3                      │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
-│  Install Compose           │  [ ] svc-15                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-15:2026… -
-│  Secrets                   │  [ ] svc-16                   ○ created          0 ◐        ghcr.io/acme/platform-svc-16:2026… 9015→8080
-│  First setup               │  [ ] svc-17                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-17:2026… -
-│  Switch environment        │  [ ] svc-18                   ■ stopped          0 none     ghcr.io/acme/platform-svc-18:2026… -
-│                            │  [ ] svc-19                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-19:2026… 9018→8080
+│  Scripts                   │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
+│    Custom                  │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
+│    Git                     │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
+│    S3                      │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
+│  Install Compose           │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
+│  Secrets                   │  [ ] svc-15                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-15:2026… -
+│  First setup               │  [ ] svc-16                   ○ created          0 ◐        ghcr.io/acme/platform-svc-16:2026… 9015→8080
+│  Environments              │  [ ] svc-17                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-17:2026… -
+│    Create                  │  [ ] svc-18                   ■ stopped          0 none     ghcr.io/acme/platform-svc-18:2026… -
+│    Switch                  │  [ ] svc-19                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-19:2026… 9018→8080
 │                            │  [ ] svc-20                   ○ created          0 ◐        ghcr.io/acme/platform-svc-20:2026… -
 │                            │  [ ] svc-21                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-21:2026… -
 │                            │  [ ] svc-22                   ■ stopped          0 none     ghcr.io/acme/platform-svc-22:2026… 9021→8080
@@ -415,6 +415,6 @@ Not in the current config: svc-25
 │                            │
 │────────────────────────────│
 │ ▸ Stop stack               │
-│ Stop selected services or  │
+│ Stop the stack or selected │
 ╰────────────────────────────╯
 [↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help

@@ -157,6 +157,7 @@ const (
 
 // Build-time delivery failures.
 const (
+	msgBuildPrepareFailed     = i18n.MsgID("domain.secretref.diagnostic.build_prepare_failed")
 	msgBuildOverrideCreate    = i18n.MsgID("domain.secretref.diagnostic.build_override_create")
 	msgBuildOverrideCleanup   = i18n.MsgID("domain.secretref.diagnostic.build_override_cleanup")
 	msgBuildStateDirCreate    = i18n.MsgID("domain.secretref.diagnostic.build_state_dir_create")

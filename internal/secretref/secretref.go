@@ -340,7 +340,7 @@ func validateAWSSelector(r Reference) error {
 		if strings.Contains(ref, ":") {
 			return &ValidationError{Field: "ref", Reason: text(msgValidationAWSARN, ref)}
 		}
-		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefInvalid)}
+		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefInvalid, ref)}
 	}
 
 	if field := strings.TrimSpace(r.Field); field != "" {

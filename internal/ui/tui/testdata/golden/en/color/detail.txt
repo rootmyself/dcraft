@@ -252,14 +252,14 @@ legacy · Image
 │  Previ… ▲ destructive  │ migrate · Image
 │                        │   ghcr.io/acme/platform-api:2026.11.20 (local build)
 │Settings                │ legacy · Health
-│  Create environment    │   no healthcheck
-│  Host scripts          │
+│  Scripts               │   no healthcheck
 │    Custom              │
 │    Git                 │
 │    S3                  │
+│  Install Compose       │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
 
@@ -284,16 +284,16 @@ legacy · Image
 │  Previ… ▲ destructive  │ migrate · Image
 │                        │   ghcr.io/acme/platform-api:2026.11.20 (local build)
 │Settings                │ legacy · Health
-│  Create environment    │   no healthcheck
-│  Host scripts          │
+│  Scripts               │   no healthcheck
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │  Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ legacy · Image
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
 
@@ -356,14 +356,14 @@ legacy · Image
 │  Previous … ▲ destructive  │ migrate · Image
 │                            │   ghcr.io/acme/platform-api:2026.11.20 (local build)
 │Settings                    │ legacy · Health
-│  Create environment        │   no healthcheck
-│  Host scripts              │
+│  Scripts                   │   no healthcheck
 │    Custom                  │
 │    Git                     │
 │    S3                      │
+│  Install Compose           │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
 
@@ -388,16 +388,16 @@ legacy · Image
 │  Previous … ▲ destructive  │ migrate · Image
 │                            │   ghcr.io/acme/platform-api:2026.11.20 (local build)
 │Settings                    │ legacy · Health
-│  Create environment        │   no healthcheck
-│  Host scripts              │
+│  Scripts                   │   no healthcheck
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │  Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ legacy · Image
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit

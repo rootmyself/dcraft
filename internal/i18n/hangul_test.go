@@ -105,11 +105,36 @@ func isRawCall(call *ast.CallExpr) bool {
 
 func containsHangul(s string) bool {
 	for _, r := range s {
-		if r >= 0xAC00 && r <= 0xD7A3 {
+		switch {
+		case r >= 0xAC00 && r <= 0xD7A3: // Hangul syllables
+			return true
+		case r >= 0x1100 && r <= 0x11FF: // Hangul Jamo
+			return true
+		case r >= 0x3130 && r <= 0x318F: // Hangul Compatibility Jamo
+			return true
+		case r >= 0xA960 && r <= 0xA97F: // Hangul Jamo Extended-A
 			return true
 		}
 	}
 	return false
+}
+
+// The gate must see Jamo too: a literal written with decomposed or compatibility
+// Jamo is still Korean copy, and U+AC00–U+D7A3 alone would let it through.
+func TestContainsHangulRejectsJamo(t *testing.T) {
+	for _, text := range []string{
+		"\u1100\u1161", // conjoining Jamo
+		"\u3131\u314F", // compatibility Jamo
+		"\uA960",       // Jamo Extended-A
+		"서비스",          // a syllable still matches
+	} {
+		if !containsHangul(text) {
+			t.Fatalf("containsHangul(%q) = false", text)
+		}
+	}
+	if containsHangul("Stack status") {
+		t.Fatal("containsHangul matched Latin text")
+	}
 }
 
 // walkProductionGo visits every non-test Go file, skipping testdata: a fixture

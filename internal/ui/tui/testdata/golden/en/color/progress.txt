@@ -252,14 +252,14 @@ Running the task…
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
+│  Install Compose       │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked
 
@@ -284,16 +284,16 @@ Running the task…
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │  Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ Running the task…
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked
 
@@ -356,14 +356,14 @@ Running the task…
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
+│  Install Compose           │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked
 
@@ -388,16 +388,16 @@ Running the task…
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │  Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ Running the task…
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked

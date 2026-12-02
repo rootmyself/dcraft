@@ -104,6 +104,7 @@ const (
 	msgComposeRejected    = i18n.MsgID("feature.init.diagnostic.compose_rejected")
 	msgComposeRejectedAct = i18n.MsgID("feature.init.next_action.compose_rejected_act")
 	msgComposeNoFile      = i18n.MsgID("feature.init.diagnostic.compose_no_file")
+	msgComposeUnchanged   = i18n.MsgID("feature.init.diagnostic.compose_unchanged")
 	msgComposeMissing     = i18n.MsgID("feature.init.diagnostic.compose_missing")
 	msgComposeMissingAct  = i18n.MsgID("feature.init.next_action.compose_missing_act")
 	msgComposeOutput      = i18n.MsgID("feature.init.diagnostic.compose_output")

@@ -252,14 +252,14 @@ api-1  | Container api-1  Started
 │  Previ… ▲ destructive  │ cache-1 | Container cache-1  Creating
 │                        │ cache-1 | Container cache-1  Created
 │Settings                │ web-1  | Container web-1  Creating
-│  Create environment    │ web-1  | Container web-1  Created
-│  Host scripts          │ api-1  | Container api-1  Creating
-│    Custom              │ api-1  | Container api-1  Created
-│    Git                 │ cache-1 | Container cache-1  Starting
-│    S3                  │ web-1  | Container web-1  Starting
+│  Scripts               │ web-1  | Container web-1  Created
+│    Custom              │ api-1  | Container api-1  Creating
+│    Git                 │ api-1  | Container api-1  Created
+│    S3                  │ cache-1 | Container cache-1  Starting
+│  Install Compose       │ web-1  | Container web-1  Starting
 │────────────────────────│ api-1  | Container api-1  Starting
 │ ▸ Stack status         │ cache-1 | Container cache-1  Started
-│ Show the current stack │ web-1  | Container web-1  Started
+│ Show service state and │ web-1  | Container web-1  Started
 ╰────────────────────────╯ api-1  | Container api-1  Started
 [ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
 
@@ -284,16 +284,16 @@ api-1  | Container api-1  Started
 │  Previ… ▲ destructive  │ api-1  | 7c1b0e2d4f3a CACHED
 │                        │ api-1  | exporting to image
 │Settings                │ api-1  | naming to docker.io/library/acme-api
-│  Create environment    │ cache-1 | Container cache-1  Creating
-│  Host scripts          │ cache-1 | Container cache-1  Created
-│    Custom              │ web-1  | Container web-1  Creating
-│    Git                 │ web-1  | Container web-1  Created
-│    S3                  │ api-1  | Container api-1  Creating
-│  Install Compose       │ api-1  | Container api-1  Created
-│  Secrets               │ cache-1 | Container cache-1  Starting
-│  First setup           │ web-1  | Container web-1  Starting
-│  Switch environment    │ api-1  | Container api-1  Starting
-│                        │ cache-1 | Container cache-1  Started
+│  Scripts               │ cache-1 | Container cache-1  Creating
+│    Custom              │ cache-1 | Container cache-1  Created
+│    Git                 │ web-1  | Container web-1  Creating
+│    S3                  │ web-1  | Container web-1  Created
+│  Install Compose       │ api-1  | Container api-1  Creating
+│  Secrets               │ api-1  | Container api-1  Created
+│  First setup           │ cache-1 | Container cache-1  Starting
+│  Environments          │ web-1  | Container web-1  Starting
+│    Create              │ api-1  | Container api-1  Starting
+│    Switch              │ cache-1 | Container cache-1  Started
 │                        │ web-1  | Container web-1  Started
 │                        │ api-1  | Container api-1  Started
 │                        │
@@ -311,7 +311,7 @@ api-1  | Container api-1  Started
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked
 
@@ -356,14 +356,14 @@ api-1  | Container api-1  Started
 │  Previous … ▲ destructive  │ cache-1 | Container cache-1  Creating
 │                            │ cache-1 | Container cache-1  Created
 │Settings                    │ web-1  | Container web-1  Creating
-│  Create environment        │ web-1  | Container web-1  Created
-│  Host scripts              │ api-1  | Container api-1  Creating
-│    Custom                  │ api-1  | Container api-1  Created
-│    Git                     │ cache-1 | Container cache-1  Starting
-│    S3                      │ web-1  | Container web-1  Starting
+│  Scripts                   │ web-1  | Container web-1  Created
+│    Custom                  │ api-1  | Container api-1  Creating
+│    Git                     │ api-1  | Container api-1  Created
+│    S3                      │ cache-1 | Container cache-1  Starting
+│  Install Compose           │ web-1  | Container web-1  Starting
 │────────────────────────────│ api-1  | Container api-1  Starting
 │ ▸ Stack status             │ cache-1 | Container cache-1  Started
-│ Show the current stack and │ web-1  | Container web-1  Started
+│ Show service state and con │ web-1  | Container web-1  Started
 ╰────────────────────────────╯ api-1  | Container api-1  Started
 [ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
 
@@ -388,16 +388,16 @@ api-1  | Container api-1  Started
 │  Previous … ▲ destructive  │ api-1  | 7c1b0e2d4f3a CACHED
 │                            │ api-1  | exporting to image
 │Settings                    │ api-1  | naming to docker.io/library/acme-api
-│  Create environment        │ cache-1 | Container cache-1  Creating
-│  Host scripts              │ cache-1 | Container cache-1  Created
-│    Custom                  │ web-1  | Container web-1  Creating
-│    Git                     │ web-1  | Container web-1  Created
-│    S3                      │ api-1  | Container api-1  Creating
-│  Install Compose           │ api-1  | Container api-1  Created
-│  Secrets                   │ cache-1 | Container cache-1  Starting
-│  First setup               │ web-1  | Container web-1  Starting
-│  Switch environment        │ api-1  | Container api-1  Starting
-│                            │ cache-1 | Container cache-1  Started
+│  Scripts                   │ cache-1 | Container cache-1  Creating
+│    Custom                  │ cache-1 | Container cache-1  Created
+│    Git                     │ web-1  | Container web-1  Creating
+│    S3                      │ web-1  | Container web-1  Created
+│  Install Compose           │ api-1  | Container api-1  Creating
+│  Secrets                   │ api-1  | Container api-1  Created
+│  First setup               │ cache-1 | Container cache-1  Starting
+│  Environments              │ web-1  | Container web-1  Starting
+│    Create                  │ api-1  | Container api-1  Starting
+│    Switch                  │ cache-1 | Container cache-1  Started
 │                            │ web-1  | Container web-1  Started
 │                            │ api-1  | Container api-1  Started
 │                            │
@@ -415,6 +415,6 @@ api-1  | Container api-1  Started
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [ctrl+c] safe cancel  [q] quit blocked

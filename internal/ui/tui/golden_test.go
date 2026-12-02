@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -38,6 +39,10 @@ import (
 // build instead of silently drifting.
 
 var updateGolden = flag.Bool("update", false, "rewrite the TUI golden snapshots under internal/ui/tui/testdata/golden")
+
+// goldenLocaleUpdate limits -update to one language, so the frozen Korean set
+// is never rewritten by a copy change aimed at the English set.
+var goldenLocaleUpdate = flag.String("golden-lang", "", "with -update, rewrite only this locale (ko or en)")
 
 const goldenRegenCommand = "go test ./internal/ui/tui -run TestGolden -update"
 
@@ -72,10 +77,9 @@ func goldenThemeSets() []goldenThemeSet {
 // application wiring threads i18n.EnglishReady, so the English set is produced
 // without a test mutating the package global.
 //
-// The fixtures below carry their own copy tables instead of resolving every
-// descriptor through i18n.Msg: this fixture is an approximation of the real
-// registry, not the registry itself, so a parallel table states the rendered
-// words directly and keeps the Korean snapshots byte-identical.
+// The Korean fixtures carry their own frozen copy tables so the committed
+// Korean snapshots stay byte-identical; the English entries resolve the shipped
+// en.yaml keys, so a copy change appears in the English snapshots.
 type goldenLanguage struct {
 	name    string
 	locale  i18n.Locale
@@ -105,6 +109,16 @@ func localized(lang goldenLanguage, ko, en string) string {
 
 func localizedText(lang goldenLanguage, ko, en string) i18n.Text {
 	return i18n.Raw(localized(lang, ko, en))
+}
+
+// goldenText is the shipped English message for a fixture whose Korean text is
+// frozen. The English path resolves the catalog key, so the snapshot proves the
+// shipped copy; the Korean path keeps the literal the older snapshots pinned.
+func goldenText(lang goldenLanguage, ko, key string) i18n.Text {
+	if lang.locale == i18n.LocaleEN {
+		return i18n.Msg(i18n.MsgID(key))
+	}
+	return i18n.Raw(ko)
 }
 
 // goldenScreen is one entry of the matrix. Adding a screen is one entry here.
@@ -143,7 +157,7 @@ func goldenWizardExamples(t *testing.T, lang goldenLanguage) *Model {
 	if err != nil {
 		t.Fatal(err)
 	}
-	desc := core.Descriptor{Name: "secrets", Title: localizedText(lang, "실행환경 별칭", "Environment aliases"), Summary: localizedText(lang, "실행환경 별칭을 만듦.", "Create or remove an environment alias."), Usage: usage("dcraft environments"), Section: core.SectionConfig, Wizard: true}
+	desc := core.Descriptor{Name: "secrets", Title: goldenText(lang, "실행환경 별칭", "feature.environments.title"), Summary: goldenText(lang, "실행환경 별칭을 만듦.", "feature.environments.summary"), Usage: usage("dcraft environments"), Section: core.SectionConfig, Wizard: true}
 	stub := &wizardStub{desc: desc, steps: payload.(core.WizardSpec)}
 	m := newGoldenModel(t, lang, replaceFeature(goldenBaseFeatures(lang), "secrets", stub)...)
 	if err := chooseFeatureNamed(t, m, "secrets"); err != nil {
@@ -155,6 +169,9 @@ func goldenWizardExamples(t *testing.T, lang goldenLanguage) *Model {
 func TestGoldenMatrix(t *testing.T) {
 	for _, lang := range goldenLanguages() {
 		lang := lang
+		if *updateGolden && *goldenLocaleUpdate != "" && *goldenLocaleUpdate != lang.name {
+			continue
+		}
 		for _, screen := range goldenScreens() {
 			screen := screen
 			t.Run(lang.name+"/"+screen.name, func(t *testing.T) {
@@ -245,6 +262,48 @@ func assertGoldenFrame(t *testing.T, frame string, width, height int) {
 	if !strings.Contains(lines[height-1], "[") {
 		t.Fatalf("%dx%d: footer row lost its keycaps: %q", width, height, lines[height-1])
 	}
+}
+
+// TestEnglishGoldensCarryNoHangul is the English completion gate for the
+// snapshot set: a Korean label left in an English frame is a missed catalog
+// key, so the committed snapshots themselves are scanned. It also catches Jamo
+// through unicode.Hangul, which covers syllables, Jamo and compatibility Jamo.
+func TestEnglishGoldensCarryNoHangul(t *testing.T) {
+	root := filepath.Join("testdata", "golden", "en")
+	var files int
+	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".txt") {
+			return nil
+		}
+		files++
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if line, text, ok := firstHangulLine(string(data)); ok {
+			t.Errorf("%s:%d carries Hangul:\n\t%s", path, line, text)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk English snapshots: %v", err)
+	}
+	if files == 0 {
+		t.Fatal("no English snapshots were scanned")
+	}
+}
+
+// firstHangulLine reports the first line that contains a Hangul character.
+func firstHangulLine(text string) (int, string, bool) {
+	for i, line := range strings.Split(text, "\n") {
+		if strings.ContainsFunc(line, func(r rune) bool { return unicode.Is(unicode.Hangul, r) }) {
+			return i + 1, line, true
+		}
+	}
+	return 0, "", false
 }
 
 func trimRightLines(lines []string) []string {
@@ -364,6 +423,9 @@ func newGoldenModel(t *testing.T, lang goldenLanguage, features ...core.Feature)
 	engine := core.NewEngine(reg, goldenResolver{}, stubPreflight{}, stubState{}, stubClock{})
 	engine.CWD = func() (string, error) { return goldenDir, nil }
 	engine.NewOperationID = func() string { return "op_golden" }
+	// The engine's own stage and plan titles resolve through the same catalog
+	// the model draws, so an English snapshot cannot keep Korean stage names.
+	engine.Catalog = lang.catalog
 	// EnglishReady is injected, never read from the package global. The catalog
 	// makes every chrome lookup English; the flag makes the engine agree with
 	// the released wiring.
@@ -438,44 +500,95 @@ var goldenRegistryOrderKO = []goldenDescriptorSpec{
 	{name: "init", title: "최초 구성", summary: "Compose 파일과 .env를 생성.", section: core.SectionConfig},
 }
 
-// goldenRegistryOrderEN mirrors the Korean table: the same features in the same
-// registration order, with the copy a reader sees in English. The Korean table
-// stays a rendered-words fixture rather than a catalog lookup, so these entries
-// are short summaries of the approved catalog text.
-var goldenRegistryOrderEN = []goldenDescriptorSpec{
-	{name: "backup", title: "Data backup", summary: "Back up volumes and folders.", section: core.SectionData},
-	{name: "down", title: "Remove stack", summary: "Remove containers and networks.", section: core.SectionOperate, destructive: true},
-	{name: "environments", title: "Environment aliases", summary: "Manage named environments.", section: core.SectionConfig,
-		menu: []goldenMenu{
-			{Kind: core.MenuRun, Feature: "environments", Label: "Create environment", Summary: "Create or remove an environment alias."},
-			{Kind: core.MenuSwitchEnvironment, Feature: "environments", Label: "Switch environment", Summary: "Pick the environment to work in.", Order: 1},
+// goldenKeyMenu is one menu entry expressed as catalog keys. The English
+// matrix resolves these against the shipped en.yaml, so the snapshot proves the
+// copy a reader actually sees.
+type goldenKeyMenu struct {
+	Kind    core.MenuKind
+	Feature string
+	Label   i18n.MsgID
+	Summary i18n.MsgID
+	Parent  string
+	Order   int
+}
+
+// goldenKeySpec is one feature of the English matrix, expressed as keys only.
+type goldenKeySpec struct {
+	name        string
+	title       i18n.MsgID
+	summary     i18n.MsgID
+	section     core.Section
+	readOnly    bool
+	destructive bool
+	menu        []goldenKeyMenu
+}
+
+// goldenRegistryKeysEN mirrors the Korean table's feature order and menu shape,
+// but every title, summary and menu label is the shipped catalog key. A copy
+// change in en.yaml therefore shows up as a golden diff instead of passing
+// against hand-written fixture prose.
+var goldenRegistryKeysEN = []goldenKeySpec{
+	{name: "backup", title: "feature.backup.title", summary: "feature.backup.summary", section: core.SectionData},
+	{name: "down", title: "feature.down.title", summary: "feature.down.summary", section: core.SectionOperate, destructive: true},
+	{name: "environments", title: "feature.environments.title", summary: "feature.environments.summary", section: core.SectionConfig,
+		menu: []goldenKeyMenu{
+			{Kind: core.MenuGroup, Feature: "environments", Label: "feature.environments.menu.group.label", Summary: "feature.environments.menu.group.summary", Order: 1},
+			{Kind: core.MenuRun, Feature: "environments", Label: "feature.environments.menu.run.label", Summary: "feature.environments.menu.run.summary", Parent: "environments"},
+			{Kind: core.MenuSwitchEnvironment, Feature: "environments", Label: "feature.environments.menu.switch_environment.label", Summary: "feature.environments.menu.switch_environment.summary", Parent: "environments", Order: 1},
 		}},
-	{name: "exec", title: "Service shell", summary: "Connect to a running service.", section: core.SectionInspect, readOnly: true},
-	{name: "generate-git-hook", title: "Generate Git host script", summary: "Generate a Git hook script.", section: core.SectionConfig,
-		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-git-hook", Label: "Git", Summary: "Generate a script that fetches a repository.", Parent: "hooks", Order: 1}}},
-	{name: "hooks", title: "Host scripts", summary: "Register host scripts.", section: core.SectionConfig,
-		menu: []goldenMenu{
-			{Kind: core.MenuGroup, Feature: "hooks", Label: "Host scripts", Summary: "Scripts to run before or after up/update."},
-			{Kind: core.MenuRun, Feature: "hooks", Label: "Custom", Summary: "Register an existing script by path.", Parent: "hooks"},
+	{name: "exec", title: "feature.exec.title", summary: "feature.exec.summary", section: core.SectionInspect, readOnly: true},
+	{name: "generate-git-hook", title: "feature.gitgen.title", summary: "feature.gitgen.summary", section: core.SectionConfig,
+		menu: []goldenKeyMenu{{Kind: core.MenuRun, Feature: "generate-git-hook", Label: "feature.gitgen.menu.run.label", Summary: "feature.gitgen.menu.run.summary", Parent: "hooks", Order: 1}}},
+	{name: "hooks", title: "feature.hooks.title", summary: "feature.hooks.summary", section: core.SectionConfig,
+		menu: []goldenKeyMenu{
+			{Kind: core.MenuGroup, Feature: "hooks", Label: "feature.hooks.menu.group.label", Summary: "feature.hooks.menu.group.summary"},
+			{Kind: core.MenuRun, Feature: "hooks", Label: "feature.hooks.menu.run.label", Summary: "feature.hooks.menu.run.summary", Parent: "hooks"},
 		}},
-	{name: "install-compose", title: "Install Compose", summary: "Install the Compose binary.", section: core.SectionConfig},
-	{name: "logs", title: "Service logs", summary: "Follow service logs.", section: core.SectionInspect, readOnly: true},
-	{name: "restart", title: "Restart stack", summary: "Start the stack again.", section: core.SectionOperate},
-	{name: "restore", title: "Data restore", summary: "Restore data from a backup.", section: core.SectionData, destructive: true},
-	{name: "rollback", title: "Previous version restore", summary: "Return to the last good version.", section: core.SectionData, destructive: true},
-	{name: "generate-s3-hook", title: "Generate S3 host script", summary: "Generate an S3 hook script.", section: core.SectionConfig,
-		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: "S3", Summary: "Generate a script that fetches from S3.", Parent: "hooks", Order: 2}}},
-	{name: "secrets", title: "Secrets", summary: "Register secret references.", section: core.SectionConfig},
-	{name: "status", title: "Stack status", summary: "Show the current stack and service state.", section: core.SectionInspect, readOnly: true},
-	{name: "stop", title: "Stop stack", summary: "Stop selected services or the stack.", section: core.SectionOperate},
-	{name: "up", title: "Start stack", summary: "Start the stack in the current folder.", section: core.SectionOperate},
-	{name: "update", title: "Update", summary: "Update images and apply changes.", section: core.SectionOperate},
-	{name: "init", title: "First setup", summary: "Create a Compose file and .env.", section: core.SectionConfig},
+	{name: "install-compose", title: "feature.install_compose.title", summary: "feature.install_compose.summary", section: core.SectionConfig},
+	{name: "logs", title: "feature.logs.title", summary: "feature.logs.summary", section: core.SectionInspect, readOnly: true},
+	{name: "restart", title: "feature.restart.title", summary: "feature.restart.summary", section: core.SectionOperate},
+	{name: "restore", title: "feature.restore.title", summary: "feature.restore.summary", section: core.SectionData, destructive: true},
+	{name: "rollback", title: "feature.rollback.title", summary: "feature.rollback.summary", section: core.SectionData, destructive: true},
+	{name: "generate-s3-hook", title: "feature.s3gen.title", summary: "feature.s3gen.summary", section: core.SectionConfig,
+		menu: []goldenKeyMenu{{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: "feature.s3gen.menu.run.label", Summary: "feature.s3gen.menu.run.summary", Parent: "hooks", Order: 2}}},
+	{name: "secrets", title: "feature.secrets.title", summary: "feature.secrets.summary", section: core.SectionConfig},
+	{name: "status", title: "feature.status.title", summary: "feature.status.summary", section: core.SectionInspect, readOnly: true},
+	{name: "stop", title: "feature.stop.title", summary: "feature.stop.summary", section: core.SectionOperate},
+	{name: "up", title: "feature.up.title", summary: "feature.up.summary", section: core.SectionOperate},
+	{name: "update", title: "feature.update.title", summary: "feature.update.summary", section: core.SectionOperate},
+	{name: "init", title: "feature.init.title", summary: "feature.init.summary", section: core.SectionConfig},
+}
+
+// goldenRegistryOrderEN resolves the key table in the given catalog.
+func goldenRegistryOrderEN(catalog *i18n.Catalog) []goldenDescriptorSpec {
+	out := make([]goldenDescriptorSpec, 0, len(goldenRegistryKeysEN))
+	for _, key := range goldenRegistryKeysEN {
+		spec := goldenDescriptorSpec{
+			name:        key.name,
+			title:       catalog.Text(key.title),
+			summary:     catalog.Text(key.summary),
+			section:     key.section,
+			readOnly:    key.readOnly,
+			destructive: key.destructive,
+		}
+		for _, entry := range key.menu {
+			spec.menu = append(spec.menu, goldenMenu{
+				Kind:    entry.Kind,
+				Feature: entry.Feature,
+				Label:   catalog.Text(entry.Label),
+				Summary: catalog.Text(entry.Summary),
+				Parent:  entry.Parent,
+				Order:   entry.Order,
+			})
+		}
+		out = append(out, spec)
+	}
+	return out
 }
 
 func goldenRegistryOrder(lang goldenLanguage) []goldenDescriptorSpec {
 	if lang.locale == i18n.LocaleEN {
-		return goldenRegistryOrderEN
+		return goldenRegistryOrderEN(lang.catalog)
 	}
 	return goldenRegistryOrderKO
 }
@@ -726,11 +839,25 @@ type goldenApprovalPlanner struct {
 
 func (f *goldenApprovalPlanner) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
 	return core.Plan{Text: i18n.Raw(strings.Join([]string{
-		localized(f.lang, "출처: https://github.com/docker/compose/releases", "Source: https://github.com/docker/compose/releases"),
-		localized(f.lang, "버전: v2.39.1", "Version: v2.39.1"),
-		localized(f.lang, "대상 경로: /Users/me/.docker/cli-plugins/docker-compose", "Destination: /Users/me/.docker/cli-plugins/docker-compose"),
-		localized(f.lang, "무결성: sha256 확인 후 원자적으로 교체.", "Integrity: verify sha256, then replace atomically."),
+		goldenPlanLine(f.lang, "출처: https://github.com/docker/compose/releases",
+			"feature.install_compose.plan.source", "https://github.com/docker/compose/releases"),
+		goldenPlanLine(f.lang, "버전: v2.39.1",
+			"feature.install_compose.plan.version", "v2.39.1"),
+		goldenPlanLine(f.lang, "대상 경로: /Users/me/.docker/cli-plugins/docker-compose",
+			"feature.install_compose.plan.target", "/Users/me/.docker/cli-plugins/docker-compose"),
+		goldenPlanLine(f.lang, "무결성: sha256 확인 후 원자적으로 교체.",
+			"feature.install_compose.plan.integrity", f.lang.catalog.Text("feature.install_compose.note.integrity_sha256")),
 	}, "\n"))}, nil
+}
+
+// goldenPlanLine resolves a plan line from the shipped catalog in English. The
+// Korean fixture keeps its frozen literal so the Korean snapshots stay
+// byte-identical while the English set proves the catalog.
+func goldenPlanLine(lang goldenLanguage, korean, key, value string) string {
+	if lang.locale == i18n.LocaleEN {
+		return lang.catalog.Text(i18n.MsgID(key)) + ": " + value
+	}
+	return korean
 }
 
 func goldenConfirmModal(t *testing.T, lang goldenLanguage) *Model {
@@ -739,6 +866,9 @@ func goldenConfirmModal(t *testing.T, lang goldenLanguage) *Model {
 		name: "install-compose", title: localized(lang, "Compose 설치", "Install Compose"),
 		summary: localized(lang, "dcraft가 Docker Compose 실행 파일 설치.", "Install the Docker Compose binary with dcraft."),
 		section: core.SectionConfig,
+	}
+	if lang.locale == i18n.LocaleEN {
+		spec = goldenDescriptorSpecFor(lang, "install-compose")
 	}
 	d := goldenDescriptor(spec, false)
 	d.Requires = core.Requirements{core.RequirementDockerCLI}
@@ -832,7 +962,7 @@ func goldenProgressLogs(t *testing.T, lang goldenLanguage) *Model {
 func goldenWizard(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	desc := core.Descriptor{
-		Name: "secrets", Title: localizedText(lang, "비밀값 연결", "Secret references"), Summary: localizedText(lang, "비밀값 참조 등록.", "Register secret references."),
+		Name: "secrets", Title: goldenText(lang, "비밀값 연결", "feature.secrets.title"), Summary: goldenText(lang, "비밀값 참조 등록.", "feature.secrets.summary"),
 		Usage: usage("dcraft secrets"), Section: core.SectionConfig, Wizard: true,
 	}
 	stub := &wizardStub{desc: desc, steps: goldenWizardSpec(lang), preview: goldenWizardPreviewText(lang)}
@@ -866,10 +996,10 @@ func goldenWizardList(t *testing.T, lang goldenLanguage) *Model {
 
 func goldenWizardSpec(lang goldenLanguage) core.WizardSpec {
 	return core.WizardSpec{
-		Title: localizedText(lang, "비밀값 연결 설정", "Secret reference setup"),
+		Title: goldenText(lang, "비밀값 연결 설정", "feature.secrets.wizard.title"),
 		Steps: []core.WizardStep{
 			{
-				Name: "service", Title: localizedText(lang, "서비스 선택", "Select service"), Prompt: localizedText(lang, "비밀값을 연결할 서비스 선택.", "Select the service to connect the secret to."),
+				Name: "service", Title: goldenText(lang, "서비스 선택", "feature.secrets.wizard.service.title"), Prompt: goldenText(lang, "비밀값을 연결할 서비스 선택.", "feature.secrets.wizard.service.prompt"),
 				Options: []core.WizardOption{
 					{Value: "api", Label: text("api · platform-api")},
 					{Value: "worker", Label: text("worker · platform-worker")},
@@ -877,13 +1007,13 @@ func goldenWizardSpec(lang goldenLanguage) core.WizardSpec {
 				},
 			},
 			{
-				Name: "delivery", Title: localizedText(lang, "전달 방식", "Delivery"), Prompt: localizedText(lang, "실행 시점에 값을 어떻게 전달 확인", "Choose how the value is delivered at run time."), Default: "environment",
+				Name: "delivery", Title: goldenText(lang, "전달 방식", "feature.secrets.wizard.delivery.title"), Prompt: goldenText(lang, "실행 시점에 값을 어떻게 전달 확인", "feature.secrets.wizard.delivery.prompt"), Default: "environment",
 				Options: []core.WizardOption{
-					{Value: "environment", Label: localizedText(lang, "환경변수", "Environment variable")},
-					{Value: "file", Label: localizedText(lang, "파일", "File")},
+					{Value: "environment", Label: goldenText(lang, "환경변수", "feature.secrets.wizard.delivery.environment")},
+					{Value: "file", Label: goldenText(lang, "파일", "feature.secrets.wizard.delivery.file")},
 				},
 			},
-			{Name: "ref", Title: localizedText(lang, "원본 참조", "Source reference"), Prompt: localizedText(lang, "원본 참조 입력.", "Enter the source reference."), AllowCustom: true, CustomHint: localizedText(lang, "환경변수 이름 또는 파일 경로", "Environment variable name or file path")},
+			{Name: "ref", Title: goldenText(lang, "원본 참조", "feature.secrets.wizard.ref.title"), Prompt: goldenText(lang, "원본 참조 입력.", "feature.secrets.wizard.ref.prompt"), AllowCustom: true, CustomHint: goldenText(lang, "환경변수 이름 또는 파일 경로", "feature.secrets.wizard.ref.hint")},
 		},
 	}
 }
@@ -905,6 +1035,9 @@ func goldenFailure(t *testing.T, lang goldenLanguage) *Model {
 		name: "up", title: localized(lang, "스택 시작", "Start stack"), summary: localized(lang, "현재 폴더 스택 시작.", "Start the stack in the current folder."),
 		section: core.SectionOperate,
 	}, false)
+	if lang.locale == i18n.LocaleEN {
+		d = goldenDescriptor(goldenDescriptorSpecFor(lang, "up"), false)
+	}
 	d.Hooks = core.HookUpUpdate
 	d.RecordsHistory = true
 	failing := &stubFeature{desc: d, outcome: core.OutcomeFailure}

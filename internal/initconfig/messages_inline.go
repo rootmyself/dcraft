@@ -26,6 +26,7 @@ const (
 	msgVolumeRelative          = i18n.MsgID("domain.initconfig.inline.volumerelative")
 	msgAnonymousVolumeNotice   = i18n.MsgID("domain.initconfig.inline.anonymousvolumenotice")
 	msgBuildContext            = i18n.MsgID("domain.initconfig.inline.buildcontext")
+	msgBuildContextLine        = i18n.MsgID("domain.initconfig.inline.buildcontextline")
 	msgSavedByDcraft           = i18n.MsgID("domain.initconfig.inline.savedbydcraft")
 	msgCreatedByCompose        = i18n.MsgID("domain.initconfig.inline.createdbycompose")
 	msgHostPathNotice          = i18n.MsgID("domain.initconfig.inline.hostpathnotice")

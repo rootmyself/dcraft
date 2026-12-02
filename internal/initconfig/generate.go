@@ -135,7 +135,7 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 		contextAbs := resolvePath(projectDir, input.Context)
 		info, statErr := os.Stat(contextAbs)
 		if statErr != nil {
-			return nil, inputErrDetail(text(msgContextMissing), text(msgBuildContext, contextAbs))
+			return nil, inputErrDetail(text(msgContextMissing), text(msgBuildContextLine, contextAbs))
 		}
 		if !info.IsDir() {
 			return nil, inputErrDetail(text(msgContextNotDir), contextAbs)
