@@ -14,6 +14,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	envconfig "github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is the registered environments command.
@@ -22,6 +23,9 @@ type Feature struct {
 	// WizardPreview can resolve relative paths. The wizard interface only
 	// receives answers.
 	projectDir string
+	// catalog is the language the run started in; the wizard preview resolves
+	// its copy in it, because the preview interface receives only answers.
+	catalog *i18n.Catalog
 }
 
 // New builds the registered command.
@@ -84,7 +88,9 @@ func (f *Feature) Descriptor() core.Descriptor {
 // flow; "apply" saves the collected answers. Otherwise explicit flags choose
 // add/list/remove. Nothing is inferred or selected implicitly.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	f.projectDir = in.Target.ProjectDir
+	f.catalog = in.Catalog
 	switch in.Option("wizard") {
 	case "steps":
 		return f.wizardSteps(in), nil
@@ -100,9 +106,9 @@ func (f *Feature) runFlags(in core.Invocation) (any, error) {
 	remove := in.BoolOption("remove")
 	switch {
 	case countTrue(add, list, remove) == 0:
-		return nil, inputError(msgActionRequired, "")
+		return nil, inputError(text(f.catalog, msgActionRequired), "", f.catalog)
 	case countTrue(add, list, remove) > 1:
-		return nil, inputError(msgActionConflict, "")
+		return nil, inputError(text(f.catalog, msgActionConflict), "", f.catalog)
 	case add:
 		name, err := requiredName(in)
 		if err != nil {
@@ -128,38 +134,38 @@ func (f *Feature) runFlags(in core.Invocation) (any, error) {
 func requiredName(in core.Invocation) (string, error) {
 	name := strings.TrimSpace(in.Option("name"))
 	if name == "" {
-		return "", inputError(msgMissingName, "")
+		return "", inputError(text(in.Catalog, msgMissingName), "", in.Catalog)
 	}
 	return name, nil
 }
 
 func (f *Feature) change(in core.Invocation, action string, env core.Environment) (Payload, error) {
-	stage := msgStageSave
+	stage := text(f.catalog, msgStageSave)
 	if action == "remove" {
-		stage = msgStageRemove
+		stage = text(f.catalog, msgStageRemove)
 	}
 	cat, err := core.RunStageValue(in.Reporter, action, stage, func() (envconfig.Catalog, error) {
 		switch action {
 		case "add":
-			return envconfig.Add(in.Target.ProjectDir, env)
+			return envconfig.Add(in.Target.ProjectDir, env, in.Catalog)
 		case "remove":
-			return envconfig.Remove(in.Target.ProjectDir, env.Name)
+			return envconfig.Remove(in.Target.ProjectDir, env.Name, in.Catalog)
 		default:
-			return envconfig.Catalog{}, inputError(msgActionConflict, action)
+			return envconfig.Catalog{}, inputError(text(f.catalog, msgActionConflict), action, f.catalog)
 		}
 	})
 	if err != nil {
-		return Payload{}, mapError(err)
+		return Payload{}, mapError(err, f.catalog)
 	}
 	return payloadFrom(cat, action), nil
 }
 
 func (f *Feature) list(in core.Invocation) (Payload, error) {
-	cat, err := core.RunStageValue(in.Reporter, "list", msgStageList, func() (envconfig.Catalog, error) {
-		return envconfig.Load(in.Target.ProjectDir)
+	cat, err := core.RunStageValue(in.Reporter, "list", text(f.catalog, msgStageList), func() (envconfig.Catalog, error) {
+		return envconfig.Load(in.Target.ProjectDir, in.Catalog)
 	})
 	if err != nil {
-		return Payload{}, mapError(err)
+		return Payload{}, mapError(err, f.catalog)
 	}
 	return payloadFrom(cat, "list"), nil
 }
@@ -220,38 +226,38 @@ func (f *Feature) wizardSteps(in core.Invocation) core.WizardSpec {
 // renders the exact .dcraft.yaml section; nothing is written. It never reads
 // env-file values.
 func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
-	env, err := environmentFromAnswers(answers)
+	env, err := environmentFromAnswers(answers, f.catalog)
 	if err != nil {
 		return "", err
 	}
-	section, err := envconfig.RenderAdd(f.projectDir, env)
+	section, err := envconfig.RenderAdd(f.projectDir, env, f.catalog)
 	if err != nil {
-		return "", mapError(err)
+		return "", mapError(err, f.catalog)
 	}
 	var b strings.Builder
-	b.WriteString(msgWizardPreviewTitle)
+	b.WriteString(text(f.catalog, msgWizardPreviewTitle))
 	b.WriteString("\n\n")
 	b.WriteString(section)
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "%s%s\n", msgWizardConfigPrefix, filepath.Join(f.projectDir, envconfig.FileName))
-	b.WriteString(msgWizardPreviewConfirm)
+	fmt.Fprintf(&b, "%s%s\n", text(f.catalog, msgWizardConfigPrefix), filepath.Join(f.projectDir, envconfig.FileName))
+	b.WriteString(text(f.catalog, msgWizardPreviewConfirm))
 	b.WriteString("\n")
-	b.WriteString(msgDisclosure)
+	b.WriteString(text(f.catalog, msgDisclosure))
 	return strings.TrimRight(b.String(), "\n"), nil
 }
 
 func (f *Feature) applyWizard(in core.Invocation) (Payload, error) {
-	env, err := environmentFromAnswers(in.Options)
+	env, err := environmentFromAnswers(in.Options, in.Catalog)
 	if err != nil {
 		return Payload{}, err
 	}
 	return f.change(in, "add", env)
 }
 
-func environmentFromAnswers(answers map[string]string) (core.Environment, error) {
+func environmentFromAnswers(answers map[string]string, cat *i18n.Catalog) (core.Environment, error) {
 	name := strings.TrimSpace(answers["name"])
 	if name == "" {
-		return core.Environment{}, inputError(msgMissingName, "")
+		return core.Environment{}, inputError(text(cat, msgMissingName), "", cat)
 	}
 	return core.Environment{
 		Name:     name,
@@ -273,21 +279,21 @@ func splitAnswers(value string) []string {
 	return out
 }
 
-func mapError(err error) error {
+func mapError(err error, cat *i18n.Catalog) error {
 	var ie *envconfig.InputError
 	if errors.As(err, &ie) {
-		return inputError(ie.Message, ie.Detail)
+		return inputError(ie.Message, ie.Detail, cat)
 	}
 	return err
 }
 
-func inputError(message, detail string) *core.Error {
+func inputError(message, detail string, cat *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryInvalidOption,
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgInputActionOne, msgInputActionTwo},
+		NextActions: []string{text(cat, msgInputActionOne), text(cat, msgInputActionTwo)},
 	})
 }
 

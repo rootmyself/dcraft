@@ -268,13 +268,13 @@ func DescribeSource(src DataSource) string {
 	var parts []string
 	switch src.Kind {
 	case data.KindBind:
-		label := "폴더 " + src.Name
+		label := text(msgFolderPrefix) + src.Name
 		if src.Declared != "" && src.Declared != src.Name {
-			label += " (선언 " + src.Declared + ")"
+			label += text(msgDeclaredPrefix) + src.Declared + ")"
 		}
 		parts = append(parts, label)
 	case data.KindImage:
-		label := "이미지 " + src.Key
+		label := text(msgImagePrefix) + src.Key
 		if len(src.ImageRefs) > 0 {
 			label += " → " + src.ImageRefs[0]
 		}
@@ -283,22 +283,22 @@ func DescribeSource(src DataSource) string {
 		parts = append(parts, src.Key+" → "+src.Name)
 	}
 	if len(src.MountTargets) > 0 {
-		parts = append(parts, "마운트 "+strings.Join(src.MountTargets, ", "))
+		parts = append(parts, text(msgMountPrefix)+strings.Join(src.MountTargets, ", "))
 	}
 	if len(src.Services) > 0 {
-		parts = append(parts, "서비스 "+strings.Join(src.Services, ", "))
+		parts = append(parts, text(msgServicePrefix)+strings.Join(src.Services, ", "))
 	}
 	if src.Kind == data.KindImage && src.ImageID != "" {
 		parts = append(parts, shortImageID(src.ImageID))
 	}
 	if src.Kind == data.KindImage && src.BuildOnly {
-		parts = append(parts, "이미지 없음")
+		parts = append(parts, text(msgNoImage))
 	}
 	if src.External {
 		parts = append(parts, "external")
 	}
 	if src.ReadOnly {
-		parts = append(parts, "읽기 전용")
+		parts = append(parts, text(msgReadOnly))
 	}
 	return strings.Join(parts, " · ")
 }

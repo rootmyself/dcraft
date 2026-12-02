@@ -58,7 +58,7 @@ func TestMixedConcurrentAddsDoNotLoseUpdates(t *testing.T) {
 			<-start
 			_, err := hooks.Add(dir, hooks.Registration{
 				Path: fmt.Sprintf("scripts/hook-%d.sh", i), Stage: hooks.StagePre,
-			})
+			}, nil)
 			errs <- err
 		}()
 		go func() {
@@ -67,7 +67,7 @@ func TestMixedConcurrentAddsDoNotLoseUpdates(t *testing.T) {
 			_, err := environments.Add(dir, core.Environment{
 				Name:  fmt.Sprintf("env%d", i),
 				Files: []string{compose},
-			})
+			}, nil)
 			errs <- err
 		}()
 	}
@@ -87,14 +87,14 @@ func TestMixedConcurrentAddsDoNotLoseUpdates(t *testing.T) {
 	if len(cat.References) != perKind {
 		t.Fatalf("secret refs = %d, want %d: %+v", len(cat.References), perKind, cat.References)
 	}
-	hookCat, err := hooks.Load(dir)
+	hookCat, err := hooks.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(hookCat.Registrations) != perKind {
 		t.Fatalf("hooks = %d, want %d: %+v", len(hookCat.Registrations), perKind, hookCat.Registrations)
 	}
-	envCat, err := environments.Load(dir)
+	envCat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

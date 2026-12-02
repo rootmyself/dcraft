@@ -105,8 +105,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	clock := c.cfg.Clock
@@ -121,7 +121,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// directory is not created yet: bind containment must be checked first so
 	// dcraft never writes the backup store inside a source folder.
 	var outputPlan string
-	err = core.RunStage(in.Reporter, "output", msgStageOutput, func() error {
+	err = core.RunStage(in.Reporter, "output", text(msgStageOutput), func() error {
 		cwd, cwdErr := os.Getwd()
 		if cwdErr != nil {
 			return outputError(cwdErr)
@@ -139,7 +139,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 
 	// 2. Coordinate with the same per-stack lock used by up/stop/down/restart.
 	var lock *state.StackLock
-	err = core.RunStage(in.Reporter, "coordinate", msgStageCoordinate, func() error {
+	err = core.RunStage(in.Reporter, "coordinate", text(msgStageCoordinate), func() error {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
@@ -167,7 +167,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// 3. Identify the same stack status/lifecycle use and pin it on every call.
 	target := in.Target
 	var projectName string
-	err = core.RunStage(in.Reporter, "resolve_project", msgStageResolve, func() error {
+	err = core.RunStage(in.Reporter, "resolve_project", text(msgStageResolve), func() error {
 		name, nameErr := c.effectiveName(ctx, target)
 		if nameErr != nil {
 			return nameErr
@@ -185,7 +185,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// volume or bind backup never depends on image discovery.
 	var discovery Discovery
 	var selected []data.DataSource
-	err = core.RunStage(in.Reporter, "discover", msgStageDiscover, func() error {
+	err = core.RunStage(in.Reporter, "discover", text(msgStageDiscover), func() error {
 		d, dErr := Discover(ctx, c.cfg.Backend, target, projectName)
 		if dErr != nil {
 			return dErr
@@ -210,7 +210,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// 5. Re-resolve immediately before any stop. A plan or interactive preview
 	// is only advisory; a changed volume, bind folder or image identity must
 	// never be archived or attributed to the stack the user saw.
-	err = core.RunStage(in.Reporter, "recheck_selection", msgStageRecheck, func() error {
+	err = core.RunStage(in.Reporter, "recheck_selection", text(msgStageRecheck), func() error {
 		fresh, freshErr := Discover(ctx, c.cfg.Backend, target, projectName)
 		if freshErr != nil {
 			return freshErr
@@ -239,7 +239,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// inside a selected source. The output directory is created only after the
 	// containment check, still before any service is stopped.
 	var outputDir string
-	err = core.RunStage(in.Reporter, "check_paths", msgStageCheckPaths, func() error {
+	err = core.RunStage(in.Reporter, "check_paths", text(msgStageCheckPaths), func() error {
 		cwd, cwdErr := os.Getwd()
 		if cwdErr != nil {
 			return outputError(cwdErr)
@@ -265,7 +265,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// 5.2 Free-space preflight. Image payloads are sized from the inspected
 	// image, so a huge save fails here instead of midway through the run. It
 	// reads the output filesystem only and touches no source.
-	err = core.RunStage(in.Reporter, "preflight_space", msgStageSpace, func() error {
+	err = core.RunStage(in.Reporter, "preflight_space", text(msgStageSpace), func() error {
 		return c.checkImageSpace(ctx, selected, outputDir)
 	})
 	if err != nil {
@@ -282,7 +282,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// 6. Refuse anything that cannot be stopped or restored safely. Image
 	// sources have no volume or host path, so they are excluded from the
 	// consumer query instead of being mistaken for a volume.
-	err = core.RunStage(in.Reporter, "inspect_consumers", msgStageConsumers, func() error {
+	err = core.RunStage(in.Reporter, "inspect_consumers", text(msgStageConsumers), func() error {
 		report, cErr := discovery.CheckConsumers(ctx, c.cfg.Backend, consumerSources)
 		if cErr != nil {
 			return cErr
@@ -339,7 +339,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	// 8. Stop only the affected services that were running.
 	if len(running) > 0 {
 		stopped = append(stopped, running...)
-		err = core.RunStage(in.Reporter, "stop_consumers", msgStageStop, func() error {
+		err = core.RunStage(in.Reporter, "stop_consumers", text(msgStageStop), func() error {
 			res, stopErr := c.cfg.Backend.StopServices(ctx, target, running)
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return ctxErr
@@ -389,27 +389,27 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	}
 	notices := []string{}
 	if anyVolume {
-		notices = append(notices, fmt.Sprintf(msgHelperImageNotice, c.cfg.Backend.HelperImage()))
+		notices = append(notices, text(msgHelperImageNotice, c.cfg.Backend.HelperImage()))
 	}
 	if anyBind {
-		notices = append(notices, msgBindHostArchiveNotice)
+		notices = append(notices, text(msgBindHostArchiveNotice))
 	}
 	if anyImage {
-		notices = append(notices, msgImageNoStopNotice, msgImageNoBuildNotice)
+		notices = append(notices, text(msgImageNoStopNotice), text(msgImageNoBuildNotice))
 	}
-	notices = append(notices, msgSensitiveNotice)
+	notices = append(notices, text(msgSensitiveNotice))
 	if anyVolume {
-		notices = append(notices, msgOwnershipNote)
+		notices = append(notices, text(msgOwnershipNote))
 	}
 	if anyBind {
-		notices = append(notices, msgBindOwnershipNote)
+		notices = append(notices, text(msgBindOwnershipNote))
 	}
 	if anyImage {
-		notices = append(notices, msgImageOwnershipNote)
+		notices = append(notices, text(msgImageOwnershipNote))
 	}
-	notices = append(notices, msgExcludedNotice, msgNoAutoDeleteNote)
+	notices = append(notices, text(msgExcludedNotice), text(msgNoAutoDeleteNote))
 	if len(stopped) == 0 {
-		notices = append(notices, msgStoppedOnlyOurs)
+		notices = append(notices, text(msgStoppedOnlyOurs))
 	}
 	return Payload{Backup: Report{
 		ProjectName:      projectName,
@@ -435,8 +435,8 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	cwd, err := os.Getwd()
@@ -488,13 +488,13 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	stoppedAlready := difference(affected, running)
 
 	var b strings.Builder
-	b.WriteString(msgPlanHeader)
+	b.WriteString(text(msgPlanHeader))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, msgPlanProject+"\n", name)
-	fmt.Fprintf(&b, msgPlanOutput+"\n", outputDir)
-	b.WriteString(msgPlanFormat)
+	fmt.Fprintf(&b, "%s\n", text(msgPlanProject, name))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanOutput, outputDir))
+	b.WriteString(text(msgPlanFormat))
 	b.WriteString("\n\n")
-	b.WriteString(msgPlanSources)
+	b.WriteString(text(msgPlanSources))
 	b.WriteString("\n")
 	for _, src := range selected {
 		fmt.Fprintf(&b, "  - %s\n", DescribeSource(src))
@@ -511,38 +511,38 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		}
 	}
 	if anyBind {
-		b.WriteString(msgPlanSharedNone)
+		b.WriteString(text(msgPlanSharedNone))
 		b.WriteString("\n")
 	}
-	fmt.Fprintf(&b, msgPlanServices+"\n", joinOrNone(affected))
-	fmt.Fprintf(&b, msgPlanRunning+"\n", joinOrNone(running))
-	fmt.Fprintf(&b, msgPlanStopped+"\n", joinOrNone(stoppedAlready))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanServices, joinOrNone(affected)))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanRunning, joinOrNone(running)))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanStopped, joinOrNone(stoppedAlready)))
 	if anyVolume {
-		fmt.Fprintf(&b, msgPlanHelper+"\n", c.cfg.Backend.HelperImage())
+		fmt.Fprintf(&b, "%s\n", text(msgPlanHelper, c.cfg.Backend.HelperImage()))
 	}
 	if anyBind {
-		b.WriteString(msgPlanHostTar)
+		b.WriteString(text(msgPlanHostTar))
 		b.WriteString("\n")
-		b.WriteString(msgPlanBindOwnership)
+		b.WriteString(text(msgPlanBindOwnership))
 		b.WriteString("\n")
 	}
 	if anyImage {
-		b.WriteString(msgImagePlanLine)
+		b.WriteString(text(msgImagePlanLine))
 		b.WriteString("\n")
 	}
 	b.WriteString(planStepLine(anyVolume, anyBind, anyImage))
 	b.WriteString("\n")
-	b.WriteString(msgPlanLock)
+	b.WriteString(text(msgPlanLock))
 	b.WriteString("\n")
 	if exists {
-		b.WriteString(msgPlanOutputExists)
+		b.WriteString(text(msgPlanOutputExists))
 	} else {
-		b.WriteString(msgPlanCreateDir)
+		b.WriteString(text(msgPlanCreateDir))
 	}
 	b.WriteString("\n")
-	b.WriteString(msgPlanSensitive)
+	b.WriteString(text(msgPlanSensitive))
 	b.WriteString("\n")
-	b.WriteString(msgPlanNoAutoDelete)
+	b.WriteString(text(msgPlanNoAutoDelete))
 	return core.Plan{Text: i18n.Raw(b.String())}, nil
 }
 
@@ -573,11 +573,11 @@ func imageArtifactCount(artifacts []ArtifactReport) int {
 func planStepLine(hasVolume, hasBind, hasImage bool) string {
 	switch {
 	case hasImage && !hasVolume && !hasBind:
-		return msgPlanStepImageOnly
+		return text(msgPlanStepImageOnly)
 	case hasImage:
-		return msgPlanStopStep
+		return text(msgPlanStopStep)
 	default:
-		return msgPlanStepNoStop
+		return text(msgPlanStepNoStop)
 	}
 }
 
@@ -599,8 +599,8 @@ func (c *Controller) effectiveName(ctx context.Context, target core.Target) (str
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupFailed,
 			Severity:    core.SeverityError,
-			Message:     msgIdentityFailed,
-			NextActions: []string{msgIdentityFailedAction},
+			Message:     text(msgIdentityFailed),
+			NextActions: []string{text(msgIdentityFailedAction)},
 		})
 	}
 	return name, nil
@@ -621,14 +621,14 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 	}
 	cleanup := func() string {
 		if removeErr := os.RemoveAll(partial); removeErr != nil {
-			return fmt.Sprintf(msgPartialLocation+" ("+msgPartialKept+")", partial)
+			return fmt.Sprintf(text(msgPartialLocation)+" ("+text(msgPartialKept)+")", partial)
 		}
-		return msgPartialCleaned
+		return text(msgPartialCleaned)
 	}
 
-	archiveTitle := msgStageArchive + ": " + src.Key
+	archiveTitle := text(msgStageArchive) + ": " + src.Key
 	if src.Kind == data.KindBind {
-		archiveTitle = msgStageArchiveBind + ": " + src.Name
+		archiveTitle = text(msgStageArchiveBind) + ": " + src.Name
 	}
 	err = core.RunStage(in.Reporter, "archive", archiveTitle, func() error {
 		var archiveErr error
@@ -658,7 +658,7 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 	var manifest Manifest
 	var size int64
 	var sum string
-	err = core.RunStage(in.Reporter, "verify_archive", msgStageVerifyArchive, func() error {
+	err = core.RunStage(in.Reporter, "verify_archive", text(msgStageVerifyArchive), func() error {
 		inspected, inspectErr := InspectArchive(filepath.Join(partial, DataFile))
 		if inspectErr != nil {
 			return integrityError(errors.New(redact(inspectErr.Error())), partial)
@@ -671,9 +671,9 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 		if syncErr := syncFile(filepath.Join(partial, DataFile)); syncErr != nil {
 			return archiveFailure("", syncErr, partial)
 		}
-		ownershipNote := msgOwnershipNote
+		ownershipNote := text(msgOwnershipNote)
 		if src.Kind == data.KindBind {
-			ownershipNote = msgBindOwnershipNote
+			ownershipNote = text(msgBindOwnershipNote)
 		}
 		manifest = Manifest{
 			Schema:        Schema,
@@ -711,7 +711,7 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 	}
 
 	published := false
-	err = core.RunStage(in.Reporter, "publish", msgStagePublish, func() error {
+	err = core.RunStage(in.Reporter, "publish", text(msgStagePublish), func() error {
 		if _, statErr := os.Lstat(final); statErr == nil {
 			return outputError(fmt.Errorf("%w: %s already exists", ErrOutputInvalid, final))
 		}
@@ -719,9 +719,9 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 			return core.FailCause(renameErr, core.Diagnostic{
 				Category:    core.CategoryBackupFailed,
 				Severity:    core.SeverityError,
-				Message:     msgPublishFailed,
-				Detail:      fmt.Sprintf("%s\n%s", renameErr.Error(), fmt.Sprintf(msgPartialLocation, partial)),
-				NextActions: []string{msgPublishFailedAction},
+				Message:     text(msgPublishFailed),
+				Detail:      fmt.Sprintf("%s\n%s", renameErr.Error(), text(msgPartialLocation, partial)),
+				NextActions: []string{text(msgPublishFailedAction)},
 			})
 		}
 		published = true
@@ -729,9 +729,9 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 			return core.FailCause(syncErr, core.Diagnostic{
 				Category:    core.CategoryBackupFailed,
 				Severity:    core.SeverityError,
-				Message:     msgPublishFailed,
-				Detail:      fmt.Sprintf("%s\n%s", syncErr.Error(), fmt.Sprintf(msgPartialLocation, final)),
-				NextActions: []string{msgPublishFailedAction},
+				Message:     text(msgPublishFailed),
+				Detail:      fmt.Sprintf("%s\n%s", syncErr.Error(), text(msgPartialLocation, final)),
+				NextActions: []string{text(msgPublishFailedAction)},
 			})
 		}
 		return nil
@@ -746,7 +746,7 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 	// Write the completion marker last, in the final location, then re-verify.
 	// A failure here demotes the artifact back to `.partial` so it can never be
 	// mistaken for a complete backup.
-	err = core.RunStage(in.Reporter, "complete", msgStageComplete, func() error {
+	err = core.RunStage(in.Reporter, "complete", text(msgStageComplete), func() error {
 		manifest.Complete = true
 		if writeErr := WriteManifest(final, manifest); writeErr != nil {
 			return invalidatePublished(final, writeErr)
@@ -839,9 +839,9 @@ func imageSpaceError(needed, available int64) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryBackupImageSpace,
 		Severity:    core.SeverityError,
-		Message:     msgImageSpaceInsufficient,
-		Detail:      fmt.Sprintf(msgImageSpaceDetail, needed, available),
-		NextActions: []string{msgImageSpaceAction},
+		Message:     text(msgImageSpaceInsufficient),
+		Detail:      text(msgImageSpaceDetail, needed, available),
+		NextActions: []string{text(msgImageSpaceAction)},
 	})
 }
 
@@ -859,9 +859,9 @@ func imageInspectError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupImageFailed,
 		Severity:    core.SeverityError,
-		Message:     msgImageInspectFailed,
+		Message:     text(msgImageInspectFailed),
 		Detail:      err.Error(),
-		NextActions: []string{msgImageInspectFailedAct},
+		NextActions: []string{text(msgImageInspectFailedAct)},
 	})
 }
 
@@ -885,16 +885,16 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 	}
 	cleanup := func() string {
 		if removeErr := os.RemoveAll(partial); removeErr != nil {
-			return fmt.Sprintf(msgPartialLocation+" ("+msgPartialKept+")", partial)
+			return fmt.Sprintf(text(msgPartialLocation)+" ("+text(msgPartialKept)+")", partial)
 		}
-		return msgPartialCleaned
+		return text(msgPartialCleaned)
 	}
 
 	ref := src.ImageID
 	if ref == "" && len(src.ImageRefs) > 0 {
 		ref = src.ImageRefs[0]
 	}
-	err = core.RunStage(in.Reporter, "archive", msgStageArchiveImage+": "+src.Key, func() error {
+	err = core.RunStage(in.Reporter, "archive", text(msgStageArchiveImage)+": "+src.Key, func() error {
 		res, saveErr := c.cfg.Backend.SaveImage(ctx, target, ref, partial)
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
@@ -911,7 +911,7 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 	var manifest Manifest
 	var size int64
 	var sum string
-	err = core.RunStage(in.Reporter, "verify_archive", msgStageVerifyArchive, func() error {
+	err = core.RunStage(in.Reporter, "verify_archive", text(msgStageVerifyArchive), func() error {
 		payload := filepath.Join(partial, ImageFile)
 		var hashErr error
 		size, sum, hashErr = fileSHA256(payload)
@@ -939,7 +939,7 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 	}
 
 	published := false
-	err = core.RunStage(in.Reporter, "publish", msgStagePublish, func() error {
+	err = core.RunStage(in.Reporter, "publish", text(msgStagePublish), func() error {
 		if _, statErr := os.Lstat(final); statErr == nil {
 			return outputError(fmt.Errorf("%w: %s already exists", ErrOutputInvalid, final))
 		}
@@ -947,9 +947,9 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 			return core.FailCause(renameErr, core.Diagnostic{
 				Category:    core.CategoryBackupFailed,
 				Severity:    core.SeverityError,
-				Message:     msgPublishFailed,
-				Detail:      fmt.Sprintf("%s\n%s", renameErr.Error(), fmt.Sprintf(msgPartialLocation, partial)),
-				NextActions: []string{msgPublishFailedAction},
+				Message:     text(msgPublishFailed),
+				Detail:      fmt.Sprintf("%s\n%s", renameErr.Error(), text(msgPartialLocation, partial)),
+				NextActions: []string{text(msgPublishFailedAction)},
 			})
 		}
 		published = true
@@ -957,9 +957,9 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 			return core.FailCause(syncErr, core.Diagnostic{
 				Category:    core.CategoryBackupFailed,
 				Severity:    core.SeverityError,
-				Message:     msgPublishFailed,
-				Detail:      fmt.Sprintf("%s\n%s", syncErr.Error(), fmt.Sprintf(msgPartialLocation, final)),
-				NextActions: []string{msgPublishFailedAction},
+				Message:     text(msgPublishFailed),
+				Detail:      fmt.Sprintf("%s\n%s", syncErr.Error(), text(msgPartialLocation, final)),
+				NextActions: []string{text(msgPublishFailedAction)},
 			})
 		}
 		return nil
@@ -973,7 +973,7 @@ func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, targe
 
 	// Re-verify in the final location. A failure here demotes the artifact back
 	// to `.partial` so it can never be mistaken for a complete backup.
-	err = core.RunStage(in.Reporter, "complete", msgStageComplete, func() error {
+	err = core.RunStage(in.Reporter, "complete", text(msgStageComplete), func() error {
 		if _, verifyErr := Verify(final); verifyErr != nil {
 			return invalidatePublished(final, errors.New(redact(verifyErr.Error())))
 		}
@@ -1011,14 +1011,14 @@ func imageSaveError(err error, output, location string) error {
 		detail += err.Error()
 	}
 	if location != "" {
-		detail += "\n" + fmt.Sprintf(msgPartialLocation, location)
+		detail += "\n" + text(msgPartialLocation, location)
 	}
 	lower := strings.ToLower(output + " " + err.Error())
-	message := msgImageSaveFailed
-	actions := []string{msgImageSaveFailedAction}
+	message := text(msgImageSaveFailed)
+	actions := []string{text(msgImageSaveFailedAction)}
 	if strings.Contains(lower, "no space left") || strings.Contains(lower, "write error") {
-		message = msgArchiveDiskFull
-		actions = []string{msgArchiveDiskFullNext}
+		message = text(msgArchiveDiskFull)
+		actions = []string{text(msgArchiveDiskFullNext)}
 	}
 	diag := core.Diagnostic{
 		Category:    core.CategoryBackupImageFailed,
@@ -1034,7 +1034,7 @@ func (c *Controller) restoreState(ctx context.Context, in core.Invocation, targe
 	// The restore must run even when the operation context was canceled.
 	restoreCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
 	defer cancel()
-	return core.RunStage(in.Reporter, "restore_state", msgStageRestoreState, func() error {
+	return core.RunStage(in.Reporter, "restore_state", text(msgStageRestoreState), func() error {
 		res, err := c.cfg.Backend.StartServices(restoreCtx, target, services)
 		if err != nil {
 			redactedOutput := c.cfg.Backend.Redact(ctx, target, res.Output)
@@ -1091,20 +1091,20 @@ func outputError(err error) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupOutputRequired,
 			Severity:    core.SeverityError,
-			Message:     msgOutputRequired,
-			NextActions: []string{msgOutputRequiredAction, msgOutputUsageAction},
+			Message:     text(msgOutputRequired),
+			NextActions: []string{text(msgOutputRequiredAction), text(msgOutputUsageAction)},
 		})
 	}
 	diag := core.Diagnostic{
 		Category:    core.CategoryBackupOutputInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgOutputInvalid,
+		Message:     text(msgOutputInvalid),
 		Detail:      err.Error(),
-		NextActions: []string{msgOutputInvalidAction},
+		NextActions: []string{text(msgOutputInvalidAction)},
 	}
 	if strings.Contains(strings.ToLower(err.Error()), "no space left") {
-		diag.Message = msgArchiveDiskFull
-		diag.NextActions = []string{msgArchiveDiskFullNext}
+		diag.Message = text(msgArchiveDiskFull)
+		diag.NextActions = []string{text(msgArchiveDiskFullNext)}
 	}
 	return core.FailCause(err, diag)
 }
@@ -1134,68 +1134,68 @@ func selectionError(err error, sources []DataSource) error {
 		diag := core.Diagnostic{
 			Category:    core.CategoryBackupVolumeRequired,
 			Severity:    core.SeverityError,
-			Message:     msgSourceRequired,
-			NextActions: []string{msgSourceRequiredAction, msgSourceListAction},
+			Message:     text(msgSourceRequired),
+			NextActions: []string{text(msgSourceRequiredAction), text(msgSourceListAction)},
 		}
 		if len(available) > 0 {
-			diag.Detail = "사용 가능한 데이터 원본: " + strings.Join(available, ", ")
+			diag.Detail = text(msgAvailableSources) + strings.Join(available, ", ")
 		}
 		return core.Fail(diag)
 	case errors.As(err, &unknownImage):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupImageUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgImageUnknown,
+			Message:     text(msgImageUnknown),
 			Detail:      unknownImage.Error(),
-			NextActions: []string{msgImageUnknownAction},
+			NextActions: []string{text(msgImageUnknownAction)},
 		})
 	case errors.As(err, &buildOnly):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupImageBuildOnly,
 			Severity:    core.SeverityError,
-			Message:     msgImageBuildOnly,
+			Message:     text(msgImageBuildOnly),
 			Detail:      buildOnly.Error(),
-			NextActions: []string{msgImageBuildOnlyAction},
+			NextActions: []string{text(msgImageBuildOnlyAction)},
 		})
 	case errors.As(err, &unknown):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupVolumeUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgVolumeUnknown,
+			Message:     text(msgVolumeUnknown),
 			Detail:      unknown.Error(),
-			NextActions: []string{msgVolumeUnknownAction},
+			NextActions: []string{text(msgVolumeUnknownAction)},
 		})
 	case errors.As(err, &unknownBind):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupBindUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgBindUnknown,
+			Message:     text(msgBindUnknown),
 			Detail:      unknownBind.Error(),
-			NextActions: []string{msgBindUnknownAction},
+			NextActions: []string{text(msgBindUnknownAction)},
 		})
 	case errors.As(err, &ambiguous):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupBindUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgBindAmbiguous,
+			Message:     text(msgBindAmbiguous),
 			Detail:      ambiguous.Error(),
-			NextActions: []string{msgBindAmbiguousAction},
+			NextActions: []string{text(msgBindAmbiguousAction)},
 		})
 	case errors.As(err, &bindAsVolume):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupVolumeUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgVolumeUnknown,
+			Message:     text(msgVolumeUnknown),
 			Detail:      bindAsVolume.Error(),
-			NextActions: []string{msgBindInsteadOfVolumeAction},
+			NextActions: []string{text(msgBindInsteadOfVolumeAction)},
 		})
 	case errors.As(err, &unsupported), errors.As(err, &invalid):
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryBackupVolumeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgVolumeUnsupported,
+			Message:     text(msgVolumeUnsupported),
 			Detail:      err.Error(),
-			NextActions: []string{msgVolumeUnsupportedAction},
+			NextActions: []string{text(msgVolumeUnsupportedAction)},
 		})
 	default:
 		return err
@@ -1212,26 +1212,26 @@ func bindSelectionError(err error) error {
 			return core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryBackupBindUnsafe,
 				Severity:    core.SeverityError,
-				Message:     msgBindOutputInside,
+				Message:     text(msgBindOutputInside),
 				Detail:      err.Error(),
-				NextActions: []string{msgBindOutputInsideAction, msgBindOutputInsideNoStop},
+				NextActions: []string{text(msgBindOutputInsideAction), text(msgBindOutputInsideNoStop)},
 			})
 		}
 		if pathErr.Reason == BindReasonFilesystemRoot {
 			return core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryBackupBindUnsafe,
 				Severity:    core.SeverityError,
-				Message:     msgBindRootUnsafe,
+				Message:     text(msgBindRootUnsafe),
 				Detail:      err.Error(),
-				NextActions: []string{msgBindRootUnsafeAction},
+				NextActions: []string{text(msgBindRootUnsafeAction)},
 			})
 		}
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryBackupBindInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgBindInvalid,
+			Message:     text(msgBindInvalid),
 			Detail:      err.Error(),
-			NextActions: []string{msgBindInvalidAction, msgBindInvalidPermissions},
+			NextActions: []string{text(msgBindInvalidAction), text(msgBindInvalidPermissions)},
 		})
 	}
 	if errors.Is(err, ErrOutputInvalid) {
@@ -1245,20 +1245,20 @@ func outsideConsumerError(outside []data.ContainerConsumer) error {
 	for _, c := range outside {
 		project := c.Project
 		if project == "" {
-			project = "(Compose 관리 밖)"
+			project = text(msgComposeOutside)
 		}
 		service := c.Service
 		if service == "" {
 			service = "-"
 		}
-		lines = append(lines, fmt.Sprintf("%s (프로젝트 %s, 서비스 %s, 상태 %s)", c.Name, project, service, c.State))
+		lines = append(lines, text(msgConsumerSummary, c.Name, project, service, c.State))
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryBackupConsumerUnsafe,
 		Severity:    core.SeverityError,
-		Message:     msgConsumerUnsafe,
+		Message:     text(msgConsumerUnsafe),
 		Detail:      strings.Join(lines, "\n"),
-		NextActions: []string{msgConsumerUnsafeAction, msgConsumerUnsafeNoStop, msgConsumerUnsafeRetry},
+		NextActions: []string{text(msgConsumerUnsafeAction), text(msgConsumerUnsafeNoStop), text(msgConsumerUnsafeRetry)},
 	})
 }
 
@@ -1266,9 +1266,9 @@ func pausedServiceError(services []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryBackupConsumerUnsafe,
 		Severity:    core.SeverityError,
-		Message:     msgPausedUnsafe,
+		Message:     text(msgPausedUnsafe),
 		Detail:      strings.Join(services, ", "),
-		NextActions: []string{msgPausedUnsafeAction, msgPausedUnsafeNoStop},
+		NextActions: []string{text(msgPausedUnsafeAction), text(msgPausedUnsafeNoStop)},
 	})
 }
 
@@ -1276,22 +1276,22 @@ func stopError(err error, output string) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupFailed,
 		Severity:    core.SeverityError,
-		Message:     msgStopFailed,
+		Message:     text(msgStopFailed),
 		Detail:      strings.TrimSpace(output + "\n" + err.Error()),
-		NextActions: []string{msgStopFailedAction, msgStopFailedNoData},
+		NextActions: []string{text(msgStopFailedAction), text(msgStopFailedNoData)},
 	})
 }
 
 func archiveFailure(output string, err error, location string) error {
-	message := msgArchiveFailed
-	actions := []string{msgArchiveFailedAction}
+	message := text(msgArchiveFailed)
+	actions := []string{text(msgArchiveFailedAction)}
 	lower := strings.ToLower(output + " " + err.Error())
 	if strings.Contains(lower, "no space left") || strings.Contains(lower, "write error") {
-		message = msgArchiveDiskFull
-		actions = []string{msgArchiveDiskFullNext}
+		message = text(msgArchiveDiskFull)
+		actions = []string{text(msgArchiveDiskFullNext)}
 	} else if strings.Contains(lower, "permission denied") && !strings.Contains(lower, "/backup/") {
-		message = msgArchiveReadFailed
-		actions = []string{msgArchiveReadRead, msgArchiveFailedAction}
+		message = text(msgArchiveReadFailed)
+		actions = []string{text(msgArchiveReadRead), text(msgArchiveFailedAction)}
 	}
 	detail := strings.TrimSpace(output)
 	if err != nil {
@@ -1301,7 +1301,7 @@ func archiveFailure(output string, err error, location string) error {
 		detail += err.Error()
 	}
 	if location != "" {
-		detail += "\n" + fmt.Sprintf(msgPartialLocation, location)
+		detail += "\n" + text(msgPartialLocation, location)
 	}
 	diag := core.Diagnostic{
 		Category:    core.CategoryBackupFailed,
@@ -1320,22 +1320,22 @@ func bindArchiveError(err error, location string) error {
 	detail := err.Error()
 	lower := strings.ToLower(err.Error())
 	if strings.Contains(lower, "no space left") || strings.Contains(lower, "write error") {
-		detail += "\n" + fmt.Sprintf(msgPartialLocation, location)
+		detail += "\n" + text(msgPartialLocation, location)
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryBackupFailed,
 			Severity:    core.SeverityError,
-			Message:     msgArchiveDiskFull,
+			Message:     text(msgArchiveDiskFull),
 			Detail:      detail,
-			NextActions: []string{msgArchiveDiskFullNext},
+			NextActions: []string{text(msgArchiveDiskFullNext)},
 		})
 	}
-	detail += "\n" + fmt.Sprintf(msgPartialLocation, location)
+	detail += "\n" + text(msgPartialLocation, location)
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupBindInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgBindArchiveFailed,
+		Message:     text(msgBindArchiveFailed),
 		Detail:      detail,
-		NextActions: []string{msgBindInvalidAction, msgBindInvalidPermissions},
+		NextActions: []string{text(msgBindInvalidAction), text(msgBindInvalidPermissions)},
 	})
 }
 
@@ -1343,9 +1343,9 @@ func integrityError(err error, location string) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupIntegrityFailed,
 		Severity:    core.SeverityError,
-		Message:     msgIntegrityFailed,
-		Detail:      fmt.Sprintf("%s\n%s", err.Error(), fmt.Sprintf(msgPartialLocation, location)),
-		NextActions: []string{msgIntegrityFailedAction},
+		Message:     text(msgIntegrityFailed),
+		Detail:      fmt.Sprintf("%s\n%s", err.Error(), text(msgPartialLocation, location)),
+		NextActions: []string{text(msgIntegrityFailedAction)},
 	})
 }
 
@@ -1355,16 +1355,16 @@ func restoreError(err error, services []string, artifacts []ArtifactReport, outp
 		paths = append(paths, a.Path)
 	}
 	detail := strings.TrimSpace(output + "\n" + err.Error())
-	detail += "\n서비스: " + strings.Join(services, ", ")
+	detail += text(msgServiceListPrefix, strings.Join(services, ", "))
 	if len(paths) > 0 {
-		detail += "\n" + msgRestoreFailedData + "\n" + strings.Join(paths, "\n")
+		detail += "\n" + text(msgRestoreFailedData) + "\n" + strings.Join(paths, "\n")
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupStateRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgRestoreFailed,
+		Message:     text(msgRestoreFailed),
 		Detail:      detail,
-		NextActions: []string{msgRestoreFailedAction},
+		NextActions: []string{text(msgRestoreFailedAction)},
 	})
 }
 
@@ -1404,9 +1404,9 @@ func identityError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryBackupFailed,
 		Severity:    core.SeverityError,
-		Message:     msgIdentityFailed,
+		Message:     text(msgIdentityFailed),
 		Detail:      err.Error(),
-		NextActions: []string{msgIdentityFailedAction},
+		NextActions: []string{text(msgIdentityFailedAction)},
 	})
 }
 
@@ -1414,9 +1414,9 @@ func busyError(busy *state.BusyError) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryStackBusy,
 		Severity:    core.SeverityError,
-		Message:     "다른 dcraft 작업이 같은 스택을 변경하고 있음. 백업을 시작하지 않았음.",
+		Message:     text(msgStackBusy),
 		Detail:      busy.Error(),
-		NextActions: []string{"진행 중인 작업이 끝난 뒤 다시 실행.", "dcraft status로 현재 상태 확인."},
+		NextActions: []string{text(msgStackBusyActOne), text(msgStackBusyActTwo)},
 	})
 }
 
@@ -1424,9 +1424,9 @@ func stateError(err error) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     "스택 잠금 상태 확인 실패.",
+		Message:     text(msgLockFailed),
 		Detail:      err.Error(),
-		NextActions: []string{"상태 폴더(DCRAFT_STATE_DIR)의 권한과 남은 공간 확인."},
+		NextActions: []string{text(msgLockFailedAct)},
 	}
 }
 
@@ -1447,7 +1447,7 @@ func difference(all, remove []string) []string {
 
 func joinOrNone(values []string) string {
 	if len(values) == 0 {
-		return msgPlanNoneRunning
+		return text(msgPlanNoneRunning)
 	}
 	return strings.Join(values, ", ")
 }
@@ -1461,8 +1461,8 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	target := in.Target
@@ -1491,12 +1491,12 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 	options := make([]core.WizardOption, 0, len(selectable)+len(images))
 	for _, src := range selectable {
 		value := "volume:" + src.Key
-		label := "볼륨 " + DescribeSource(src)
+		label := text(msgVolumeOptionPrefix) + DescribeSource(src)
 		if src.Kind == data.KindBind {
 			value = "bind:" + src.Name
 			label = DescribeSource(src)
 			if _, statErr := os.Lstat(src.Name); statErr != nil {
-				label += " · 경로를 읽을 수 없음"
+				label += text(msgPathUnreadable)
 			}
 			outside, consumerErr := discovery.OutsideConsumers(ctx, c.cfg.Backend, src)
 			if consumerErr != nil {
@@ -1504,9 +1504,9 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 			}
 			shared[src.Name] = outside
 			if len(outside) > 0 {
-				label += " · 다른 스택 공유: " + consumerNames(outside)
+				label += text(msgSharedSome) + consumerNames(outside)
 			} else {
-				label += " · 다른 스택 공유 없음"
+				label += text(msgSharedNone)
 			}
 		}
 		options = append(options, core.WizardOption{Value: value, Label: i18n.Raw(label)})
@@ -1534,7 +1534,7 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 				Prompt:      msgWizardOutputPrompt,
 				AllowCustom: true,
 				CustomHint:  msgWizardOutputHint,
-				Default:     msgWizardOutputDefault,
+				Default:     text(msgWizardOutputDefault),
 			},
 		},
 	}, nil
@@ -1552,11 +1552,11 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 	var hasBind, hasVolume, hasImage bool
 	output := strings.TrimSpace(answers["output"])
 	if output == "" {
-		output = msgWizardOutputDefault
+		output = text(msgWizardOutputDefault)
 	}
 	volumes, binds, images := ParseWizardSelection(answers["sources"])
 	var b strings.Builder
-	b.WriteString(msgPlanHeader)
+	b.WriteString(text(msgPlanHeader))
 	b.WriteString("\n\n")
 	cached := c.wizardCache()
 	var selected []DataSource
@@ -1579,21 +1579,21 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 		}
 	}
 	if cached != nil && len(selected) > 0 {
-		fmt.Fprintf(&b, "프로젝트: %s\n", cached.discovery.ProjectName)
+		fmt.Fprintf(&b, "%s", text(msgHeaderProject, cached.discovery.ProjectName))
 	}
-	b.WriteString(msgPlanSources)
+	b.WriteString(text(msgPlanSources))
 	b.WriteString("\n")
 	if len(selected) == 0 {
 		for _, key := range volumes {
-			fmt.Fprintf(&b, "  - 볼륨 %s\n", key)
+			fmt.Fprintf(&b, "%s", text(msgHeaderVolume, key))
 		}
 		for _, path := range binds {
-			fmt.Fprintf(&b, "  - 폴더 %s\n", path)
+			fmt.Fprintf(&b, "%s", text(msgHeaderFolder, path))
 		}
 		for _, service := range images {
-			fmt.Fprintf(&b, "  - "+msgWizardImagePrefix+"%s\n", service)
+			fmt.Fprintf(&b, "  - "+text(msgWizardImagePrefix)+"%s\n", service)
 		}
-		b.WriteString(msgWizardRecheck)
+		b.WriteString(text(msgWizardRecheck))
 		b.WriteString("\n")
 	} else {
 		for _, src := range selected {
@@ -1609,47 +1609,47 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 			if src.Kind == data.KindBind && cached != nil {
 				outside := cached.shared[src.Name]
 				if len(outside) > 0 {
-					fmt.Fprintf(&b, "    "+msgPlanSharedSome+"\n", consumerNames(outside))
+					fmt.Fprintf(&b, "    "+text(msgPlanSharedSome)+"\n", consumerNames(outside))
 				} else {
-					b.WriteString("    " + msgPlanSharedNone + "\n")
+					b.WriteString("    " + text(msgPlanSharedNone) + "\n")
 				}
 			}
 			if src.Kind == data.KindImage {
 				if id := shortImageID(src.ImageID); id != "" {
-					fmt.Fprintf(&b, "    "+msgImagePlanRef+"\n", id)
+					fmt.Fprintf(&b, "    "+text(msgImagePlanRef)+"\n", id)
 				}
 				if src.ImageBytes > 0 {
-					fmt.Fprintf(&b, "    "+msgImagePlanSize+"\n", humanBytes(src.ImageBytes))
+					fmt.Fprintf(&b, "    "+text(msgImagePlanSize)+"\n", humanBytes(src.ImageBytes))
 				}
-				b.WriteString("    " + msgWizardImageNoStop + "\n")
+				b.WriteString("    " + text(msgWizardImageNoStop) + "\n")
 			}
 		}
 		affected := cached.discovery.AffectedServices(dataSourcesOfKind(selected, data.KindVolume, data.KindBind))
 		running := cached.discovery.RunningAmong(affected)
 		stopped := difference(affected, running)
-		fmt.Fprintf(&b, msgPlanServices+"\n", joinOrNone(affected))
-		fmt.Fprintf(&b, msgPlanRunning+"\n", joinOrNone(running))
-		fmt.Fprintf(&b, msgPlanStopped+"\n", joinOrNone(stopped))
+		fmt.Fprintf(&b, "%s\n", text(msgPlanServices, joinOrNone(affected)))
+		fmt.Fprintf(&b, "%s\n", text(msgPlanRunning, joinOrNone(running)))
+		fmt.Fprintf(&b, "%s\n", text(msgPlanStopped, joinOrNone(stopped)))
 		if hasVolume {
-			fmt.Fprintf(&b, msgPlanHelper+"\n", c.cfg.Backend.HelperImage())
+			fmt.Fprintf(&b, "%s\n", text(msgPlanHelper, c.cfg.Backend.HelperImage()))
 		}
 		if hasBind {
-			b.WriteString(msgPlanHostTar)
+			b.WriteString(text(msgPlanHostTar))
 			b.WriteString("\n")
-			b.WriteString(msgPlanBindOwnership)
+			b.WriteString(text(msgPlanBindOwnership))
 			b.WriteString("\n")
 		}
 		if hasImage {
-			b.WriteString(msgImagePlanLine)
+			b.WriteString(text(msgImagePlanLine))
 			b.WriteString("\n")
 		}
 	}
-	fmt.Fprintf(&b, msgPlanOutput+"\n", output)
+	fmt.Fprintf(&b, "%s\n", text(msgPlanOutput, output))
 	b.WriteString(planStepLine(hasVolume, hasBind, hasImage))
 	b.WriteString("\n")
-	b.WriteString(msgPlanSensitive)
+	b.WriteString(text(msgPlanSensitive))
 	b.WriteString("\n")
-	b.WriteString(msgPlanNoAutoDelete)
+	b.WriteString(text(msgPlanNoAutoDelete))
 	return b.String(), nil
 }
 
@@ -1681,7 +1681,7 @@ func ParseWizardSelection(raw string) (volumes, binds, images []string) {
 // repository reference, a short content ID and the inspected size, followed by
 // the no-stop fact. It never claims the image will be built or pushed.
 func imageOptionLabel(src data.DataSource) string {
-	parts := []string{msgWizardImagePrefix + src.Key}
+	parts := []string{text(msgWizardImagePrefix) + src.Key}
 	if len(src.ImageRefs) > 0 {
 		parts = append(parts, src.ImageRefs[0])
 	}
@@ -1692,9 +1692,9 @@ func imageOptionLabel(src data.DataSource) string {
 		parts = append(parts, humanBytes(src.ImageBytes))
 	}
 	if src.BuildOnly || src.ImageID == "" {
-		return strings.Join(parts, " · ") + msgWizardImageBuildOnly
+		return strings.Join(parts, " · ") + text(msgWizardImageBuildOnly)
 	}
-	parts = append(parts, msgWizardImageNoStop)
+	parts = append(parts, text(msgWizardImageNoStop))
 	return strings.Join(parts, " · ")
 }
 
@@ -1782,9 +1782,9 @@ func selectionChangedError(before, after []DataSource) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryBackupSelectionChanged,
 		Severity:    core.SeverityError,
-		Message:     msgSelectionChanged,
-		Detail:      msgSelectionChangedBefore + describe(before) + "\n" + msgSelectionChangedAfter + describe(after),
-		NextActions: []string{msgSelectionChangedAction},
+		Message:     text(msgSelectionChanged),
+		Detail:      text(msgSelectionChangedBefore) + describe(before) + "\n" + text(msgSelectionChangedAfter) + describe(after),
+		NextActions: []string{text(msgSelectionChangedAction)},
 	})
 }
 
@@ -1802,14 +1802,14 @@ func annotatePublished(err error, artifacts []ArtifactReport) error {
 	for _, artifact := range artifacts {
 		paths = append(paths, artifact.Path)
 	}
-	ce.Diagnostics[0].Detail = strings.TrimSpace(ce.Diagnostics[0].Detail + "\n" + msgPublishedRemain + "\n" + strings.Join(paths, "\n"))
+	ce.Diagnostics[0].Detail = strings.TrimSpace(ce.Diagnostics[0].Detail + "\n" + text(msgPublishedRemain) + "\n" + strings.Join(paths, "\n"))
 	return ce
 }
 
 func decoratePublished(err error, final string) error {
 	var ce *core.Error
 	if errors.As(err, &ce) && len(ce.Diagnostics) > 0 {
-		ce.Diagnostics[0].Detail = strings.TrimSpace(ce.Diagnostics[0].Detail + "\n" + fmt.Sprintf(msgPublishedInvalid, final))
+		ce.Diagnostics[0].Detail = strings.TrimSpace(ce.Diagnostics[0].Detail + "\n" + text(msgPublishedInvalid, final))
 		return ce
 	}
 	return err

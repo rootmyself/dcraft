@@ -86,9 +86,9 @@ func (c *Compose) Check(ctx context.Context, requires core.Requirements) core.Pr
 		report.Diagnostics = append(report.Diagnostics, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerMissing,
+			Message:     resolveText(msgDockerMissing),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionOne, msgDockerMissingActionTwo, msgDockerMissingActionThree},
+			NextActions: []string{resolveText(msgDockerMissingActionOne), resolveText(msgDockerMissingActionTwo), resolveText(msgDockerMissingActionThree)},
 		})
 		return report
 	}
@@ -108,9 +108,9 @@ func (c *Compose) Check(ctx context.Context, requires core.Requirements) core.Pr
 		report.Diagnostics = append(report.Diagnostics, core.Diagnostic{
 			Category:    core.CategoryEngineEndpointUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgEndpointUnknown,
+			Message:     resolveText(msgEndpointUnknown),
 			Detail:      err.Error(),
-			NextActions: []string{msgEndpointUnknownActionOne, msgEndpointUnknownActionTwo},
+			NextActions: []string{resolveText(msgEndpointUnknownActionOne), resolveText(msgEndpointUnknownActionTwo)},
 		})
 		return report
 	}
@@ -120,9 +120,9 @@ func (c *Compose) Check(ctx context.Context, requires core.Requirements) core.Pr
 		report.Diagnostics = append(report.Diagnostics, core.Diagnostic{
 			Category:    core.CategoryEngineEndpointUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgEndpointUnknown,
+			Message:     resolveText(msgEndpointUnknown),
 			Detail:      err.Error(),
-			NextActions: []string{msgEndpointUnknownActionOne, msgEndpointUnknownActionTwo},
+			NextActions: []string{resolveText(msgEndpointUnknownActionOne), resolveText(msgEndpointUnknownActionTwo)},
 		})
 		return report
 	}
@@ -131,9 +131,9 @@ func (c *Compose) Check(ctx context.Context, requires core.Requirements) core.Pr
 		report.Diagnostics = append(report.Diagnostics, core.Diagnostic{
 			Category:    core.CategoryRemoteEngine,
 			Severity:    core.SeverityError,
-			Message:     msgRemoteEngine,
+			Message:     resolveText(msgRemoteEngine),
 			Detail:      endpoint,
-			NextActions: []string{msgRemoteEngineActionOne, msgRemoteEngineActionTwo},
+			NextActions: []string{resolveText(msgRemoteEngineActionOne), resolveText(msgRemoteEngineActionTwo)},
 		})
 		return report
 	}
@@ -151,9 +151,9 @@ func (c *Compose) Check(ctx context.Context, requires core.Requirements) core.Pr
 			report.Diagnostics = append(report.Diagnostics, core.Diagnostic{
 				Category:    core.CategoryDockerMissing,
 				Severity:    core.SeverityError,
-				Message:     msgDockerNotExecutable,
+				Message:     resolveText(msgDockerNotExecutable),
 				Detail:      infoErr.Error(),
-				NextActions: []string{msgDockerMissingActionTwo},
+				NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 			})
 			return report
 		}
@@ -180,9 +180,9 @@ func (c *Compose) checkCompose(ctx context.Context, report *core.PreflightReport
 		return core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      versionErr.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		}, true
 	}
 	composeVersion := strings.TrimSpace(string(versionRes.Stdout))
@@ -200,9 +200,9 @@ func (c *Compose) checkCompose(ctx context.Context, report *core.PreflightReport
 				return core.Diagnostic{
 					Category:    core.CategoryComposeUnsupported,
 					Severity:    core.SeverityError,
-					Message:     msgComposeUnsupported,
+					Message:     resolveText(msgComposeUnsupported),
 					Detail:      summarize(fullRes.Combined()),
-					NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+					NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 				}, true
 			}
 			report.Tools.ComposeVersion = composeVersion
@@ -210,9 +210,9 @@ func (c *Compose) checkCompose(ctx context.Context, report *core.PreflightReport
 				return core.Diagnostic{
 					Category:    core.CategoryComposeUnsupported,
 					Severity:    core.SeverityError,
-					Message:     msgComposeTooOld,
+					Message:     resolveText(msgComposeTooOld),
 					Detail:      composeVersion,
-					NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+					NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 				}, true
 			}
 			return core.Diagnostic{}, false
@@ -225,17 +225,17 @@ func (c *Compose) checkCompose(ctx context.Context, report *core.PreflightReport
 			return core.Diagnostic{
 				Category:    core.CategoryComposeMissing,
 				Severity:    core.SeverityError,
-				Message:     msgComposeMissing,
+				Message:     resolveText(msgComposeMissing),
 				Detail:      summarize(shortText + "\n" + fullText),
-				NextActions: []string{msgComposeMissingActionOne, msgComposeMissingActionTwo, msgComposeMissingActionThree, msgComposeMissingActionFour},
+				NextActions: []string{resolveText(msgComposeMissingActionOne), resolveText(msgComposeMissingActionTwo), resolveText(msgComposeMissingActionThree), resolveText(msgComposeMissingActionFour)},
 			}, true
 		}
 		return core.Diagnostic{
 			Category:    core.CategoryComposeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgComposeUnsupported,
+			Message:     resolveText(msgComposeUnsupported),
 			Detail:      summarize(shortText),
-			NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+			NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 		}, true
 	}
 	report.Tools.ComposeVersion = composeVersion
@@ -243,9 +243,9 @@ func (c *Compose) checkCompose(ctx context.Context, report *core.PreflightReport
 		return core.Diagnostic{
 			Category:    core.CategoryComposeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgComposeTooOld,
+			Message:     resolveText(msgComposeTooOld),
 			Detail:      composeVersion,
-			NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+			NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 		}, true
 	}
 	return core.Diagnostic{}, false
@@ -460,9 +460,9 @@ func (c *Compose) unsupportedDiagnostic(res execx.Result, err error) core.Diagno
 	return core.Diagnostic{
 		Category:    core.CategoryComposeUnsupported,
 		Severity:    core.SeverityError,
-		Message:     msgComposeUnsupported,
+		Message:     resolveText(msgComposeUnsupported),
 		Detail:      detail,
-		NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+		NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 	}
 }
 
@@ -473,17 +473,17 @@ func engineDiagnostic(res execx.Result) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryEnginePermission,
 			Severity:    core.SeverityError,
-			Message:     msgEnginePermission,
+			Message:     resolveText(msgEnginePermission),
 			Detail:      summarize(text),
-			NextActions: []string{msgEnginePermissionActionOne, msgEnginePermissionActionTwo, msgEnginePermissionActionThree},
+			NextActions: []string{resolveText(msgEnginePermissionActionOne), resolveText(msgEnginePermissionActionTwo), resolveText(msgEnginePermissionActionThree)},
 		}
 	}
 	return core.Diagnostic{
 		Category:    core.CategoryEngineUnreachable,
 		Severity:    core.SeverityError,
-		Message:     msgEngineUnreachable,
+		Message:     resolveText(msgEngineUnreachable),
 		Detail:      summarize(text),
-		NextActions: []string{msgEngineUnreachableActionOne, msgEngineUnreachableActionTwo, msgEngineUnreachableActionThree},
+		NextActions: []string{resolveText(msgEngineUnreachableActionOne), resolveText(msgEngineUnreachableActionTwo), resolveText(msgEngineUnreachableActionThree)},
 	}
 }
 

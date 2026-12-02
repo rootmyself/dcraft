@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"go.yaml.in/yaml/v3"
@@ -82,6 +83,30 @@ func NewIn(locale Locale) *Catalog {
 	cat := MustNew()
 	cat.SetLocale(locale)
 	return cat
+}
+
+// korean is the shared fallback catalog. Rendering a nil-catalog object must not
+// reload the YAML on every call, and the fallback is only read, never switched.
+var korean = sync.OnceValue(func() *Catalog { return NewIn(LocaleKO) })
+
+// OrKorean returns c, or the shared Korean catalog when c is nil. A nil catalog
+// means the object was built outside a run: a directly constructed feature in a
+// test, or a document built from a result without a captured catalog. Korean is
+// the migration default, so that output stays byte-identical while English is
+// not shipping; production code always injects the resolved catalog. Treat the
+// returned fallback as read-only: it is shared by every fallback caller.
+func OrKorean(c *Catalog) *Catalog {
+	if c != nil {
+		return c
+	}
+	return korean()
+}
+
+// Resolve renders one message in c's active language, falling back to Korean
+// when c is nil (see OrKorean). It is the one-liner a package's text helper
+// wraps so every lookup follows the same fallback rule.
+func Resolve(c *Catalog, id MsgID, args ...any) string {
+	return Msg(id, args...).String(OrKorean(c))
 }
 
 // NewFromFS loads ko.yaml and en.yaml from the root of fsys. It is also the

@@ -49,47 +49,52 @@ var (
 )
 
 const (
-	msgStageRegister = "등록 저장"
-	msgStageRemove   = "등록 제거"
-	msgStageList     = "등록 확인"
+	msgStageRegister = i18n.MsgID("feature.hooks.stage_register")
+	msgStageRemove   = i18n.MsgID("feature.hooks.stage_remove")
+	msgStageList     = i18n.MsgID("feature.hooks.stage_list")
 
-	msgActionConflict  = "한 번에 하나의 동작만 지정: --list, --add, --remove"
-	msgMissingInput    = "필요한 입력이 없음: %s"
-	msgUnknownStage    = "지원하지 않는 실행 시점: %s (pre 또는 post)"
-	msgNoService       = "스크립트 등록 연결이 준비되지 않았음."
-	msgNoServiceAction = "dcraft를 다시 빌드하거나 설치한 뒤 실행."
-	msgInputActionOne  = "dcraft hooks --help로 입력 형식 확인."
-	msgInputActionTwo  = "경로와 실행 시점(pre/post)을 확인."
+	msgActionConflict  = i18n.MsgID("feature.hooks.diagnostic.action_conflict")
+	msgMissingInput    = i18n.MsgID("feature.hooks.diagnostic.missing_input")
+	msgUnknownStage    = i18n.MsgID("feature.hooks.diagnostic.unknown_stage")
+	msgNoService       = i18n.MsgID("feature.hooks.diagnostic.no_service")
+	msgNoServiceAction = i18n.MsgID("feature.hooks.next_action.no_service_action")
+	msgInputActionOne  = i18n.MsgID("feature.hooks.next_action.input_action_one")
+	msgInputActionTwo  = i18n.MsgID("feature.hooks.next_action.input_action_two")
 
-	msgAdded        = "스크립트 등록. 등록과 신뢰 승인은 별개이며 다음 up/update에서 경로·시점·내용 식별자를 확인한 뒤 승인 필요."
-	msgRemoved      = "스크립트 등록 제거."
-	msgNoHooks      = "등록된 호스트 스크립트가 없음. up/update는 스크립트를 실행하지 않음."
-	msgTrustPending = "아직 승인되지 않았거나 내용이 바뀐 스크립트가 있음. up/update 전에 별도 스크립트 신뢰 승인이 필요."
-	msgDisclosure   = "호스트 스크립트는 up/update에서만 실행됨. 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+	msgAdded        = i18n.MsgID("feature.hooks.diagnostic.added")
+	msgRemoved      = i18n.MsgID("feature.hooks.diagnostic.removed")
+	msgNoHooks      = i18n.MsgID("feature.hooks.diagnostic.no_hooks")
+	msgTrustPending = i18n.MsgID("feature.hooks.diagnostic.trust_pending")
+	msgDisclosure   = i18n.MsgID("feature.hooks.diagnostic.disclosure")
 
-	msgWizardPreviewTitle = "등록 적용 확인"
+	msgWizardPreviewTitle = i18n.MsgID("feature.hooks.diagnostic.wizard_preview_title")
 
-	msgWizardWorkdirPrefix = "실행 위치: "
-	msgWizardWorkdir       = "프로젝트 폴더"
-	msgWizardMissing       = "스크립트 파일 찾지 못함: %s"
-	msgWizardDirectory     = "스크립트 경로가 폴더: %s"
-	msgWizardNotExecutable = "실행 권한이 없음. 등록할 수는 있지만 실행 전에 chmod +x가 필요."
-	msgWizardNotRegistered = "등록된 스크립트 찾지 못함: %s (%s)"
-	msgPartialScripts      = "%d개 저장한 뒤 실패: %s. 저장된 항목은 그대로 남음."
+	msgWizardWorkdirPrefix = i18n.MsgID("feature.hooks.diagnostic.wizard_workdir_prefix")
+	msgWizardWorkdir       = i18n.MsgID("feature.hooks.diagnostic.wizard_workdir")
+	msgWizardMissing       = i18n.MsgID("feature.hooks.diagnostic.wizard_missing")
+	msgWizardDirectory     = i18n.MsgID("feature.hooks.diagnostic.wizard_directory")
+	msgWizardNotExecutable = i18n.MsgID("feature.hooks.diagnostic.wizard_not_executable")
+	msgWizardNotRegistered = i18n.MsgID("feature.hooks.diagnostic.wizard_not_registered")
+	msgPartialScripts      = i18n.MsgID("feature.hooks.diagnostic.partial_scripts")
 
-	msgStagePreLabel  = "사전 (up/update 전)"
-	msgStagePostLabel = "사후 (up/update 후)"
+	msgStagePreLabel  = i18n.MsgID("feature.hooks.stage_pre_label")
+	msgStagePostLabel = i18n.MsgID("feature.hooks.stage_post_label")
 
-	msgPresentConfig     = "설정 파일"
-	msgPresentAction     = "동작"
-	msgPresentActionList = "목록 확인"
-	msgPresentList       = "등록된 스크립트:"
-	msgPresentEffective  = "실제 경로"
-	msgPresentContent    = "내용 식별자"
-	msgPresentTrust      = "신뢰 상태"
-	msgPresentProblem    = "문제"
-	msgTrustTrusted      = "승인됨"
-	msgTrustChanged      = "내용 변경됨 — 새 승인 필요"
-	msgTrustNeeded       = "새 승인 필요"
-	msgTrustUnavailable  = "실행할 수 없음"
+	msgPresentConfig      = i18n.MsgID("feature.hooks.diagnostic.present_config")
+	msgPresentAction      = i18n.MsgID("feature.hooks.next_action.present_action")
+	msgPresentActionList  = i18n.MsgID("feature.hooks.diagnostic.present_action_list")
+	msgPresentList        = i18n.MsgID("feature.hooks.diagnostic.present_list")
+	msgPresentEffective   = i18n.MsgID("feature.hooks.diagnostic.present_effective")
+	msgPresentContent     = i18n.MsgID("feature.hooks.diagnostic.present_content")
+	msgPresentTrust       = i18n.MsgID("feature.hooks.diagnostic.present_trust")
+	msgPresentProblem     = i18n.MsgID("feature.hooks.diagnostic.present_problem")
+	msgTrustTrusted       = i18n.MsgID("feature.hooks.diagnostic.trust_trusted")
+	msgTrustChanged       = i18n.MsgID("feature.hooks.diagnostic.trust_changed")
+	msgTrustNeeded        = i18n.MsgID("feature.hooks.diagnostic.trust_needed")
+	msgTrustUnavailable   = i18n.MsgID("feature.hooks.diagnostic.trust_unavailable")
+	msgWizardActionLine   = i18n.MsgID("feature.hooks.diagnostic.wizard_action_line")
+	msgWizardStageLine    = i18n.MsgID("feature.hooks.diagnostic.wizard_stage_line")
+	msgWizardScriptLine   = i18n.MsgID("feature.hooks.diagnostic.wizard_script_line")
+	msgWizardResolvedLine = i18n.MsgID("feature.hooks.diagnostic.wizard_resolved_line")
+	msgWizardSHA256Line   = i18n.MsgID("feature.hooks.diagnostic.wizard_sha256_line")
 )

@@ -69,7 +69,7 @@ func asCoreError(err error, target **core.Error) bool {
 }
 
 func TestSelectDefaultsToConfiguredServices(t *testing.T) {
-	services, err := Select(snapshot(), nil)
+	services, err := Select(snapshot(), nil, nil)
 	if err != nil {
 		t.Fatalf("Select: %v", err)
 	}
@@ -88,7 +88,7 @@ func TestSelectDefaultsToConfiguredServices(t *testing.T) {
 }
 
 func TestSelectExplicitOrderAndRepeats(t *testing.T) {
-	services, err := Select(snapshot(), []string{"web", "db", "web"})
+	services, err := Select(snapshot(), []string{"web", "db", "web"}, nil)
 	if err != nil {
 		t.Fatalf("Select: %v", err)
 	}
@@ -98,7 +98,7 @@ func TestSelectExplicitOrderAndRepeats(t *testing.T) {
 }
 
 func TestSelectRejectsUnknownServiceWithAvailableList(t *testing.T) {
-	_, err := Select(snapshot(), []string{"cache"})
+	_, err := Select(snapshot(), []string{"cache"}, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategoryServiceUnknown {
 		t.Fatalf("category = %q", d.Category)
@@ -120,11 +120,11 @@ func TestSelectRejectsUnknownServiceWithAvailableList(t *testing.T) {
 }
 
 func TestChooseInstanceRejectsOutOfRange(t *testing.T) {
-	services, err := Select(snapshot(), []string{"web"})
+	services, err := Select(snapshot(), []string{"web"}, nil)
 	if err != nil {
 		t.Fatalf("Select: %v", err)
 	}
-	_, err = ChooseInstance(services[0], 2)
+	_, err = ChooseInstance(services[0], 2, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategoryInstanceUnknown {
 		t.Fatalf("category = %q", d.Category)
@@ -135,8 +135,8 @@ func TestChooseInstanceRejectsOutOfRange(t *testing.T) {
 }
 
 func TestChooseInstanceAllowsStoppedInstanceForLogs(t *testing.T) {
-	services, _ := Select(snapshot(), []string{"job"})
-	sel, err := ChooseInstance(services[0], 0)
+	services, _ := Select(snapshot(), []string{"job"}, nil)
+	sel, err := ChooseInstance(services[0], 0, nil)
 	if err != nil {
 		t.Fatalf("ChooseInstance: %v", err)
 	}
@@ -146,8 +146,8 @@ func TestChooseInstanceAllowsStoppedInstanceForLogs(t *testing.T) {
 }
 
 func TestChooseInstanceWithoutIndexKeepsWholeService(t *testing.T) {
-	services, _ := Select(snapshot(), []string{"web"})
-	sel, err := ChooseInstance(services[0], -1)
+	services, _ := Select(snapshot(), []string{"web"}, nil)
+	sel, err := ChooseInstance(services[0], -1, nil)
 	if err != nil {
 		t.Fatalf("ChooseInstance: %v", err)
 	}
@@ -157,7 +157,7 @@ func TestChooseInstanceWithoutIndexKeepsWholeService(t *testing.T) {
 }
 
 func TestOneRunningRequiresExactlyOneService(t *testing.T) {
-	_, err := OneRunning(snapshot(), nil, -1)
+	_, err := OneRunning(snapshot(), nil, -1, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategorySelectionRequired {
 		t.Fatalf("category = %q", d.Category)
@@ -166,7 +166,7 @@ func TestOneRunningRequiresExactlyOneService(t *testing.T) {
 		t.Fatalf("detail = %q", d.Detail)
 	}
 
-	_, err = OneRunning(snapshot(), []string{"web", "db"}, -1)
+	_, err = OneRunning(snapshot(), []string{"web", "db"}, -1, nil)
 	d = diagOf(t, err)
 	if d.Category != core.CategorySelectionRequired || !strings.Contains(d.Message, "web") {
 		t.Fatalf("diagnostic = %+v", d)
@@ -174,7 +174,7 @@ func TestOneRunningRequiresExactlyOneService(t *testing.T) {
 }
 
 func TestOneRunningRejectsServiceWithoutRunningInstance(t *testing.T) {
-	_, err := OneRunning(snapshot(), []string{"job"}, -1)
+	_, err := OneRunning(snapshot(), []string{"job"}, -1, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategoryInstanceStopped {
 		t.Fatalf("category = %q", d.Category)
@@ -188,7 +188,7 @@ func TestOneRunningRejectsServiceWithoutRunningInstance(t *testing.T) {
 }
 
 func TestOneRunningIsAmbiguousWithoutIndex(t *testing.T) {
-	_, err := OneRunning(snapshot(), []string{"web"}, -1)
+	_, err := OneRunning(snapshot(), []string{"web"}, -1, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategorySelectionRequired {
 		t.Fatalf("category = %q", d.Category)
@@ -210,7 +210,7 @@ func TestOneRunningIsAmbiguousWithoutIndex(t *testing.T) {
 }
 
 func TestOneRunningChoosesSoleRunningInstance(t *testing.T) {
-	sel, err := OneRunning(snapshot(), []string{"db"}, -1)
+	sel, err := OneRunning(snapshot(), []string{"db"}, -1, nil)
 	if err != nil {
 		t.Fatalf("OneRunning: %v", err)
 	}
@@ -220,7 +220,7 @@ func TestOneRunningChoosesSoleRunningInstance(t *testing.T) {
 }
 
 func TestOneRunningHonorsExplicitIndex(t *testing.T) {
-	sel, err := OneRunning(snapshot(), []string{"web"}, 0)
+	sel, err := OneRunning(snapshot(), []string{"web"}, 0, nil)
 	if err != nil {
 		t.Fatalf("OneRunning: %v", err)
 	}
@@ -230,7 +230,7 @@ func TestOneRunningHonorsExplicitIndex(t *testing.T) {
 }
 
 func TestOneRunningRejectsExplicitStoppedInstance(t *testing.T) {
-	_, err := OneRunning(snapshot(), []string{"job"}, 0)
+	_, err := OneRunning(snapshot(), []string{"job"}, 0, nil)
 	d := diagOf(t, err)
 	if d.Category != core.CategoryInstanceStopped {
 		t.Fatalf("category = %q", d.Category)
@@ -241,7 +241,7 @@ func TestOneRunningRejectsExplicitStoppedInstance(t *testing.T) {
 }
 
 func TestLogTargetsAllowWholeStackWithoutIndex(t *testing.T) {
-	targets, err := LogTargets(snapshot(), nil, -1)
+	targets, err := LogTargets(snapshot(), nil, -1, nil)
 	if err != nil {
 		t.Fatalf("LogTargets: %v", err)
 	}
@@ -252,7 +252,7 @@ func TestLogTargetsAllowWholeStackWithoutIndex(t *testing.T) {
 
 func TestLogTargetsRequireOneExplicitServiceForIndex(t *testing.T) {
 	for _, requested := range [][]string{nil, {"web", "db"}} {
-		_, err := LogTargets(snapshot(), requested, 0)
+		_, err := LogTargets(snapshot(), requested, 0, nil)
 		d := diagOf(t, err)
 		if d.Category != core.CategorySelectionRequired {
 			t.Fatalf("requested %v: category = %q", requested, d.Category)
@@ -264,7 +264,7 @@ func TestLogTargetsRequireOneExplicitServiceForIndex(t *testing.T) {
 }
 
 func TestLogTargetsNarrowOneInstance(t *testing.T) {
-	targets, err := LogTargets(snapshot(), []string{"web"}, 1)
+	targets, err := LogTargets(snapshot(), []string{"web"}, 1, nil)
 	if err != nil {
 		t.Fatalf("LogTargets: %v", err)
 	}

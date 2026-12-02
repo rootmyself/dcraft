@@ -176,7 +176,7 @@ func ptrSnapshot() *stack.Snapshot {
 // The CLI presenter is untouched: it keeps its own wording and layout.
 func TestLifecycleCLIPresenterUnchanged(t *testing.T) {
 	snap := snapshot()
-	out := lifecycle.Present(lifecycleResult("up", &snap), 0)
+	out := lifecycle.Present(lifecycleResult("up", &snap), 0, nil)
 	for _, want := range []string{"스택 시작.", "프로젝트:", "다음 행동"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("CLI output lost %q:\n%s", want, out)

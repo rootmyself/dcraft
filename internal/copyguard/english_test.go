@@ -186,7 +186,18 @@ type allowance struct {
 // catalogAllowlist names catalog text that may break a rule, keyed by the
 // repository-relative catalog path. Both scanners consult it, so a Korean and
 // an English exception are written in the same place.
-var catalogAllowlist = map[string][]allowance{}
+var catalogAllowlist = map[string][]allowance{
+	"internal/i18n/catalog/ko.yaml": {
+		{
+			text:   "# dcraft Git 호스트 스크립트",
+			reason: "a generated script's header comments document the artifact like a README; copyguard has always skipped a script's # lines (tone_test.go), and moving the header into the catalog keeps that exemption",
+		},
+		{
+			text:   "# dcraft S3 호스트 스크립트",
+			reason: "a generated script's header comments document the artifact like a README; copyguard has always skipped a script's # lines (tone_test.go), and moving the header into the catalog keeps that exemption",
+		},
+	},
+}
 
 func catalogAllowed(rel, text string) bool {
 	for _, entry := range catalogAllowlist[rel] {

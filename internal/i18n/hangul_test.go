@@ -25,47 +25,9 @@ func TestNoKoreanLiteralsInProductionGo(t *testing.T) {
 	root := moduleRoot(t)
 	for _, dir := range []string{"internal", "cmd"} {
 		walkProductionGo(t, filepath.Join(root, dir), func(rel, path string) {
-			if allowedPackage(rel) {
-				return
-			}
 			checkFile(t, rel, path)
 		})
 	}
-}
-
-// allowedPackage names packages another ticket still owns. The list shrinks as
-// the migration progresses and disappears with ticket 6; a package listed here
-// is invisible to this gate on purpose.
-var allowedPackages = []string{
-	// Ticket 6: the feature and domain packages.
-	"internal/features/",
-	"internal/generators/",
-	"internal/initconfig/",
-	"internal/lifecycle/",
-	"internal/compose/",
-	"internal/target/",
-	"internal/update/",
-	"internal/backup/",
-	"internal/restore/",
-	"internal/rollback/",
-	"internal/environments/",
-	"internal/hooks/",
-	"internal/secretref/",
-	"internal/composeinstall/",
-	"internal/selector/",
-	"internal/artifacts/",
-	"internal/identity/",
-	"internal/readiness/",
-}
-
-func allowedPackage(rel string) bool {
-	rel = filepath.ToSlash(rel)
-	for _, prefix := range allowedPackages {
-		if strings.HasPrefix(rel, prefix) {
-			return true
-		}
-	}
-	return false
 }
 
 // allowedLiterals excuses one literal by exact text. The reason is mandatory:

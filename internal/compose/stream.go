@@ -81,8 +81,8 @@ func (c *Compose) stream(ctx context.Context, t core.Target, args []string, stre
 		return execx.Result{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgStreamUnsupported,
-			NextActions: []string{msgStreamUnsupportedAction},
+			Message:     resolveText(msgStreamUnsupported),
+			NextActions: []string{resolveText(msgStreamUnsupportedAction)},
 		})
 	}
 	res, err := streamer.RunStream(ctx, execx.Command{
@@ -104,9 +104,9 @@ func (c *Compose) stream(ctx context.Context, t core.Target, args []string, stre
 		return execx.Result{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	return res, nil

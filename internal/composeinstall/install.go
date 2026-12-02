@@ -121,7 +121,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // Plan implements core.Planner: it shows the concrete source, version,
 // destination, permission need and effect without downloading or installing.
 func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
-	return core.RunStageValue(in.Reporter, "plan", msgStagePlan, func() (core.Plan, error) {
+	return core.RunStageValue(in.Reporter, "plan", text(msgStagePlan), func() (core.Plan, error) {
 		p, err := f.prepare(ctx)
 		if err != nil {
 			return core.Plan{}, err
@@ -142,7 +142,7 @@ type prepared struct {
 // Run implements core.Feature. It installs only after the engine has accepted
 // the install approval, and re-checks the Compose function afterwards.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
-	p, err := core.RunStageValue(in.Reporter, "plan", msgStagePlan, func() (prepared, error) {
+	p, err := core.RunStageValue(in.Reporter, "plan", text(msgStagePlan), func() (prepared, error) {
 		return f.prepare(ctx)
 	})
 	if err != nil {
@@ -163,12 +163,12 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	defer func() { _ = os.RemoveAll(tmpDir) }()
 	assetPath := filepath.Join(tmpDir, "docker-compose")
 
-	err = core.RunStage(in.Reporter, "download", msgStageDownload, func() error {
+	err = core.RunStage(in.Reporter, "download", text(msgStageDownload), func() error {
 		if f.downloader == nil {
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategoryComposeDownloadFailed,
 				Severity:    core.SeverityError,
-				Message:     msgDownloadFailed,
+				Message:     text(msgDownloadFailed),
 				Detail:      "downloader is not configured",
 				NextActions: downloadActions(),
 			})
@@ -189,7 +189,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, err
 	}
 
-	err = core.RunStage(in.Reporter, "verify", msgStageVerify, func() error {
+	err = core.RunStage(in.Reporter, "verify", text(msgStageVerify), func() error {
 		if ctx.Err() != nil {
 			return canceledInstall(ctx)
 		}
@@ -206,7 +206,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, err
 	}
 
-	err = core.RunStage(in.Reporter, "install", msgStageInstall, func() error {
+	err = core.RunStage(in.Reporter, "install", text(msgStageInstall), func() error {
 		if ctx.Err() != nil {
 			return canceledInstall(ctx)
 		}
@@ -230,7 +230,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	}
 
 	var recheck string
-	err = core.RunStage(in.Reporter, "recheck", msgStageRecheck, func() error {
+	err = core.RunStage(in.Reporter, "recheck", text(msgStageRecheck), func() error {
 		output, ok, probeErr := f.probeCompose(ctx)
 		if probeErr != nil {
 			if ctx.Err() != nil {
@@ -275,20 +275,20 @@ func (f *Feature) prepare(ctx context.Context) (prepared, error) {
 		return prepared{}, core.FailCause(probeErr, core.Diagnostic{
 			Category: core.CategoryDockerMissing,
 			Severity: core.SeverityError,
-			Message:  msgNoDockerCLI,
+			Message:  text(msgNoDockerCLI),
 			Detail:   probeErr.Error(),
 			NextActions: []string{
-				"docker --version이 성공하는지 확인하고 새 터미널에서 다시 실행.",
-				"dcraft는 Docker 자체를 설치하거나 교체하지 않음.",
+				text(msgDockerCheck),
+				text(msgDockerNoReplace),
 			},
 		})
 	}
 	if available {
 		text := strings.Join([]string{
-			msgPlanTitle,
-			"- " + msgPlanVersion + ": " + output,
-			"- " + msgPlanTarget + ": " + dest,
-			"- " + msgPlanNoChange,
+			text(msgPlanTitle),
+			"- " + text(msgPlanVersion) + ": " + output,
+			"- " + text(msgPlanTarget) + ": " + dest,
+			"- " + text(msgPlanNoChange),
 		}, "\n")
 		return prepared{
 			dest:             dest,
@@ -345,13 +345,13 @@ func (f *Feature) probeCompose(ctx context.Context) (string, bool, error) {
 
 func installPlan(rel Release, dest string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgPlanTitle)
-	fmt.Fprintf(&b, "- %s: %s\n", msgPlanSourceLabel, rel.AssetURL)
-	fmt.Fprintf(&b, "- %s: %s\n", msgPlanVersion, rel.Version)
-	fmt.Fprintf(&b, "- %s: %s\n", msgPlanTarget, dest)
-	fmt.Fprintf(&b, "- %s: %s\n", msgPlanPermission, msgPermissionUserArea)
-	fmt.Fprintf(&b, "- %s: %s\n", msgPlanEffect, msgEffectInstall)
-	fmt.Fprintf(&b, "- %s: %s", msgPlanIntegrity, msgIntegritySHA256)
+	fmt.Fprintf(&b, "%s\n", text(msgPlanTitle))
+	fmt.Fprintf(&b, "- %s: %s\n", text(msgPlanSourceLabel), rel.AssetURL)
+	fmt.Fprintf(&b, "- %s: %s\n", text(msgPlanVersion), rel.Version)
+	fmt.Fprintf(&b, "- %s: %s\n", text(msgPlanTarget), dest)
+	fmt.Fprintf(&b, "- %s: %s\n", text(msgPlanPermission), text(msgPermissionUserArea))
+	fmt.Fprintf(&b, "- %s: %s\n", text(msgPlanEffect), text(msgEffectInstall))
+	fmt.Fprintf(&b, "- %s: %s", text(msgPlanIntegrity), text(msgIntegritySHA256))
 	return b.String()
 }
 
@@ -369,7 +369,7 @@ func (f *Feature) Document(res core.Result) core.Document {
 }
 
 func presentLines(res core.Result) []core.ValueLine {
-	return presentLinesWith(res, msgGuidanceOne)
+	return presentLinesWith(res, text(msgGuidanceOne))
 }
 
 // presentLinesWith renders the install report with the given guidance line.
@@ -378,37 +378,37 @@ func presentLines(res core.Result) []core.ValueLine {
 func presentLinesWith(res core.Result, guidance string) []core.ValueLine {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return []core.ValueLine{{{Text: msgPlanTitle}}}
+		return []core.ValueLine{{{Text: text(msgPlanTitle)}}}
 	}
 	info := payload.Install
 	var lines []core.ValueLine
 	if info.AlreadyAvailable {
 		lines = append(lines,
-			core.ValueLine{{Text: msgAlreadyAvailable}},
-			core.ValueLine{{Text: "- " + msgPlanTarget + ": "}, {Text: info.Destination, Kind: core.ValuePath}},
+			core.ValueLine{{Text: text(msgAlreadyAvailable)}},
+			core.ValueLine{{Text: "- " + text(msgPlanTarget) + ": "}, {Text: info.Destination, Kind: core.ValuePath}},
 		)
 		if info.RecheckOutput != "" {
-			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf("- %s: %s", msgPlanVersion, info.RecheckOutput)}})
+			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf("- %s: %s", text(msgPlanVersion), info.RecheckOutput)}})
 		}
 	} else {
 		lines = append(lines,
-			core.ValueLine{{Text: msgStatusInstalled}},
-			core.ValueLine{{Text: fmt.Sprintf("- %s: %s", msgPlanVersion, info.Version)}},
-			core.ValueLine{{Text: "- " + msgPlanTarget + ": "}, {Text: info.Destination, Kind: core.ValuePath}},
-			core.ValueLine{{Text: "- " + msgPlanSourceLabel + ": "}, {Text: info.Source, Kind: core.ValueURL}},
+			core.ValueLine{{Text: text(msgStatusInstalled)}},
+			core.ValueLine{{Text: fmt.Sprintf("- %s: %s", text(msgPlanVersion), info.Version)}},
+			core.ValueLine{{Text: "- " + text(msgPlanTarget) + ": "}, {Text: info.Destination, Kind: core.ValuePath}},
+			core.ValueLine{{Text: "- " + text(msgPlanSourceLabel) + ": "}, {Text: info.Source, Kind: core.ValueURL}},
 		)
 		if info.ChecksumVerified {
-			lines = append(lines, core.ValueLine{{Text: "- 무결성: SHA-256 확인됨"}})
+			lines = append(lines, core.ValueLine{{Text: text(msgPlanIntegrityVerified)}})
 		}
 		if info.RecheckOutput != "" {
-			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf("- 재확인: %s", info.RecheckOutput)}})
+			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf(text(msgPlanRecheck), info.RecheckOutput)}})
 		}
 	}
 	lines = append(lines, nil)
 	if guidance != "" {
 		lines = append(lines, core.ValueLine{{Text: guidance}})
 	}
-	lines = append(lines, core.ValueLine{{Text: msgGuidanceTwo}})
+	lines = append(lines, core.ValueLine{{Text: text(msgGuidanceTwo)}})
 	return lines
 }
 
@@ -439,9 +439,9 @@ func sha256File(path string) (string, error) {
 
 func downloadActions() []string {
 	return []string{
-		"네트워크 연결과 GitHub 접근 가능 여부를 확인한 뒤 다시 시도.",
-		"실패한 다운로드의 임시 파일은 정리되며 Compose 플러그인은 설치되지 않음.",
-		"계속 실패하면 공식 릴리스 페이지에서 직접 내려받아 수동으로 설치.",
+		text(msgNetworkRetry),
+		text(msgNetworkNoInstall),
+		text(msgNetworkManual),
 	}
 }
 
@@ -452,7 +452,7 @@ func downloadFailure(ctx context.Context, err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryComposeDownloadFailed,
 		Severity:    core.SeverityError,
-		Message:     msgDownloadFailed,
+		Message:     text(msgDownloadFailed),
 		Detail:      err.Error(),
 		NextActions: downloadActions(),
 	})
@@ -462,12 +462,12 @@ func checksumFailure(cause error, detail string) error {
 	return core.FailCause(cause, core.Diagnostic{
 		Category: core.CategoryComposeIntegrityMismatch,
 		Severity: core.SeverityError,
-		Message:  msgChecksumMismatch,
+		Message:  text(msgChecksumMismatch),
 		Detail:   detail,
 		NextActions: []string{
-			"다시 시도하고 같은 오류가 반복되면 네트워크 프록시나 공식 릴리스 페이지 확인.",
-			"dcraft는 체크섬이 맞지 않는 파일을 설치하지 않았음.",
-			"임시 다운로드 파일은 정리되었음.",
+			text(msgChecksumRetry),
+			text(msgChecksumNoInstall),
+			text(msgChecksumCleaned),
 		},
 	})
 }
@@ -479,11 +479,11 @@ func canceledInstall(ctx context.Context) error {
 	return core.FailCause(ctx.Err(), core.Diagnostic{
 		Category: core.CategoryCanceled,
 		Severity: core.SeverityWarning,
-		Message:  msgInstallCanceled,
+		Message:  text(msgInstallCanceled),
 		NextActions: []string{
-			msgInstallCanceledActionOne,
-			msgInstallCanceledActionTwo,
-			"dcraft status로 Compose 사용 가능 여부 확인.",
+			text(msgInstallCanceledActionOne),
+			text(msgInstallCanceledActionTwo),
+			text(msgAlreadyStatus),
 		},
 	})
 }
@@ -492,12 +492,12 @@ func existsFailure(dest string) error {
 	return core.Fail(core.Diagnostic{
 		Category: core.CategoryComposeInstallExists,
 		Severity: core.SeverityError,
-		Message:  msgInstallExists,
+		Message:  text(msgInstallExists),
 		Detail:   dest,
 		NextActions: []string{
-			"docker compose version으로 현재 설치 확인.",
-			"기존 Compose를 직접 업데이트하거나 제거한 뒤 다시 실행. dcraft는 기존 설치를 덮어쓰지 않음.",
-			"dcraft는 과거 독립 실행형 docker-compose로 대체하지 않음.",
+			text(msgExistsCheck),
+			text(msgExistsUpdate),
+			text(msgExistsNoStandalone),
 		},
 	})
 }
@@ -513,24 +513,24 @@ func installFailure(err error, dir string) error {
 		return core.FailCause(err, core.Diagnostic{
 			Category: core.CategoryComposeInstallPermission,
 			Severity: core.SeverityError,
-			Message:  msgInstallPermission,
+			Message:  text(msgInstallPermission),
 			Detail:   err.Error(),
 			NextActions: []string{
-				"설치 대상 폴더의 쓰기 권한 확인: " + dir,
-				"dcraft는 관리자 권한(sudo)을 요청하지 않음. 권한을 직접 조정한 뒤 다시 실행.",
-				"변경된 내용은 없음. 임시 파일은 정리됨.",
+				text(msgPermissionPrefix, dir),
+				text(msgPermissionNoSudo),
+				text(msgPermissionNoChange),
 			},
 		})
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category: core.CategoryComposeInstallFailed,
 		Severity: core.SeverityError,
-		Message:  msgInstallFailed,
+		Message:  text(msgInstallFailed),
 		Detail:   err.Error(),
 		NextActions: []string{
-			"대상 폴더의 상태와 여유 공간을 확인한 뒤 다시 시도.",
-			"dcraft는 부분 설치 파일을 남기지 않도록 원자적으로 설치.",
-			"계속 실패하면 공식 릴리스 페이지의 수동 설치 안내를 따르.",
+			text(msgInstallRetry),
+			text(msgInstallAtomic),
+			text(msgInstallManual),
 		},
 	})
 }
@@ -539,12 +539,12 @@ func recheckFailure(detail string) error {
 	return core.Fail(core.Diagnostic{
 		Category: core.CategoryComposeRecheckFailed,
 		Severity: core.SeverityError,
-		Message:  msgRecheckFailed,
+		Message:  text(msgRecheckFailed),
 		Detail:   detail,
 		NextActions: []string{
-			"docker compose version을 직접 실행해 출력과 원인 확인.",
-			"DOCKER_CONFIG와 cli-plugins 경로가 일치하는지 확인.",
-			"플러그인 파일은 설치되어 있을 수 있음. 임의로 삭제하기 전에 경로와 버전 확인.",
+			text(msgRecheckRun),
+			text(msgRecheckDockerConfig),
+			text(msgRecheckPath),
 		},
 	})
 }

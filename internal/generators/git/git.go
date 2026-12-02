@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/generators"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Kind is how a ref is resolved. Auto means the generated script asks the
@@ -33,6 +34,9 @@ type Input struct {
 	Repository string
 	Ref        string
 	Stage      string
+	// Catalog is the language the script copy is generated in. A nil catalog
+	// resolves in Korean, the migration default.
+	Catalog *i18n.Catalog
 }
 
 // Generated is the rendered script and its identity. Content is UTF-8 without
@@ -61,23 +65,23 @@ var (
 func ClassifyRef(raw string) (Kind, string, error) {
 	ref := strings.TrimSpace(raw)
 	if ref == "" {
-		return "", "", inputError("ref", "ref(브랜치·태그·전체 SHA)를 입력.", "")
+		return "", "", inputError("ref", msgRefMissing, "")
 	}
 	if hasControl(ref) {
-		return "", "", inputError("ref", "ref에 허용되지 않는 제어 문자가 있음.", "")
+		return "", "", inputError("ref", msgRefControl, "")
 	}
 	if strings.HasPrefix(ref, "-") {
-		return "", "", inputError("ref", "ref는 -로 시작 불가.", ref)
+		return "", "", inputError("ref", msgRefDash, ref)
 	}
 	if strings.EqualFold(ref, "HEAD") {
-		return "", "", inputError("ref", "HEAD 대신 branch, tag 또는 전체 SHA를 지정.", ref)
+		return "", "", inputError("ref", msgRefHead, ref)
 	}
 	switch {
 	case fullSHARe.MatchString(ref):
 		return KindCommit, strings.ToLower(ref), nil
 	case strings.HasPrefix(ref, "refs/heads/"):
 		short := strings.TrimPrefix(ref, "refs/heads/")
-		if err := validateShortRef("branch", short); err != nil {
+		if err := validateShortRef(text(msgKindLabelBranch), short); err != nil {
 			return "", "", err
 		}
 		return KindBranch, short, nil
@@ -88,9 +92,9 @@ func ClassifyRef(raw string) (Kind, string, error) {
 		}
 		return KindTag, short, nil
 	case strings.HasPrefix(ref, "refs/"):
-		return "", "", inputError("ref", "지원하지 않는 전체 ref 형식. refs/heads/... 또는 refs/tags/...를 사용.", ref)
+		return "", "", inputError("ref", msgRefFullForm, ref)
 	case shortSHARe.MatchString(ref):
-		return "", "", inputError("ref", "짧은 SHA는 지원하지 않음. 40자(또는 64자) 전체 SHA를 입력.", ref)
+		return "", "", inputError("ref", msgRefShortSHA, ref)
 	default:
 		if err := validateShortRef("auto", ref); err != nil {
 			return "", "", err
@@ -101,23 +105,23 @@ func ClassifyRef(raw string) (Kind, string, error) {
 
 func validateShortRef(kind, ref string) error {
 	if ref == "" {
-		return inputError("ref", "ref 이름이 비어 있음.", "")
+		return inputError("ref", msgRefNameEmpty, "")
 	}
 	if strings.HasPrefix(ref, "/") || strings.HasSuffix(ref, "/") || strings.Contains(ref, "//") {
-		return inputError("ref", "ref 이름의 / 위치가 올바르지 않음.", ref)
+		return inputError("ref", msgRefNameSlash, ref)
 	}
 	if strings.HasSuffix(ref, ".") {
-		return inputError("ref", "ref 이름은 .로 끝날 수 없음.", ref)
+		return inputError("ref", msgRefNameDot, ref)
 	}
 	if strings.Contains(ref, "..") {
-		return inputError("ref", "ref 이름에 .. 사용 불가.", ref)
+		return inputError("ref", msgRefNameDotDot, ref)
 	}
 	if strings.ContainsAny(ref, " ~^:?*[\\\t") || strings.Contains(ref, "@{") {
-		return inputError("ref", "ref 이름에 Git이 허용하지 않는 문자가 있음.", ref)
+		return inputError("ref", msgRefNameChars, ref)
 	}
 	for _, part := range strings.Split(ref, "/") {
 		if part == "" || part == "." || part == ".." || strings.HasPrefix(part, ".") || strings.HasSuffix(part, ".lock") {
-			return inputError("ref", "ref 이름의 경로 구성 요소가 올바르지 않음.", ref)
+			return inputError("ref", msgRefNameComponent, ref)
 		}
 	}
 	if kind != "auto" {
@@ -141,17 +145,17 @@ func hasControl(value string) bool {
 func Build(in Input) (Generated, error) {
 	repo := strings.TrimSpace(in.Repository)
 	if repo == "" {
-		return Generated{}, inputError("repo", "저장소 URL 또는 경로 입력.", "")
+		return Generated{}, inputError("repo", msgRepoMissing, "")
 	}
 	if hasControl(repo) {
-		return Generated{}, inputError("repo", "저장소 값에 허용되지 않는 제어 문자가 있음.", "")
+		return Generated{}, inputError("repo", msgRepoControl, "")
 	}
 	if strings.HasPrefix(repo, "-") {
-		return Generated{}, inputError("repo", "저장소 값은 -로 시작 불가.", repo)
+		return Generated{}, inputError("repo", msgRepoDash, repo)
 	}
 	if credentialsInRepo(repo) {
 		return Generated{}, inputError("repo",
-			"저장소 URL에 인증 정보가 들어 있음. 기존 credential helper 또는 SSH agent를 사용하고 URL에서는 인증 정보를 빼.", repo)
+			msgDie4, repo)
 	}
 	kind, short, err := ClassifyRef(in.Ref)
 	if err != nil {
@@ -159,10 +163,10 @@ func Build(in Input) (Generated, error) {
 	}
 	stage := strings.TrimSpace(in.Stage)
 	if stage != "pre" && stage != "post" {
-		return Generated{}, inputError("stage", "실행 시점은 pre 또는 post여야 함.", stage)
+		return Generated{}, inputError("stage", msgStageInvalid, stage)
 	}
 	if in.Layout.ProjectDir == "" || in.Layout.Destination == "" || in.Layout.ScriptPath == "" {
-		return Generated{}, inputError("layout", "프로젝트·받을 폴더·스크립트 경로가 모두 필요.", "")
+		return Generated{}, inputError("layout", msgLayoutAllMissing, "")
 	}
 
 	content := render(renderInput{
@@ -171,13 +175,13 @@ func Build(in Input) (Generated, error) {
 		ref:    short,
 		kind:   kind,
 		stage:  stage,
-	})
+	}, in.Catalog)
 	sum := sha256.Sum256(content)
 	existed := false
 	if info, statErr := os.Lstat(in.Layout.ScriptPath); statErr == nil {
 		existed = true
 		if info.IsDir() || !info.Mode().IsRegular() || info.Mode()&os.ModeSymlink != 0 {
-			return Generated{}, inputError("output", "스크립트 경로가 일반 파일이 아님. 안전을 위해 덮어쓰지 않음.", in.Layout.ScriptPath)
+			return Generated{}, inputError("output", msgOutputNotRegular, in.Layout.ScriptPath)
 		}
 	} else if !os.IsNotExist(statErr) {
 		return Generated{}, statErr
@@ -195,8 +199,10 @@ func Build(in Input) (Generated, error) {
 	}, nil
 }
 
-func inputError(field, message, detail string) *generators.InputError {
-	return &generators.InputError{Field: field, Message: message, Detail: detail}
+// inputError builds one rejected input in the language the run started in. It
+// resolves the catalog key here so every generator reports the same words.
+func inputError(field string, id i18n.MsgID, detail string) *generators.InputError {
+	return &generators.InputError{Field: field, Message: text(id), Detail: detail}
 }
 
 // credentialsInRepo rejects userinfo that could be stored on disk:
@@ -232,19 +238,19 @@ type renderInput struct {
 	stage  string
 }
 
-func render(in renderInput) []byte {
-	stageLabel := "사전(pre) — up/update 전에 실행"
+func render(in renderInput, cat *i18n.Catalog) []byte {
+	stageLabel := i18n.Resolve(cat, msgStageLabelPre)
 	if in.stage == "post" {
-		stageLabel = "사후(post) — up/update 완료 후 실행"
+		stageLabel = i18n.Resolve(cat, msgStageLabelPost)
 	}
-	kindLabel := "자동 판별(branch/tag)"
+	kindLabel := i18n.Resolve(cat, msgKindLabelAuto)
 	switch in.kind {
 	case KindBranch:
-		kindLabel = "branch"
+		kindLabel = i18n.Resolve(cat, msgKindLabelBranch)
 	case KindTag:
-		kindLabel = "tag (태그, annotated tag는 commit으로 peel)"
+		kindLabel = i18n.Resolve(cat, msgKindLabelTag)
 	case KindCommit:
-		kindLabel = "전체 SHA(commit)"
+		kindLabel = i18n.Resolve(cat, msgKindLabelCommit)
 	}
 	projectDirExpr := ""
 	if in.layout.ScriptInsideProject {
@@ -282,7 +288,8 @@ func render(in renderInput) []byte {
 		"{{STAGE}}", in.stage,
 		"{{SCRIPT_ARG}}", shQuote(scriptArg),
 	)
-	return []byte(replacer.Replace(script))
+	all := append(scriptMessages(cat), "{{LOCALE}}", string(i18n.OrKorean(cat).Active()))
+	return []byte(replacer.Replace(strings.NewReplacer(all...).Replace(script)))
 }
 
 func insideProject(layout generators.Layout) bool {

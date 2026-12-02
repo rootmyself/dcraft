@@ -102,7 +102,7 @@ func TestRunImageModeWritesValidatedFileAndReportsEffects(t *testing.T) {
 	if !report.Validation.Checked || report.Validation.Command != validationCommand {
 		t.Fatalf("validation = %+v", report.Validation)
 	}
-	if report.NextCommand != msgNextCommand {
+	if report.NextCommand != text(msgNextCommand) {
 		t.Fatalf("next command = %q", report.NextCommand)
 	}
 	for _, want := range []string{"image: busybox:1.36", "8080:80", "./data:/data", "cache:/cache", "FOO: bar", "restart: unless-stopped"} {
@@ -340,7 +340,7 @@ func TestPlanShowsTheExactFileAndDoesNotSave(t *testing.T) {
 		t.Fatalf("plan: %v", err)
 	}
 	for _, want := range []string{
-		msgPreviewTitle,
+		text(msgPreviewTitle),
 		filepath.Join(project, "compose.yaml"),
 		"hello-world",
 		"image: busybox:1.36",

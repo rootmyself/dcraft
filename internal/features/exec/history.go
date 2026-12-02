@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"os"
 	"path/filepath"
 	"strings"
@@ -30,6 +31,9 @@ const (
 // It stores exactly what the reader typed; dcraft never adds a secret of its
 // own.
 type History struct {
+	// cat is the language the run started in. The history is written during a
+	// run, so its diagnostics follow the invocation (decision D2).
+	cat *i18n.Catalog
 	// ProjectDir is the folder the store belongs to.
 	ProjectDir string
 	// Commands is newest first and de-duplicated.
@@ -51,8 +55,8 @@ func HistoryPath(projectDir string) string {
 //
 // create makes LoadHistory create the folder and an empty file when they are
 // absent, which is when the caller prints the ignore guidance.
-func LoadHistory(projectDir string, create bool) (History, error) {
-	h := History{ProjectDir: projectDir, Commands: []string{}}
+func LoadHistory(projectDir string, create bool, cat *i18n.Catalog) (History, error) {
+	h := History{ProjectDir: projectDir, Commands: []string{}, cat: cat}
 	path := HistoryPath(projectDir)
 	data, err := os.ReadFile(path)
 	if err == nil {
@@ -60,19 +64,19 @@ func LoadHistory(projectDir string, create bool) (History, error) {
 			Commands []string `json:"commands"`
 		}
 		if jsonErr := json.Unmarshal(data, &stored); jsonErr != nil {
-			return h, fmt.Errorf("최근 명령 기록을 읽지 못함: %s", path)
+			return h, fmt.Errorf("%s", text(h.cat, msgHistoryReadFailed, path))
 		}
 		h.Commands = dedupeCommands(stored.Commands)
 		return h, nil
 	}
 	if !errors.Is(err, os.ErrNotExist) {
-		return h, fmt.Errorf("최근 명령 기록을 읽지 못함: %s", path)
+		return h, fmt.Errorf("%s", text(h.cat, msgHistoryReadFailed, path))
 	}
 	if !create {
 		return h, nil
 	}
 	if mkdirErr := os.MkdirAll(filepath.Dir(path), 0o700); mkdirErr != nil {
-		return h, fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return h, fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	h.created = true
 	if saveErr := h.save(); saveErr != nil {
@@ -119,7 +123,7 @@ func (h *History) Delete(command string) error {
 func (h *History) save() error {
 	path := HistoryPath(h.ProjectDir)
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	body, err := json.MarshalIndent(struct {
 		Commands []string `json:"commands"`
@@ -129,21 +133,21 @@ func (h *History) save() error {
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".exec-history-*.tmp")
 	if err != nil {
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	defer func() { _ = os.Remove(tmp.Name()) }()
 	if _, err := tmp.Write(body); err != nil {
 		_ = tmp.Close()
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	if err := os.Chmod(tmp.Name(), 0o600); err != nil {
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
-		return fmt.Errorf("최근 명령 기록을 만들지 못함: %s", path)
+		return fmt.Errorf("%s", text(h.cat, msgHistoryCreateFailed, path))
 	}
 	return nil
 }
@@ -154,7 +158,7 @@ func (h History) IgnoreGuidance() string {
 	if !h.created {
 		return ""
 	}
-	return fmt.Sprintf(msgHistoryIgnore, historyIgnoreLine)
+	return fmt.Sprintf(text(h.cat, msgHistoryIgnore), historyIgnoreLine)
 }
 
 func dedupeCommands(values []string) []string {
@@ -177,8 +181,8 @@ func dedupeCommands(values []string) []string {
 // trackingHistory keeps the history load off the attach path's error channel:
 // a store that cannot be read is reported on screen and the attach continues.
 // It creates the store, so it is called only where a command is recorded.
-func trackingHistory(projectDir string) (History, string) {
-	history, err := LoadHistory(projectDir, true)
+func trackingHistory(projectDir string, cat *i18n.Catalog) (History, string) {
+	history, err := LoadHistory(projectDir, true, cat)
 	if err != nil {
 		return History{ProjectDir: projectDir}, err.Error()
 	}

@@ -20,13 +20,13 @@ func Document(res core.Result) core.Document {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
-			Title:  msgDoneHeader,
-			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: msgNoPayload}},
+			Title:  text(msgDoneHeader),
+			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: text(msgNoPayload)}},
 		}
 	}
 	report := payload.Backup
 	blocks := []core.Block{
-		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: msgDoneHeader}}},
+		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: text(msgDoneHeader)}}},
 		{Kind: core.BlockKeyValues, Pairs: documentPairs(report)},
 	}
 	if len(report.Artifacts) > 0 {
@@ -39,7 +39,7 @@ func Document(res core.Result) core.Document {
 			Text:    strings.Join(warnings, "\n"),
 		})
 	}
-	return core.Document{Title: msgDoneHeader, Blocks: blocks}
+	return core.Document{Title: text(msgDoneHeader), Blocks: blocks}
 }
 
 // documentPairs states the run's identity and effect. Stopped/restarted rows
@@ -47,16 +47,16 @@ func Document(res core.Result) core.Document {
 // not claim a service pause it never performed.
 func documentPairs(report Report) []core.Pair {
 	pairs := []core.Pair{
-		{Key: msgProjectLabel, Value: report.ProjectName, Kind: core.ValueProject},
-		{Key: msgOutputLabel, Value: report.OutputDir, Kind: core.ValuePath},
-		{Key: msgSourcesLabel, Value: joinOrNone(sourceKeys(report.Sources))},
-		{Key: msgServicesLabel, Value: joinOrNone(report.AffectedServices)},
+		{Key: text(msgProjectLabel), Value: report.ProjectName, Kind: core.ValueProject},
+		{Key: text(msgOutputLabel), Value: report.OutputDir, Kind: core.ValuePath},
+		{Key: text(msgSourcesLabel), Value: joinOrNone(sourceKeys(report.Sources))},
+		{Key: text(msgServicesLabel), Value: joinOrNone(report.AffectedServices)},
 	}
 	if len(report.Stopped) > 0 {
-		pairs = append(pairs, core.Pair{Key: msgStoppedLabel, Value: strings.Join(report.Stopped, ", ")})
+		pairs = append(pairs, core.Pair{Key: text(msgStoppedLabel), Value: strings.Join(report.Stopped, ", ")})
 	}
 	if len(report.Restarted) > 0 {
-		pairs = append(pairs, core.Pair{Key: msgRestartedLabel, Value: strings.Join(report.Restarted, ", ")})
+		pairs = append(pairs, core.Pair{Key: text(msgRestartedLabel), Value: strings.Join(report.Restarted, ", ")})
 	}
 	return pairs
 }
@@ -66,22 +66,22 @@ func documentPairs(report Report) []core.Pair {
 // script, and the completion state is what a reader checks here.
 func artifactTable(artifacts []ArtifactReport) *core.Table {
 	table := &core.Table{Columns: []core.Column{
-		{Header: msgColumnSource, Weight: 26, Min: 12, Max: 22},
-		{Header: msgColumnState, Fixed: 8},
-		{Header: msgColumnPath, Weight: 45, Min: 16, Max: 40, DropPriority: 1},
-		{Header: msgColumnSize, Fixed: 10, Align: core.AlignRight},
-		{Header: msgColumnEntries, Fixed: 8, Align: core.AlignRight, DropPriority: 2},
+		{Header: text(msgColumnSource), Weight: 26, Min: 12, Max: 22},
+		{Header: text(msgColumnState), Fixed: 8},
+		{Header: text(msgColumnPath), Weight: 45, Min: 16, Max: 40, DropPriority: 1},
+		{Header: text(msgColumnSize), Fixed: 10, Align: core.AlignRight},
+		{Header: text(msgColumnEntries), Fixed: 8, Align: core.AlignRight, DropPriority: 2},
 	}}
 	for _, art := range artifacts {
-		state, badge := msgComplete, core.BadgeRunning
+		state, badge := text(msgComplete), core.BadgeRunning
 		if !art.Complete {
-			state, badge = msgIncomplete, core.BadgeUnhealthy
+			state, badge = text(msgIncomplete), core.BadgeUnhealthy
 		}
 		entries := fmt.Sprintf("%d", art.Entries)
 		if art.Source.Kind == data.KindImage {
 			// An image artifact carries no directory tree, so a file count
 			// would read as zero files rather than "not applicable".
-			entries = msgColumnImagePayload
+			entries = text(msgColumnImagePayload)
 		}
 		table.Rows = append(table.Rows, core.Row{Cells: []core.Cell{
 			{Text: artifactSourceLabel(art.Source), Detail: art.Path},
@@ -100,32 +100,32 @@ func artifactTable(artifacts []ArtifactReport) *core.Table {
 func artifactSourceLabel(src Source) string {
 	switch src.Kind {
 	case data.KindBind:
-		return "폴더 " + src.HostPath
+		return text(msgFolderPrefix) + src.HostPath
 	case data.KindImage:
-		label := "이미지 " + strings.Join(src.Services, ",")
+		label := text(msgImagePrefix) + strings.Join(src.Services, ",")
 		if len(src.ImageRefs) > 0 {
 			label += " → " + src.ImageRefs[0]
 		}
 		return label
 	}
 	if src.VolumeKey != "" {
-		return "볼륨 " + src.VolumeKey
+		return text(msgVolumeOptionPrefix) + src.VolumeKey
 	}
-	return "볼륨 " + src.VolumeName
+	return text(msgVolumeOptionPrefix) + src.VolumeName
 }
 
 // documentWarnings keeps only the statements a reader must carry forward.
 // An image backup adds the limits the user must expect: no service pause, no
 // rebuild or registry push, and the load-only restore.
 func documentWarnings(report Report) []string {
-	out := []string{msgTUIDataRisk}
+	out := []string{text(msgTUIDataRisk)}
 	if anyBind(report.Sources) {
-		out = append(out, msgTUIHostFolderLimit)
+		out = append(out, text(msgTUIHostFolderLimit))
 	}
 	if anyImage(report.Sources) {
-		out = append(out, msgImageNoStopNotice, msgImageNoBuildNotice)
+		out = append(out, text(msgImageNoStopNotice), text(msgImageNoBuildNotice))
 	}
-	out = append(out, msgTUIKeepOld)
+	out = append(out, text(msgTUIKeepOld))
 	return out
 }
 

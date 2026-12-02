@@ -538,7 +538,7 @@ func TestExecPresenterShowsTheResolvedTarget(t *testing.T) {
 // de-duplicated entries, and can remove one.
 func TestHistoryKeepsFiveNewestDeDuplicatedCommands(t *testing.T) {
 	project := t.TempDir()
-	history, err := LoadHistory(project, true)
+	history, err := LoadHistory(project, true, nil)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -579,7 +579,7 @@ func TestHistoryKeepsFiveNewestDeDuplicatedCommands(t *testing.T) {
 	if !strings.HasPrefix(path, project) {
 		t.Fatalf("history path = %q, want it inside %q", path, project)
 	}
-	reloaded, err := LoadHistory(project, false)
+	reloaded, err := LoadHistory(project, false, nil)
 	if err != nil {
 		t.Fatalf("reload: %v", err)
 	}
@@ -598,7 +598,7 @@ func TestHistoryReportsACorruptStore(t *testing.T) {
 	if err := os.WriteFile(HistoryPath(project), []byte("not json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := LoadHistory(project, false); err == nil {
+	if _, err := LoadHistory(project, false, nil); err == nil {
 		t.Fatal("corrupt store read as empty")
 	}
 }
@@ -626,7 +626,7 @@ func TestExecRecordsTheCommandThatRan(t *testing.T) {
 	if _, err := f.Run(context.Background(), in); err != nil {
 		t.Fatalf("run: %v", err)
 	}
-	history, err := LoadHistory(project, false)
+	history, err := LoadHistory(project, false, nil)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -942,7 +942,7 @@ func TestExecDoesNotStoreCommandsThatLookLikeCredentials(t *testing.T) {
 	if _, err := f.Run(context.Background(), in); err != nil {
 		t.Fatalf("run: %v", err)
 	}
-	history, err := LoadHistory(project, false)
+	history, err := LoadHistory(project, false, nil)
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -981,7 +981,7 @@ func TestExecScreenCreatesNothingAndTheFirstRunStatesTheIgnoreRule(t *testing.T)
 // nothing. Its help text points here, so the promise is real.
 func TestExecForgetsOneRememberedCommand(t *testing.T) {
 	project := t.TempDir()
-	history, err := LoadHistory(project, true)
+	history, err := LoadHistory(project, true, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1000,7 +1000,7 @@ func TestExecForgetsOneRememberedCommand(t *testing.T) {
 	if notices := data.(Payload).Exec.Notices; len(notices) != 1 || !strings.Contains(notices[0], "date") {
 		t.Fatalf("notices = %v", notices)
 	}
-	after, err := LoadHistory(project, false)
+	after, err := LoadHistory(project, false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

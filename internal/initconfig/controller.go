@@ -71,7 +71,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = core.RunStage(in.Reporter, "write", msgStageWrite, func() error {
+	err = core.RunStage(in.Reporter, "write", text(msgStageWrite), func() error {
 		return c.save(ctx, prepared)
 	})
 	if err != nil {
@@ -100,7 +100,7 @@ func (c *Controller) RequiredApproval(ctx context.Context, in core.Invocation) (
 	}
 	projectDir := strings.TrimSpace(in.Target.ProjectDir)
 	if projectDir == "" {
-		return core.ApprovalNone, inputErr("대상 프로젝트 폴더 확인 실패.")
+		return core.ApprovalNone, inputErr(text(msgTargetFolderFailed))
 	}
 	dest, err := destinationPath(projectDir, strings.TrimSpace(in.Option("output")))
 	if err != nil {
@@ -135,7 +135,7 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 		dest     Destination
 		existing []string
 	}
-	collect, err := core.RunStageValue(in.Reporter, "collect", msgStageCollect, func() (collected, error) {
+	collect, err := core.RunStageValue(in.Reporter, "collect", text(msgStageCollect), func() (collected, error) {
 		input, err := collectInput(in, wizard)
 		if err != nil {
 			return collected{}, err
@@ -173,7 +173,7 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 		return nil, err
 	}
 
-	spec, err := core.RunStageValue(in.Reporter, "preview", msgStagePreview, func() (*Spec, error) {
+	spec, err := core.RunStageValue(in.Reporter, "preview", text(msgStagePreview), func() (*Spec, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -183,13 +183,13 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 		return nil, err
 	}
 
-	validation, err := core.RunStageValue(in.Reporter, "validate", msgStageValidate, func() (Validation, error) {
+	validation, err := core.RunStageValue(in.Reporter, "validate", text(msgStageValidate), func() (Validation, error) {
 		if c.validator == nil {
 			return Validation{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryInternal,
 				Severity:    core.SeverityError,
-				Message:     "Compose 검증기 준비 실패.",
-				NextActions: []string{"dcraft를 다시 빌드하거나 설치한 뒤 실행."},
+				Message:     text(msgValidatorNotReady),
+				NextActions: []string{text(msgRebuildAction)},
 			})
 		}
 		result, err := c.validator.Validate(ctx, collect.dest.Dir, []byte(spec.Content))
@@ -200,8 +200,8 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 			return Validation{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryInitInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgComposeOutput,
-				NextActions: []string{msgComposeRejectedAct, msgComposeNoFile},
+				Message:     text(msgComposeOutput),
+				NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
 			})
 		}
 		if err := validationError(result, collect.input.Service); err != nil {
@@ -216,20 +216,20 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 	overwrite := collect.dest.Exists
 	notices := append([]string{}, spec.Notices...)
 	if len(collect.existing) > 1 {
-		notices = append(notices, msgNoticeOtherExisting)
+		notices = append(notices, text(msgNoticeOtherExisting))
 	}
 	for _, override := range overrideComposeFiles(in.Target.ProjectDir) {
 		if !fileInList(collect.existing, override) {
-			notices = append(notices, fmt.Sprintf(msgNoticeOverride, override))
+			notices = append(notices, text(msgNoticeOverride, override))
 		}
 	}
 	if overwrite {
-		notices = append(notices, msgNoticeOverwrite)
+		notices = append(notices, text(msgNoticeOverwrite))
 	}
 	if in.Target.ProjectName != "" {
-		notices = append(notices, msgNoticeProjectName)
+		notices = append(notices, text(msgNoticeProjectName))
 	}
-	notices = append(notices, msgNoticeComposeName)
+	notices = append(notices, text(msgNoticeComposeName))
 
 	resources := make([]Resource, 0, len(spec.Resources)+1)
 	for _, resource := range spec.Resources {
@@ -243,7 +243,7 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 	if validation.DefaultNetwork != "" {
 		resources = append(resources, Resource{
 			Kind: "network", Name: validation.DefaultNetwork,
-			Detail: "dcraft up 시 Compose가 생성",
+			Detail: text(msgComposeCreatesByUp),
 		})
 	}
 	return &prepared{
@@ -265,9 +265,9 @@ func destinationChangedError(path string) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryInitDestinationChanged,
 		Severity:    core.SeverityError,
-		Message:     msgDestinationChanged,
+		Message:     text(msgDestinationChanged),
 		Detail:      path,
-		NextActions: []string{msgDestinationChangedActOne, msgDestinationChangedActTwo, msgDestinationChangedActThree},
+		NextActions: []string{text(msgDestinationChangedActOne), text(msgDestinationChangedActTwo), text(msgDestinationChangedActThree)},
 	})
 }
 
@@ -276,10 +276,10 @@ func destinationChangedError(path string) *core.Error {
 // even with file_overwrite: the destination must be named.
 func explicitOverwriteError(dest Destination) *core.Error {
 	return inputErrDetail(
-		"기존 파일을 덮어쓰려면 저장 경로 명시 필요.",
-		fmt.Sprintf("기존 파일: %s\n--output %s와 --approve file_overwrite를 함께 지정. 기존 파일은 변경하지 않았음.", dest.Path, dest.Path),
-		"--output <기존 파일>로 대상을 명시.",
-		"자동화에서는 --approve file_overwrite도 함께 지정.",
+		text(msgOverwriteNeedsOutput),
+		text(msgOverwriteDetail, dest.Path, dest.Path),
+		text(msgOverwriteActionOutput),
+		text(msgOverwriteActionAuto),
 	)
 }
 
@@ -293,16 +293,16 @@ func fileInList(files []string, target string) bool {
 }
 
 func existingConfigurationError(existing []string, dest Destination) *core.Error {
-	detail := "기존 Compose 파일:\n- " + strings.Join(existing, "\n- ")
+	detail := text(msgExistingFilesPrefix) + strings.Join(existing, "\n- ")
 	if dest.Explicit {
-		detail += "\n\n요청한 저장 경로:\n- " + dest.Path
+		detail += text(msgRequestedOutputPrefix) + dest.Path
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryInitExistingConfiguration,
 		Severity:    core.SeverityError,
-		Message:     msgExistingConfig,
+		Message:     text(msgExistingConfig),
 		Detail:      detail,
-		NextActions: []string{msgExistingAction, msgExistingOverwrite, msgExistingUntouched},
+		NextActions: []string{text(msgExistingAction), text(msgExistingOverwrite), text(msgExistingUntouched)},
 	})
 }
 
@@ -311,8 +311,8 @@ func (c *Controller) save(ctx context.Context, prepared *prepared) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     "파일 저장기 준비 실패.",
-			NextActions: []string{"dcraft를 다시 빌드하거나 설치한 뒤 실행."},
+			Message:     text(msgSaverNotReady),
+			NextActions: []string{text(msgRebuildAction)},
 		})
 	}
 	if err := ctx.Err(); err != nil {
@@ -332,17 +332,17 @@ func (c *Controller) save(ctx context.Context, prepared *prepared) error {
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInitInputInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgOutputInvalid,
+			Message:     text(msgOutputInvalid),
 			Detail:      fmt.Sprintf("%s: %v", prepared.dest.Path, err),
-			NextActions: []string{"일반 파일 경로 지정.", msgComposeNoFile},
+			NextActions: []string{text(msgRegularFile), text(msgComposeNoFile)},
 		})
 	default:
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInitFailed,
 			Severity:    core.SeverityError,
-			Message:     msgSaveFailed,
+			Message:     text(msgSaveFailed),
 			Detail:      fmt.Sprintf("%s: %v", prepared.dest.Path, err),
-			NextActions: []string{msgSaveFailedAct, msgComposeNoFile},
+			NextActions: []string{text(msgSaveFailedAct), text(msgComposeNoFile)},
 		})
 	}
 }
@@ -468,10 +468,10 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 				Default: "",
 				Options: []core.WizardOption{
 					{Value: "", Label: msgWizardRestartNone},
-					{Value: "no", Label: i18n.Raw(msgWizardRestartNo)},
-					{Value: "always", Label: i18n.Raw(msgWizardRestartAlways)},
-					{Value: "unless-stopped", Label: i18n.Raw(msgWizardRestartUnless)},
-					{Value: "on-failure", Label: i18n.Raw(msgWizardRestartFailure)},
+					{Value: "no", Label: i18n.Raw(text(msgWizardRestartNo))},
+					{Value: "always", Label: i18n.Raw(text(msgWizardRestartAlways))},
+					{Value: "unless-stopped", Label: i18n.Raw(text(msgWizardRestartUnless))},
+					{Value: "on-failure", Label: i18n.Raw(text(msgWizardRestartFailure))},
 				},
 			},
 		},
@@ -487,7 +487,7 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 	target, approvals, ok := c.wizardState()
 	if !ok || target.ProjectDir == "" {
-		return "", inputErr("대화형 설정을 먼저 시작 필요.")
+		return "", inputErr(text(msgInteractiveFirst))
 	}
 	in := core.Invocation{
 		Target:  target,
@@ -502,10 +502,10 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 	}
 	if prepared.overwrite && !core.HasApproval(approvals, core.ApprovalFileOverwrite) {
 		return "", inputErrDetail(
-			"선택한 저장 경로에 기존 파일이 있어 파일 덮어쓰기(file_overwrite) 승인이 필요.",
-			fmt.Sprintf("저장 경로: %s\n기본 저장 경로로 돌아가거나, CLI에서 --output %s --approve file_overwrite를 명시.", prepared.dest.Path, prepared.dest.Path),
-			"← 이전으로 돌아가 저장 경로를 바꾸.",
-			"CLI에서는 --approve file_overwrite 명시 필요.",
+			text(msgWizardOverwriteNeeded),
+			text(msgWizardOverwriteDetail, prepared.dest.Path, prepared.dest.Path),
+			text(msgWizardBack),
+			text(msgWizardCLIApprove),
 		)
 	}
 	return previewText(prepared), nil
@@ -519,10 +519,10 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 func existingNotice(in core.Invocation, existing []string) string {
 	var parts []string
 	if len(existing) > 0 {
-		parts = append(parts, fmt.Sprintf(msgWizardExistingNotice, strings.Join(existing, ", ")))
+		parts = append(parts, text(msgWizardExistingNotice, strings.Join(existing, ", ")))
 	}
 	if in.Option("stack-running") == "true" {
-		parts = append(parts, msgWizardRunningNotice)
+		parts = append(parts, text(msgWizardRunningNotice))
 	}
 	return strings.Join(parts, " ")
 }

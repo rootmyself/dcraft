@@ -53,15 +53,16 @@ func (f *Feature) Descriptor() core.Descriptor {
 // Run implements core.Feature.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.catalog = in.Catalog
+	f.catalog = in.Catalog
 	if f.backend == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(f.catalog, msgNoBackend),
+			NextActions: []string{text(f.catalog, msgNoBackendAction)},
 		})
 	}
-	snap, err := core.RunStageValue(in.Reporter, "inspect_stack", msgStageInspect, func() (stack.Snapshot, error) {
+	snap, err := core.RunStageValue(in.Reporter, "inspect_stack", text(f.catalog, msgStageInspect), func() (stack.Snapshot, error) {
 		return f.backend.Inspect(ctx, in.Target)
 	})
 	if err != nil {
@@ -75,12 +76,13 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // same stack facts; it never writes state or contacts Docker itself (the
 // backend adapter does).
 func (f *Feature) Services(ctx context.Context, in core.Invocation) ([]core.ServiceStatus, error) {
+	f.catalog = in.Catalog
 	if f.backend == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(f.catalog, msgNoBackend),
+			NextActions: []string{text(f.catalog, msgNoBackendAction)},
 		})
 	}
 	snap, err := f.backend.Inspect(ctx, in.Target)
@@ -95,8 +97,8 @@ func (f *Feature) Services(ctx context.Context, in core.Invocation) ([]core.Serv
 			Health:     string(svc.Health),
 			Instances:  len(svc.Instances),
 			Configured: svc.Configured,
-			Image:      imageText(svc),
-			Ports:      portText(svc),
+			Image:      imageText(svc, in.Catalog),
+			Ports:      portText(svc, in.Catalog),
 		})
 	}
 	return services, nil
@@ -106,17 +108,17 @@ func (f *Feature) Services(ctx context.Context, in core.Invocation) ([]core.Serv
 func (f *Feature) Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return msgNoPayload
+		return text(f.catalog, msgNoPayload)
 	}
 	snap := payload.Stack
 
 	var b strings.Builder
-	writeHeader(&b, res, snap)
+	writeHeader(&b, res, snap, f.catalog)
 	b.WriteString("\n")
-	writeSummary(&b, snap)
+	writeSummary(&b, snap, f.catalog)
 	b.WriteString("\n")
 	if len(snap.Services) == 0 {
-		b.WriteString(msgNoServices)
+		b.WriteString(text(f.catalog, msgNoServices))
 		b.WriteString("\n\n")
 	} else if width > 0 {
 		// The TUI has a bounded screen: keep one line per service so every
@@ -134,7 +136,7 @@ func (f *Feature) Present(res core.Result, width int) string {
 		}
 		b.WriteString("\n")
 	}
-	writeGuidance(&b, width)
+	writeGuidance(&b, width, f.catalog)
 	return strings.TrimRight(b.String(), "\n")
 }
 
@@ -150,48 +152,48 @@ func payloadFrom(data any) (Payload, bool) {
 	return Payload{}, false
 }
 
-func writeHeader(b *strings.Builder, res core.Result, snap stack.Snapshot) {
+func writeHeader(b *strings.Builder, res core.Result, snap stack.Snapshot, cat *i18n.Catalog) {
 	name := snap.ProjectName
 	if name == "" {
-		name = msgUnknownProject
+		name = text(cat, msgUnknownProject)
 	}
-	fmt.Fprintf(b, "프로젝트: %s\n", name)
+	fmt.Fprintf(b, text(cat, msgHeaderProject), name)
 	dir := snap.ProjectDir
 	if dir == "" {
 		dir = res.Target.ProjectDir
 	}
 	if dir != "" {
-		fmt.Fprintf(b, "폴더: %s\n", dir)
+		fmt.Fprintf(b, text(cat, msgHeaderFolder), dir)
 	}
-	fmt.Fprintf(b, "Compose 파일:\n")
+	b.WriteString(text(cat, msgHeaderComposeFiles))
 	if len(res.Target.Files) == 0 {
-		fmt.Fprintf(b, "  - %s\n", msgNone)
+		fmt.Fprintf(b, "  - %s\n", text(cat, msgNone))
 	} else {
 		for _, f := range res.Target.Files {
 			fmt.Fprintf(b, "  - %s\n", f)
 		}
 	}
 	if len(res.Target.EnvFiles) > 0 {
-		fmt.Fprintf(b, "환경 파일: %s\n", strings.Join(res.Target.EnvFiles, ", "))
+		fmt.Fprintf(b, text(cat, msgHeaderEnvFile), strings.Join(res.Target.EnvFiles, ", "))
 	} else if res.Target.DefaultEnvFile != "" {
-		fmt.Fprintf(b, "환경 파일: %s (자동 적용)\n", res.Target.DefaultEnvFile)
+		fmt.Fprintf(b, "%s", text(cat, msgHeaderEnvFileAuto, res.Target.DefaultEnvFile))
 	} else {
-		fmt.Fprintf(b, "환경 파일: %s\n", msgNone)
+		fmt.Fprintf(b, text(cat, msgHeaderEnvFile), text(cat, msgNone))
 	}
 	if len(res.Target.Profiles) > 0 {
-		fmt.Fprintf(b, "프로필: %s\n", strings.Join(res.Target.Profiles, ", "))
+		fmt.Fprintf(b, text(cat, msgHeaderProfile), strings.Join(res.Target.Profiles, ", "))
 	} else {
-		fmt.Fprintf(b, "프로필: %s\n", msgNone)
+		fmt.Fprintf(b, text(cat, msgHeaderProfile), text(cat, msgNone))
 	}
 	if snap.Environment != "" {
-		fmt.Fprintf(b, "실행환경: %s\n", snap.Environment)
+		fmt.Fprintf(b, text(cat, msgHeaderEnvironment), snap.Environment)
 	}
-	if tools := toolLine(res.Tools); tools != "" {
+	if tools := toolLine(res.Tools, cat); tools != "" {
 		fmt.Fprintf(b, "%s\n", tools)
 	}
 }
 
-func toolLine(t core.ToolInfo) string {
+func toolLine(t core.ToolInfo, cat *i18n.Catalog) string {
 	var parts []string
 	if t.DockerVersion != "" {
 		parts = append(parts, "Docker "+t.DockerVersion)
@@ -200,7 +202,7 @@ func toolLine(t core.ToolInfo) string {
 		parts = append(parts, "Compose "+t.ComposeVersion)
 	}
 	if t.EndpointKind != "" {
-		parts = append(parts, msgLocalConnection)
+		parts = append(parts, text(cat, msgLocalConnection))
 	}
 	if len(parts) == 0 {
 		return ""
@@ -208,27 +210,27 @@ func toolLine(t core.ToolInfo) string {
 	return strings.Join(parts, " · ")
 }
 
-func writeSummary(b *strings.Builder, snap stack.Snapshot) {
+func writeSummary(b *strings.Builder, snap stack.Snapshot, cat *i18n.Catalog) {
 	s := snap.Summary
 	parts := []string{
-		fmt.Sprintf("서비스 %d개", s.Services),
-		fmt.Sprintf("실행 중 %d개", s.Running),
-		fmt.Sprintf("인스턴스 %d개", s.Instances),
+		text(cat, msgStateServiceCount, s.Services),
+		text(cat, msgStateRunningCount, s.Running),
+		text(cat, msgStateInstanceCount, s.Instances),
 	}
 	if s.Healthy > 0 {
-		parts = append(parts, fmt.Sprintf("healthy %d개", s.Healthy))
+		parts = append(parts, text(cat, msgStateHealthyCount, s.Healthy))
 	}
 	if s.Unverified > 0 {
-		parts = append(parts, fmt.Sprintf("앱 확인 안 됨 %d개", s.Unverified))
+		parts = append(parts, text(cat, msgStateUnverifiedCount, s.Unverified))
 	}
 	if s.Unhealthy > 0 {
-		parts = append(parts, fmt.Sprintf("unhealthy %d개", s.Unhealthy))
+		parts = append(parts, text(cat, msgStateUnhealthyCount, s.Unhealthy))
 	}
 	if s.Stopped > 0 {
-		parts = append(parts, fmt.Sprintf("중지 %d개", s.Stopped))
+		parts = append(parts, text(cat, msgStateStoppedCount, s.Stopped))
 	}
 	if s.NotCreated > 0 {
-		parts = append(parts, fmt.Sprintf("컨테이너 없음 %d개", s.NotCreated))
+		parts = append(parts, text(cat, msgStateNotCreatedCount, s.NotCreated))
 	}
 	fmt.Fprintf(b, "%s\n", strings.Join(parts, " · "))
 }
@@ -236,37 +238,37 @@ func writeSummary(b *strings.Builder, snap stack.Snapshot) {
 func writeService(b *strings.Builder, svc stack.Service, cat *i18n.Catalog) {
 	fmt.Fprintf(b, "%s\n", svc.Name)
 	state := present.StateLabel(svc.State, cat)
-	health := healthLabel(svc)
-	fmt.Fprintf(b, "  상태: %s", state)
+	health := healthLabel(svc, cat)
+	fmt.Fprintf(b, text(cat, msgServiceState), state)
 	if health != "" {
 		fmt.Fprintf(b, " · %s", health)
 	}
 	b.WriteString("\n")
 	if !svc.Configured {
-		fmt.Fprintf(b, "  설정: %s\n", msgUnconfigured)
+		fmt.Fprintf(b, text(cat, msgServiceConfig), text(cat, msgUnconfigured))
 	}
 	switch {
 	case svc.Build && svc.Image != "":
-		fmt.Fprintf(b, "  이미지: %s %s\n", svc.Image, msgLocalBuild)
+		fmt.Fprintf(b, text(cat, msgServiceImageLocal), svc.Image, text(cat, msgLocalBuild))
 	case svc.Build:
-		fmt.Fprintf(b, "  이미지: %s\n", msgLocalBuild)
+		fmt.Fprintf(b, text(cat, msgServiceImage), text(cat, msgLocalBuild))
 	case svc.Image != "":
-		fmt.Fprintf(b, "  이미지: %s\n", svc.Image)
+		fmt.Fprintf(b, text(cat, msgServiceImage), svc.Image)
 	}
 	if len(svc.Instances) == 0 {
-		fmt.Fprintf(b, "  %s\n", msgNoInstances)
+		fmt.Fprintf(b, "  %s\n", text(cat, msgNoInstances))
 	} else {
-		fmt.Fprintf(b, "  인스턴스 %d개\n", len(svc.Instances))
+		fmt.Fprintf(b, text(cat, msgServiceInstances), len(svc.Instances))
 		for _, in := range svc.Instances {
-			fmt.Fprintf(b, "    - %s%s\n", in.Name, instanceDetail(in))
+			fmt.Fprintf(b, "    - %s%s\n", in.Name, instanceDetail(in, cat))
 		}
 	}
 	if len(svc.Connections) == 0 {
-		fmt.Fprintf(b, "  연결: %s\n", msgNone)
+		fmt.Fprintf(b, text(cat, msgServiceConnections), text(cat, msgNone))
 	} else {
-		fmt.Fprintf(b, "  연결\n")
+		b.WriteString(text(cat, msgServiceConnectionsHeading))
 		for _, c := range svc.Connections {
-			fmt.Fprintf(b, "    - %s\n", connectionLabel(c))
+			fmt.Fprintf(b, "    - %s\n", connectionLabel(c, cat))
 		}
 	}
 }
@@ -284,28 +286,28 @@ func writeCompactService(b *strings.Builder, svc stack.Service, width int, cat *
 		for _, in := range svc.Instances {
 			names = append(names, in.Name)
 		}
-		rest = append(rest, fmt.Sprintf("인스턴스 %d개: %s", len(names), strings.Join(names, ", ")))
+		rest = append(rest, text(cat, msgStateInstanceCount, len(names), strings.Join(names, ", ")))
 	}
 	rest = append(rest, present.StateLabel(svc.State, cat))
-	if health := healthLabel(svc); health != "" {
+	if health := healthLabel(svc, cat); health != "" {
 		rest = append(rest, health)
 	}
 	if !svc.Configured {
-		rest = append(rest, msgUnconfigured)
+		rest = append(rest, text(cat, msgUnconfigured))
 	}
 	switch {
 	case svc.Build && svc.Image != "":
-		rest = append(rest, svc.Image+" "+msgLocalBuild)
+		rest = append(rest, svc.Image+" "+text(cat, msgLocalBuild))
 	case svc.Build:
-		rest = append(rest, msgLocalBuild)
+		rest = append(rest, text(cat, msgLocalBuild))
 	case svc.Image != "":
 		rest = append(rest, svc.Image)
 	}
 	if len(svc.Connections) == 0 {
-		rest = append(rest, "연결: "+msgNone)
+		rest = append(rest, text(cat, msgConnectionPrefix)+text(cat, msgNone))
 	} else {
 		for _, c := range svc.Connections {
-			rest = append(rest, connectionLabel(c))
+			rest = append(rest, connectionLabel(c, cat))
 		}
 	}
 	writeCompactLine(b, head+" · "+strings.Join(rest, " · "), width)
@@ -336,70 +338,70 @@ func writeCompactLine(b *strings.Builder, text string, width int) {
 	flush()
 }
 
-func instanceDetail(in stack.Instance) string {
+func instanceDetail(in stack.Instance, cat *i18n.Catalog) string {
 	parts := []string{in.State}
 	if in.Health != stack.HealthNone {
 		parts = append(parts, string(in.Health))
 	}
 	if in.State == string(stack.StateExited) {
-		parts = append(parts, fmt.Sprintf("종료 코드 %d", in.ExitCode))
+		parts = append(parts, text(cat, msgExitCode, in.ExitCode))
 	}
 	return " (" + strings.Join(parts, ", ") + ")"
 }
 
-func connectionLabel(c stack.Connection) string {
+func connectionLabel(c stack.Connection, cat *i18n.Catalog) string {
 	host := c.HostIP
 	if host == "" {
-		host = msgAllInterfaces
+		host = text(cat, msgAllInterfaces)
 	}
 	published := fmt.Sprintf("%d", c.PublishedPort)
 	if c.PublishedPort == 0 {
-		published = msgDynamicPort
+		published = text(cat, msgDynamicPort)
 	}
 	label := fmt.Sprintf("%s:%s → %d/%s", host, published, c.TargetPort, c.Protocol)
 	if c.Source == stack.SourceConfig {
-		label += msgConfiguredPort
+		label += text(cat, msgConfiguredPort)
 	}
 	return label
 }
 
-func healthLabel(svc stack.Service) string {
+func healthLabel(svc stack.Service, cat *i18n.Catalog) string {
 	switch {
 	case svc.State == stack.StateRunning:
 		switch svc.Health {
 		case stack.HealthHealthy:
 			if svc.AppVerified {
-				return msgHealthyVerified
+				return text(cat, msgHealthyVerified)
 			}
-			return msgHealthyUnverified
+			return text(cat, msgHealthyUnverified)
 		case stack.HealthStarting:
-			return msgHealthStarting
+			return text(cat, msgHealthStarting)
 		case stack.HealthUnhealthy:
-			return msgHealthUnhealthy
+			return text(cat, msgHealthUnhealthy)
 		default:
 			if svc.HealthcheckConfigured {
-				return msgHealthMissing
+				return text(cat, msgHealthMissing)
 			}
-			return msgNoHealthcheck
+			return text(cat, msgNoHealthcheck)
 		}
 	case svc.HealthcheckConfigured:
-		return msgHealthcheckConfigured
+		return text(cat, msgHealthcheckConfigured)
 	default:
 		return ""
 	}
 }
 
-func writeGuidance(b *strings.Builder, width int) {
-	fmt.Fprintf(b, "다음 행동\n")
+func writeGuidance(b *strings.Builder, width int, cat *i18n.Catalog) {
+	b.WriteString(text(cat, msgNextActionsHeading))
 	lines := []string{
-		msgGuideRefreshInteractive,
-		msgGuidePending,
+		text(cat, msgGuideRefreshInteractive),
+		text(cat, msgGuidePending),
 	}
 	// The TUI has a fixed viewport and no scroll yet; keep the status screen
 	// compact there. The same migration guidance is always shown by
 	// `dcraft secrets`, and by the CLI status output.
 	if width <= 0 {
-		lines = append(lines, msgGuideSecrets)
+		lines = append(lines, text(cat, msgGuideSecrets))
 	}
 	for _, line := range lines {
 		writeWrappedBullet(b, line, width)

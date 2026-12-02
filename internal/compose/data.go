@@ -111,9 +111,9 @@ func (c *Compose) ProjectName(ctx context.Context, t core.Target) (string, error
 		return "", core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectOutput,
+			Message:     resolveText(msgInspectOutput),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgInspectOutputAction},
+			NextActions: []string{resolveText(msgInspectOutputAction)},
 		})
 	}
 	return strings.TrimSpace(doc.Name), nil
@@ -140,9 +140,9 @@ func (c *Compose) Sources(ctx context.Context, t core.Target) ([]data.DataSource
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectOutput,
+			Message:     resolveText(msgInspectOutput),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgInspectOutputAction},
+			NextActions: []string{resolveText(msgInspectOutputAction)},
 		})
 	}
 
@@ -269,9 +269,9 @@ func (c *Compose) ServiceRuntime(ctx context.Context, t core.Target) ([]data.Ser
 			return nil, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryInternal,
 				Severity:    core.SeverityError,
-				Message:     msgInspectOutput,
+				Message:     resolveText(msgInspectOutput),
 				Detail:      summarize(err.Error()),
-				NextActions: []string{msgInspectOutputAction},
+				NextActions: []string{resolveText(msgInspectOutputAction)},
 			})
 		}
 		out = append(out, data.ServiceRuntime{
@@ -348,9 +348,9 @@ func (c *Compose) consumersForFilter(ctx context.Context, t core.Target, filter 
 		return nil, c.redactError(ctx, t, core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgConsumerListFailed,
+			Message:     resolveText(msgConsumerListFailed),
 			Detail:      summarize(res.Combined()),
-			NextActions: []string{msgConsumerListFailedAction},
+			NextActions: []string{resolveText(msgConsumerListFailedAction)},
 		}))
 	}
 	var out []data.ContainerConsumer

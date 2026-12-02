@@ -15,6 +15,9 @@ import (
 // Feature is the registered backup command.
 type Feature struct {
 	control *backupimpl.Controller
+	// catalog is the language the run started in; the wizard preview resolves
+	// its text in it.
+	catalog *i18n.Catalog
 }
 
 func New(control *backupimpl.Controller) *Feature { return &Feature{control: control} }
@@ -59,12 +62,13 @@ func (f *Feature) Descriptor() core.Descriptor {
 }
 
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     backupimpl.MsgNoBackend,
-			NextActions: []string{backupimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, backupimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, backupimpl.MsgNoBackendAction)},
 		})
 	}
 	switch in.Option("wizard") {
@@ -99,12 +103,13 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // Plan lets the interactive confirmation show the selected volumes, affected
 // services, prior state and destination before anything is stopped.
 func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     backupimpl.MsgNoBackend,
-			NextActions: []string{backupimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, backupimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, backupimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.Plan(ctx, in)
@@ -118,8 +123,8 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     backupimpl.MsgNoBackend,
-			NextActions: []string{backupimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, backupimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, backupimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.WizardPreview(answers), nil

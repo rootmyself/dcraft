@@ -33,32 +33,32 @@ var (
 
 // Korean user-facing text owned by the logs feature.
 const (
-	msgStageSelect = "인스턴스 선택"
-	msgStageStream = "로그 스트림"
+	msgStageSelect = i18n.MsgID("feature.logs.stage_select")
+	msgStageStream = i18n.MsgID("feature.logs.stage_stream")
 
-	msgServiceRequired          = "로그를 볼 서비스 하나 이상 선택 필요."
-	msgServiceRequiredActionOne = "dcraft logs -s <서비스> [-s <서비스> ...]"
-	msgServiceRequiredActionTwo = "서비스 이름은 dcraft status에서 확인."
+	msgServiceRequired          = i18n.MsgID("feature.logs.diagnostic.service_required")
+	msgServiceRequiredActionOne = i18n.MsgID("feature.logs.next_action.service_required_action_one")
+	msgServiceRequiredActionTwo = i18n.MsgID("feature.logs.next_action.service_required_action_two")
 
-	msgNoBackend       = "스택 조회 또는 로그 스트림 연결이 준비되지 않았음."
-	msgNoBackendAction = "dcraft를 다시 설치하거나 빌드한 뒤 실행."
-	msgNoPayload       = "로그 결과 표시 불가."
+	msgNoBackend       = i18n.MsgID("feature.logs.diagnostic.no_backend")
+	msgNoBackendAction = i18n.MsgID("feature.logs.next_action.no_backend_action")
+	msgNoPayload       = i18n.MsgID("feature.logs.diagnostic.no_payload")
 
-	msgInvalidIndex          = "인스턴스 인덱스가 올바르지 않음: %s"
-	msgInvalidIndexActionOne = "인스턴스 인덱스는 0부터 시작하는 정수. 예: -i 0"
-	msgInvalidIndexActionTwo = "dcraft status로 현재 인스턴스 목록 확인."
+	msgInvalidIndex          = i18n.MsgID("feature.logs.diagnostic.invalid_index")
+	msgInvalidIndexActionOne = i18n.MsgID("feature.logs.next_action.invalid_index_action_one")
+	msgInvalidIndexActionTwo = i18n.MsgID("feature.logs.next_action.invalid_index_action_two")
 
-	msgStreamDetached    = "로그 스트림 분리. 서비스는 계속 실행 중."
-	msgCanceled          = "로그 따라보기 중단. 로그 스트림만 분리되었고 서비스는 계속 실행 중."
-	msgCanceledActionOne = "dcraft status로 서비스가 계속 실행 중인지 확인."
-	msgCanceledActionTwo = "다시 보려면 dcraft logs를 실행."
+	msgStreamDetached    = i18n.MsgID("feature.logs.diagnostic.stream_detached")
+	msgCanceled          = i18n.MsgID("feature.logs.diagnostic.canceled")
+	msgCanceledActionOne = i18n.MsgID("feature.logs.next_action.canceled_action_one")
+	msgCanceledActionTwo = i18n.MsgID("feature.logs.next_action.canceled_action_two")
 
-	msgFailure          = "로그 읽지 못함."
-	msgFailureActionOne = "dcraft status로 서비스와 컨테이너 상태 확인."
-	msgFailureActionTwo = "서비스가 시작된 뒤 dcraft logs를 다시 실행."
+	msgFailure          = i18n.MsgID("feature.logs.diagnostic.failure")
+	msgFailureActionOne = i18n.MsgID("feature.logs.next_action.failure_action_one")
+	msgFailureActionTwo = i18n.MsgID("feature.logs.next_action.failure_action_two")
 
-	msgFinished     = "로그 읽기 완료. 서비스는 계속 실행 중."
-	msgWholeStack   = "스택 전체"
-	msgTargetLabel  = "대상"
-	msgNoFollowDone = "--no-follow: 지금까지의 로그만 읽었음."
+	msgFinished     = i18n.MsgID("feature.logs.diagnostic.finished")
+	msgWholeStack   = i18n.MsgID("feature.logs.diagnostic.whole_stack")
+	msgTargetLabel  = i18n.MsgID("feature.logs.diagnostic.target_label")
+	msgNoFollowDone = i18n.MsgID("feature.logs.diagnostic.no_follow_done")
 )

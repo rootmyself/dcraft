@@ -36,9 +36,9 @@ func (c *Compose) VolumeExists(ctx context.Context, volumeName string) (bool, er
 	return false, core.FailCause(fmt.Errorf("docker volume inspect exited with status %d", res.ExitCode), core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgDataVolumeInspectFailed,
+		Message:     resolveText(msgDataVolumeInspectFailed),
 		Detail:      summarize(res.Combined()),
-		NextActions: []string{msgDataVolumeInspectAction},
+		NextActions: []string{resolveText(msgDataVolumeInspectAction)},
 	})
 }
 

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // TrustVersion is the on-disk format version of the machine-local script trust
@@ -61,9 +62,16 @@ type View struct {
 type Service struct {
 	dirs   StateDirs
 	getenv func(string) string
+	// catalog is the language the process resolved. The engine calls this
+	// service outside a feature, so app wiring supplies it once (SetCatalog);
+	// a nil catalog resolves in Korean.
+	catalog *i18n.Catalog
 
 	mu sync.Mutex
 }
+
+// SetCatalog supplies the catalog the service renders its diagnostics in.
+func (s *Service) SetCatalog(c *i18n.Catalog) { s.catalog = c }
 
 // New builds the service. getenv is used only for redacting known
 // environment-sourced secret references from hook output.
@@ -81,9 +89,9 @@ func (s *Service) Plan(ctx context.Context, target core.Target) (core.HookPlan, 
 		return core.HookPlan{}, err
 	}
 	if s == nil || s.dirs == nil {
-		return core.HookPlan{}, failure(msgStateUnavailable, "hook service has no state store")
+		return core.HookPlan{}, failure(s.catalog, msgStateUnavailable, "hook service has no state store")
 	}
-	cat, err := Load(target.ProjectDir)
+	cat, err := Load(target.ProjectDir, s.catalog)
 	if err != nil {
 		return core.HookPlan{}, err
 	}
@@ -96,29 +104,29 @@ func (s *Service) Plan(ctx context.Context, target core.Target) (core.HookPlan, 
 		return plan, err
 	}
 	for _, reg := range cat.Registrations {
-		resolved, err := ResolvePath(target.ProjectDir, reg.Path)
+		resolved, err := ResolvePath(target.ProjectDir, reg.Path, s.catalog)
 		if err != nil {
 			return plan, err
 		}
 		info, err := os.Stat(resolved)
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
-				return plan, invalid(fmt.Sprintf(msgScriptMissing, reg.Path), resolved)
+				return plan, invalid(s.catalog, msgScriptMissing, resolved, reg.Path)
 			}
-			return plan, invalid(msgScriptUnreadable, err.Error())
+			return plan, invalid(s.catalog, msgScriptUnreadable, err.Error())
 		}
 		if info.IsDir() {
-			return plan, invalid(fmt.Sprintf(msgScriptDirectory, reg.Path), resolved)
+			return plan, invalid(s.catalog, msgScriptDirectory, resolved, reg.Path)
 		}
 		if !info.Mode().IsRegular() {
-			return plan, invalid(fmt.Sprintf(msgScriptNotRegular, reg.Path), resolved)
+			return plan, invalid(s.catalog, msgScriptNotRegular, resolved, reg.Path)
 		}
 		if info.Mode().Perm()&0o111 == 0 {
-			return plan, invalid(fmt.Sprintf(msgScriptNotExecutable, reg.Path), resolved)
+			return plan, invalid(s.catalog, msgScriptNotExecutable, resolved, reg.Path)
 		}
 		sha, err := contentSHA256(resolved)
 		if err != nil {
-			return plan, invalid(msgScriptUnreadable, err.Error())
+			return plan, invalid(s.catalog, msgScriptUnreadable, err.Error())
 		}
 		approved, known := trust.lookup(resolved, reg.Stage)
 		trusted := known && approved == sha
@@ -147,7 +155,7 @@ func (s *Service) Approve(ctx context.Context, target core.Target, plan core.Hoo
 		return err
 	}
 	if s == nil || s.dirs == nil {
-		return failure(msgStateUnavailable, "hook service has no state store")
+		return failure(s.catalog, msgStateUnavailable, "hook service has no state store")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -160,7 +168,7 @@ func (s *Service) Approve(ctx context.Context, target core.Target, plan core.Hoo
 		if entry.Trusted {
 			continue
 		}
-		resolved, err := ResolvePath(target.ProjectDir, entry.Path)
+		resolved, err := ResolvePath(target.ProjectDir, entry.Path, s.catalog)
 		if err != nil {
 			return err
 		}
@@ -181,9 +189,9 @@ func (s *Service) Describe(ctx context.Context, target core.Target) ([]View, err
 		return nil, err
 	}
 	if s == nil || s.dirs == nil {
-		return nil, failure(msgStateUnavailable, "hook service has no state store")
+		return nil, failure(s.catalog, msgStateUnavailable, "hook service has no state store")
 	}
-	cat, err := Load(target.ProjectDir)
+	cat, err := Load(target.ProjectDir, s.catalog)
 	if err != nil {
 		return nil, err
 	}
@@ -194,7 +202,7 @@ func (s *Service) Describe(ctx context.Context, target core.Target) ([]View, err
 	views := make([]View, 0, len(cat.Registrations))
 	for _, reg := range cat.Registrations {
 		view := View{Path: reg.Path, Stage: reg.Stage, Changed: false}
-		resolved, err := ResolvePath(target.ProjectDir, reg.Path)
+		resolved, err := ResolvePath(target.ProjectDir, reg.Path, s.catalog)
 		if err != nil {
 			view.Problem = err.Error()
 			views = append(views, view)
@@ -204,16 +212,16 @@ func (s *Service) Describe(ctx context.Context, target core.Target) ([]View, err
 		info, statErr := os.Stat(resolved)
 		switch {
 		case statErr != nil:
-			view.Problem = msgScriptMissing
+			view.Problem = text(s.catalog, msgScriptMissing, reg.Path)
 		case info.IsDir():
-			view.Problem = msgScriptDirectory
+			view.Problem = text(s.catalog, msgScriptDirectory, reg.Path)
 		case !info.Mode().IsRegular():
-			view.Problem = msgScriptNotRegular
+			view.Problem = text(s.catalog, msgScriptNotRegular, reg.Path)
 		default:
 			view.Present = true
 			view.Executable = info.Mode().Perm()&0o111 != 0
 			if !view.Executable {
-				view.Problem = msgScriptNotExecutableShort
+				view.Problem = text(s.catalog, msgScriptNotExecutableShort)
 			}
 			if sha, hashErr := contentSHA256(resolved); hashErr == nil {
 				view.SHA256 = sha
@@ -231,7 +239,7 @@ func (s *Service) Describe(ctx context.Context, target core.Target) ([]View, err
 func (s *Service) loadTrust(target core.Target) (trustRecord, error) {
 	dir, err := s.dirs.StackDir(target)
 	if err != nil {
-		return trustRecord{}, failure(msgStateUnavailable, err.Error())
+		return trustRecord{}, failure(s.catalog, msgStateUnavailable, err.Error())
 	}
 	path := filepath.Join(dir, trustFile)
 	data, err := os.ReadFile(path)
@@ -239,17 +247,17 @@ func (s *Service) loadTrust(target core.Target) (trustRecord, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return trustRecord{Version: TrustVersion, Entries: []trustEntry{}}, nil
 		}
-		return trustRecord{}, failure(msgTrustUnreadable, err.Error())
+		return trustRecord{}, failure(s.catalog, msgTrustUnreadable, err.Error())
 	}
 	if strings.TrimSpace(string(data)) == "" {
 		return trustRecord{Version: TrustVersion, Entries: []trustEntry{}}, nil
 	}
 	var rec trustRecord
 	if err := json.Unmarshal(data, &rec); err != nil {
-		return trustRecord{}, failure(msgTrustCorrupt, err.Error())
+		return trustRecord{}, failure(s.catalog, msgTrustCorrupt, err.Error())
 	}
 	if rec.Version > TrustVersion {
-		return trustRecord{}, failure(msgTrustNewer, fmt.Sprintf("format %d", rec.Version))
+		return trustRecord{}, failure(s.catalog, msgTrustNewer, fmt.Sprintf("format %d", rec.Version))
 	}
 	if rec.Entries == nil {
 		rec.Entries = []trustEntry{}
@@ -260,10 +268,10 @@ func (s *Service) loadTrust(target core.Target) (trustRecord, error) {
 func (s *Service) saveTrust(target core.Target, rec trustRecord) error {
 	dir, err := s.dirs.StackDir(target)
 	if err != nil {
-		return failure(msgStateUnavailable, err.Error())
+		return failure(s.catalog, msgStateUnavailable, err.Error())
 	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	rec.Version = TrustVersion
 	sort.Slice(rec.Entries, func(i, j int) bool {
@@ -274,32 +282,32 @@ func (s *Service) saveTrust(target core.Target, rec trustRecord) error {
 	})
 	data, err := json.MarshalIndent(rec, "", "  ")
 	if err != nil {
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	data = append(data, '\n')
 	tmp, err := os.CreateTemp(dir, ".script-trust-*.tmp")
 	if err != nil {
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	tmpName := tmp.Name()
 	defer func() { _ = os.Remove(tmpName) }()
 	if err := tmp.Chmod(0o600); err != nil {
 		_ = tmp.Close()
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	if _, err := tmp.Write(data); err != nil {
 		_ = tmp.Close()
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	if err := tmp.Sync(); err != nil {
 		_ = tmp.Close()
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	if err := tmp.Close(); err != nil {
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	if err := os.Rename(tmpName, filepath.Join(dir, trustFile)); err != nil {
-		return failure(msgTrustWrite, err.Error())
+		return failure(s.catalog, msgTrustWrite, err.Error())
 	}
 	return nil
 }
@@ -336,12 +344,12 @@ func contentSHA256(path string) (string, error) {
 // is published for registration UIs and generated-script features.
 func ContentSHA256(path string) (string, error) { return contentSHA256(path) }
 
-func failure(message, detail string) *core.Error {
+func failure(words *i18n.Catalog, id i18n.MsgID, detail string) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     message,
+		Message:     text(words, id),
 		Detail:      detail,
-		NextActions: []string{msgStateActionOne, msgStateActionTwo},
+		NextActions: []string{text(words, msgStateActionOne), text(words, msgStateActionTwo)},
 	})
 }

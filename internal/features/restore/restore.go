@@ -15,6 +15,9 @@ import (
 // Feature is the registered restore command.
 type Feature struct {
 	control *restoreimpl.Controller
+	// catalog is the language the run started in; the wizard preview and the
+	// cancelled diagnostic resolve their text in it.
+	catalog *i18n.Catalog
 }
 
 func New(control *restoreimpl.Controller) *Feature { return &Feature{control: control} }
@@ -67,12 +70,13 @@ func (f *Feature) Descriptor() core.Descriptor {
 }
 
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	switch in.Option("wizard") {
@@ -139,8 +143,8 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	if in.Option("wizard") == "apply" {
@@ -156,8 +160,8 @@ func (f *Feature) WizardSteps(ctx context.Context, in core.Invocation) (core.Wiz
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.WizardSteps(ctx, in)
@@ -168,8 +172,8 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.WizardPreview(answers)
@@ -188,7 +192,7 @@ func (f *Feature) Document(res core.Result) core.Document {
 
 func (f *Feature) CanceledDiagnostic() core.Diagnostic {
 	if f.control == nil {
-		return core.Diagnostic{Message: restoreimpl.MsgNoBackend, NextActions: []string{restoreimpl.MsgNoBackendAction}}
+		return core.Diagnostic{Message: i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend), NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)}}
 	}
 	return f.control.CanceledDiagnostic()
 }

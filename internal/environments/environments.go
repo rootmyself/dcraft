@@ -18,6 +18,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/projectconfig"
 )
 
@@ -60,15 +61,16 @@ func (c Catalog) Find(name string) (core.Environment, bool) {
 // Expand returns the alias with its relative inputs resolved against the
 // project folder and verifies that every referenced file exists. It does not
 // read or merge the Compose files themselves; Compose owns that.
-func (c Catalog) Expand(name string) (core.Environment, error) {
+func (c Catalog) Expand(name string, words *i18n.Catalog) (core.Environment, error) {
+	words = i18n.OrKorean(words)
 	env, ok := c.Find(name)
 	if !ok {
 		return core.Environment{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryEnvironmentUnknown,
 			Severity:    core.SeverityError,
-			Message:     unknownEnvironmentMessage(name, c.Names()),
+			Message:     unknownEnvironmentMessage(name, c.Names(), words),
 			Detail:      strings.Join(c.Names(), ", "),
-			NextActions: []string{msgUnknownEnvActionOne, msgUnknownEnvActionTwo},
+			NextActions: []string{text(words, msgUnknownEnvActionOne), text(words, msgUnknownEnvActionTwo)},
 		})
 	}
 	for _, path := range env.Files {
@@ -76,9 +78,9 @@ func (c Catalog) Expand(name string) (core.Environment, error) {
 			return core.Environment{}, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryEnvironmentInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgEnvComposeFileMissing, env.Name),
+				Message:     text(words, msgEnvComposeFileMissing, env.Name),
 				Detail:      path,
-				NextActions: []string{msgEnvFileAction},
+				NextActions: []string{text(words, msgEnvFileAction)},
 			})
 		}
 	}
@@ -87,9 +89,9 @@ func (c Catalog) Expand(name string) (core.Environment, error) {
 			return core.Environment{}, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryEnvironmentInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgEnvEnvFileMissing, env.Name),
+				Message:     text(words, msgEnvEnvFileMissing, env.Name),
 				Detail:      path,
-				NextActions: []string{msgEnvFileAction},
+				NextActions: []string{text(words, msgEnvFileAction)},
 			})
 		}
 	}
@@ -112,7 +114,8 @@ func (c Catalog) Expand(name string) (core.Environment, error) {
 // yields an empty catalog. Structural problems are environment_invalid errors;
 // referenced files are verified later by Expand so a broken unused alias does
 // not block the aliases that work.
-func Load(projectDir string) (Catalog, error) {
+func Load(projectDir string, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
 	path := filepath.Join(projectDir, FileName)
 	cat := Catalog{Path: path}
 	data, err := os.ReadFile(path)
@@ -120,12 +123,12 @@ func Load(projectDir string) (Catalog, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return cat, nil
 		}
-		return cat, invalidConfig(msgConfigUnreadable, err.Error())
+		return cat, invalidConfig(msgConfigUnreadable, err.Error(), words)
 	}
 
 	doc, err := projectconfig.Decode(data)
 	if err != nil {
-		return cat, invalidConfig(msgConfigMalformed, err.Error())
+		return cat, invalidConfig(msgConfigMalformed, err.Error(), words)
 	}
 	if doc == nil {
 		return cat, nil
@@ -135,14 +138,15 @@ func Load(projectDir string) (Catalog, error) {
 		return cat, nil
 	}
 	if root.Kind != yaml.MappingNode {
-		return cat, invalidConfig(msgConfigRoot, projectconfig.LineOf(FileName, root))
+		return cat, invalidConfig(msgConfigRoot, projectconfig.LineOf(FileName, root), words)
 	}
-	return parseCatalogRoot(projectDir, root)
+	return parseCatalogRoot(projectDir, root, words)
 }
 
 // parseCatalogRoot reads only the environments section from an already
 // decoded document, so the locked writer never reads the file twice.
-func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
+func parseCatalogRoot(projectDir string, root *yaml.Node, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
 	cat := Catalog{Path: filepath.Join(projectDir, FileName)}
 	envNode := projectconfig.MappingValue(root, "environments")
 	if envNode == nil || envNode.Tag == "!!null" {
@@ -152,25 +156,25 @@ func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
 		return cat, nil
 	}
 	if envNode.Kind != yaml.MappingNode {
-		return cat, invalidConfig(msgConfigEnvironments, projectconfig.LineOf(FileName, envNode))
+		return cat, invalidConfig(msgConfigEnvironments, projectconfig.LineOf(FileName, envNode), words)
 	}
 
 	seen := map[string]int{}
 	for i := 0; i+1 < len(envNode.Content); i += 2 {
 		keyNode, valNode := envNode.Content[i], envNode.Content[i+1]
 		if keyNode.Kind != yaml.ScalarNode || keyNode.Tag != "!!str" {
-			return cat, invalidConfig(msgConfigAliasKey, projectconfig.LineOf(FileName, keyNode))
+			return cat, invalidConfig(msgConfigAliasKey, projectconfig.LineOf(FileName, keyNode), words)
 		}
 		name := keyNode.Value
 		if err := validateAlias(name); err != nil {
-			return cat, invalidConfig(fmt.Sprintf(msgConfigAliasInvalid, name), err.Error())
+			return cat, invalidConfig(msgConfigAliasInvalid, err.Error(), words, name)
 		}
 		if prev, dup := seen[name]; dup {
-			return cat, invalidConfig(fmt.Sprintf(msgConfigAliasDuplicate, name), fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, keyNode.Line))
+			return cat, invalidConfig(msgConfigAliasDuplicate, fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, keyNode.Line), words, name)
 		}
 		seen[name] = keyNode.Line
 
-		env, err := parseEnvironment(projectDir, name, valNode)
+		env, err := parseEnvironment(projectDir, name, valNode, words)
 		if err != nil {
 			return cat, err
 		}
@@ -219,40 +223,40 @@ var allowedEnvironmentFields = map[string]bool{
 	"profiles":      true,
 }
 
-func parseEnvironment(projectDir, name string, node *yaml.Node) (core.Environment, error) {
+func parseEnvironment(projectDir, name string, node *yaml.Node, words *i18n.Catalog) (core.Environment, error) {
 	env := core.Environment{Name: name, Files: []string{}, EnvFiles: []string{}, Profiles: []string{}}
 	if node.Kind == 0 || node.Tag == "!!null" {
-		return env, invalidConfig(fmt.Sprintf(msgEnvEmpty, name), projectconfig.LineOf(FileName, node))
+		return env, invalidConfig(msgEnvEmpty, projectconfig.LineOf(FileName, node), words, name)
 	}
 	if node.Kind != yaml.MappingNode {
-		return env, invalidConfig(fmt.Sprintf(msgEnvNotMapping, name), projectconfig.LineOf(FileName, node))
+		return env, invalidConfig(msgEnvNotMapping, projectconfig.LineOf(FileName, node), words, name)
 	}
 
 	seenFields := map[string]int{}
 	for i := 0; i+1 < len(node.Content); i += 2 {
 		fieldNode, valueNode := node.Content[i], node.Content[i+1]
 		if fieldNode.Kind != yaml.ScalarNode || fieldNode.Tag != "!!str" {
-			return env, invalidConfig(fmt.Sprintf(msgEnvUnknownField, name, fieldNode.Value), projectconfig.LineOf(FileName, fieldNode))
+			return env, invalidConfig(msgEnvUnknownField, projectconfig.LineOf(FileName, fieldNode), words, name, fieldNode.Value)
 		}
 		field := fieldNode.Value
 		if !allowedEnvironmentFields[field] {
-			return env, invalidConfig(fmt.Sprintf(msgEnvUnknownField, name, field), projectconfig.LineOf(FileName, fieldNode))
+			return env, invalidConfig(msgEnvUnknownField, projectconfig.LineOf(FileName, fieldNode), words, name, field)
 		}
 		if prev, dup := seenFields[field]; dup {
-			return env, invalidConfig(fmt.Sprintf(msgEnvDuplicateField, name, field), fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, fieldNode.Line))
+			return env, invalidConfig(msgEnvDuplicateField, fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, fieldNode.Line), words, name, field)
 		}
 		seenFields[field] = fieldNode.Line
 
 		var values []string
 		if field == "compose_files" || field == "env_files" {
 			var err error
-			values, err = stringList(projectDir, name, field, valueNode)
+			values, err = stringList(projectDir, name, field, valueNode, words)
 			if err != nil {
 				return env, err
 			}
 		} else {
 			var err error
-			values, err = profileList(name, valueNode)
+			values, err = profileList(name, valueNode, words)
 			if err != nil {
 				return env, err
 			}
@@ -267,27 +271,27 @@ func parseEnvironment(projectDir, name string, node *yaml.Node) (core.Environmen
 		}
 	}
 	if len(env.Files) == 0 && len(env.EnvFiles) == 0 && len(env.Profiles) == 0 {
-		return env, invalidConfig(fmt.Sprintf(msgEnvEmpty, name), projectconfig.LineOf(FileName, node))
+		return env, invalidConfig(msgEnvEmpty, projectconfig.LineOf(FileName, node), words, name)
 	}
 	return env, nil
 }
 
-func stringList(projectDir, name, field string, node *yaml.Node) ([]string, error) {
+func stringList(projectDir, name, field string, node *yaml.Node, words *i18n.Catalog) ([]string, error) {
 	if node.Kind == 0 || node.Tag == "!!null" {
 		return []string{}, nil
 	}
 	if node.Kind != yaml.SequenceNode {
-		return nil, invalidConfig(fmt.Sprintf(msgEnvNotList, name, field), projectconfig.LineOf(FileName, node))
+		return nil, invalidConfig(msgEnvNotList, projectconfig.LineOf(FileName, node), words, name, field)
 	}
 	out := make([]string, 0, len(node.Content))
 	seen := map[string]bool{}
 	for _, item := range node.Content {
 		if item.Kind != yaml.ScalarNode || item.Tag != "!!str" {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListItem, name, field), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListItem, projectconfig.LineOf(FileName, item), words, name, field)
 		}
 		raw := strings.TrimSpace(item.Value)
 		if raw == "" {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListEmpty, name, field), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListEmpty, projectconfig.LineOf(FileName, item), words, name, field)
 		}
 		path := raw
 		if !filepath.IsAbs(path) {
@@ -295,7 +299,7 @@ func stringList(projectDir, name, field string, node *yaml.Node) ([]string, erro
 		}
 		path = filepath.Clean(path)
 		if seen[path] {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListDuplicate, name, field, raw), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListDuplicate, projectconfig.LineOf(FileName, item), words, name, field, raw)
 		}
 		seen[path] = true
 		out = append(out, path)
@@ -303,28 +307,28 @@ func stringList(projectDir, name, field string, node *yaml.Node) ([]string, erro
 	return out, nil
 }
 
-func profileList(name string, node *yaml.Node) ([]string, error) {
+func profileList(name string, node *yaml.Node, words *i18n.Catalog) ([]string, error) {
 	if node.Kind == 0 || node.Tag == "!!null" {
 		return []string{}, nil
 	}
 	if node.Kind != yaml.SequenceNode {
-		return nil, invalidConfig(fmt.Sprintf(msgEnvNotList, name, "profiles"), projectconfig.LineOf(FileName, node))
+		return nil, invalidConfig(msgEnvNotList, projectconfig.LineOf(FileName, node), words, name, "profiles")
 	}
 	out := make([]string, 0, len(node.Content))
 	seen := map[string]bool{}
 	for _, item := range node.Content {
 		if item.Kind != yaml.ScalarNode || item.Tag != "!!str" {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListItem, name, "profiles"), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListItem, projectconfig.LineOf(FileName, item), words, name, "profiles")
 		}
 		profile := strings.TrimSpace(item.Value)
 		if profile == "" {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListEmpty, name, "profiles"), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListEmpty, projectconfig.LineOf(FileName, item), words, name, "profiles")
 		}
 		if strings.ContainsAny(profile, " \t") {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvProfileInvalid, name, profile), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvProfileInvalid, projectconfig.LineOf(FileName, item), words, name, profile)
 		}
 		if seen[profile] {
-			return nil, invalidConfig(fmt.Sprintf(msgEnvListDuplicate, name, "profiles", profile), projectconfig.LineOf(FileName, item))
+			return nil, invalidConfig(msgEnvListDuplicate, projectconfig.LineOf(FileName, item), words, name, "profiles", profile)
 		}
 		seen[profile] = true
 		out = append(out, profile)
@@ -346,19 +350,24 @@ func requireFile(path string) error {
 	return nil
 }
 
-func invalidConfig(message, detail string) *core.Error {
+func invalidConfig(id i18n.MsgID, detail string, words *i18n.Catalog, args ...any) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryEnvironmentInvalid,
 		Severity:    core.SeverityError,
-		Message:     message,
+		Message:     text(words, id, args...),
 		Detail:      detail,
-		NextActions: []string{msgConfigActionOne, msgConfigActionTwo},
+		NextActions: []string{text(words, msgConfigActionOne), text(words, msgConfigActionTwo)},
 	})
 }
 
-func unknownEnvironmentMessage(name string, available []string) string {
+// text resolves one environment message in the catalog the caller passed.
+func text(words *i18n.Catalog, id i18n.MsgID, args ...any) string {
+	return i18n.Msg(id, args...).String(i18n.OrKorean(words))
+}
+
+func unknownEnvironmentMessage(name string, available []string, words *i18n.Catalog) string {
 	if len(available) == 0 {
-		return fmt.Sprintf(msgUnknownEnvNone, name)
+		return text(words, msgUnknownEnvNone, name)
 	}
-	return fmt.Sprintf(msgUnknownEnv, name, strings.Join(available, ", "))
+	return text(words, msgUnknownEnv, name, strings.Join(available, ", "))
 }

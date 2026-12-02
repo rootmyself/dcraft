@@ -1,5 +1,9 @@
 # English catalog. Keys mirror ko.yaml; the argument contract is declared once
 # there. Shape and rules: docs/i18n.md §4.4.
+#
+# During the ticket-6 migration a key whose English copy is not written yet
+# holds TODO. The English release ticket replaces every TODO with approved copy
+# before EnglishReady flips; the gate is closed, so TODO never reaches a user.
 version: 1
 messages:
   - id: feature.status.title
@@ -1426,3 +1430,4011 @@ messages:
     en: "%s %d개"
   - id: ui.tui.environment.local_endpoint
     en: "로컬"
+  - id: domain.lifecycle.stage.resolve_project
+    en: "Checking the project"
+  - id: domain.lifecycle.stage.allocate_name
+    en: "Checking the project name"
+  - id: domain.lifecycle.stage.coordinate
+    en: "Checking for a same-stack operation"
+  - id: domain.lifecycle.stage.observe
+    en: "Observing the current state"
+  - id: domain.lifecycle.stage.up
+    en: "Starting the stack"
+  - id: domain.lifecycle.stage.stop
+    en: "Stopping the stack"
+  - id: domain.lifecycle.stage.down
+    en: "Removing the stack"
+  - id: domain.lifecycle.stage.restart
+    en: "Restarting the stack"
+  - id: domain.lifecycle.stage.unknown
+    en: "Stack operation"
+  - id: domain.lifecycle.action.start
+    en: "start"
+  - id: domain.lifecycle.action.stop
+    en: "stop"
+  - id: domain.lifecycle.action.remove
+    en: "remove"
+  - id: domain.lifecycle.action.restart
+    en: "restart"
+  - id: domain.lifecycle.diagnostic.unsupported_action
+    en: "Unsupported stack lifecycle operation."
+  - id: domain.lifecycle.diagnostic.unsupported_action_next
+    en: "Run dcraft --help to list the available commands."
+  - id: domain.lifecycle.diagnostic.not_wired
+    en: "The stack lifecycle operation is not wired."
+  - id: domain.lifecycle.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide
+    en: "down applies to the whole stack only."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide_next
+    en: "Run it again without a service."
+  - id: domain.lifecycle.diagnostic.empty_service
+    en: "An empty service name cannot be selected."
+  - id: domain.lifecycle.diagnostic.empty_service_next
+    en: "Name a Compose service with -s/--service."
+  - id: domain.lifecycle.diagnostic.unknown_service
+    en: "The selected service is not in the Compose configuration: %s"
+  - id: domain.lifecycle.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.lifecycle.diagnostic.unknown_service_next_status
+    en: "Run dcraft status to check the service names."
+  - id: domain.lifecycle.diagnostic.unknown_service_next_specify
+    en: "Use a service name from the current Compose configuration."
+  - id: domain.lifecycle.diagnostic.name_conflict
+    en: "Project name '%s' is used by another stack."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_name
+    en: "Choose another name with -p/--project-name."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_cleanup
+    en: "If that folder is no longer needed, run dcraft down there and clean the local name record."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_no_rename
+    en: "dcraft does not rename or operate another stack."
+  - id: domain.lifecycle.diagnostic.stack_busy
+    en: "Another operation is running on the same stack."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_wait
+    en: "Run it again after the running operation finishes."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_no_concurrent
+    en: "dcraft does not run two changing operations on one stack at once."
+  - id: domain.lifecycle.diagnostic.state_failed
+    en: "Reading or writing the local state failed."
+  - id: domain.lifecycle.diagnostic.state_failed_next_permissions
+    en: "Check write permission and free space in DCRAFT_STATE_DIR."
+  - id: domain.lifecycle.diagnostic.state_failed_next_status
+    en: "Run dcraft status to check the current stack state."
+  - id: domain.lifecycle.diagnostic.lifecycle_failed
+    en: "Stack %s failed. %s"
+  - id: domain.lifecycle.diagnostic.state_prefix
+    en: "Current state: %s"
+  - id: domain.lifecycle.diagnostic.state_unreadable
+    en: "Current state: check failed."
+  - id: domain.lifecycle.state.empty
+    en: "No services"
+  - id: domain.lifecycle.diagnostic.observe_failed
+    en: "Observing the current state failed. Check again with dcraft status."
+  - id: domain.lifecycle.diagnostic.rename_notice
+    en: "This target was named '%s' before and '%s' now. Previous project containers may stay outside dcraft."
+  - id: domain.lifecycle.detail.owner_environment
+    en: " (environment %s)"
+  - id: domain.lifecycle.detail.owner_external
+    en: " (existing Compose project outside dcraft)"
+  - id: domain.lifecycle.detail.owner_folders
+    en: "Requested folder: %s; folder in use: %s"
+  - id: domain.lifecycle.detail.busy_holder
+    en: "Running operation: %s (PID %d)"
+  - id: domain.lifecycle.next_action.recover_up_status
+    en: "Run dcraft status to check the current state."
+  - id: domain.lifecycle.next_action.recover_up_logs
+    en: "Check the service logs with docker compose logs."
+  - id: domain.lifecycle.next_action.recover_up_fix
+    en: "Fix the cause, then run dcraft up again."
+  - id: domain.lifecycle.next_action.recover_stop_status
+    en: "Run dcraft status to check the remaining containers."
+  - id: domain.lifecycle.next_action.recover_stop_again
+    en: "Run dcraft stop again if needed."
+  - id: domain.lifecycle.next_action.recover_down_status
+    en: "Run dcraft status to check the remaining containers."
+  - id: domain.lifecycle.next_action.recover_down_again
+    en: "Run dcraft down again if needed."
+  - id: domain.lifecycle.next_action.recover_down_volumes
+    en: "dcraft down does not delete data volumes."
+  - id: domain.lifecycle.next_action.recover_restart_status
+    en: "Run dcraft status to check the container state."
+  - id: domain.lifecycle.next_action.recover_restart_logs
+    en: "Use docker compose logs to see the cause."
+  - id: domain.lifecycle.next_action.recover_generic
+    en: "Run dcraft status to check the current state."
+  - id: domain.lifecycle.state.service_count
+    en: "Services: %d"
+  - id: domain.lifecycle.state.running_count
+    en: "Running: %d"
+  - id: domain.lifecycle.state.stopped_count
+    en: "Stopped: %d"
+  - id: domain.lifecycle.state.not_created_count
+    en: "No container: %d"
+  - id: domain.lifecycle.state.healthy_count
+    en: "Healthy: %d"
+  - id: domain.lifecycle.state.unverified_count
+    en: "App unverified: %d"
+  - id: domain.lifecycle.state.unhealthy_count
+    en: "Unhealthy: %d"
+  - id: domain.lifecycle.done.up
+    en: "Stack started"
+  - id: domain.lifecycle.done.stop
+    en: "Stack stopped"
+  - id: domain.lifecycle.done.down
+    en: "Stack removed"
+  - id: domain.lifecycle.done.restart
+    en: "Stack restarted"
+  - id: domain.lifecycle.help_effect_up
+    en: "Applies the current Compose configuration and starts containers. A short interruption is possible; not fully atomic."
+  - id: domain.lifecycle.help_effect_stop
+    en: "Stops containers. Containers and data stay; dcraft up starts them again."
+  - id: domain.lifecycle.help_effect_down
+    en: "Removes containers and the default network. Data volumes were not deleted."
+  - id: domain.lifecycle.help_effect_restart
+    en: "Restarts containers. No new configuration or image was applied."
+  - id: domain.lifecycle.project.label
+    en: "Project"
+  - id: domain.lifecycle.folder.label
+    en: "Folder"
+  - id: domain.lifecycle.scope.label
+    en: "Scope"
+  - id: domain.lifecycle.effect.label
+    en: "Effect"
+  - id: domain.lifecycle.state.label
+    en: "Current state"
+  - id: domain.lifecycle.notices.label
+    en: "Notices"
+  - id: domain.lifecycle.next_actions.label
+    en: "Next actions"
+  - id: domain.lifecycle.scope.stack
+    en: "Whole stack"
+  - id: domain.lifecycle.scope.services
+    en: "Selected services"
+  - id: domain.lifecycle.state.missing
+    en: "unavailable"
+  - id: domain.lifecycle.diagnostic.no_payload
+    en: "The result cannot be shown."
+  - id: domain.lifecycle.name_source.auto
+    en: "Allocated"
+  - id: domain.lifecycle.name_source.explicit
+    en: "Explicit (-p)"
+  - id: domain.lifecycle.name_source.configured
+    en: "Compose configuration name"
+  - id: domain.lifecycle.name_source.existing
+    en: "Existing project reused"
+  - id: domain.lifecycle.name_source.unknown
+    en: "Name unknown"
+  - id: domain.lifecycle.next_action.status
+    en: "Check state: dcraft status"
+  - id: domain.lifecycle.next_action.stop
+    en: "Stop: dcraft stop (containers and data kept)"
+  - id: domain.lifecycle.next_action.down
+    en: "Remove: dcraft down (data volumes kept)"
+  - id: domain.lifecycle.next_action.up
+    en: "Start again: dcraft up"
+  - id: domain.lifecycle.next_action.restart_to_apply
+    en: "Run dcraft up to apply the configuration. restart does not update configuration or images."
+  - id: domain.lifecycle.next_action.volumes_kept
+    en: "Data volumes were not deleted automatically."
+  - id: domain.lifecycle.next_action.observe_failed
+    en: "Run dcraft status to see the current state."
+  - id: domain.lifecycle.next_action.doc_status
+    en: "Check state: select Stack status in the menu."
+  - id: domain.lifecycle.next_action.doc_stop
+    en: "Stop: select Stack stop in the menu (containers and data kept)."
+  - id: domain.lifecycle.next_action.doc_down
+    en: "Remove: select Stack remove in the menu (data volumes kept)."
+  - id: domain.lifecycle.next_action.doc_up
+    en: "Start again: select Stack start in the menu."
+  - id: domain.lifecycle.next_action.doc_restart_to_apply
+    en: "Run update from the menu to apply the configuration. Restart does not update configuration or images."
+  - id: domain.lifecycle.next_action.doc_observe_failed
+    en: "Select Stack status in the menu to see the current state."
+  - id: domain.lifecycle.title
+    en: "Stack operation"
+  - id: domain.lifecycle.column.service
+    en: "Service"
+  - id: domain.lifecycle.column.state
+    en: "State"
+  - id: domain.lifecycle.column.instances
+    en: "Instances"
+  - id: domain.lifecycle.column.health
+    en: "health"
+  - id: domain.lifecycle.column.image
+    en: "Image"
+  - id: domain.lifecycle.column.port
+    en: "Port"
+  - id: domain.lifecycle.port.all_interfaces
+    en: "all interfaces"
+  - id: domain.lifecycle.port.dynamic
+    en: "dynamic host port"
+  - id: domain.lifecycle.port.configured
+    en: " (configured)"
+  - id: domain.lifecycle.badge.notices
+    en: "Notices %d"
+  - id: feature.up.diagnostic.not_wired
+    en: "The stack start wiring is not ready."
+  - id: feature.up.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.down.diagnostic.not_wired
+    en: "The stack removal wiring is not ready."
+  - id: feature.down.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.stop.diagnostic.not_wired
+    en: "The stack stop wiring is not ready."
+  - id: feature.stop.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.restart.diagnostic.not_wired
+    en: "The stack restart wiring is not ready."
+  - id: feature.restart.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: domain.target.diagnostic.working_dir_unknown
+    en: "Cannot read the current folder."
+  - id: domain.target.diagnostic.working_dir_next
+    en: "Reopen the terminal or name the target folder with --path."
+  - id: domain.target.diagnostic.target_missing
+    en: "The target folder was not found."
+  - id: domain.target.diagnostic.target_missing_next
+    en: "Check that the --path value is an existing folder."
+  - id: domain.target.diagnostic.target_unreadable
+    en: "The target folder cannot be read."
+  - id: domain.target.diagnostic.target_unreadable_next
+    en: "Check the folder permissions."
+  - id: domain.target.diagnostic.target_not_directory
+    en: "The target path is not a folder."
+  - id: domain.target.diagnostic.target_not_directory_next
+    en: "Name a folder that holds the Compose file with --path."
+  - id: domain.target.diagnostic.no_configuration
+    en: "No Compose configuration was found in the target folder."
+  - id: domain.target.diagnostic.no_configuration_next_init
+    en: "Run dcraft init, or add compose.yaml or docker-compose.yml to the target folder."
+  - id: domain.target.diagnostic.no_configuration_next_path
+    en: "Use --path to name another folder."
+  - id: domain.target.diagnostic.no_configuration_next_no_parent_search
+    en: "dcraft does not search parent folders."
+  - id: domain.target.diagnostic.compose_file_missing
+    en: "The named Compose file was not found."
+  - id: domain.target.diagnostic.env_file_missing
+    en: "The named env file was not found."
+  - id: domain.target.diagnostic.explicit_file_unreadable
+    en: "The named file cannot be read."
+  - id: domain.target.diagnostic.explicit_path_not_file
+    en: "The named path is not a regular file."
+  - id: domain.target.diagnostic.multiple_config_files
+    en: "The target folder has several Compose files; the first one is used."
+  - id: domain.target.diagnostic.multiple_config_files_next
+    en: "Name the file with -f to choose it explicitly."
+  - id: domain.target.diagnostic.environment_required
+    en: "Select an environment. Available environments: %s"
+  - id: domain.target.diagnostic.environment_input_conflict
+    en: "Using an environment forbids -f, --env-file and --profile together."
+  - id: domain.target.diagnostic.environment_unknown
+    en: "This folder has no named environment: %s"
+  - id: domain.target.diagnostic.environment_limits
+    en: "Environments separate Compose inputs and dcraft state, not host resources such as volumes, networks or fixed ports."
+  - id: domain.target.diagnostic.project_name_shared
+    en: "Environments %s use the same Compose project name '%s'."
+  - id: domain.target.diagnostic.environment_overlap
+    en: "Environments '%s' and '%s' use the same host resources."
+  - id: domain.target.diagnostic.compose_file_next
+    en: "Check the path named with -f. A relative path is resolved from the current folder."
+  - id: domain.target.diagnostic.env_file_next
+    en: "Check the path named with --env-file. A relative path is resolved from the current folder."
+  - id: domain.target.next_action.environment_select
+    en: "Select the environment explicitly with --env <alias>."
+  - id: domain.target.next_action.environment_interactive
+    en: "The interactive screen asks you to select an environment; it never picks the first item or prod automatically."
+  - id: domain.target.next_action.environment_list
+    en: "The environment list is in .dcraft.yaml in the project folder."
+  - id: domain.target.next_action.environment_edit
+    en: "Edit the selected environment's Compose file, env file and profiles in .dcraft.yaml."
+  - id: domain.target.next_action.environment_remove_flag
+    en: "Remove --env to name files directly."
+  - id: domain.target.next_action.environment_register
+    en: "Remove --env, or register the environment in .dcraft.yaml in the project folder."
+  - id: domain.target.next_action.environment_alias_format
+    en: "An environment alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.target.next_action.environment_limits_check
+    en: "Check the Compose declarations for shared fixed host ports, external volumes and absolute bind-mount paths."
+  - id: domain.target.next_action.project_name_per_environment
+    en: "To give each environment its own project name, drop -p and set the Compose project name per environment."
+  - id: domain.target.next_action.project_name_not_rewritten
+    en: "dcraft never rewrites an explicit project name. The same name shares the real containers and network."
+  - id: domain.target.next_action.overlap_ports
+    en: "A fixed host port can serve only one stack at a time."
+  - id: domain.target.next_action.overlap_host_resources
+    en: "dcraft does not isolate external volumes, bind mounts or networks. Check whether the sharing is intended."
+  - id: domain.selector.diagnostic.service_unknown
+    en: "Service not found: %s"
+  - id: domain.selector.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.selector.next_action.unknown_service_status
+    en: "Run dcraft status to check the current service list and state."
+  - id: domain.selector.next_action.unknown_service_name
+    en: "Name a service from the current Compose configuration with -s/--service."
+  - id: domain.selector.diagnostic.instance_out_of_range
+    en: "Instance number is out of range: %d"
+  - id: domain.selector.next_action.instance_zero_based
+    en: "Instance numbers start at 0. Use the #number from the list."
+  - id: domain.selector.next_action.instance_status
+    en: "Run dcraft status to check the current instance list."
+  - id: domain.selector.instance_list_header
+    en: "%s instances (zero-based):"
+  - id: domain.selector.no_instances
+    en: "The %s service has no container instances"
+  - id: domain.selector.diagnostic.service_required
+    en: "Name one service to run."
+  - id: domain.selector.diagnostic.multiple_services
+    en: "Only one service can be reached at a time: %s"
+  - id: domain.selector.next_action.service_required_exec
+    en: "dcraft exec -s <service> -i <index> -- <command> [args...]"
+  - id: domain.selector.next_action.service_required_logs
+    en: "Run dcraft logs -s <service> to check the logs first."
+  - id: domain.selector.diagnostic.service_not_running
+    en: "The service is not running: %s"
+  - id: domain.selector.diagnostic.instance_stopped
+    en: "The chosen instance is not running: %s (%s)"
+  - id: domain.selector.next_action.stopped_start
+    en: "Start the stack with dcraft up, then try again."
+  - id: domain.selector.next_action.stopped_status
+    en: "Run dcraft status to check the current service state."
+  - id: domain.selector.diagnostic.instance_ambiguous
+    en: "The service has several running instances. Name an instance: %s"
+  - id: domain.selector.next_action.instance_ambiguous_exec
+    en: "dcraft exec -s <service> -i <index> -- <command>"
+  - id: domain.selector.diagnostic.index_needs_one_service
+    en: "Naming an instance needs exactly one log target service."
+  - id: domain.selector.next_action.index_needs_one_logs
+    en: "dcraft logs -s <service> -i <index>"
+  - id: domain.selector.next_action.index_needs_one_status
+    en: "Run dcraft status to check the service and instance list."
+  - id: domain.environments.diagnostic.config_unreadable
+    en: "The environment config file cannot be read."
+  - id: domain.environments.diagnostic.config_malformed
+    en: "The environment config file has an invalid format."
+  - id: domain.environments.diagnostic.config_root
+    en: "The environment config file top level must be a mapping."
+  - id: domain.environments.diagnostic.config_environments
+    en: "The environments key must be a mapping of aliases."
+  - id: domain.environments.diagnostic.config_alias_key
+    en: "An environment alias must be a string."
+  - id: domain.environments.diagnostic.config_alias_invalid
+    en: "The environment alias is invalid: %s"
+  - id: domain.environments.diagnostic.config_alias_duplicate
+    en: "The environment alias is duplicated: %s"
+  - id: domain.environments.diagnostic.environment_not_mapping
+    en: "The definition of environment '%s' must be a mapping."
+  - id: domain.environments.diagnostic.environment_empty
+    en: "Environment '%s' has no Compose file, env file or profile."
+  - id: domain.environments.diagnostic.environment_unknown_field
+    en: "Environment '%s' has an unknown key: %s"
+  - id: domain.environments.diagnostic.environment_duplicate_field
+    en: "Environment '%s' repeats a key: %s"
+  - id: domain.environments.diagnostic.environment_not_list
+    en: "Environment '%s': %s must be a list."
+  - id: domain.environments.diagnostic.environment_list_item
+    en: "Environment '%s': %s accepts only strings."
+  - id: domain.environments.diagnostic.environment_list_empty
+    en: "Environment '%s': %s has an empty value."
+  - id: domain.environments.diagnostic.environment_list_duplicate
+    en: "Environment '%s': %s repeats a value: %s"
+  - id: domain.environments.diagnostic.environment_profile_invalid
+    en: "Environment '%s' has an invalid profile name: %s"
+  - id: domain.environments.diagnostic.environment_compose_file_missing
+    en: "Environment '%s' references a Compose file that was not found."
+  - id: domain.environments.diagnostic.environment_env_file_missing
+    en: "Environment '%s' references an env file that was not found."
+  - id: domain.environments.diagnostic.unknown_environment
+    en: "Unregistered environment: %s. Available: %s"
+  - id: domain.environments.diagnostic.unknown_environment_none
+    en: "This folder has no named environment: %s"
+  - id: domain.environments.next_action.config_check
+    en: "Check the environments key in .dcraft.yaml."
+  - id: domain.environments.next_action.config_alias_format
+    en: "An environment alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.environments.next_action.env_file_check
+    en: "Check that each path in the config is a real file relative to the project folder."
+  - id: domain.environments.next_action.environment_name
+    en: "Name an available environment alias with --env."
+  - id: domain.environments.next_action.environment_add
+    en: "Run dcraft environments --add --name <alias> to register an environment."
+  - id: domain.environments.diagnostic.write_name_missing
+    en: "An environment alias is required."
+  - id: domain.environments.diagnostic.write_alias_invalid
+    en: "The environment alias is invalid: %s"
+  - id: domain.environments.diagnostic.write_duplicate_alias
+    en: "Environment alias already registered: %s"
+  - id: domain.environments.diagnostic.write_file_missing
+    en: "%s not found: %s"
+  - id: domain.environments.diagnostic.write_file_unreadable
+    en: "%s cannot be read: %s"
+  - id: domain.environments.diagnostic.write_file_not_regular
+    en: "%s path is not a regular file: %s"
+  - id: domain.environments.diagnostic.write_list_empty
+    en: "The %s list has an empty value."
+  - id: domain.environments.diagnostic.write_list_duplicate
+    en: "The %s list repeats a value: %s"
+  - id: domain.environments.diagnostic.write_profile_space
+    en: "A profile name cannot contain spaces: %s"
+  - id: domain.environments.diagnostic.write_no_inputs
+    en: "Environment '%s' has no Compose file, env file or profile."
+  - id: domain.environments.diagnostic.write_remove_unknown
+    en: "Unregistered environment: %s"
+  - id: domain.environments.diagnostic.write_failed
+    en: "Saving the environment config file failed."
+  - id: domain.environments.diagnostic.config_encode
+    en: "The environment config could not be encoded as YAML."
+  - id: domain.environments.diagnostic.write_lock_failed
+    en: "Locking the environment config failed."
+  - id: domain.environments.diagnostic.write_locked
+    en: "Another dcraft command is changing the environment config."
+  - id: domain.environments.label.compose_file
+    en: "Compose file"
+  - id: domain.environments.label.env_file
+    en: "env file"
+  - id: domain.environments.label.profile
+    en: "profile"
+  - id: domain.environments.next_action.remove_check
+    en: "Run dcraft environments --list to check the registered aliases."
+  - id: domain.environments.next_action.remove_alias_format
+    en: "An alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.environments.next_action.lock_wait
+    en: "Run it again after the other dcraft command finishes."
+  - id: domain.environments.next_action.lock_permissions
+    en: "Check the permissions of .dcraft.lock in the project folder."
+  - id: domain.hooks.diagnostic.config_unreadable
+    en: "Cannot read the hooks section in .dcraft.yaml."
+  - id: domain.hooks.diagnostic.config_malformed
+    en: "The hooks section in .dcraft.yaml has an invalid format."
+  - id: domain.hooks.diagnostic.config_root
+    en: "The top level of .dcraft.yaml is not a mapping."
+  - id: domain.hooks.diagnostic.config_hooks_list
+    en: "The hooks key must be a list."
+  - id: domain.hooks.diagnostic.config_encode
+    en: "The hooks section could not be encoded for saving."
+  - id: domain.hooks.diagnostic.config_write
+    en: "Saving the hooks section failed."
+  - id: domain.hooks.next_action.config_check
+    en: "Check the hooks entries (path, stage) in .dcraft.yaml."
+  - id: domain.hooks.next_action.config_list
+    en: "Run dcraft hooks --list to see the registered scripts."
+  - id: domain.hooks.diagnostic.config_locked
+    en: "Another dcraft operation is changing .dcraft.yaml. Wait and run it again."
+  - id: domain.hooks.diagnostic.config_lock_failed
+    en: "Could not lock .dcraft.yaml for editing."
+  - id: domain.hooks.next_action.lock_permissions
+    en: "Check the .dcraft.lock file and folder write permission in the project folder."
+  - id: domain.hooks.next_action.lock_running
+    en: "Check that no other dcraft command is running."
+  - id: domain.hooks.next_action.lock_wait
+    en: "Run it again after the other dcraft command finishes."
+  - id: domain.hooks.diagnostic.registration_mapping
+    en: "Each hooks entry must be a mapping with path and stage."
+  - id: domain.hooks.diagnostic.registration_field_key
+    en: "A hooks entry has an invalid field name."
+  - id: domain.hooks.diagnostic.unknown_field
+    en: "A hooks entry has an unknown field: %s"
+  - id: domain.hooks.diagnostic.duplicate_field
+    en: "A hooks entry repeats a field: %s"
+  - id: domain.hooks.diagnostic.field_string
+    en: "The %s value of a hooks entry must be a string."
+  - id: domain.hooks.diagnostic.duplicate_registration
+    en: "The same script is registered twice for the same stage: %s (%s)"
+  - id: domain.hooks.diagnostic.unknown_stage
+    en: "Unsupported stage: %s (pre or post)"
+  - id: domain.hooks.diagnostic.path_empty
+    en: "The script path is empty."
+  - id: domain.hooks.diagnostic.path_control
+    en: "A script path cannot contain control characters."
+  - id: domain.hooks.diagnostic.path_invalid
+    en: "Checking the script path failed."
+  - id: domain.hooks.diagnostic.path_escape
+    en: "A relative path outside the project folder cannot be registered: %s"
+  - id: domain.hooks.diagnostic.script_missing
+    en: "The script file to register was not found: %s"
+  - id: domain.hooks.diagnostic.script_unreadable
+    en: "Checking the script file failed."
+  - id: domain.hooks.diagnostic.script_directory
+    en: "The script path is a folder: %s"
+  - id: domain.hooks.diagnostic.script_not_regular
+    en: "The script path is not a regular file: %s"
+  - id: domain.hooks.diagnostic.script_not_executable
+    en: "The script is not executable: %s"
+  - id: domain.hooks.state.not_executable
+    en: "not executable"
+  - id: domain.hooks.diagnostic.remove_not_found
+    en: "Registered script not found: %s (%s)"
+  - id: domain.hooks.diagnostic.state_unavailable
+    en: "Cannot read the state folder for the script trust record."
+  - id: domain.hooks.diagnostic.trust_unreadable
+    en: "Cannot read the script trust record."
+  - id: domain.hooks.diagnostic.trust_corrupt
+    en: "The script trust record has an invalid format."
+  - id: domain.hooks.diagnostic.trust_newer
+    en: "The script trust record is newer than this dcraft."
+  - id: domain.hooks.diagnostic.trust_write
+    en: "Saving the script trust record failed."
+  - id: domain.hooks.next_action.state_permissions
+    en: "Check write permission and free space in the state folder (DCRAFT_STATE_DIR)."
+  - id: domain.hooks.next_action.trust_repair
+    en: "If the trust record is corrupt, check that script-trust.json and approve again."
+  - id: domain.hooks.diagnostic.content_changed
+    en: "The script content changed after approval: %s (%s). The previous approval is not reused."
+  - id: domain.hooks.next_action.content_changed_approve
+    en: "Check the script content, then run it again to approve script trust."
+  - id: domain.hooks.next_action.content_changed_not_run
+    en: "dcraft did not run this script."
+  - id: domain.hooks.next_action.not_executable_chmod
+    en: "Grant execute permission with chmod +x, then run it again."
+  - id: domain.hooks.next_action.not_executable_no_interpreter
+    en: "dcraft does not guess an interpreter and run it for you."
+  - id: domain.hooks.diagnostic.start_failed
+    en: "Starting the script as executable failed: %s - check execute permission and the shebang on the first line."
+  - id: domain.hooks.next_action.start_check
+    en: "Check the script's execute permission and the first line (shebang)."
+  - id: domain.hooks.next_action.start_no_interpreter
+    en: "dcraft does not guess an interpreter."
+  - id: domain.secretref.diagnostic.config_unreadable
+    en: "Cannot read the secret reference config."
+  - id: domain.secretref.diagnostic.config_malformed
+    en: "The secret reference config has an invalid format."
+  - id: domain.secretref.diagnostic.config_root
+    en: "The secret reference config top level must be a mapping."
+  - id: domain.secretref.diagnostic.secrets_not_list
+    en: "The secrets key must be a list of references."
+  - id: domain.secretref.diagnostic.secret_not_mapping
+    en: "A secret reference entry must be a mapping."
+  - id: domain.secretref.diagnostic.secret_field_key
+    en: "A secret reference key must be a string."
+  - id: domain.secretref.diagnostic.secret_unknown_field
+    en: "A secret reference has an unknown key: %s"
+  - id: domain.secretref.diagnostic.secret_credential_field
+    en: "A credential key is never stored: %s"
+  - id: domain.secretref.diagnostic.secret_duplicate_field
+    en: "A secret reference repeats a key: %s"
+  - id: domain.secretref.diagnostic.secret_field_string
+    en: "The %s value of a secret reference must be a string."
+  - id: domain.secretref.diagnostic.secret_field_missing
+    en: "A required key is missing from the secret reference: %s"
+  - id: domain.secretref.diagnostic.duplicate_target
+    en: "Service '%s' repeats the %s delivery target '%s'."
+  - id: domain.secretref.diagnostic.unknown_service
+    en: "The secret reference service is not in the Compose configuration: %s"
+  - id: domain.secretref.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.secretref.diagnostic.remove_not_found
+    en: "Secret reference not found: service %s, %s, target %s"
+  - id: domain.secretref.diagnostic.input_invalid
+    en: "The secret reference input is invalid."
+  - id: domain.secretref.diagnostic.config_encode
+    en: "The secret reference config could not be encoded for saving."
+  - id: domain.secretref.diagnostic.config_write
+    en: "Saving the secret reference config failed."
+  - id: domain.secretref.next_action.config_check
+    en: "Check the secrets key in .dcraft.yaml."
+  - id: domain.secretref.next_action.config_fields
+    en: "Check the phase, delivery and source values and the service and target names."
+  - id: domain.secretref.next_action.duplicate_target
+    en: "Use one target name per service and delivery."
+  - id: domain.secretref.next_action.unknown_service_status
+    en: "Run dcraft status to check the Compose service names."
+  - id: domain.secretref.next_action.unknown_service_name
+    en: "Use a service name from the Compose configuration."
+  - id: domain.secretref.next_action.input_values
+    en: "Name the values --service, --delivery, --source and --ref need."
+  - id: domain.secretref.next_action.input_usage
+    en: "Usage: dcraft secrets --add -s <service> --delivery environment|file --source env|file --ref <reference>"
+  - id: domain.secretref.next_action.list
+    en: "Run dcraft secrets to see the current references."
+  - id: domain.secretref.diagnostic.env_source_missing
+    en: "The env source was not found: %s"
+  - id: domain.secretref.diagnostic.env_source_invalid
+    en: "The env source value cannot be used: %s"
+  - id: domain.secretref.diagnostic.file_source_missing
+    en: "The secret source file was not found: %s"
+  - id: domain.secretref.diagnostic.file_source_unreadable
+    en: "The secret source file cannot be read: %s"
+  - id: domain.secretref.diagnostic.file_source_invalid
+    en: "The secret source is not a regular file: %s"
+  - id: domain.secretref.diagnostic.file_source_empty
+    en: "The secret source file is empty: %s"
+  - id: domain.secretref.report.applied_env
+    en: "Secret delivered as an environment variable: %s"
+  - id: domain.secretref.report.applied_file
+    en: "Secret delivered as a file: %s (path under /run/secrets in the container)"
+  - id: domain.secretref.help_env_visible
+    en: "Anyone with Docker inspect rights can read an environment-delivered value. dcraft never prints or stores it."
+  - id: domain.secretref.help_file_app_support
+    en: "File delivery works only when the app reads /run/secrets/<target>. dcraft cannot make the app read it."
+  - id: domain.secretref.report.files_ensured
+    en: "Checked the secret files the restart needs"
+  - id: domain.secretref.diagnostic.state_inside_project
+    en: "The state folder is inside the project folder, so secret files cannot be stored safely."
+  - id: domain.secretref.next_action.apply_permissions
+    en: "Check Docker state and the permissions and free space of the state folder (DCRAFT_STATE_DIR)."
+  - id: domain.secretref.next_action.apply_rerun
+    en: "Fix it, then run dcraft up again."
+  - id: domain.secretref.next_action.env_source_shell
+    en: "Run it in a shell where the source variable is set, or check the reference name."
+  - id: domain.secretref.next_action.env_source_no_empty
+    en: "dcraft never delivers an empty or missing environment variable as a secret."
+  - id: domain.secretref.next_action.file_source_path
+    en: "Check that the source path exists relative to the project folder."
+  - id: domain.secretref.next_action.file_source_regular
+    en: "Name a non-empty regular file you can read."
+  - id: domain.secretref.report.applied_override
+    en: "dcraft-managed Compose override: %s (your Compose files were not modified.)"
+  - id: domain.secretref.diagnostic.partial_overwrite
+    en: "Preparing the delivery failed, but existing files may already hold a new value. dcraft keeps no old value to restore."
+  - id: domain.secretref.next_action.partial_overwrite
+    en: "Run dcraft status to check the current state, then run dcraft up again if needed."
+  - id: domain.secretref.diagnostic.build_service_invalid
+    en: "Service '%s' has no Compose build configuration, so a build-time secret cannot be delivered."
+  - id: domain.secretref.next_action.build_service
+    en: "Add a phase: build reference only to a service with a build: entry."
+  - id: domain.secretref.report.build_applied
+    en: "Build-time secrets prepared as BuildKit mounts: %s (override: %s)"
+  - id: domain.secretref.help_build_cache_notice
+    en: "The Docker build cache keys do not include secret content. After changing a source, rebuild with dcraft update --no-cache. dcraft never stores or compares the old value."
+  - id: domain.secretref.help_build_no_fallback
+    en: "Build-time secrets reach BuildKit only through a secret mount. dcraft never falls back to ARG or ENV."
+  - id: domain.secretref.help_build_image_disclosure
+    en: "dcraft keeps values out of image config and history, but cannot stop a Dockerfile from printing or copying them."
+  - id: domain.secretref.diagnostic.build_mount_missing
+    en: "Dockerfile (%s) of service '%s' has no mount id=%s. Add RUN --mount=type=secret,id=%s. dcraft never edits it."
+  - id: domain.secretref.diagnostic.build_dockerfile_unreadable
+    en: "Cannot read Dockerfile (%s) of service '%s'; mount not checked: %v. Check for RUN --mount=type=secret,id=%s."
+  - id: domain.secretref.diagnostic.build_dockerfile_unknown
+    en: "Cannot resolve the Dockerfile of service '%s', so the mount was not checked. Check for RUN --mount=type=secret,id=%s."
+  - id: domain.secretref.diagnostic.build_finish_failed
+    en: "Cleaning the temporary env-source file failed. Check the build-secrets file permissions and free space."
+  - id: domain.secretref.help_build_env_lifetime
+    en: "An env-source build secret is a 0600 state-folder file for the build command only and is deleted afterwards. A file source stays for the next build until down or a successful build removes it."
+  - id: domain.secretref.diagnostic.aws_value_empty
+    en: "The AWS Secrets Manager source value is empty."
+  - id: domain.secretref.diagnostic.aws_value_absent
+    en: "The AWS Secrets Manager source has no usable SecretString."
+  - id: domain.secretref.diagnostic.aws_value_invalid
+    en: "The AWS Secrets Manager source value cannot be used."
+  - id: domain.secretref.diagnostic.aws_cli_missing
+    en: "The AWS CLI was not found."
+  - id: domain.secretref.diagnostic.aws_credentials_missing
+    en: "AWS credentials were not found."
+  - id: domain.secretref.diagnostic.aws_region_missing
+    en: "Cannot determine the AWS region."
+  - id: domain.secretref.diagnostic.aws_access_denied
+    en: "No permission to access the AWS Secrets Manager source."
+  - id: domain.secretref.diagnostic.aws_secret_not_found
+    en: "The AWS Secrets Manager source was not found."
+  - id: domain.secretref.diagnostic.aws_network
+    en: "Connecting to AWS Secrets Manager failed."
+  - id: domain.secretref.diagnostic.aws_field_invalid
+    en: "Cannot select the field path in the AWS Secrets Manager source: %s"
+  - id: domain.secretref.diagnostic.aws_failed
+    en: "Reading from AWS Secrets Manager failed."
+  - id: domain.secretref.next_action.aws_cli_install
+    en: "Install AWS CLI v2 and check that it runs from PATH."
+  - id: domain.secretref.next_action.aws_cli_no_install
+    en: "dcraft does not install the AWS CLI."
+  - id: domain.secretref.next_action.aws_credentials_prepare
+    en: "Prepare existing credentials with AWS_* environment variables, ~/.aws settings, SSO login or --aws-profile."
+  - id: domain.secretref.next_action.aws_credentials_not_stored
+    en: "dcraft never stores credentials and never writes them to a config file."
+  - id: domain.secretref.next_action.aws_region_config
+    en: "Set a default region in the AWS settings, or store the region on the reference with --region."
+  - id: domain.secretref.next_action.aws_region_configure
+    en: "You can also set the region with aws configure in the AWS CLI."
+  - id: domain.secretref.next_action.aws_access_iam
+    en: "Check the secretsmanager:GetSecretValue permission in IAM."
+  - id: domain.secretref.next_action.aws_access_kms
+    en: "A KMS-encrypted source also needs decrypt permission on that key."
+  - id: domain.secretref.next_action.aws_secret_name
+    en: "Check that the source name or ARN and the region are correct."
+  - id: domain.secretref.next_action.aws_secret_other_account
+    en: "A deleted or pending-deletion source, or one in another account, needs a new dcraft setting."
+  - id: domain.secretref.next_action.aws_network_check
+    en: "Check the network, proxy and AWS endpoint connection, then run it again."
+  - id: domain.secretref.next_action.aws_network_retry
+    en: "If it was a temporary failure, try again shortly."
+  - id: domain.secretref.next_action.aws_value_text
+    en: "Store a non-empty text SecretString in the source. Binary-only sources are not supported."
+  - id: domain.secretref.next_action.aws_value_field
+    en: "For a structured value, name a --field path to a non-empty scalar."
+  - id: domain.secretref.next_action.aws_field_check
+    en: "Check that the source SecretString is JSON and that the --field key or array position is correct."
+  - id: domain.secretref.next_action.aws_field_scalar
+    en: "A field can point to one scalar value only (string, number, true/false)."
+  - id: domain.secretref.next_action.aws_failed_inspect
+    en: "Read the same source with the AWS CLI directly to see the error."
+  - id: domain.secretref.next_action.aws_failed_retry
+    en: "Check credentials, region and permissions, then run dcraft up or dcraft update again."
+  - id: domain.secretref.report.aws_fetched_runtime
+    en: "Read %d runtime references from AWS Secrets Manager; values are never stored"
+  - id: domain.secretref.report.aws_fetched_build
+    en: "Read %d build references from AWS Secrets Manager; values are never stored"
+  - id: domain.secretref.help_aws_credential_disclosure
+    en: "AWS credentials use the existing AWS CLI authentication. dcraft neither stores nor prints credentials."
+  - id: domain.secretref.help_build_aws_lifetime
+    en: "An AWS build secret is a 0600 state-folder file for the build command only and is deleted afterwards. The next build reads it again and never stores or compares the old value."
+  - id: domain.secretref.diagnostic.materialized_missing
+    en: "The secret file a restart needs is missing: %s:%s"
+  - id: domain.secretref.next_action.materialized_missing
+    en: "Run dcraft up to prepare the secret files again, then restart. restart does not reread a rotated source."
+  - id: domain.secretref.diagnostic.runtime_not_ready
+    en: "The secret delivery wiring is not ready."
+  - id: domain.secretref.diagnostic.apply_prepare_failed
+    en: "Preparing the secret delivery failed."
+  - id: domain.secretref.diagnostic.apply_target_folder
+    en: "Cannot determine the secret delivery target folder."
+  - id: domain.secretref.diagnostic.apply_state_folder
+    en: "Cannot determine the secret delivery state folder."
+  - id: domain.secretref.diagnostic.apply_override_cleanup
+    en: "Cleaning the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_unsupported_source
+    en: "Unsupported secret source."
+  - id: domain.secretref.diagnostic.apply_secret_dir
+    en: "Creating the secret delivery folder failed."
+  - id: domain.secretref.diagnostic.apply_old_file_cleanup
+    en: "Cleaning an older secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_create
+    en: "Creating the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_perm
+    en: "Setting the secret delivery file permissions failed."
+  - id: domain.secretref.diagnostic.apply_file_write
+    en: "Writing the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_sync
+    en: "Saving the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_close
+    en: "Closing the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_override_create
+    en: "Creating the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_override_write
+    en: "Writing the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_override_perm
+    en: "Setting the dcraft-managed Compose override permissions failed."
+  - id: domain.secretref.diagnostic.apply_override_apply
+    en: "Applying the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_project_folder
+    en: "Cannot determine the project folder."
+  - id: domain.secretref.diagnostic.apply_state_folder_plain
+    en: "Cannot determine the state folder."
+  - id: domain.secretref.diagnostic.apply_file_cleanup
+    en: "Cleaning the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_state_dir_create
+    en: "Creating the secret delivery state folder failed."
+  - id: domain.secretref.diagnostic.build_override_create
+    en: "Creating the dcraft-managed build secret override failed."
+  - id: domain.secretref.diagnostic.build_override_cleanup
+    en: "Cleaning the dcraft-managed build secret override failed."
+  - id: domain.secretref.diagnostic.build_state_dir_create
+    en: "Creating the build-time secret state folder failed."
+  - id: domain.secretref.diagnostic.build_secret_write
+    en: "Writing the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_perm
+    en: "Setting the dcraft-managed secret file permissions failed."
+  - id: domain.secretref.diagnostic.build_secret_sync
+    en: "Saving the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_close
+    en: "Closing the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_apply
+    en: "Applying the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_unsupported_source
+    en: "Unsupported build secret source."
+  - id: domain.secretref.diagnostic.build_secret_dir
+    en: "Creating the build-time secret folder failed."
+  - id: domain.secretref.diagnostic.build_old_file_cleanup
+    en: "Cleaning an older build secret file failed."
+  - id: domain.secretref.diagnostic.build_file_create
+    en: "Creating the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_perm
+    en: "Setting the build secret delivery file permissions failed."
+  - id: domain.secretref.diagnostic.build_file_write
+    en: "Writing the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_sync
+    en: "Saving the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_close
+    en: "Closing the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.validation_service_empty
+    en: "The service name is empty."
+  - id: domain.secretref.diagnostic.validation_service_chars
+    en: "The service name has characters that cannot be used: %s"
+  - id: domain.secretref.diagnostic.validation_build_delivery
+    en: "Build-time secrets reach BuildKit only through a secret mount (file). Set delivery to file or leave it out."
+  - id: domain.secretref.diagnostic.validation_phase
+    en: "Unsupported phase: %s"
+  - id: domain.secretref.diagnostic.validation_delivery
+    en: "Unsupported delivery value: %s"
+  - id: domain.secretref.diagnostic.validation_env_empty
+    en: "The environment variable name is empty."
+  - id: domain.secretref.diagnostic.validation_env_name
+    en: "The environment variable name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_file_empty
+    en: "The file path is empty."
+  - id: domain.secretref.diagnostic.validation_file_control
+    en: "A file path cannot contain control characters."
+  - id: domain.secretref.diagnostic.validation_file_trailing
+    en: "The file path ends with a folder: %s"
+  - id: domain.secretref.diagnostic.validation_source
+    en: "Unsupported source kind: %s"
+  - id: domain.secretref.diagnostic.validation_target_missing
+    en: "Cannot choose a delivery target name. Set target."
+  - id: domain.secretref.diagnostic.validation_target_name
+    en: "The target name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_target_env
+    en: "The target environment variable name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_target_file
+    en: "The target file secret name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_target
+    en: "An AWS source needs the delivery target name in target."
+  - id: domain.secretref.diagnostic.validation_aws_ref_empty
+    en: "ref (the AWS secret name or ARN) is empty."
+  - id: domain.secretref.diagnostic.validation_aws_ref_chars
+    en: "ref (the AWS secret name or ARN) has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_ref_dash
+    en: "ref cannot start with '-'."
+  - id: domain.secretref.diagnostic.validation_aws_arn
+    en: "The ref value is not an AWS Secrets Manager ARN: %s"
+  - id: domain.secretref.diagnostic.validation_aws_ref_invalid
+    en: "The ref value has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_field_chars
+    en: "The field path has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_field_path
+    en: "The field path is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_region
+    en: "The region value is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_profile
+    en: "The profile name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_field_only
+    en: "The field key is only valid with source: aws."
+  - id: domain.secretref.diagnostic.validation_aws_region_only
+    en: "The region key is only valid with source: aws."
+  - id: domain.secretref.diagnostic.validation_aws_profile_only
+    en: "The profile key is only valid with source: aws."
+  - id: feature.install_compose.plan.title
+    en: "Compose install plan"
+  - id: feature.install_compose.stage.plan
+    en: "Install plan"
+  - id: feature.install_compose.stage.download
+    en: "Download"
+  - id: feature.install_compose.stage.verify
+    en: "Integrity check"
+  - id: feature.install_compose.stage.install
+    en: "Install"
+  - id: feature.install_compose.stage.recheck
+    en: "Recheck feature"
+  - id: feature.install_compose.diagnostic.release_unavailable
+    en: "Checking the official Compose release failed."
+  - id: feature.install_compose.diagnostic.release_asset_missing
+    en: "No official Compose asset matches this OS and architecture."
+  - id: feature.install_compose.diagnostic.platform_unsupported
+    en: "Safe automatic install is not supported on this OS and architecture."
+  - id: feature.install_compose.diagnostic.integrity_unavailable
+    en: "The official integrity data is unavailable, so the install stopped."
+  - id: feature.install_compose.diagnostic.integrity_conflicting
+    en: "The official integrity data disagrees with itself, so the install stopped."
+  - id: feature.install_compose.diagnostic.download_failed
+    en: "Downloading the Compose asset failed."
+  - id: feature.install_compose.diagnostic.checksum_mismatch
+    en: "The downloaded SHA-256 differs from the official checksum."
+  - id: feature.install_compose.diagnostic.artifact_invalid
+    en: "The downloaded file is not executable on this OS."
+  - id: feature.install_compose.diagnostic.artifact_arch
+    en: "The downloaded file targets a different architecture."
+  - id: feature.install_compose.diagnostic.install_exists
+    en: "A Compose file already exists at the target, and dcraft never overwrites it."
+  - id: feature.install_compose.diagnostic.install_permission
+    en: "No write permission for the Compose install path."
+  - id: feature.install_compose.diagnostic.install_failed
+    en: "Installing the Compose file failed."
+  - id: feature.install_compose.diagnostic.recheck_failed
+    en: "The Compose file was installed, but docker compose version did not confirm it."
+  - id: feature.install_compose.diagnostic.already_available
+    en: "Docker Compose already works, so nothing was changed."
+  - id: feature.install_compose.diagnostic.no_docker_cli
+    en: "The Docker CLI was not found, so the Compose plugin cannot be installed."
+  - id: feature.install_compose.plan.source
+    en: "Source"
+  - id: feature.install_compose.plan.version
+    en: "Version"
+  - id: feature.install_compose.plan.target
+    en: "Target path"
+  - id: feature.install_compose.plan.permission
+    en: "Permission needed"
+  - id: feature.install_compose.plan.effect
+    en: "Change"
+  - id: feature.install_compose.plan.integrity
+    en: "Integrity"
+  - id: feature.install_compose.plan.no_change
+    en: "Change: none (already available)"
+  - id: feature.install_compose.note.permission_user_area
+    en: "Creates one file in your user area; no sudo needed"
+  - id: feature.install_compose.note.effect_install
+    en: "Adds one official Compose plugin file; Docker itself stays unchanged"
+  - id: feature.install_compose.note.integrity_sha256
+    en: "Verifies the official release SHA-256 checksum and file size before installing"
+  - id: feature.install_compose.status.installed
+    en: "Installed"
+  - id: feature.install_compose.status.unchanged
+    en: "Unchanged"
+  - id: feature.install_compose.report.guidance_status
+    en: "Next action: run dcraft status to check that Compose is available"
+  - id: feature.install_compose.report.guidance_no_sudo
+    en: "dcraft never installs or replaces Docker and never raises privileges"
+  - id: feature.install_compose.diagnostic.install_canceled
+    en: "The install was interrupted. Only a complete file reaches the target; temporary files are removed."
+  - id: feature.install_compose.next_action.canceled_check
+    en: "If the target has no docker-compose file, nothing was installed. If it has one, check docker compose version."
+  - id: feature.install_compose.next_action.canceled_no_change
+    en: "The Docker CLI, Engine and Desktop were not changed by this work."
+  - id: feature.install_compose.next_action.manual_download
+    en: "Download the matching docker-compose from github.com/docker/compose/releases."
+  - id: feature.install_compose.next_action.manual_command
+    en: "mkdir -p %s && mv <downloaded file> %s/docker-compose && chmod +x %s/docker-compose"
+  - id: feature.install_compose.next_action.manual_verify
+    en: "Check the install with docker compose version."
+  - id: feature.install_compose.next_action.manual_no_sudo
+    en: "dcraft never raises sudo or replaces Docker for you."
+  - id: feature.install_compose.next_action.artifact_retry
+    en: "Try again; if the same error repeats, check the file on the official releases page."
+  - id: feature.install_compose.next_action.artifact_not_installed
+    en: "dcraft did not install a file that failed verification."
+  - id: feature.install_compose.next_action.arch_check
+    en: "Check this computer's OS and architecture (uname -m)."
+  - id: feature.install_compose.next_action.arch_retry
+    en: "Try again; if the same error repeats, download the matching file from the official releases page."
+  - id: feature.install_compose.next_action.arch_not_installed
+    en: "dcraft did not install a file for another architecture."
+  - id: feature.install_compose.next_action.docker_check
+    en: "Check that docker --version succeeds, then run it again in a new terminal."
+  - id: feature.install_compose.next_action.docker_no_replace
+    en: "dcraft never installs or replaces Docker itself."
+  - id: feature.install_compose.plan.integrity_verified
+    en: "- Integrity: SHA-256 verified"
+  - id: feature.install_compose.plan.recheck
+    en: "- Recheck: %s"
+  - id: feature.install_compose.next_action.network_retry
+    en: "Check the network and GitHub access, then try again."
+  - id: feature.install_compose.next_action.network_no_install
+    en: "Temporary download files are removed and the Compose plugin is not installed."
+  - id: feature.install_compose.next_action.network_manual
+    en: "If it keeps failing, download from the official releases page and install manually."
+  - id: feature.install_compose.next_action.checksum_retry
+    en: "Try again; if the same error repeats, check the network proxy and the official releases page."
+  - id: feature.install_compose.next_action.checksum_no_install
+    en: "dcraft did not install a file whose checksum did not match."
+  - id: feature.install_compose.next_action.checksum_cleaned
+    en: "The temporary download file was removed."
+  - id: feature.install_compose.next_action.already_status
+    en: "Run dcraft status to check that Compose is available."
+  - id: feature.install_compose.next_action.exists_check
+    en: "Check the current install with docker compose version."
+  - id: feature.install_compose.next_action.exists_update
+    en: "Update or remove the existing Compose yourself, then run it again. dcraft never overwrites an existing install."
+  - id: feature.install_compose.next_action.exists_no_standalone
+    en: "dcraft never falls back to the old standalone docker-compose."
+  - id: feature.install_compose.next_action.permission_prefix
+    en: "Check write permission on the install folder: %s"
+  - id: feature.install_compose.next_action.permission_no_sudo
+    en: "dcraft never asks for sudo. Adjust the permission yourself, then run it again."
+  - id: feature.install_compose.next_action.permission_no_change
+    en: "Nothing changed. Temporary files are removed."
+  - id: feature.install_compose.next_action.install_retry
+    en: "Check the target folder state and free space, then try again."
+  - id: feature.install_compose.next_action.install_atomic
+    en: "dcraft installs atomically so no partial file is left."
+  - id: feature.install_compose.next_action.install_manual
+    en: "If it keeps failing, follow the manual install instructions on the official releases page."
+  - id: feature.install_compose.next_action.recheck_run
+    en: "Run docker compose version yourself to see the output and cause."
+  - id: feature.install_compose.next_action.recheck_docker_config
+    en: "Check that DOCKER_CONFIG and the cli-plugins path agree."
+  - id: feature.install_compose.next_action.recheck_path
+    en: "The plugin file may already be installed. Check the path and version before deleting anything."
+  - id: script.layout.diagnostic.project
+    en: "Cannot determine the project folder."
+  - id: script.layout.diagnostic.dest_missing
+    en: "Name the destination folder."
+  - id: script.layout.diagnostic.output_missing
+    en: "Name the script file path."
+  - id: script.layout.diagnostic.dest_control
+    en: "The destination path has a control character."
+  - id: script.layout.diagnostic.output_control
+    en: "The script path has a control character."
+  - id: script.layout.diagnostic.dest_git
+    en: "The destination cannot be inside .git."
+  - id: script.layout.diagnostic.output_git
+    en: "The script cannot be created inside .git."
+  - id: script.layout.diagnostic.dest_resolve
+    en: "Checking the destination path failed."
+  - id: script.layout.diagnostic.output_resolve
+    en: "Checking the script path failed."
+  - id: script.layout.diagnostic.dest_outside
+    en: "The destination must be inside the project folder."
+  - id: script.layout.diagnostic.output_outside
+    en: "The script path must be inside the project folder."
+  - id: script.layout.diagnostic.dest_project
+    en: "The project folder itself cannot be the destination."
+  - id: script.layout.diagnostic.output_in_dest
+    en: "The script cannot be inside the destination; a checkout could overwrite it."
+  - id: script.layout.diagnostic.dest_script_dir
+    en: "The destination is the script folder. Use two different folders."
+  - id: script.layout.diagnostic.output_symlink
+    en: "The script path is an existing symlink. dcraft never overwrites it."
+  - id: script.layout.diagnostic.output_dir
+    en: "The script path is a folder."
+  - id: script.layout.diagnostic.output_special
+    en: "The script path is not a regular file."
+  - id: script.layout.diagnostic.dest_not_dir
+    en: "The destination path holds a non-directory file."
+  - id: script.layout.diagnostic.output_rel
+    en: "Cannot compute the path from the script to the project folder."
+  - id: script.git.help_header
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.git.diagnostic.die_1
+    en: "git CLI not found. Install Git and check PATH. (This script never installs tools.)"
+  - id: script.git.diagnostic.die_2
+    en: "REPO is empty. Check REPO in this file."
+  - id: script.git.diagnostic.die_3
+    en: "REPO cannot start with -: $REPO"
+  - id: script.git.diagnostic.die_4
+    en: "REPO carries credentials. Use a credential helper or SSH agent and remove them from the URL."
+  - id: script.git.diagnostic.die_5
+    en: "REPO carries a password. Use an existing credential method and remove it from the URL."
+  - id: script.git.diagnostic.die_6
+    en: "ref is empty or starts with -: $name"
+  - id: script.git.diagnostic.die_7
+    en: "ref contains a space: $name"
+  - id: script.git.diagnostic.die_8
+    en: "invalid tag name: $name"
+  - id: script.git.diagnostic.die_9
+    en: "invalid branch name: $name"
+  - id: script.git.diagnostic.die_10
+    en: "REF_KIND='commit' needs a full 40- or 64-character SHA. Short SHAs are not supported: $REF"
+  - id: script.git.diagnostic.die_11
+    en: "a branch needs refs/heads/... or a short name: $REF"
+  - id: script.git.diagnostic.die_12
+    en: "a tag needs refs/tags/... or a short name: $REF"
+  - id: script.git.diagnostic.die_13
+    en: "unsupported full ref. Use refs/heads/... or refs/tags/...: $REF"
+  - id: script.git.diagnostic.die_14
+    en: "short SHAs are not supported. Use a full 40- or 64-character SHA: $REF"
+  - id: script.git.diagnostic.die_15
+    en: "remote branch check failed (exit $status). Check the URL, credentials and network."
+  - id: script.git.diagnostic.die_16
+    en: "remote tag check failed (exit $status). Check the URL, credentials and network."
+  - id: script.git.diagnostic.die_17
+    en: "a branch and a tag share this name: $REF. Name refs/heads/$REF or refs/tags/${REF} exactly."
+  - id: script.git.diagnostic.die_18
+    en: "ref not found on the remote: $REF (no branch and no tag). Check the ref name and the repository."
+  - id: script.git.diagnostic.die_19
+    en: "REF_KIND is invalid: $REF_KIND (auto, branch, tag, commit)"
+  - id: script.git.diagnostic.die_20
+    en: "project folder not found: $PROJECT_DIR"
+  - id: script.git.diagnostic.die_21
+    en: "cannot create the destination parent folder: $DEST_PARENT"
+  - id: script.git.diagnostic.die_22
+    en: "the destination path holds a non-directory file. Not overwritten: $DEST"
+  - id: script.git.diagnostic.die_23
+    en: "the destination is the project folder itself. Use a separate folder inside the project."
+  - id: script.git.diagnostic.die_24
+    en: "the destination contains the script folder. Stopped: a checkout could overwrite the script."
+  - id: script.git.diagnostic.die_25
+    en: "the destination is non-empty inside another Git repository. The existing repository is untouched: $DEST"
+  - id: script.git.diagnostic.die_26
+    en: "the destination is non-empty and not a Git repository. Existing files are kept: $DEST"
+  - id: script.git.diagnostic.die_27
+    en: "the destination has no origin. dcraft does not set one: $DEST"
+  - id: script.git.diagnostic.die_28
+    en: "the destination origin differs from the generated repository. Not changed automatically. origin=$origin"
+  - id: script.git.diagnostic.die_29
+    en: "cannot read the destination Git state: $DEST"
+  - id: script.git.diagnostic.die_30
+    en: "the working tree has uncommitted changes. Stopped to keep them. Commit, stash or clean up, then run again: $DEST"
+  - id: script.git.diagnostic.die_31
+    en: "cannot resolve the .git path of the destination: $DEST"
+  - id: script.git.diagnostic.die_32
+    en: "cannot read the last sync commit record: $MARKER"
+  - id: script.git.diagnostic.die_33
+    en: "HEAD differs from the commit dcraft last fetched; stopped to keep a local commit. HEAD=$CURRENT_HEAD last=$LAST_SYNC"
+  - id: script.git.diagnostic.die_34
+    en: "clone failed. Check the URL, credentials, network and folder permission: $DEST"
+  - id: script.git.diagnostic.die_35
+    en: "cannot resolve the .git path of the cloned folder: $DEST"
+  - id: script.git.diagnostic.die_36
+    en: "internal error: unknown ref kind $KIND"
+  - id: script.git.diagnostic.die_37
+    en: "fetch failed ($REFSPEC). Check credentials, network and the server ref policy. Short SHAs cannot be used."
+  - id: script.git.diagnostic.die_38
+    en: "cannot resolve a commit from the fetched ref. For an annotated tag, check that the server serves the tag: $REF"
+  - id: script.git.diagnostic.die_39
+    en: "checkout failed. Existing files may remain. Check for conflicting untracked files: $DEST"
+  - id: script.git.report.say_1
+    en: "Warning: could not keep the previous HEAD in refs/dcraft/previous: $OLD_HEAD"
+  - id: script.git.report.say_2
+    en: "Warning: could not save the last sync commit record: $MARKER"
+  - id: script.git.report.say_3
+    en: "Done: $DEST"
+  - id: script.git.report.say_4
+    en: "Commit: $HEAD_SHA"
+  - id: script.git.report.say_5
+    en: "ref: $REF ($KIND)"
+  - id: script.s3.help_header
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.s3.help_header_tar
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.s3.diagnostic.die_1
+    en: "aws CLI not found. Install the AWS CLI and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_2
+    en: "SRC is empty. Check SRC in this file."
+  - id: script.s3.diagnostic.die_3
+    en: "SRC must be s3://bucket/... . Check SRC in this file."
+  - id: script.s3.diagnostic.die_4
+    en: "SRC cannot carry a query string or presigned URL. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.die_5
+    en: "SRC has an invalid bucket or credential form. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.die_6
+    en: "This script is the sync variant. Generate a .tar.gz object with the tar variant."
+  - id: script.s3.diagnostic.die_7
+    en: "Cannot check symlinks inside the destination. Check permission: $DEST"
+  - id: script.s3.diagnostic.die_8
+    en: "The destination contains a symlink. dcraft never writes through it: $DEST"
+  - id: script.s3.diagnostic.die_9
+    en: "project folder not found: $PROJECT_DIR"
+  - id: script.s3.diagnostic.die_10
+    en: "The destination is a symlink. dcraft never writes through it: $DEST"
+  - id: script.s3.diagnostic.die_11
+    en: "The destination path holds a non-directory file. Not overwritten: $DEST"
+  - id: script.s3.diagnostic.die_12
+    en: "The destination path contains a symlink. dcraft never writes through it: $cur"
+  - id: script.s3.diagnostic.die_13
+    en: "cannot create the destination folder: $DEST"
+  - id: script.s3.diagnostic.die_14
+    en: "cannot resolve the real destination path: $DEST"
+  - id: script.s3.diagnostic.die_15
+    en: "the destination is the project folder itself. Use a separate folder inside the project."
+  - id: script.s3.diagnostic.die_16
+    en: "the destination points outside the project folder. Check the symlink: $DEST"
+  - id: script.s3.diagnostic.die_17
+    en: "the destination contains the script folder. Stopped: the download could overwrite the script."
+  - id: script.s3.diagnostic.die_18
+    en: "sync failed. Some files may remain in the destination. The AWS CLI error is the user's own AWS CLI output."
+  - id: script.s3.diagnostic.die_25
+    en: "cannot create a temporary folder. Check TMPDIR and free space."
+  - id: script.s3.diagnostic.die_26
+    en: "cannot create an empty temporary folder: $STAGE"
+  - id: script.s3.diagnostic.die_27
+    en: "download failed. The destination is unchanged and temporary files are removed. The error is the AWS CLI's own output."
+  - id: script.s3.diagnostic.die_29
+    en: "the downloaded file is empty. The destination was not changed."
+  - id: script.s3.diagnostic.die_30
+    en: "gzip integrity check failed (the file may be truncated). The destination was not changed."
+  - id: script.s3.diagnostic.die_31
+    en: "cannot read the tar entry list. Check the archive format. The destination was not changed."
+  - id: script.s3.diagnostic.die_32
+    en: "the archive has no entries. The destination was not changed."
+  - id: script.s3.diagnostic.die_33
+    en: "the archive has an absolute-path entry. Refused."
+  - id: script.s3.diagnostic.die_34
+    en: "the archive has an empty-path entry. Refused."
+  - id: script.s3.diagnostic.die_35
+    en: "an archive entry has an empty path component. Refused."
+  - id: script.s3.diagnostic.die_36
+    en: "an archive entry contains .. . Refused."
+  - id: script.s3.diagnostic.die_37
+    en: "cannot read tar entry details. The destination was not changed."
+  - id: script.s3.diagnostic.die_38
+    en: "the archive has a hard-link entry. Hard links are refused to block links that escape the folder."
+  - id: script.s3.diagnostic.die_39
+    en: "the archive has an unsupported file type (device, FIFO, socket). Refused."
+  - id: script.s3.diagnostic.die_41
+    en: "extraction failed. The destination was not changed and the temporary folder is removed."
+  - id: script.s3.diagnostic.die_42
+    en: "cannot verify the extraction result. The destination was not changed."
+  - id: script.s3.diagnostic.die_43
+    en: "an archive entry name contains a newline or CR. Refused."
+  - id: script.s3.diagnostic.die_44
+    en: "cannot read a symlink target. The destination was not changed."
+  - id: script.s3.diagnostic.die_45
+    en: "the archive has a symlink to an absolute path. Refused."
+  - id: script.s3.diagnostic.die_46
+    en: "the archive has a symlink pointing outside the temporary folder. Refused: $path -> $target"
+  - id: script.s3.diagnostic.die_47
+    en: "the archive has an unsupported file type. Refused: $path"
+  - id: script.s3.diagnostic.die_48
+    en: "copying verified files into the destination failed. Some files may remain; dcraft never restores them."
+  - id: script.s3.diagnostic.die_tar_tar_missing
+    en: "tar not found. Install tar and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_tar_gzip_missing
+    en: "gzip not found. Install gzip and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_tar_needs_targz
+    en: "This script is the tar variant and needs a .tar.gz object path. Check SRC in this file."
+  - id: script.s3.diagnostic.die_tar_dest_outside
+    en: "The destination must be inside the project folder. Check DEST in this file."
+  - id: script.s3.diagnostic.die_tar_dest_parent
+    en: "The destination path cannot contain .. . Check DEST in this file."
+  - id: script.s3.report.say_1
+    en: "S3 source: $SRC"
+  - id: script.s3.report.say_2
+    en: "Destination: $DEST"
+  - id: script.s3.report.say_3
+    en: "dcraft never deletes existing files that are absent from the source"
+  - id: script.s3.report.say_4
+    en: "AWS CLI profile: $PROFILE (existing AWS CLI configuration)"
+  - id: script.s3.report.say_5
+    en: "Done: $DEST"
+  - id: script.s3.report.say_6
+    en: "Existing files that only the destination has were not deleted"
+  - id: script.s3.report.say_tar_existing
+    en: "Existing destination files absent from the source were not deleted"
+  - id: script.s3.report.say_tar_cleanup
+    en: "Temporary files and folders are removed when this script exits"
+  - id: script.s3.report.say_tar_verify
+    en: "Downloads to a temporary file, verifies integrity and paths, then copies"
+  - id: script.git.diagnostic.ref_missing
+    en: "Name a ref (branch, tag or full SHA)."
+  - id: script.git.diagnostic.ref_control
+    en: "The ref has a control character."
+  - id: script.git.diagnostic.ref_dash
+    en: "The ref cannot start with -."
+  - id: script.git.diagnostic.ref_head
+    en: "Name a branch, tag or full SHA instead of HEAD."
+  - id: script.git.diagnostic.ref_full_form
+    en: "Unsupported full ref form. Use refs/heads/... or refs/tags/..."
+  - id: script.git.diagnostic.ref_short_sha
+    en: "Short SHAs are not supported. Use a full 40- or 64-character SHA."
+  - id: script.git.diagnostic.ref_name_empty
+    en: "The ref name is empty."
+  - id: script.git.diagnostic.ref_name_slash
+    en: "The ref name has a misplaced slash."
+  - id: script.git.diagnostic.ref_name_dot
+    en: "The ref name cannot end with a dot."
+  - id: script.git.diagnostic.ref_name_dotdot
+    en: "The ref name cannot contain .. ."
+  - id: script.git.diagnostic.ref_name_chars
+    en: "The ref name has a character Git does not allow."
+  - id: script.git.diagnostic.ref_name_component
+    en: "A path component of the ref name is invalid."
+  - id: script.git.diagnostic.repo_missing
+    en: "Name the repository URL or path."
+  - id: script.git.diagnostic.repo_control
+    en: "The repository value has a control character."
+  - id: script.git.diagnostic.repo_dash
+    en: "The repository value cannot start with -."
+  - id: script.git.diagnostic.stage_invalid
+    en: "The stage must be pre or post."
+  - id: script.git.diagnostic.layout_all_missing
+    en: "The project, destination and script paths are all required."
+  - id: script.git.diagnostic.output_not_regular
+    en: "The script path is not a regular file. dcraft never overwrites it."
+  - id: script.git.label.stage_pre
+    en: "pre - runs before up/update"
+  - id: script.git.label.stage_post
+    en: "post - runs after up/update"
+  - id: script.git.label.kind_auto
+    en: "detected automatically (branch/tag)"
+  - id: script.git.label.kind_tag
+    en: "tag (an annotated tag is peeled to a commit)"
+  - id: script.git.label.kind_commit
+    en: "full SHA (commit)"
+  - id: script.git.label.kind_branch
+    en: "branch"
+  - id: script.s3.diagnostic.layout_all_missing
+    en: "The project, destination and script paths are all required."
+  - id: script.s3.diagnostic.output_not_regular
+    en: "The script path is not a regular file. dcraft never overwrites it."
+  - id: script.s3.diagnostic.source_missing
+    en: "Name the S3 source."
+  - id: script.s3.diagnostic.mode_invalid
+    en: "The mode must be sync or tar."
+  - id: script.s3.diagnostic.source_control
+    en: "The S3 source cannot contain spaces or control characters."
+  - id: script.s3.diagnostic.source_scheme
+    en: "The S3 source must be s3://bucket/prefix."
+  - id: script.s3.diagnostic.source_bucket
+    en: "The S3 source has no bucket name."
+  - id: script.s3.diagnostic.source_credentials
+    en: "An S3 address cannot carry credentials. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.source_bucket_form
+    en: "The S3 bucket name is invalid."
+  - id: script.s3.diagnostic.source_query
+    en: "Query strings and presigned URLs are not supported. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.source_chars
+    en: "The S3 path cannot contain \\ or *."
+  - id: script.s3.diagnostic.source_empty_part
+    en: "The S3 path cannot have an empty component. Use one / after the bucket."
+  - id: script.s3.diagnostic.source_tar_single
+    en: "The tar mode needs a single .tar.gz object path."
+  - id: script.s3.diagnostic.source_component
+    en: "An S3 path component is invalid. Empty, . and .. are not allowed."
+  - id: script.s3.diagnostic.source_sync_tar
+    en: "The sync mode cannot take a .tar.gz object. Use the tar mode."
+  - id: script.s3.diagnostic.source_tar_needed
+    en: "The tar mode needs a .tar.gz object path."
+  - id: script.s3.diagnostic.source_tar_file
+    en: "The tar mode needs a .tar.gz object with a file name."
+  - id: script.s3.diagnostic.profile_invalid
+    en: "The AWS profile name may use letters, digits and . _ @ + - only."
+  - id: script.s3.label.mode_sync
+    en: "directory sync (sync)"
+  - id: script.s3.label.mode_tar
+    en: "single tar.gz download, verify and extract (tar)"
+  - id: script.s3.label.profile_none
+    en: "AWS profile: not set (the AWS CLI default credential order applies)"
+  - id: script.s3.label.profile_named
+    en: "AWS profile: %s (an existing AWS CLI profile name, not a secret)"
+  - id: script.git.help_die_prefix
+    en: "Error:"
+  - id: script.s3.help_die_prefix
+    en: "Error:"
+  - id: domain.compose.diagnostic.docker_missing
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.docker_not_executable
+    en: "TODO"
+  - id: domain.compose.diagnostic.stream_unsupported
+    en: "TODO"
+  - id: domain.compose.next_action.stream_unsupported_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_ref_required
+    en: "TODO"
+  - id: domain.compose.next_action.image_ref_required_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.image_inspect_failed_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_no_i_d
+    en: "TODO"
+  - id: domain.compose.diagnostic.endpoint_unknown
+    en: "TODO"
+  - id: domain.compose.next_action.endpoint_unknown_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.endpoint_unknown_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.remote_engine
+    en: "TODO"
+  - id: domain.compose.next_action.remote_engine_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.remote_engine_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_missing
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_three
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_four
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_unsupported
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_too_old
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.engine_unreachable
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.engine_permission
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.no_configuration
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.invalid_configuration
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.inspect_output
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_output_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.inspect_p_s_failed
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_p_s_failed_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_p_s_failed_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.derived_name_unknown
+    en: "TODO"
+  - id: domain.compose.next_action.derived_name_unknown_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.derived_name_unknown_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.consumer_list_failed
+    en: "TODO"
+  - id: domain.compose.next_action.consumer_list_failed_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.project_list_failed
+    en: "TODO"
+  - id: domain.compose.next_action.project_list_failed_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.project_list_failed_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.data_volume_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.data_volume_inspect_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.secret_cleanup_failed
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_kit_disabled
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_kit_unavailable
+    en: "TODO"
+  - id: domain.compose.next_action.build_kit_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.build_kit_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_finish_failed
+    en: "TODO"
+  - id: domain.compose.diagnostic.up_no_build_secrets
+    en: "TODO"
+  - id: domain.compose.diagnostic.rollback_no_pins
+    en: "TODO"
+  - id: domain.compose.next_action.rollback_no_pins_act
+    en: "TODO"
+  - id: domain.compose.diagnostic.rollback_override_failed
+    en: "TODO"
+  - id: domain.compose.next_action.rollback_override_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_model_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_model_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_inspect_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_tag_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_tag_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.no_backend
+    en: "TODO"
+  - id: domain.restore.next_action.no_backend_action
+    en: "TODO"
+  - id: domain.restore.stage.validate
+    en: "TODO"
+  - id: domain.restore.stage.coordinate
+    en: "TODO"
+  - id: domain.restore.stage.resolve
+    en: "TODO"
+  - id: domain.restore.stage.select
+    en: "TODO"
+  - id: domain.restore.stage.preview
+    en: "TODO"
+  - id: domain.restore.stage.consumers
+    en: "TODO"
+  - id: domain.restore.stage.safety_check
+    en: "TODO"
+  - id: domain.restore.stage.stop
+    en: "TODO"
+  - id: domain.restore.stage.safety_backup
+    en: "TODO"
+  - id: domain.restore.stage.replace
+    en: "TODO"
+  - id: domain.restore.stage.verify
+    en: "TODO"
+  - id: domain.restore.stage.restore_state
+    en: "TODO"
+  - id: domain.restore.diagnostic.backup_required
+    en: "TODO"
+  - id: domain.restore.next_action.backup_required_action
+    en: "TODO"
+  - id: domain.restore.next_action.backup_usage_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.artifact_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.artifact_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.integrity_failed
+    en: "TODO"
+  - id: domain.restore.next_action.integrity_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_unsupported
+    en: "TODO"
+  - id: domain.restore.next_action.target_unsupported_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_mismatch
+    en: "TODO"
+  - id: domain.restore.next_action.target_mismatch_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_unknown
+    en: "TODO"
+  - id: domain.restore.next_action.bind_unknown_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.volume_unknown
+    en: "TODO"
+  - id: domain.restore.next_action.volume_unknown_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.target_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.consumer_unsafe
+    en: "TODO"
+  - id: domain.restore.next_action.consumer_unsafe_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.paused_unsafe
+    en: "TODO"
+  - id: domain.restore.next_action.paused_unsafe_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.identity_failed
+    en: "TODO"
+  - id: domain.restore.next_action.identity_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_dir_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.safety_dir_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.space_insufficient
+    en: "TODO"
+  - id: domain.restore.next_action.space_insufficient_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.stop_failed
+    en: "TODO"
+  - id: domain.restore.next_action.stop_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_failed
+    en: "TODO"
+  - id: domain.restore.next_action.safety_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_partial
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.replace_failed
+    en: "TODO"
+  - id: domain.restore.next_action.replace_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.verify_failed
+    en: "TODO"
+  - id: domain.restore.next_action.verify_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.restore_state_failed
+    en: "TODO"
+  - id: domain.restore.next_action.restore_state_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.done_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.interrupt
+    en: "TODO"
+  - id: domain.restore.diagnostic.overwrite
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_notice
+    en: "TODO"
+  - id: domain.restore.diagnostic.ownership
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_replace
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_ownership_notice
+    en: "TODO"
+  - id: domain.restore.diagnostic.no_hooks
+    en: "TODO"
+  - id: domain.restore.diagnostic.no_auto_delete
+    en: "TODO"
+  - id: domain.restore.diagnostic.only_running
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_project
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_artifact
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.preview_backup
+    en: "TODO %d %s"
+  - id: domain.restore.diagnostic.preview_target
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.preview_bind_target
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_bind_declared
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_current
+    en: "TODO %d %s"
+  - id: domain.restore.diagnostic.preview_current_none
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_safety
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_services
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_running
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_stopped
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_explicit
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_explicit_path
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_warnings
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_steps
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_lock
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_none
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_artifact_in
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_artifact_def
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_safety_def
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_project
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_backup
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_target
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_data_state
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_safety_backup
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_warnings
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_no_payload
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_warning_count
+    en: "TODO %d"
+  - id: domain.restore.diagnostic.t_u_i_replace
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_keep_old
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_ownership_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_host_folder_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_untouched
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_uncertain
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_replaced
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_label
+    en: "TODO %s"
+  - id: domain.restore.stage.label
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.safety_location_label
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.artifact_location
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.recovery_untouched
+    en: "TODO"
+  - id: domain.restore.diagnostic.recovery_safety
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.recovery_uncertain
+    en: "TODO"
+  - id: domain.restore.diagnostic.recovery_no_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.canceled_with_safety
+    en: "TODO %s %s %s"
+  - id: domain.restore.diagnostic.canceled_untouched
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.canceled_no_safety
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.canceled_replaced
+    en: "TODO %s %s %s"
+  - id: domain.restore.next_action.canceled_action_one
+    en: "TODO"
+  - id: domain.restore.next_action.canceled_action_two
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_select
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_load
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_tag
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_verify
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_conflict
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_conflict_tags
+    en: "TODO %s %s"
+  - id: domain.restore.next_action.image_conflict_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_volume
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_bind
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_replace_image
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_path_mismatch
+    en: "TODO"
+  - id: domain.restore.next_action.image_flag_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_load_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_load_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_tag_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_tag_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_loaded_tag_missing
+    en: "TODO"
+  - id: domain.restore.diagnostic.canceled_image_loaded
+    en: "TODO %s %s %s"
+  - id: domain.restore.diagnostic.canceled_image_no_load
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_verify_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_verify_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_inspect_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_stop
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_auto_up
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_delete
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_registry_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_identity
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_refs
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_size
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_source
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_preview_replaces
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_preview_cross_proj
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_existing
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_missing
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_steps
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_done_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_done_loaded
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_tags
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_service
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_next
+    en: "TODO"
+  - id: domain.restore.inline.bindpathmismatch
+    en: "TODO %q %q"
+  - id: domain.restore.inline.bindpathmapped
+    en: "TODO %q %q"
+  - id: domain.restore.inline.workingdirfailed
+    en: "TODO"
+  - id: domain.restore.inline.workingdirfailedact
+    en: "TODO"
+  - id: domain.restore.inline.volumebackupneedsvolume
+    en: "TODO"
+  - id: domain.restore.inline.datasizefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.bindbackupneedsbind
+    en: "TODO"
+  - id: domain.restore.inline.targetinsidebackup
+    en: "TODO"
+  - id: domain.restore.inline.targetinsidesafety
+    en: "TODO"
+  - id: domain.restore.inline.foldersizefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.foldernotdeclared
+    en: "TODO %q %s"
+  - id: domain.restore.inline.volumenotinstack
+    en: "TODO %q %s"
+  - id: domain.restore.inline.nodatatargets
+    en: "TODO"
+  - id: domain.restore.inline.targetimagesummary
+    en: "TODO %s %s %s"
+  - id: domain.restore.inline.targetfoldersummary
+    en: "TODO %s %s %s"
+  - id: domain.restore.inline.targetvolumesummary
+    en: "TODO %s %s %s %s"
+  - id: domain.restore.inline.volumeprefix
+    en: "TODO"
+  - id: domain.restore.inline.reloadfailed
+    en: "TODO"
+  - id: domain.restore.inline.reloadfailedact
+    en: "TODO"
+  - id: domain.restore.inline.wizardvolumebackup
+    en: "TODO"
+  - id: domain.restore.inline.wizardbindbackup
+    en: "TODO"
+  - id: domain.restore.inline.destinationmapped
+    en: "TODO %s %q %q"
+  - id: domain.restore.inline.safetyspacefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.stackbusy
+    en: "TODO"
+  - id: domain.restore.inline.stackbusyactone
+    en: "TODO"
+  - id: domain.restore.inline.stackbusyacttwo
+    en: "TODO"
+  - id: domain.restore.inline.lockfailed
+    en: "TODO"
+  - id: domain.restore.inline.lockfailedact
+    en: "TODO"
+  - id: domain.restore.inline.composeoutside
+    en: "TODO"
+  - id: domain.restore.inline.consumersummary
+    en: "TODO %s %s %s %s"
+  - id: domain.restore.inline.spaceneeded
+    en: "TODO %d %d"
+  - id: domain.restore.inline.servicelistprefix
+    en: "TODO"
+  - id: domain.restore.inline.imagetagplan
+    en: "TODO %v %s %s"
+  - id: domain.restore.inline.nopayload
+    en: "TODO"
+  - id: domain.restore.inline.headerproject
+    en: "TODO %s"
+  - id: domain.restore.inline.headerbackup
+    en: "TODO %s"
+  - id: domain.restore.inline.headertarget
+    en: "TODO %s %s"
+  - id: domain.restore.inline.headercontents
+    en: "TODO %d %s"
+  - id: domain.restore.inline.headerstate
+    en: "TODO %s"
+  - id: domain.restore.inline.headersafety
+    en: "TODO %s"
+  - id: domain.restore.inline.headerrestarted
+    en: "TODO %s"
+  - id: domain.restore.inline.headerstoppednone
+    en: "TODO"
+  - id: domain.restore.inline.headerrecovered
+    en: "TODO %s"
+  - id: domain.restore.inline.guideheading
+    en: "TODO"
+  - id: domain.restore.inline.warningheading
+    en: "TODO"
+  - id: domain.restore.inline.safetypartialoutput
+    en: "(partial output: %s)"
+  - id: domain.backup.diagnostic.no_backend
+    en: "TODO"
+  - id: domain.backup.next_action.no_backend_action
+    en: "TODO"
+  - id: domain.backup.stage.output
+    en: "TODO"
+  - id: domain.backup.stage.coordinate
+    en: "TODO"
+  - id: domain.backup.stage.resolve
+    en: "TODO"
+  - id: domain.backup.stage.discover
+    en: "TODO"
+  - id: domain.backup.stage.recheck
+    en: "TODO"
+  - id: domain.backup.stage.check_paths
+    en: "TODO"
+  - id: domain.backup.stage.consumers
+    en: "TODO"
+  - id: domain.backup.stage.stop
+    en: "TODO"
+  - id: domain.backup.stage.archive
+    en: "TODO"
+  - id: domain.backup.stage.archive_bind
+    en: "TODO"
+  - id: domain.backup.stage.archive_image
+    en: "TODO"
+  - id: domain.backup.stage.verify_archive
+    en: "TODO"
+  - id: domain.backup.stage.publish
+    en: "TODO"
+  - id: domain.backup.stage.restore_state
+    en: "TODO"
+  - id: domain.backup.stage.complete
+    en: "TODO"
+  - id: domain.backup.stage.space
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_required
+    en: "TODO"
+  - id: domain.backup.next_action.output_required_action
+    en: "TODO"
+  - id: domain.backup.next_action.output_usage_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_invalid
+    en: "TODO"
+  - id: domain.backup.next_action.output_invalid_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.source_required
+    en: "TODO"
+  - id: domain.backup.next_action.source_required_action
+    en: "TODO"
+  - id: domain.backup.next_action.source_list_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.volume_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.volume_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.volume_unsupported
+    en: "TODO"
+  - id: domain.backup.next_action.volume_unsupported_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.bind_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_ambiguous
+    en: "TODO"
+  - id: domain.backup.next_action.bind_ambiguous_action
+    en: "TODO"
+  - id: domain.backup.next_action.bind_instead_of_volume_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_invalid
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_archive_failed
+    en: "TODO"
+  - id: domain.backup.next_action.bind_invalid_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_invalid_permissions
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_output_inside
+    en: "TODO"
+  - id: domain.backup.next_action.bind_output_inside_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_output_inside_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_root_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.bind_root_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.image_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_build_only
+    en: "TODO"
+  - id: domain.backup.next_action.image_build_only_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.backup.next_action.image_inspect_failed_act
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_save_failed
+    en: "TODO"
+  - id: domain.backup.next_action.image_save_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_space_insufficient
+    en: "TODO"
+  - id: domain.backup.next_action.image_space_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_space_detail
+    en: "TODO %d %d"
+  - id: domain.backup.diagnostic.image_no_stop_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_no_build_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_plan_line
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_plan_ref
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.image_plan_size
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.selection_changed
+    en: "TODO"
+  - id: domain.backup.diagnostic.selection_changed_before
+    en: "TODO"
+  - id: domain.backup.diagnostic.selection_changed_after
+    en: "TODO"
+  - id: domain.backup.next_action.selection_changed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.consumer_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe_retry
+    en: "TODO"
+  - id: domain.backup.diagnostic.paused_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.paused_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.paused_unsafe_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.identity_failed
+    en: "TODO"
+  - id: domain.backup.next_action.identity_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.stop_failed
+    en: "TODO"
+  - id: domain.backup.next_action.stop_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.stop_failed_no_data
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_failed
+    en: "TODO"
+  - id: domain.backup.next_action.archive_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_disk_full
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_disk_full_next
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_read_failed
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_read_read
+    en: "TODO"
+  - id: domain.backup.diagnostic.integrity_failed
+    en: "TODO"
+  - id: domain.backup.next_action.integrity_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.complete_failed
+    en: "TODO"
+  - id: domain.backup.next_action.complete_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.publish_failed
+    en: "TODO"
+  - id: domain.backup.next_action.publish_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.restore_failed
+    en: "TODO"
+  - id: domain.backup.next_action.restore_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.restore_failed_data
+    en: "TODO"
+  - id: domain.backup.diagnostic.published_remain
+    en: "TODO"
+  - id: domain.backup.diagnostic.published_invalid
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.partial_cleaned
+    en: "TODO"
+  - id: domain.backup.diagnostic.partial_kept
+    en: "TODO"
+  - id: domain.backup.diagnostic.partial_location
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.sensitive_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.helper_image_notice
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.bind_host_archive_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.no_auto_delete_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.excluded_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.stopped_only_ours
+    en: "TODO"
+  - id: domain.backup.diagnostic.done_header
+    en: "TODO"
+  - id: domain.backup.diagnostic.size_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.project_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.sources_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.services_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.stopped_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.restarted_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_source
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_state
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_path
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_size
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_entries
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_image_payload
+    en: "TODO"
+  - id: domain.backup.diagnostic.complete
+    en: "TODO"
+  - id: domain.backup.diagnostic.incomplete
+    en: "TODO"
+  - id: domain.backup.diagnostic.no_payload
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_data_risk
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_host_folder_limit
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_keep_old
+    en: "TODO"
+  - id: domain.backup.diagnostic.files_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_project
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_output
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_format
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_sources
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_services
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_running
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_stopped
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_step_image_only
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_step_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_stop_step
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_helper
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_host_tar
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_sensitive
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_no_auto_delete
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_none_running
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_create_dir
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_output_exists
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_lock
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_consumer_other
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_shared_none
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_shared_some
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_bind_ownership
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_output_default
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_recheck
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_prefix
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_build_only
+    en: "TODO"
+  - id: domain.backup.inline.availablesources
+    en: "TODO"
+  - id: domain.backup.inline.composeoutside
+    en: "TODO"
+  - id: domain.backup.inline.consumersummary
+    en: "TODO %s %s %s %s"
+  - id: domain.backup.inline.servicelistprefix
+    en: "TODO"
+  - id: domain.backup.inline.stackbusy
+    en: "TODO"
+  - id: domain.backup.inline.stackbusyactone
+    en: "TODO"
+  - id: domain.backup.inline.stackbusyacttwo
+    en: "TODO"
+  - id: domain.backup.inline.lockfailed
+    en: "TODO"
+  - id: domain.backup.inline.lockfailedact
+    en: "TODO"
+  - id: domain.backup.inline.volumeoptionprefix
+    en: "TODO"
+  - id: domain.backup.inline.pathunreadable
+    en: "TODO"
+  - id: domain.backup.inline.sharedsome
+    en: "TODO"
+  - id: domain.backup.inline.sharednone
+    en: "TODO"
+  - id: domain.backup.inline.headerproject
+    en: "TODO %s"
+  - id: domain.backup.inline.headervolume
+    en: "TODO %s"
+  - id: domain.backup.inline.headerfolder
+    en: "TODO %s"
+  - id: domain.backup.inline.folderprefix
+    en: "TODO"
+  - id: domain.backup.inline.declaredprefix
+    en: "TODO"
+  - id: domain.backup.inline.imageprefix
+    en: "TODO"
+  - id: domain.backup.inline.mountprefix
+    en: "TODO"
+  - id: domain.backup.inline.serviceprefix
+    en: "TODO"
+  - id: domain.backup.inline.noimage
+    en: "TODO"
+  - id: domain.backup.inline.readonly
+    en: "TODO"
+  - id: domain.backup.inline.presentnopayload
+    en: "TODO"
+  - id: domain.backup.inline.presentproject
+    en: "TODO %s"
+  - id: domain.backup.inline.presentoutput
+    en: "TODO %s"
+  - id: domain.backup.inline.presentsources
+    en: "TODO %s"
+  - id: domain.backup.inline.presentrestarted
+    en: "TODO %s"
+  - id: domain.backup.inline.presentstoppednone
+    en: "TODO"
+  - id: domain.backup.inline.presentstaterestored
+    en: "TODO %s"
+  - id: domain.backup.inline.presentartifacts
+    en: "TODO"
+  - id: domain.backup.inline.presentimageline
+    en: "TODO %s %s %s"
+  - id: domain.backup.inline.presentimagetag
+    en: "TODO %s %s"
+  - id: domain.backup.inline.presentdataline
+    en: "TODO %s %s %s %s %d"
+  - id: domain.backup.inline.presentdatadetail
+    en: "TODO %s %s"
+  - id: domain.backup.inline.presentguideheading
+    en: "TODO"
+  - id: domain.backup.inline.presentfolderprefix
+    en: "TODO"
+  - id: domain.backup.inline.presentimageprefix
+    en: "TODO"
+  - id: domain.update.diagnostic.invalid_timeout
+    en: "TODO %q"
+  - id: domain.update.next_action.invalid_timeout_action
+    en: "TODO"
+  - id: domain.update.diagnostic.no_updater
+    en: "TODO"
+  - id: domain.update.next_action.no_updater_act
+    en: "TODO"
+  - id: domain.update.diagnostic.no_state
+    en: "TODO"
+  - id: domain.update.next_action.no_state_act
+    en: "TODO"
+  - id: domain.update.stage.resolve_project
+    en: "TODO"
+  - id: domain.update.stage.allocate_name
+    en: "TODO"
+  - id: domain.update.stage.coordinate
+    en: "TODO"
+  - id: domain.update.stage.plan
+    en: "TODO"
+  - id: domain.update.stage.build
+    en: "TODO"
+  - id: domain.update.stage.pull
+    en: "TODO"
+  - id: domain.update.stage.apply
+    en: "TODO"
+  - id: domain.update.stage.verify
+    en: "TODO"
+  - id: domain.update.stage.record
+    en: "TODO"
+  - id: domain.update.diagnostic.empty_service
+    en: "TODO"
+  - id: domain.update.next_action.empty_service_act
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy_one
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy_two
+    en: "TODO"
+  - id: domain.update.diagnostic.state_failed
+    en: "TODO"
+  - id: domain.update.diagnostic.state_fail_one
+    en: "TODO"
+  - id: domain.update.diagnostic.state_fail_two
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict1
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict2
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict3
+    en: "TODO"
+  - id: domain.update.diagnostic.build_skipped
+    en: "TODO"
+  - id: domain.update.diagnostic.build_opt_ignore
+    en: "TODO"
+  - id: domain.update.diagnostic.pull_skipped
+    en: "TODO"
+  - id: domain.update.diagnostic.no_pull_notice
+    en: "TODO"
+  - id: domain.update.diagnostic.image_missing
+    en: "TODO %s"
+  - id: domain.update.next_action.image_missing_act
+    en: "TODO"
+  - id: domain.update.diagnostic.image_missing_act2
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_work
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_build
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_pull
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_flag_header
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_cache_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_build_secrets
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_build_pull_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_pull_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_force_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_default_recreate
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_force_recreate
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_service_only
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_whole_stack
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_verify
+    en: "TODO %s"
+  - id: domain.update.diagnostic.plan_disclaimer
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_auto_name
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_env
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed
+    en: "TODO %s %s"
+  - id: domain.update.diagnostic.update_failed_one
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_two
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_three
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_four
+    en: "TODO"
+  - id: domain.update.diagnostic.pull_failed_hint
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed
+    en: "TODO %s"
+  - id: domain.update.diagnostic.readiness_timeout
+    en: "TODO %s %s"
+  - id: domain.update.diagnostic.readiness_failed_one
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed_two
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed3
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed4
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_no_state
+    en: "TODO"
+  - id: domain.update.diagnostic.state_unreadable
+    en: "TODO"
+  - id: domain.update.diagnostic.state_no_container
+    en: "TODO"
+  - id: domain.update.diagnostic.good_recorded
+    en: "TODO"
+  - id: domain.update.diagnostic.good_record_failed
+    en: "TODO"
+  - id: domain.update.diagnostic.good_no_images
+    en: "TODO"
+  - id: domain.update.diagnostic.good_mixed_images
+    en: "TODO %s"
+  - id: domain.update.diagnostic.good_multi_notice
+    en: "TODO"
+  - id: domain.update.diagnostic.good_retention_note
+    en: "TODO"
+  - id: domain.update.diagnostic.good_not_captured
+    en: "TODO"
+  - id: domain.update.diagnostic.good_late_cancel
+    en: "TODO"
+  - id: domain.update.diagnostic.success_header
+    en: "TODO"
+  - id: domain.update.diagnostic.success_unverified
+    en: "TODO"
+  - id: domain.update.diagnostic.success_no_services
+    en: "TODO"
+  - id: domain.update.diagnostic.success_folder
+    en: "TODO"
+  - id: domain.update.diagnostic.success_files
+    en: "TODO"
+  - id: domain.update.diagnostic.success_env_files
+    en: "TODO"
+  - id: domain.update.diagnostic.success_profiles
+    en: "TODO"
+  - id: domain.update.diagnostic.success_project
+    en: "TODO"
+  - id: domain.update.diagnostic.success_env
+    en: "TODO"
+  - id: domain.update.diagnostic.success_services
+    en: "TODO"
+  - id: domain.update.diagnostic.success_whole
+    en: "TODO"
+  - id: domain.update.diagnostic.success_work
+    en: "TODO"
+  - id: domain.update.diagnostic.success_build
+    en: "TODO"
+  - id: domain.update.diagnostic.success_pull
+    en: "TODO"
+  - id: domain.update.diagnostic.success_apply
+    en: "TODO"
+  - id: domain.update.diagnostic.success_none
+    en: "TODO"
+  - id: domain.update.diagnostic.success_readiness
+    en: "TODO"
+  - id: domain.update.diagnostic.success_record
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_status
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_update
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_roll
+    en: "TODO"
+  - id: domain.update.diagnostic.health_verified
+    en: "TODO"
+  - id: domain.update.diagnostic.health_unverified
+    en: "TODO"
+  - id: domain.update.diagnostic.health_unhealthy
+    en: "TODO"
+  - id: domain.update.diagnostic.health_starting
+    en: "TODO"
+  - id: domain.update.diagnostic.state_exited
+    en: "TODO"
+  - id: domain.update.diagnostic.state_restarting
+    en: "TODO"
+  - id: domain.update.diagnostic.state_not_started
+    en: "TODO"
+  - id: domain.update.diagnostic.state_missing
+    en: "TODO"
+  - id: domain.update.diagnostic.state_timeout
+    en: "TODO"
+  - id: domain.update.diagnostic.column_service
+    en: "TODO"
+  - id: domain.update.diagnostic.column_status
+    en: "TODO"
+  - id: domain.update.diagnostic.column_detail
+    en: "TODO"
+  - id: domain.update.diagnostic.notices_label
+    en: "TODO"
+  - id: domain.rollback.stage.load_record
+    en: "TODO"
+  - id: domain.rollback.stage.precheck
+    en: "TODO"
+  - id: domain.rollback.stage.apply
+    en: "TODO"
+  - id: domain.rollback.stage.verify
+    en: "TODO"
+  - id: domain.rollback.stage.report
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_controller
+    en: "TODO"
+  - id: domain.rollback.next_action.no_controller_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_state
+    en: "TODO"
+  - id: domain.rollback.next_action.no_state_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_invalid
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_missing
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_missing
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_i_d_missing
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.image_tag_missing
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.image_tag_moved
+    en: "TODO %s %s %s"
+  - id: domain.rollback.diagnostic.secret_unavailable
+    en: "TODO"
+  - id: domain.rollback.diagnostic.secret_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.secret_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_failed
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.apply_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_unknown
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_image_mismatch
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_image_detail
+    en: "TODO %s %s %s"
+  - id: domain.rollback.diagnostic.verify_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_failed
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.readiness_timeout
+    en: "TODO %d %s"
+  - id: domain.rollback.diagnostic.readiness_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.health_starting
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_no_container
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_restarting
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_failed
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.invalid_timeout
+    en: "TODO %s"
+  - id: domain.rollback.next_action.invalid_timeout_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.project_name_conflict
+    en: "TODO"
+  - id: domain.rollback.next_action.project_name_conflict_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_folder
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_files
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_env_files
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_profiles
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_project
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_env
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_recorded
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_services
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_images
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_apply
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_apply_value
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_approval
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_interrupt
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_not_restored
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_not_restored_value
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_record_note
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_repeat_note
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_disclaimer
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_extra
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.plan_orphans
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.success_header
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_unverified
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_work
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_readiness
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_record
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_record_kept
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_none
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_status
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_update
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_data
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_already
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_service
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_image
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_tag
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_status
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_detail
+    en: "TODO"
+  - id: domain.update.inline.serviceunknown
+    en: "TODO %s"
+  - id: domain.update.inline.availableservices
+    en: "TODO"
+  - id: domain.update.inline.serviceunknownactone
+    en: "TODO"
+  - id: domain.update.inline.serviceunknownacttwo
+    en: "TODO"
+  - id: domain.update.inline.containersummary
+    en: "TODO %d %d %d %d"
+  - id: domain.update.inline.ownerenvironment
+    en: "TODO"
+  - id: domain.update.inline.ownerexternal
+    en: "TODO"
+  - id: domain.update.inline.ownerfolders
+    en: "TODO %s %s"
+  - id: domain.update.inline.busyholder
+    en: "TODO %s %d"
+  - id: domain.update.inline.cachenormal
+    en: "TODO"
+  - id: domain.update.inline.cachedisabled
+    en: "TODO"
+  - id: domain.update.inline.pullbase
+    en: "TODO"
+  - id: domain.update.inline.planbuild
+    en: "TODO %s %s"
+  - id: domain.update.inline.planacquire
+    en: "TODO %s %s"
+  - id: domain.update.inline.planskippull
+    en: "TODO %s %s"
+  - id: domain.update.inline.planapply
+    en: "TODO %s"
+  - id: domain.update.inline.planflag
+    en: "TODO %s %s"
+  - id: domain.update.inline.planlist
+    en: "TODO %s %s %d"
+  - id: domain.update.inline.plannocache
+    en: "TODO %s"
+  - id: domain.update.inline.planpullbase
+    en: "TODO %s"
+  - id: domain.update.inline.planpull
+    en: "TODO %s"
+  - id: domain.update.inline.planforce
+    en: "TODO %s"
+  - id: domain.update.inline.timeoutseconds
+    en: "TODO %d"
+  - id: domain.update.inline.yes
+    en: "TODO"
+  - id: domain.update.inline.no
+    en: "TODO"
+  - id: domain.update.inline.caution
+    en: "TODO"
+  - id: domain.update.inline.runningprefix
+    en: "TODO"
+  - id: domain.update.inline.healthcheckconfigured
+    en: "TODO"
+  - id: domain.update.inline.healthchecknone
+    en: "TODO"
+  - id: domain.rollback.inline.ownerenvironment
+    en: "TODO"
+  - id: domain.rollback.inline.busyholder
+    en: "TODO %s %d"
+  - id: domain.rollback.inline.projectnamemismatch
+    en: "TODO %s %s"
+  - id: domain.rollback.inline.servicenotrecorded
+    en: "TODO %q"
+  - id: domain.rollback.inline.detailnotfolder
+    en: "TODO"
+  - id: domain.rollback.inline.detailcompose
+    en: "TODO"
+  - id: domain.rollback.inline.detailenv
+    en: "TODO"
+  - id: domain.rollback.inline.detailsecretnoname
+    en: "TODO"
+  - id: domain.rollback.inline.detailsecretstage
+    en: "TODO %q %s"
+  - id: domain.rollback.inline.detailenvmissing
+    en: "TODO"
+  - id: domain.rollback.inline.detailfilemissing
+    en: "TODO"
+  - id: domain.rollback.inline.detailaws
+    en: "TODO %s %s %s"
+  - id: domain.rollback.inline.detailunsupportedsource
+    en: "TODO %q"
+  - id: domain.rollback.inline.awsunavailable
+    en: "TODO"
+  - id: domain.rollback.inline.planpin
+    en: "TODO %s %s %s"
+  - id: domain.rollback.inline.caution
+    en: "TODO"
+  - id: domain.rollback.inline.staterunninghealthy
+    en: "TODO"
+  - id: domain.rollback.inline.staterunningunverified
+    en: "TODO"
+  - id: domain.rollback.inline.staterunningunhealthy
+    en: "TODO"
+  - id: domain.rollback.inline.staterestarting
+    en: "TODO"
+  - id: domain.rollback.inline.stateexited
+    en: "TODO"
+  - id: domain.rollback.inline.statenotstarted
+    en: "TODO"
+  - id: domain.rollback.inline.statenocontainer
+    en: "TODO"
+  - id: domain.rollback.inline.statetimeout
+    en: "TODO"
+  - id: domain.rollback.inline.statehealthcheckconfigured
+    en: "TODO"
+  - id: domain.rollback.inline.statehealthchecknone
+    en: "TODO"
+  - id: domain.rollback.diagnostic.container_summary
+    en: "TODO %d %d %d %d"
+  - id: domain.rollback.inline.detail_target
+    en: "TODO %s"
+  - id: domain.rollback.inline.plan_pin_line
+    en: "TODO %s %s %s"
+  - id: feature.logs.stage_select
+    en: "TODO"
+  - id: feature.logs.stage_stream
+    en: "TODO"
+  - id: feature.logs.diagnostic.service_required
+    en: "TODO"
+  - id: feature.logs.next_action.service_required_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.service_required_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.logs.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.logs.diagnostic.invalid_index
+    en: "TODO %s"
+  - id: feature.logs.next_action.invalid_index_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.invalid_index_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.stream_detached
+    en: "TODO"
+  - id: feature.logs.diagnostic.canceled
+    en: "TODO"
+  - id: feature.logs.next_action.canceled_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.canceled_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.failure
+    en: "TODO"
+  - id: feature.logs.next_action.failure_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.failure_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.finished
+    en: "TODO"
+  - id: feature.logs.diagnostic.whole_stack
+    en: "TODO"
+  - id: feature.logs.diagnostic.target_label
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_follow_done
+    en: "TODO"
+  - id: feature.status.stage_inspect
+    en: "TODO"
+  - id: feature.status.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.status.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.status.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.status.diagnostic.no_services
+    en: "TODO"
+  - id: feature.status.diagnostic.unknown_project
+    en: "TODO"
+  - id: feature.status.diagnostic.none
+    en: "TODO"
+  - id: feature.status.diagnostic.local_connection
+    en: "TODO"
+  - id: feature.status.diagnostic.no_instances
+    en: "TODO"
+  - id: feature.status.diagnostic.unconfigured
+    en: "TODO"
+  - id: feature.status.diagnostic.local_build
+    en: "TODO"
+  - id: feature.status.diagnostic.all_interfaces
+    en: "TODO"
+  - id: feature.status.diagnostic.dynamic_port
+    en: "TODO"
+  - id: feature.status.diagnostic.configured_port
+    en: "TODO"
+  - id: feature.status.diagnostic.no_healthcheck
+    en: "TODO"
+  - id: feature.status.diagnostic.healthcheck_configured
+    en: "TODO"
+  - id: feature.status.diagnostic.health_missing
+    en: "TODO"
+  - id: feature.status.diagnostic.health_starting
+    en: "TODO"
+  - id: feature.status.diagnostic.healthy_verified
+    en: "TODO"
+  - id: feature.status.diagnostic.healthy_unverified
+    en: "TODO"
+  - id: feature.status.diagnostic.health_unhealthy
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_no_check
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_starting
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_partial
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_refresh_interactive
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_pending
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_secrets
+    en: "TODO"
+  - id: feature.status.diagnostic.badge_services
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_running
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_instances
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_unhealthy
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_unverified
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_stopped
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_not_created
+    en: "TODO %d"
+  - id: feature.status.diagnostic.pair_observed
+    en: "TODO"
+  - id: feature.status.diagnostic.pair_compose_file
+    en: "TODO"
+  - id: feature.status.diagnostic.pair_project
+    en: "TODO"
+  - id: feature.status.diagnostic.column_service
+    en: "TODO"
+  - id: feature.status.diagnostic.column_state
+    en: "TODO"
+  - id: feature.status.diagnostic.column_instances
+    en: "TODO"
+  - id: feature.status.diagnostic.column_health
+    en: "TODO"
+  - id: feature.status.diagnostic.column_image
+    en: "TODO"
+  - id: feature.status.diagnostic.column_port
+    en: "TODO"
+  - id: feature.status.diagnostic.empty_stack
+    en: "TODO"
+  - id: feature.status.diagnostic.no_port
+    en: "TODO"
+  - id: feature.status.diagnostic.empty_badge
+    en: "TODO"
+  - id: feature.secrets.diagnostic.no_compose
+    en: "TODO"
+  - id: feature.secrets.next_action.no_compose_action
+    en: "TODO"
+  - id: feature.secrets.diagnostic.no_services
+    en: "TODO"
+  - id: feature.secrets.next_action.no_services_action
+    en: "TODO"
+  - id: feature.secrets.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.secrets.diagnostic.one_service
+    en: "TODO"
+  - id: feature.secrets.diagnostic.missing_input
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.remove_needs
+    en: "TODO"
+  - id: feature.secrets.diagnostic.remove_missing
+    en: "TODO %s %s %s"
+  - id: feature.secrets.diagnostic.added
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed_file_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed_build_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.override_failed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_model_unavailable
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_service_missing
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.build_service_unknown
+    en: "TODO %s"
+  - id: feature.secrets.next_action.build_service_action
+    en: "TODO"
+  - id: feature.secrets.next_action.unknown_service_action
+    en: "TODO"
+  - id: feature.secrets.next_action.override_action
+    en: "TODO"
+  - id: feature.secrets.next_action.input_action_one
+    en: "TODO"
+  - id: feature.secrets.next_action.input_action_two
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_title
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_service
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_phase
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_delivery
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_source
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_field
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_region
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_profile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_effect
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_note
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_env_visible
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_file_app
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_fixed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_dockerfile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_cache
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_a_w_s
+    en: "TODO"
+  - id: feature.secrets.diagnostic.phase_runtime
+    en: "TODO"
+  - id: feature.secrets.diagnostic.phase_build
+    en: "TODO"
+  - id: feature.secrets.diagnostic.delivery_env_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.delivery_file_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.delivery_build_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.source_env
+    en: "TODO"
+  - id: feature.secrets.diagnostic.source_file
+    en: "TODO"
+  - id: feature.secrets.diagnostic.source_a_w_s
+    en: "TODO"
+  - id: feature.secrets.diagnostic.effect_env
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.effect_file
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.effect_build
+    en: "TODO %s %s"
+  - id: feature.secrets.diagnostic.effect_unknown
+    en: "TODO"
+  - id: feature.secrets.diagnostic.env_visible
+    en: "TODO"
+  - id: feature.secrets.diagnostic.file_app
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_fixed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_dockerfile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_cache
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_no_fallback
+    en: "TODO"
+  - id: feature.secrets.diagnostic.a_w_s_credential_disclosure
+    en: "TODO"
+  - id: feature.secrets.diagnostic.a_w_s_fetch_policy
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_title
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_empty
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_config
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_override
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_build_override
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_source
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_effect
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_add_hint
+    en: "TODO"
+  - id: feature.secrets.diagnostic.migration_guide
+    en: "TODO"
+  - id: feature.secrets.stage_validate
+    en: "TODO"
+  - id: feature.secrets.stage_save
+    en: "TODO"
+  - id: feature.secrets.stage_remove
+    en: "TODO"
+  - id: feature.secrets.stage_list
+    en: "TODO"
+  - id: feature.secrets.stage_regenerate
+    en: "TODO"
+  - id: feature.secrets.stage_wizard
+    en: "TODO"
+  - id: feature.exec.stage_select
+    en: "TODO"
+  - id: feature.exec.stage_attach
+    en: "TODO"
+  - id: feature.exec.diagnostic.forgot_command
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.forget_no_project
+    en: "TODO"
+  - id: feature.exec.next_action.forget_no_project_action
+    en: "TODO"
+  - id: feature.exec.next_action.forget_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.exec.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_required
+    en: "TODO"
+  - id: feature.exec.next_action.command_required_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.command_required_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.invalid_index
+    en: "TODO %s"
+  - id: feature.exec.next_action.invalid_index_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.invalid_index_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.terminal_restored
+    en: "TODO"
+  - id: feature.exec.diagnostic.canceled
+    en: "TODO"
+  - id: feature.exec.next_action.canceled_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.canceled_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.not_started
+    en: "TODO"
+  - id: feature.exec.next_action.not_started_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.not_started_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.remote_failed
+    en: "TODO %d"
+  - id: feature.exec.next_action.remote_failed_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.remote_failed_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_missing
+    en: "TODO %s"
+  - id: feature.exec.next_action.command_missing_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.command_missing_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.service_stopped
+    en: "TODO %s"
+  - id: feature.exec.next_action.service_stopped_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.service_stopped_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.nothing_running
+    en: "TODO"
+  - id: feature.exec.next_action.nothing_running_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.nothing_running_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_unreadable
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_ignore
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.pick_instance
+    en: "TODO"
+  - id: feature.exec.next_action.pick_instance_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.invalid_command
+    en: "TODO"
+  - id: feature.exec.next_action.invalid_command_action
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.finished
+    en: "TODO"
+  - id: feature.exec.diagnostic.substituted
+    en: "TODO"
+  - id: feature.exec.diagnostic.bash_absent
+    en: "TODO"
+  - id: feature.exec.diagnostic.service_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.exit_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.services_running
+    en: "TODO"
+  - id: feature.hooks.stage_register
+    en: "TODO"
+  - id: feature.hooks.stage_remove
+    en: "TODO"
+  - id: feature.hooks.stage_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.hooks.diagnostic.missing_input
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.unknown_stage
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.no_service
+    en: "TODO"
+  - id: feature.hooks.next_action.no_service_action
+    en: "TODO"
+  - id: feature.hooks.next_action.input_action_one
+    en: "TODO"
+  - id: feature.hooks.next_action.input_action_two
+    en: "TODO"
+  - id: feature.hooks.diagnostic.added
+    en: "TODO"
+  - id: feature.hooks.diagnostic.removed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.no_hooks
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_pending
+    en: "TODO"
+  - id: feature.hooks.diagnostic.disclosure
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_preview_title
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_workdir_prefix
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_workdir
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_missing
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_directory
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_not_executable
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_not_registered
+    en: "TODO %s %s"
+  - id: feature.hooks.diagnostic.partial_scripts
+    en: "TODO %d %s"
+  - id: feature.hooks.stage_pre_label
+    en: "TODO"
+  - id: feature.hooks.stage_post_label
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_config
+    en: "TODO"
+  - id: feature.hooks.next_action.present_action
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_action_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_effective
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_content
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_trust
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_problem
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_trusted
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_changed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_needed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_unavailable
+    en: "TODO"
+  - id: feature.environments.diagnostic.action_required
+    en: "TODO"
+  - id: feature.environments.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.environments.diagnostic.missing_name
+    en: "TODO"
+  - id: feature.environments.stage_save
+    en: "TODO"
+  - id: feature.environments.stage_remove
+    en: "TODO"
+  - id: feature.environments.stage_list
+    en: "TODO"
+  - id: feature.environments.next_action.input_action_one
+    en: "TODO"
+  - id: feature.environments.next_action.input_action_two
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_preview_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_config_prefix
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_preview_confirm
+    en: "TODO"
+  - id: feature.environments.diagnostic.disclosure
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_config
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_added
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_removed
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_list_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_empty
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_files
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_env_files
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_profiles
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_none
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_add_hint
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_t_u_i_hint
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_limits
+    en: "TODO"
+  - id: feature.gitgen.stage_validate
+    en: "TODO"
+  - id: feature.gitgen.stage_write
+    en: "TODO"
+  - id: feature.gitgen.next_action.input_action_one
+    en: "TODO"
+  - id: feature.gitgen.next_action.input_action_two
+    en: "TODO"
+  - id: feature.gitgen.next_action.write_action_one
+    en: "TODO"
+  - id: feature.gitgen.next_action.write_action_two
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_header
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_no_network
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_no_register
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_inputs
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_execution
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_effects
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_prereq
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_failure
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_edit
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_approval
+    en: "TODO"
+  - id: feature.gitgen.next_action.plan_next
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_new_file
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_replace_file
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_auto
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_branch
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_tag
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_commit
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_effects_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_prereq_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_failure_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_edit_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_header
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_script
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_dest
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_ref
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_save
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_s_h_a
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_not_run
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_trust
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_generation
+    en: "TODO"
+  - id: feature.s3gen.stage_validate
+    en: "TODO"
+  - id: feature.s3gen.stage_write
+    en: "TODO"
+  - id: feature.s3gen.next_action.input_action_one
+    en: "TODO"
+  - id: feature.s3gen.next_action.input_action_two
+    en: "TODO"
+  - id: feature.s3gen.next_action.write_action_one
+    en: "TODO"
+  - id: feature.s3gen.next_action.write_action_two
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_header
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_no_network
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_no_register
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_inputs
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_execution
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_effects
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_prereq
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_failure
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_edit
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_approval
+    en: "TODO"
+  - id: feature.s3gen.next_action.plan_next
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_new_file
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_replace_file
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_prereq_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_failure_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_edit_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_header
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_script
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_dest
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_source
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_mode
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_save
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_s_h_a
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_not_run
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_trust
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_generation
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_no_delete
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_tar_safe
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_a_w_s
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_outside
+    en: "TODO"
+  - id: domain.status.inline.headerproject
+    en: "TODO %s"
+  - id: domain.status.inline.headerfolder
+    en: "TODO %s"
+  - id: domain.status.inline.headercomposefiles
+    en: "TODO"
+  - id: domain.status.inline.headerenvfile
+    en: "TODO %s"
+  - id: domain.status.inline.headerenvfileauto
+    en: "TODO %s"
+  - id: domain.status.inline.headerprofile
+    en: "TODO %s"
+  - id: domain.status.inline.headerenvironment
+    en: "TODO %s"
+  - id: domain.status.inline.stateservicecount
+    en: "TODO %d"
+  - id: domain.status.inline.staterunningcount
+    en: "TODO %d"
+  - id: domain.status.inline.stateinstancecount
+    en: "TODO %d %s"
+  - id: domain.status.inline.statehealthycount
+    en: "TODO %d"
+  - id: domain.status.inline.stateunverifiedcount
+    en: "TODO %d"
+  - id: domain.status.inline.stateunhealthycount
+    en: "TODO %d"
+  - id: domain.status.inline.statestoppedcount
+    en: "TODO %d"
+  - id: domain.status.inline.statenotcreatedcount
+    en: "TODO %d"
+  - id: domain.status.inline.servicestate
+    en: "TODO %s"
+  - id: domain.status.inline.serviceconfig
+    en: "TODO %s"
+  - id: domain.status.inline.serviceimage
+    en: "TODO %s"
+  - id: domain.status.inline.serviceimagelocal
+    en: "TODO %s %s"
+  - id: domain.status.inline.serviceinstances
+    en: "TODO %d"
+  - id: domain.status.inline.serviceconnections
+    en: "TODO %s"
+  - id: domain.status.inline.serviceconnectionsheading
+    en: "TODO"
+  - id: domain.status.inline.compactinstances
+    en: "TODO %d %s"
+  - id: domain.status.inline.connectionprefix
+    en: "TODO"
+  - id: domain.status.inline.exitcode
+    en: "TODO %d"
+  - id: domain.status.inline.nextactionsheading
+    en: "TODO"
+  - id: domain.gitgen.inline.poststagelabel
+    en: "TODO"
+  - id: domain.gitgen.inline.prestagelabel
+    en: "TODO"
+  - id: domain.gitgen.inline.nextcommandsheading
+    en: "TODO"
+  - id: domain.gitgen.inline.savereplaced
+    en: "TODO"
+  - id: domain.gitgen.inline.savecreated
+    en: "TODO"
+  - id: domain.gitgen.inline.trustnotice
+    en: "TODO"
+  - id: domain.gitgen.inline.previewapprovalnote
+    en: "TODO"
+  - id: domain.gitgen.inline.previewoverwritenote
+    en: "TODO"
+  - id: domain.gitgen.inline.previewapprovalseparate
+    en: "TODO"
+  - id: domain.gitgen.inline.previewrepo
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewstage
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewdest
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewprojectrel
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewscript
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewprojectfolder
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewruns
+    en: "TODO"
+  - id: domain.gitgen.inline.previewmode
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.input_invalid
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.no_payload
+    en: "TODO"
+  - id: domain.s3gen.inline.previewapprovalnote
+    en: "TODO"
+  - id: domain.s3gen.inline.previewoverwritenote
+    en: "TODO"
+  - id: domain.s3gen.inline.previewapprovalseparate
+    en: "TODO"
+  - id: domain.s3gen.inline.previewsource
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewmode
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewdest
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprojectrel
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewscript
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprojectfolder
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprofile
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewruns
+    en: "TODO"
+  - id: domain.s3gen.inline.previewmodeline
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepintro
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepdownload
+    en: "TODO %s %s"
+  - id: domain.s3gen.inline.tarstepgzip
+    en: "TODO"
+  - id: domain.s3gen.inline.tarsteplist
+    en: "TODO"
+  - id: domain.s3gen.inline.tarsteplistverbose
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepextract
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepcopy
+    en: "TODO %s"
+  - id: domain.s3gen.inline.tarstepreject
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepstage
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepkeep
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepcleanup
+    en: "TODO"
+  - id: domain.s3gen.inline.syncstepintro
+    en: "TODO"
+  - id: domain.s3gen.inline.syncsteprun
+    en: "TODO %s %s %s"
+  - id: domain.s3gen.inline.syncstepnodelete
+    en: "TODO"
+  - id: domain.s3gen.inline.syncstepkeep
+    en: "TODO"
+  - id: domain.s3gen.inline.modelabeltar
+    en: "TODO"
+  - id: domain.s3gen.inline.modelabelsync
+    en: "TODO"
+  - id: domain.s3gen.inline.nextcommandsheading
+    en: "TODO"
+  - id: domain.s3gen.inline.savereplaced
+    en: "TODO"
+  - id: domain.s3gen.inline.savecreated
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.input_invalid
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_read_failed
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.history_create_failed
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.command_trailing_backslash
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_unclosed_quote
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_empty
+    en: "TODO"
+  - id: feature.exec.diagnostic.credential_risk
+    en: "The command looks like it carries a secret. It still runs, but it is not stored in the recent commands."
+  - id: feature.hooks.diagnostic.wizard_action_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_stage_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_script_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_resolved_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_sha256_line
+    en: "TODO %s"
+  - id: feature.update.diagnostic.not_wired
+    en: "TODO"
+  - id: feature.update.diagnostic.not_wired_next
+    en: "TODO"
+  - id: feature.rollback.diagnostic.not_wired
+    en: "TODO"
+  - id: feature.rollback.diagnostic.not_wired_next
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_restarts
+    en: "TODO %d"
+  - id: domain.update.diagnostic.readiness_exit_code
+    en: "TODO %d"
+  - id: domain.rollback.diagnostic.readiness_restarts
+    en: "TODO %d"
+  - id: domain.rollback.diagnostic.readiness_exit_code
+    en: "TODO %d"
+  - id: feature.init.stage_collect
+    en: "TODO"
+  - id: feature.init.stage_preview
+    en: "TODO"
+  - id: feature.init.stage_validate
+    en: "TODO"
+  - id: feature.init.stage_write
+    en: "TODO"
+  - id: feature.init.diagnostic.mode_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.mode_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.service_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.service_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.image_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.image_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.image_mode_only
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_mode
+    en: "TODO"
+  - id: feature.init.diagnostic.port_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.volume_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.env_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.restart_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.output_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.output_symlink
+    en: "TODO"
+  - id: feature.init.diagnostic.output_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.output_parent
+    en: "TODO"
+  - id: feature.init.diagnostic.output_special
+    en: "TODO"
+  - id: feature.init.diagnostic.context_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.context_not_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_not_reg
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_config
+    en: "TODO"
+  - id: feature.init.next_action.existing_action
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_untouched
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_rejected
+    en: "TODO"
+  - id: feature.init.next_action.compose_rejected_act
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_no_file
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_missing
+    en: "TODO"
+  - id: feature.init.next_action.compose_missing_act
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_output
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_service_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_name_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.init.next_action.save_failed_act
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_one
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_two
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_three
+    en: "TODO"
+  - id: feature.init.diagnostic.tool_missing
+    en: "TODO"
+  - id: feature.init.next_action.tool_action
+    en: "TODO"
+  - id: feature.init.diagnostic.next_command
+    en: "TODO"
+  - id: feature.init.diagnostic.no_run
+    en: "TODO"
+  - id: feature.init.diagnostic.run_in_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_env_plain
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_expose
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_editable
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_outside
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_project_name
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_compose_name
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_title
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_mode
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_service
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_path
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_name
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_content
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_end
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_check
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_creates
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_resources
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_next
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_ref
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_approval
+    en: "TODO"
+  - id: feature.init.diagnostic.approval_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_no_save
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_in_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_existing_notice
+    en: "TODO %s"
+  - id: feature.init.diagnostic.wizard_running_notice
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_no
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_always
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_unless
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_failure
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_other_existing
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_override
+    en: "TODO %s"
+  - id: feature.init.diagnostic.saved
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_path
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_service
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_check
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_changed
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_new
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_replace
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_no_other
+    en: "TODO"
+  - id: feature.init.diagnostic.canceled
+    en: "TODO"
+  - id: feature.init.next_action.canceled_act
+    en: "TODO"
+  - id: domain.initconfig.inline.targetfolderfailed
+    en: "TODO"
+  - id: domain.initconfig.inline.validatornotready
+    en: "TODO"
+  - id: domain.initconfig.inline.rebuildaction
+    en: "TODO"
+  - id: domain.initconfig.inline.composecreatesbyup
+    en: "TODO"
+  - id: domain.initconfig.inline.overwriteneedsoutput
+    en: "TODO"
+  - id: domain.initconfig.inline.overwritedetail
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.overwriteactionoutput
+    en: "TODO"
+  - id: domain.initconfig.inline.overwriteactionauto
+    en: "TODO"
+  - id: domain.initconfig.inline.existingfilesprefix
+    en: "TODO"
+  - id: domain.initconfig.inline.requestedoutputprefix
+    en: "TODO"
+  - id: domain.initconfig.inline.savernotready
+    en: "TODO"
+  - id: domain.initconfig.inline.regularfile
+    en: "TODO"
+  - id: domain.initconfig.inline.interactivefirst
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardoverwriteneeded
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardoverwritedetail
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.wizardback
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardcliapprove
+    en: "TODO"
+  - id: domain.initconfig.inline.volumerelative
+    en: "TODO %q"
+  - id: domain.initconfig.inline.anonymousvolumenotice
+    en: "TODO"
+  - id: domain.initconfig.inline.buildcontext
+    en: "build context: %s"
+  - id: domain.initconfig.inline.savedbydcraft
+    en: "TODO"
+  - id: domain.initconfig.inline.createdbycompose
+    en: "TODO"
+  - id: domain.initconfig.inline.hostpathnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.homepathnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.imagemodelabel
+    en: "image"
+  - id: domain.initconfig.inline.helphint
+    en: "TODO"
+  - id: domain.initconfig.inline.noguessnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.fromecho
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.invalidservicename
+    en: "TODO %q"
+  - id: domain.initconfig.inline.invalidimageref
+    en: "TODO %q %s"
+  - id: domain.initconfig.inline.imagenospace
+    en: "spaces are not allowed"
+  - id: domain.initconfig.inline.imagenoaddress
+    en: "TODO"
+  - id: domain.initconfig.inline.imageatonce
+    en: "TODO"
+  - id: domain.initconfig.inline.imagedigest
+    en: "TODO"
+  - id: domain.initconfig.inline.imagenorepo
+    en: "TODO"
+  - id: domain.initconfig.inline.imagetag
+    en: "TODO"
+  - id: domain.initconfig.inline.imageemptypart
+    en: "TODO"
+  - id: domain.initconfig.inline.imageregistry
+    en: "TODO"
+  - id: domain.initconfig.inline.imageregistryport
+    en: "TODO"
+  - id: domain.initconfig.inline.imagerepochars
+    en: "TODO"
+  - id: domain.initconfig.inline.emptyvalue
+    en: "TODO"
+  - id: domain.initconfig.inline.portnospace
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6bracket
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostip
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6colon
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6format
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostformat
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostempty
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portrangepair
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portrangelength
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portprotocolonce
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portprotocol
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portnumberrange
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portbounds
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portend
+    en: "TODO %q"
+  - id: domain.initconfig.inline.volumeinvalid
+    en: "TODO %q %s"
+  - id: domain.initconfig.inline.volumeempty
+    en: "TODO"
+  - id: domain.initconfig.inline.volumevar
+    en: "TODO"
+  - id: domain.initconfig.inline.volumeformat
+    en: "TODO"
+  - id: domain.initconfig.inline.volumesourceempty
+    en: "TODO"
+  - id: domain.initconfig.inline.volumetargetabs
+    en: "TODO"
+  - id: domain.initconfig.inline.volumetargetdotdot
+    en: "TODO"
+  - id: domain.initconfig.inline.volumemode
+    en: "TODO %s"
+  - id: domain.initconfig.inline.volumename
+    en: "TODO"
+  - id: domain.initconfig.inline.envformat
+    en: "TODO"
+  - id: domain.initconfig.inline.envname
+    en: "TODO %q"
+  - id: domain.initconfig.inline.envduplicate
+    en: "TODO %s"
+  - id: domain.initconfig.inline.restartinvalid
+    en: "TODO %q"
+  - id: domain.initconfig.inline.outputstdout
+    en: "TODO"
+  - id: domain.initconfig.inline.outputhome
+    en: "TODO"
+  - id: domain.initconfig.inline.outputvar
+    en: "TODO"
+  - id: domain.initconfig.inline.outputnul
+    en: "TODO"
+  - id: domain.initconfig.inline.outputfolder
+    en: "TODO %s"
+  - id: domain.initconfig.inline.outputnotfolder
+    en: "TODO %s"
+  - id: domain.initconfig.inline.modebuildnote
+    en: "TODO"
+  - id: domain.initconfig.inline.modeimagenote
+    en: "TODO"
+  - id: domain.initconfig.inline.projectnamelabel
+    en: "TODO"
+  - id: domain.initconfig.inline.verifypassed
+    en: "TODO"
+  - id: domain.initconfig.inline.existingconfigaction
+    en: "TODO"
+  - id: domain.initconfig.inline.previewimage
+    en: "TODO %s"
+  - id: domain.initconfig.inline.previewoverwrite
+    en: "TODO"
+  - id: domain.initconfig.inline.previewwarning
+    en: "TODO %s"
+  - id: domain.initconfig.inline.previewvalidation
+    en: "TODO %s %s %s"
+  - id: domain.initconfig.inline.previewapprovalline
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.resourcenamedvolume
+    en: "TODO"
+  - id: domain.initconfig.inline.resourceanonymousvolume
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcehostpath
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcenetwork
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcefile
+    en: "file"
+  - id: domain.initconfig.inline.serviceresult
+    en: "TODO %s %s"
+  - id: feature.init.diagnostic.not_wired
+    en: "The first-run configurator is not wired."
+  - id: feature.init.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."

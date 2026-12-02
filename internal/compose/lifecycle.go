@@ -139,7 +139,7 @@ func (c *Compose) noBuildGuard(ctx context.Context, t core.Target, services []st
 	}
 	for _, ref := range refs {
 		if hints[ref.Service].HasBuild {
-			return true, msgUpNoBuildSecrets, nil
+			return true, resolveText(msgUpNoBuildSecrets), nil
 		}
 	}
 	return false, "", nil
@@ -164,7 +164,7 @@ func (c *Compose) Down(ctx context.Context, t core.Target) (stack.OpResult, erro
 	}
 	if c.secrets != nil {
 		if cleanupErr := c.secrets.CleanupStack(t); cleanupErr != nil {
-			res.Notices = append(res.Notices, msgSecretCleanupFailed)
+			res.Notices = append(res.Notices, resolveText(msgSecretCleanupFailed))
 		}
 	}
 	return res, nil
@@ -267,9 +267,9 @@ func (c *Compose) ConfigInfo(ctx context.Context, t core.Target) (stack.ConfigIn
 		return stack.ConfigInfo{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectOutput,
+			Message:     resolveText(msgInspectOutput),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgInspectOutputAction},
+			NextActions: []string{resolveText(msgInspectOutputAction)},
 		})
 	}
 	services := make([]string, 0, len(doc.Services))
@@ -345,9 +345,9 @@ func (c *Compose) DerivedProjectName(ctx context.Context, t core.Target) (string
 		return "", core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !res.Succeeded() {
@@ -364,9 +364,9 @@ func (c *Compose) DerivedProjectName(ctx context.Context, t core.Target) (string
 		return "", core.FailCause(err, c.redactDiagnostic(ctx, t, core.Diagnostic{
 			Category:    core.CategoryComposeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgDerivedNameUnknown,
+			Message:     resolveText(msgDerivedNameUnknown),
 			Detail:      summarize(res.Combined()),
-			NextActions: []string{msgDerivedNameUnknownActionOne, msgDerivedNameUnknownActionTwo},
+			NextActions: []string{resolveText(msgDerivedNameUnknownActionOne), resolveText(msgDerivedNameUnknownActionTwo)},
 		}))
 	}
 	return strings.TrimSpace(probe.Name), nil
@@ -387,9 +387,9 @@ func (c *Compose) Projects(ctx context.Context) ([]stack.ProjectInfo, error) {
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !res.Succeeded() {
@@ -404,9 +404,9 @@ func (c *Compose) Projects(ctx context.Context) ([]stack.ProjectInfo, error) {
 		return nil, core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgProjectListFailed,
+			Message:     resolveText(msgProjectListFailed),
 			Detail:      summarize(text),
-			NextActions: []string{msgProjectListFailedActionOne, msgProjectListFailedActionTwo},
+			NextActions: []string{resolveText(msgProjectListFailedActionOne), resolveText(msgProjectListFailedActionTwo)},
 		})
 	}
 	trimmed := strings.TrimSpace(string(res.Stdout))
@@ -422,9 +422,9 @@ func (c *Compose) Projects(ctx context.Context) ([]stack.ProjectInfo, error) {
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgProjectListFailed,
+			Message:     resolveText(msgProjectListFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgProjectListFailedActionOne, msgProjectListFailedActionTwo},
+			NextActions: []string{resolveText(msgProjectListFailedActionOne), resolveText(msgProjectListFailedActionTwo)},
 		})
 	}
 	projects := make([]stack.ProjectInfo, 0, len(rows))

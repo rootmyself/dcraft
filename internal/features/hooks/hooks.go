@@ -92,6 +92,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // flow; "apply" saves the collected answers; otherwise explicit flags choose
 // list/add/remove.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	f.projectDir = in.Target.ProjectDir
 	f.catalog = in.Catalog
 	switch in.Option("wizard") {
@@ -108,7 +109,7 @@ func (f *Feature) runFlags(ctx context.Context, in core.Invocation) (any, error)
 	remove := in.BoolOption("remove")
 	list := in.BoolOption("list")
 	if countTrue(add, remove, list) > 1 {
-		return nil, inputError(msgActionConflict, "")
+		return nil, inputError(text(f.catalog, msgActionConflict), "", f.catalog)
 	}
 	switch {
 	case add:
@@ -125,8 +126,8 @@ func (f *Feature) change(ctx context.Context, in core.Invocation, action, script
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoService,
-			NextActions: []string{msgNoServiceAction},
+			Message:     text(f.catalog, msgNoService),
+			NextActions: []string{text(f.catalog, msgNoServiceAction)},
 		})
 	}
 	script = strings.TrimSpace(script)
@@ -139,24 +140,24 @@ func (f *Feature) change(ctx context.Context, in core.Invocation, action, script
 		missing = append(missing, "stage")
 	}
 	if len(missing) > 0 {
-		return nil, inputError(fmt.Sprintf(msgMissingInput, strings.Join(missing, ", ")), strings.Join(missing, ","))
+		return nil, inputError(text(f.catalog, msgMissingInput, strings.Join(missing, ", ")), strings.Join(missing, ","), f.catalog)
 	}
-	parsed, err := parseStage(stage)
+	parsed, err := parseStage(stage, f.catalog)
 	if err != nil {
 		return nil, err
 	}
 	reg := hooklib.Registration{Path: script, Stage: parsed}
 	switch action {
 	case "add":
-		_, err = core.RunStageValue(in.Reporter, "register", msgStageRegister, func() (hooklib.Catalog, error) {
-			return hooklib.Add(in.Target.ProjectDir, reg)
+		_, err = core.RunStageValue(in.Reporter, "register", text(f.catalog, msgStageRegister), func() (hooklib.Catalog, error) {
+			return hooklib.Add(in.Target.ProjectDir, reg, in.Catalog)
 		})
 	case "remove":
-		_, err = core.RunStageValue(in.Reporter, "remove", msgStageRemove, func() (hooklib.Catalog, error) {
-			return hooklib.Remove(in.Target.ProjectDir, script, parsed)
+		_, err = core.RunStageValue(in.Reporter, "remove", text(f.catalog, msgStageRemove), func() (hooklib.Catalog, error) {
+			return hooklib.Remove(in.Target.ProjectDir, script, parsed, in.Catalog)
 		})
 	default:
-		return nil, inputError(msgActionConflict, action)
+		return nil, inputError(text(f.catalog, msgActionConflict), action, f.catalog)
 	}
 	if err != nil {
 		return nil, err
@@ -173,11 +174,11 @@ func (f *Feature) buildReport(ctx context.Context, in core.Invocation, action, c
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoService,
-			NextActions: []string{msgNoServiceAction},
+			Message:     text(f.catalog, msgNoService),
+			NextActions: []string{text(f.catalog, msgNoServiceAction)},
 		})
 	}
-	views, err := core.RunStageValue(in.Reporter, "list", msgStageList, func() ([]hooklib.View, error) {
+	views, err := core.RunStageValue(in.Reporter, "list", text(f.catalog, msgStageList), func() ([]hooklib.View, error) {
 		return f.service.Describe(ctx, in.Target)
 	})
 	if err != nil {
@@ -207,17 +208,17 @@ func (f *Feature) buildReport(ctx context.Context, in core.Invocation, action, c
 		}
 	}
 	if change == "add" {
-		report.Notices = append(report.Notices, msgAdded)
+		report.Notices = append(report.Notices, text(f.catalog, msgAdded))
 	}
 	if change == "remove" {
-		report.Notices = append(report.Notices, msgRemoved)
+		report.Notices = append(report.Notices, text(f.catalog, msgRemoved))
 	}
 	if len(views) == 0 {
-		report.Notices = append(report.Notices, msgNoHooks)
+		report.Notices = append(report.Notices, text(f.catalog, msgNoHooks))
 	} else if needsTrust {
-		report.Notices = append(report.Notices, msgTrustPending)
+		report.Notices = append(report.Notices, text(f.catalog, msgTrustPending))
 	}
-	report.Notices = append(report.Notices, msgDisclosure)
+	report.Notices = append(report.Notices, text(f.catalog, msgDisclosure))
 	return Payload{Hooks: report}, nil
 }
 
@@ -226,8 +227,8 @@ func (f *Feature) wizardSteps(ctx context.Context, in core.Invocation) (any, err
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoService,
-			NextActions: []string{msgNoServiceAction},
+			Message:     text(f.catalog, msgNoService),
+			NextActions: []string{text(f.catalog, msgNoServiceAction)},
 		})
 	}
 	spec := core.WizardSpec{
@@ -263,72 +264,72 @@ func (f *Feature) wizardSteps(ctx context.Context, in core.Invocation) (any, err
 func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 	if f.service == nil {
 		return "", core.Fail(core.Diagnostic{
-			Category: core.CategoryInternal, Severity: core.SeverityError, Message: msgNoService,
+			Category: core.CategoryInternal, Severity: core.SeverityError, Message: text(f.catalog, msgNoService),
 		})
 	}
 	action := strings.TrimSpace(answers["action"])
 	if action != "add" && action != "remove" {
-		return "", inputError(msgActionConflict, action)
+		return "", inputError(text(f.catalog, msgActionConflict), action, f.catalog)
 	}
-	stage, err := parseStage(answers["stage"])
+	stage, err := parseStage(answers["stage"], f.catalog)
 	if err != nil {
 		return "", err
 	}
 	scripts := answerScripts(answers["script"])
 	if len(scripts) == 0 {
-		return "", inputError(msgMissingInput, "script")
+		return "", inputError(text(f.catalog, msgMissingInput), "script", f.catalog)
 	}
 	var b strings.Builder
-	b.WriteString(msgWizardPreviewTitle)
+	b.WriteString(text(f.catalog, msgWizardPreviewTitle))
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "동작: %s\n", actionLabel(action, f.catalog))
-	fmt.Fprintf(&b, "시점: %s\n", stageLabel(stage))
-	b.WriteString(msgWizardWorkdirPrefix + msgWizardWorkdir)
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardActionLine, actionLabel(action, f.catalog)))
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardStageLine, stageLabel(stage, f.catalog)))
+	b.WriteString(text(f.catalog, msgWizardWorkdirPrefix) + text(f.catalog, msgWizardWorkdir))
 	b.WriteString("\n")
 	if action == "add" {
 		for _, script := range scripts {
-			resolved, err := hooklib.ResolvePath(f.lastProjectDir(answers), script)
+			resolved, err := hooklib.ResolvePath(f.lastProjectDir(answers), script, f.catalog)
 			if err != nil {
 				return "", err
 			}
 			info, statErr := os.Stat(resolved)
 			if statErr != nil {
-				return "", inputError(fmt.Sprintf(msgWizardMissing, script), resolved)
+				return "", inputError(text(f.catalog, msgWizardMissing, script), resolved, f.catalog)
 			}
 			if info.IsDir() {
-				return "", inputError(fmt.Sprintf(msgWizardDirectory, script), resolved)
+				return "", inputError(text(f.catalog, msgWizardDirectory, script), resolved, f.catalog)
 			}
-			fmt.Fprintf(&b, "스크립트: %s\n", script)
-			fmt.Fprintf(&b, "실제 경로: %s\n", resolved)
+			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardScriptLine, script))
+			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardResolvedLine, resolved))
 			if sha, hashErr := hooklib.ContentSHA256(resolved); hashErr == nil {
-				fmt.Fprintf(&b, "내용 식별자: sha256:%s\n", sha)
+				fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardSHA256Line, sha))
 			}
 			if info.Mode().Perm()&0o111 == 0 {
-				b.WriteString(msgWizardNotExecutable)
+				b.WriteString(text(f.catalog, msgWizardNotExecutable))
 				b.WriteString("\n")
 			}
 		}
 	} else {
-		cat, err := hooklib.Load(f.lastProjectDir(answers))
+		cat, err := hooklib.Load(f.lastProjectDir(answers), f.catalog)
 		if err != nil {
 			return "", err
 		}
 		for _, script := range scripts {
 			found := false
 			for _, reg := range cat.Registrations {
-				regPath, _ := hooklib.ResolvePath(cat.ProjectDir, reg.Path)
-				wantPath, _ := hooklib.ResolvePath(f.lastProjectDir(answers), script)
+				regPath, _ := hooklib.ResolvePath(cat.ProjectDir, reg.Path, f.catalog)
+				wantPath, _ := hooklib.ResolvePath(f.lastProjectDir(answers), script, f.catalog)
 				if regPath == wantPath && reg.Stage == stage {
 					found = true
 				}
 			}
 			if !found {
-				return "", inputError(fmt.Sprintf(msgWizardNotRegistered, script, stage), "")
+				return "", inputError(text(f.catalog, msgWizardNotRegistered, script, stage), "", f.catalog)
 			}
-			fmt.Fprintf(&b, "스크립트: %s\n", script)
+			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardScriptLine, script))
 		}
 	}
-	b.WriteString(msgDisclosure)
+	b.WriteString(text(f.catalog, msgDisclosure))
 	return strings.TrimRight(b.String(), "\n"), nil
 }
 
@@ -343,10 +344,10 @@ func (f *Feature) applyWizard(ctx context.Context, in core.Invocation) (any, err
 	action := strings.TrimSpace(in.Option("action"))
 	scripts := answerScripts(in.Option("script"))
 	if action != "add" && action != "remove" {
-		return nil, inputError(msgActionConflict, action)
+		return nil, inputError(text(f.catalog, msgActionConflict), action, f.catalog)
 	}
 	if len(scripts) == 0 {
-		return nil, inputError(msgMissingInput, "script")
+		return nil, inputError(text(f.catalog, msgMissingInput), "script", f.catalog)
 	}
 	// One registration per answer, in the order the reader entered them. A
 	// failure partway stops the rest: the error names the script that failed,
@@ -358,24 +359,24 @@ func (f *Feature) applyWizard(ctx context.Context, in core.Invocation) (any, err
 			if i == 0 {
 				return nil, err
 			}
-			return nil, partialScriptsError(err, scripts[:i], scripts[i])
+			return nil, partialScriptsError(err, scripts[:i], scripts[i], f.catalog)
 		}
 		if i == len(scripts)-1 {
 			return payload, nil
 		}
 	}
-	return nil, inputError(msgMissingInput, "script")
+	return nil, inputError(text(f.catalog, msgMissingInput), "script", f.catalog)
 }
 
 // partialScriptsError states which scripts were saved before one failed. The
 // underlying diagnostic is kept so the cause is not replaced by the count.
-func partialScriptsError(cause error, saved []string, failed string) error {
+func partialScriptsError(cause error, saved []string, failed string, cat *i18n.Catalog) error {
 	var ce *core.Error
 	diags := []core.Diagnostic{{
 		Category:    core.CategoryHookInputInvalid,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgPartialScripts, len(saved), failed),
-		NextActions: []string{msgInputActionOne},
+		Message:     text(cat, msgPartialScripts, len(saved), failed),
+		NextActions: []string{text(cat, msgInputActionOne)},
 	}}
 	if errors.As(cause, &ce) && len(ce.Diagnostics) > 0 {
 		diags[0].Detail = ce.Diagnostics[0].Message
@@ -395,22 +396,22 @@ func answerScripts(raw string) []string {
 	return out
 }
 
-func parseStage(value string) (hooklib.Stage, error) {
+func parseStage(value string, cat *i18n.Catalog) (hooklib.Stage, error) {
 	switch strings.TrimSpace(value) {
 	case string(hooklib.StagePre):
 		return hooklib.StagePre, nil
 	case string(hooklib.StagePost):
 		return hooklib.StagePost, nil
 	default:
-		return "", inputError(fmt.Sprintf(msgUnknownStage, value), "")
+		return "", inputError(text(cat, msgUnknownStage, value), "", cat)
 	}
 }
 
-func stageLabel(stage hooklib.Stage) string {
+func stageLabel(stage hooklib.Stage, cat *i18n.Catalog) string {
 	if stage == hooklib.StagePost {
-		return msgStagePostLabel
+		return text(cat, msgStagePostLabel)
 	}
-	return msgStagePreLabel
+	return text(cat, msgStagePreLabel)
 }
 
 func actionLabel(action string, cat *i18n.Catalog) string {
@@ -418,7 +419,7 @@ func actionLabel(action string, cat *i18n.Catalog) string {
 	case "remove":
 		return msgWizardRemoveLabel.String(cat)
 	case "list":
-		return msgPresentActionList
+		return text(cat, msgPresentActionList)
 	default:
 		return msgWizardAddLabel.String(cat)
 	}
@@ -434,12 +435,12 @@ func countTrue(values ...bool) int {
 	return n
 }
 
-func inputError(message, detail string) *core.Error {
+func inputError(message, detail string, cat *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryHookInputInvalid,
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgInputActionOne, msgInputActionTwo},
+		NextActions: []string{text(cat, msgInputActionOne), text(cat, msgInputActionTwo)},
 	})
 }

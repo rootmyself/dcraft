@@ -1,34 +1,36 @@
 package selector
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Korean user-facing text for explicit service/instance selection. Command
 // names, flag names and machine categories stay English.
 const (
-	msgUnknownService          = "서비스를 찾을 수 없음: %s"
-	msgAvailableServices       = "사용 가능한 서비스: "
-	msgUnknownServiceActionOne = "dcraft status로 현재 서비스 목록과 상태 확인."
-	msgUnknownServiceActionTwo = "-s/--service에 현재 Compose 설정의 서비스 이름 지정."
+	msgUnknownService          = i18n.MsgID("domain.selector.diagnostic.service_unknown")
+	msgAvailableServices       = i18n.MsgID("domain.selector.diagnostic.available_services")
+	msgUnknownServiceActionOne = i18n.MsgID("domain.selector.next_action.unknown_service_status")
+	msgUnknownServiceActionTwo = i18n.MsgID("domain.selector.next_action.unknown_service_name")
 
-	msgInstanceOutOfRange = "인스턴스 번호가 범위를 벗어났음: %d"
-	msgInstanceActionOne  = "인스턴스 번호는 0부터 시작. 목록의 #번호 사용."
-	msgInstanceActionTwo  = "dcraft status로 현재 인스턴스 목록 확인."
+	msgInstanceOutOfRange = i18n.MsgID("domain.selector.diagnostic.instance_out_of_range")
+	msgInstanceActionOne  = i18n.MsgID("domain.selector.next_action.instance_zero_based")
+	msgInstanceActionTwo  = i18n.MsgID("domain.selector.next_action.instance_status")
 
-	msgInstanceListHeader = "%s 인스턴스 (0부터 시작):"
-	msgNoInstances        = "%s 서비스에는 컨테이너 인스턴스가 없음."
+	msgInstanceListHeader = i18n.MsgID("domain.selector.instance_list_header")
+	msgNoInstances        = i18n.MsgID("domain.selector.no_instances")
 
-	msgServiceRequired          = "실행할 서비스 하나 지정 필요."
-	msgMultipleServices         = "한 번에 하나의 서비스에만 접속 가능: %s"
-	msgServiceRequiredActionOne = "dcraft exec -s <서비스> -i <번호> -- <명령> [인자...]"
-	msgServiceRequiredActionTwo = "dcraft logs -s <서비스>로 로그를 먼저 확인 가능."
+	msgServiceRequired          = i18n.MsgID("domain.selector.diagnostic.service_required")
+	msgMultipleServices         = i18n.MsgID("domain.selector.diagnostic.multiple_services")
+	msgServiceRequiredActionOne = i18n.MsgID("domain.selector.next_action.service_required_exec")
+	msgServiceRequiredActionTwo = i18n.MsgID("domain.selector.next_action.service_required_logs")
 
-	msgServiceNotRunning     = "서비스가 실행 중이 아님: %s"
-	msgChosenInstanceStopped = "선택한 인스턴스가 실행 중이 아님: %s (%s)"
-	msgStoppedActionOne      = "dcraft up으로 스택을 시작한 뒤 다시 시도."
-	msgStoppedActionTwo      = "dcraft status로 현재 서비스 상태 확인."
+	msgServiceNotRunning     = i18n.MsgID("domain.selector.diagnostic.service_not_running")
+	msgChosenInstanceStopped = i18n.MsgID("domain.selector.diagnostic.instance_stopped")
+	msgStoppedActionOne      = i18n.MsgID("domain.selector.next_action.stopped_start")
+	msgStoppedActionTwo      = i18n.MsgID("domain.selector.next_action.stopped_status")
 
-	msgInstanceAmbiguous      = "서비스에 실행 중인 인스턴스가 여러 개. 인스턴스 지정 필요: %s"
-	msgExitAmbiguousActionOne = "dcraft exec -s <서비스> -i <번호> -- <명령>"
+	msgInstanceAmbiguous      = i18n.MsgID("domain.selector.diagnostic.instance_ambiguous")
+	msgExitAmbiguousActionOne = i18n.MsgID("domain.selector.next_action.instance_ambiguous_exec")
 
-	msgIndexNeedsOneService          = "인스턴스를 지정하려면 로그 대상 서비스 하나만 선택 필요."
-	msgIndexNeedsOneServiceActionOne = "dcraft logs -s <서비스> -i <번호>"
-	msgIndexNeedsOneServiceActionTwo = "dcraft status로 서비스와 인스턴스 목록 확인."
+	msgIndexNeedsOneService          = i18n.MsgID("domain.selector.diagnostic.index_needs_one_service")
+	msgIndexNeedsOneServiceActionOne = i18n.MsgID("domain.selector.next_action.index_needs_one_logs")
+	msgIndexNeedsOneServiceActionTwo = i18n.MsgID("domain.selector.next_action.index_needs_one_status")
 )

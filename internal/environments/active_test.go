@@ -32,7 +32,7 @@ environments:
   prod:
     compose_files: [compose.yaml]
 `)
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -49,7 +49,7 @@ environments:
   dev:
     compose_files: [compose.yaml]
 `)
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -61,7 +61,7 @@ environments:
 // A project with no aliases at all can still carry the key; it is invalid.
 func TestActiveEnvironmentWithoutAliasesIsInvalid(t *testing.T) {
 	dir := writeConfig(t, "active_environment: dev\n")
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -90,7 +90,7 @@ environments:
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := writeConfig(t, body)
-			cat, err := Load(dir)
+			cat, err := Load(dir, nil)
 			if err != nil {
 				t.Fatalf("Load: %v", err)
 			}
@@ -110,7 +110,7 @@ environments:
   dev:
     compose_files: [compose.yaml]
 `)
-	if err := SetActive(dir, "dev"); err != nil {
+	if err := SetActive(dir, "dev", nil); err != nil {
 		t.Fatalf("SetActive: %v", err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
@@ -122,7 +122,7 @@ environments:
 			t.Fatalf("config lost %q:\n%s", want, data)
 		}
 	}
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -139,7 +139,7 @@ environments:
   dev:
     compose_files: [compose.yaml]
 `)
-	if err := SetActive(dir, ""); err != nil {
+	if err := SetActive(dir, "", nil); err != nil {
 		t.Fatalf("SetActive: %v", err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
@@ -161,11 +161,11 @@ func TestSetActiveClearIsIdempotent(t *testing.T) {
     compose_files: [compose.yaml]
 `)
 	for i := 0; i < 2; i++ {
-		if err := SetActive(dir, ""); err != nil {
+		if err := SetActive(dir, "", nil); err != nil {
 			t.Fatalf("clear %d: %v", i, err)
 		}
 	}
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -184,7 +184,7 @@ environments:
   prod:
     compose_files: [compose.yaml]
 `)
-	if err := SetActive(dir, "prod"); err != nil {
+	if err := SetActive(dir, "prod", nil); err != nil {
 		t.Fatalf("SetActive: %v", err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, FileName))
@@ -194,7 +194,7 @@ environments:
 	if got := strings.Count(string(data), ActiveEnvironmentKey); got != 1 {
 		t.Fatalf("config has %d active keys:\n%s", got, data)
 	}
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -211,20 +211,20 @@ environments:
   dev:
     compose_files: [compose.yaml]
 `)
-	if _, err := Remove(dir, "dev"); err != nil {
+	if _, err := Remove(dir, "dev", nil); err != nil {
 		t.Fatalf("Remove: %v", err)
 	}
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 	if cat.Active.Name != "dev" || !cat.Active.Invalid {
 		t.Fatalf("active = %+v, want the stale value reported as invalid", cat.Active)
 	}
-	if err := SetActive(dir, ""); err != nil {
+	if err := SetActive(dir, "", nil); err != nil {
 		t.Fatalf("SetActive clear: %v", err)
 	}
-	cat, err = Load(dir)
+	cat, err = Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -240,7 +240,7 @@ environments:
   dev:
     compose_files: [compose.yaml]
 `)
-	cat, err := Load(dir)
+	cat, err := Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}

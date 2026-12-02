@@ -9,7 +9,6 @@ package rollback
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"strings"
 	"time"
@@ -98,8 +97,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoController,
-			NextActions: []string{msgNoControllerAct},
+			Message:     text(msgNoController),
+			NextActions: []string{text(msgNoControllerAct)},
 		})
 	}
 	ls, ok := c.store.(lockStore)
@@ -107,8 +106,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoState,
-			NextActions: []string{msgNoStateAct},
+			Message:     text(msgNoState),
+			NextActions: []string{text(msgNoStateAct)},
 		})
 	}
 	opts = opts.withDefaults()
@@ -119,7 +118,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 
 	var lock *state.StackLock
 	var rec state.GoodVersion
-	err := core.RunStage(in.Reporter, StageLoadRecord, msgStageLoadRecord, func() error {
+	err := core.RunStage(in.Reporter, StageLoadRecord, text(msgStageLoadRecord), func() error {
 		var err error
 		lock, err = ls.AcquireStackLock(ctx, in.Target, state.LockHolder{
 			Action: "rollback", PID: c.pid, StartedAt: clock.Now(),
@@ -156,7 +155,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	defer func() { _ = lock.Release() }()
 
 	var p plan
-	err = core.RunStage(in.Reporter, StagePrecheck, msgStagePrecheck, func() error {
+	err = core.RunStage(in.Reporter, StagePrecheck, text(msgStagePrecheck), func() error {
 		var err error
 		p, err = c.precheck(ctx, in, rec)
 		return err
@@ -173,7 +172,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	// the stage even when the Compose process is interrupted; RunStage cannot
 	// carry a detail for a canceled stage.
 	if in.Reporter != nil {
-		in.Reporter.Begin(StageApply, msgStageApply)
+		in.Reporter.Begin(StageApply, text(msgStageApply))
 	}
 	applyResult, applyErr := c.applier.ApplyRollback(ctx, p.target, p.services, p.pins, recordedSecretRefs(rec))
 	if applyErr != nil {
@@ -198,7 +197,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	}
 
 	if in.Reporter != nil {
-		in.Reporter.Begin(StageVerify, msgStageVerify)
+		in.Reporter.Begin(StageVerify, text(msgStageVerify))
 	}
 	outcome, err := c.observe(ctx, p.target, p.defs, p.baseline, opts.Timeout)
 	if err != nil {
@@ -218,9 +217,9 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryRollbackVerifyFailed,
 			Severity:    core.SeverityError,
-			Message:     msgVerifyImageMismatch,
+			Message:     text(msgVerifyImageMismatch),
 			Detail:      truncate(strings.Join(mismatches, "; "), 900),
-			NextActions: []string{msgVerifyAct1, msgVerifyAct2},
+			NextActions: []string{text(msgVerifyAct1), text(msgVerifyAct2)},
 		})
 	}
 	if !readiness.AllSatisfied(outcome.Services) {
@@ -234,9 +233,9 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	}
 
 	var payload Payload
-	err = core.RunStage(in.Reporter, StageReport, msgStageReport, func() error {
+	err = core.RunStage(in.Reporter, StageReport, text(msgStageReport), func() error {
 		notices := append([]string{}, p.notices...)
-		notices = append(notices, msgPlanRecordNote, msgPlanNotRestoredValue)
+		notices = append(notices, text(msgPlanRecordNote), text(msgPlanNotRestoredValue))
 		payload = Payload{Rollback: Report{
 			ProjectName:      rec.Target.ProjectName,
 			Environment:      rec.Target.Environment,
@@ -280,9 +279,9 @@ func (c *Controller) applyFailureWithState(cause error, toolOutput, observed str
 	return core.FailCause(cause, core.Diagnostic{
 		Category:    core.CategoryRollbackFailed,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgApplyFailed, msgStageApply),
+		Message:     text(msgApplyFailed, text(msgStageApply)),
 		Detail:      truncate(detail, 900),
-		NextActions: []string{msgApplyAct1, msgApplyAct2, msgApplyAct3},
+		NextActions: []string{text(msgApplyAct1), text(msgApplyAct2), text(msgApplyAct3)},
 	})
 }
 
@@ -297,10 +296,10 @@ func (c *Controller) observedStateAfterCancel(target core.Target) string {
 func (c *Controller) observedState(ctx context.Context, target core.Target) string {
 	containers, err := c.updater.Containers(ctx, target)
 	if err != nil || ctx.Err() != nil {
-		return msgStateUnknown
+		return text(msgStateUnknown)
 	}
 	if len(containers) == 0 {
-		return msgStateNoContainer
+		return text(msgStateNoContainer)
 	}
 	running, restarts, exited := 0, 0, 0
 	for _, container := range containers {
@@ -312,7 +311,7 @@ func (c *Controller) observedState(ctx context.Context, target core.Target) stri
 			exited++
 		}
 	}
-	return fmt.Sprintf("컨테이너 %d개 중 실행 %d개 · 재시작 합계 %d회 · 종료 %d개", len(containers), running, restarts, exited)
+	return text(msgContainerSummary, len(containers), running, restarts, exited)
 }
 
 func isCanceled(ctx context.Context, err error) bool {
