@@ -95,12 +95,12 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 	if rep.TargetKind == data.KindImage {
 		if rep.ImageLoaded {
 			return core.Diagnostic{
-				Message:     text(msgCanceledImageLoaded, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.ImageID),
+				Message:     text(msgCanceledImageLoaded, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.ImageID),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     text(msgCanceledImageNoLoad, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledImageNoLoad, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}
@@ -108,28 +108,28 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 	case DataUntouched:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     text(msgCanceledUntouched, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+				Message:     text(msgCanceledUntouched, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     text(msgCanceledNoSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledNoSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	case DataReplaced:
 		return core.Diagnostic{
-			Message:     text(msgCanceledReplaced, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
+			Message:     text(msgCanceledReplaced, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.SafetyBackup),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	default:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     text(msgCanceledWithSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state), rep.SafetyBackup),
+				Message:     text(msgCanceledWithSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.SafetyBackup),
 				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     text(msgCanceledNoSafety, fmt.Sprintf(text(msgStageLabel), stage), fmt.Sprintf(text(msgDataStateLabel), state)),
+			Message:     text(msgCanceledNoSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
 			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}

@@ -14,53 +14,53 @@ import (
 func Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return msgNoController
+		return text(msgNoController)
 	}
 	report := payload.Rollback
 	var b strings.Builder
-	title := msgSuccessHeader
+	title := text(msgSuccessHeader)
 	if !report.Verified {
-		title = msgSuccessUnverified
+		title = text(msgSuccessUnverified)
 	}
 	fmt.Fprintf(&b, "%s\n", title)
-	fmt.Fprintf(&b, "%s: %s\n", msgSuccessProject, report.ProjectName)
-	fmt.Fprintf(&b, "%s: %s\n", msgSuccessFolder, res.Target.ProjectDir)
+	fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessProject), report.ProjectName)
+	fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessFolder), res.Target.ProjectDir)
 	if len(report.Files) > 0 {
-		fmt.Fprintf(&b, "%s: %s\n", msgSuccessFiles, strings.Join(report.Files, ", "))
+		fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessFiles), strings.Join(report.Files, ", "))
 	}
 	if len(report.EnvFiles) > 0 {
-		fmt.Fprintf(&b, "%s: %s\n", msgSuccessEnvFiles, strings.Join(report.EnvFiles, ", "))
+		fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessEnvFiles), strings.Join(report.EnvFiles, ", "))
 	}
 	if len(report.Profiles) > 0 {
-		fmt.Fprintf(&b, "%s: %s\n", msgSuccessProfiles, strings.Join(report.Profiles, ", "))
+		fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessProfiles), strings.Join(report.Profiles, ", "))
 	}
 	if report.Environment != "" {
-		fmt.Fprintf(&b, "%s: %s\n", msgSuccessEnv, report.Environment)
+		fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessEnv), report.Environment)
 	}
-	fmt.Fprintf(&b, "%s: %s\n", msgSuccessServices, strings.Join(report.Services, ", "))
-	b.WriteString("\n" + msgPlanImages + "\n")
+	fmt.Fprintf(&b, "%s: %s\n", text(msgSuccessServices), strings.Join(report.Services, ", "))
+	b.WriteString("\n" + text(msgPlanImages) + "\n")
 	for _, pin := range report.Images {
-		fmt.Fprintf(&b, "  - %s: %s (태그: %s)\n", pin.Service, pin.ImageID, pin.RetentionTag)
+		fmt.Fprintf(&b, "%s", text(msgPlanPin, pin.Service, pin.ImageID, pin.RetentionTag))
 	}
-	b.WriteString("\n" + msgSuccessReadiness + "\n")
+	b.WriteString("\n" + text(msgSuccessReadiness) + "\n")
 	if len(report.Readiness) == 0 {
-		fmt.Fprintf(&b, "  %s\n", msgSuccessNone)
+		fmt.Fprintf(&b, "  %s\n", text(msgSuccessNone))
 	}
 	for _, svc := range report.Readiness {
 		fmt.Fprintf(&b, "  - %s: %s (%s)\n", svc.Service, readinessLabel(svc), readinessDetailText(svc))
 	}
-	b.WriteString("\n" + msgSuccessRecord + "\n")
-	fmt.Fprintf(&b, "  %s\n", msgSuccessRecordKept)
+	b.WriteString("\n" + text(msgSuccessRecord) + "\n")
+	fmt.Fprintf(&b, "  %s\n", text(msgSuccessRecordKept))
 	if len(report.Notices) > 0 {
-		core.WriteSection(&b, "주의")
+		core.WriteSection(&b, text(msgCaution))
 		for _, notice := range report.Notices {
 			fmt.Fprintf(&b, "  - %s\n", notice)
 		}
 	}
-	b.WriteString("\n" + msgSuccessNext + "\n")
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextStatus)
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextUpdate)
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextData)
+	b.WriteString("\n" + text(msgSuccessNext) + "\n")
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextStatus))
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextUpdate))
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextData))
 	return core.NormalizeSections(b.String())
 }
 
@@ -79,21 +79,21 @@ func payloadFrom(data any) (Payload, bool) {
 func readinessLabel(svc stack.ServiceReadiness) string {
 	switch svc.Status {
 	case stack.ReadinessHealthy:
-		return "실행 중 · healthcheck 통과"
+		return text(msgStateRunningHealthy)
 	case stack.ReadinessRunningUnverified:
-		return "실행 중 · 앱 확인 안 됨 (healthcheck 없음)"
+		return text(msgStateRunningUnverified)
 	case stack.ReadinessUnhealthy:
-		return "실행 중 · unhealthy"
+		return text(msgStateRunningUnhealthy)
 	case stack.ReadinessRestarting:
-		return "재시작 반복"
+		return text(msgStateRestarting)
 	case stack.ReadinessExited:
-		return "종료됨"
+		return text(msgStateExited)
 	case stack.ReadinessNotStarted:
-		return "시작되지 않음"
+		return text(msgStateNotStarted)
 	case stack.ReadinessNotCreated:
-		return "컨테이너 없음"
+		return text(msgStateNoContainer)
 	case stack.ReadinessTimeout:
-		return "확인 시간 초과"
+		return text(msgStateTimeout)
 	default:
 		return string(svc.Status)
 	}
@@ -102,9 +102,9 @@ func readinessLabel(svc stack.ServiceReadiness) string {
 func readinessDetailText(svc stack.ServiceReadiness) string {
 	parts := []string{}
 	if svc.HealthcheckConfigured {
-		parts = append(parts, "healthcheck 설정됨")
+		parts = append(parts, text(msgStateHealthcheckConfigured))
 	} else {
-		parts = append(parts, "healthcheck 없음")
+		parts = append(parts, text(msgStateHealthcheckNone))
 	}
 	if svc.Detail != "" {
 		parts = append(parts, svc.Detail)

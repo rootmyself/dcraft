@@ -223,7 +223,7 @@ func TestCancellationAfterTheRecordIsPublishedIsSuccessWithANotice(t *testing.T)
 	if payload.Update.RecordStatus != RecordRecorded {
 		t.Fatalf("record status = %q, want recorded", payload.Update.RecordStatus)
 	}
-	if !strings.Contains(strings.Join(payload.Update.Notices, " "), msgGoodLateCancel) {
+	if !strings.Contains(strings.Join(payload.Update.Notices, " "), text(msgGoodLateCancel)) {
 		t.Fatalf("late-cancellation notice missing: %v", payload.Update.Notices)
 	}
 	if _, ok, err := base.LoadGoodVersion(core.Target{ProjectDir: "/work/app"}); err != nil || !ok {

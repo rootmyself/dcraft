@@ -3692,3 +3692,525 @@ messages:
     en: "TODO"
   - id: domain.backup.inline.presentimageprefix
     en: "TODO"
+  - id: domain.update.diagnostic.invalid_timeout
+    en: "TODO %q"
+  - id: domain.update.next_action.invalid_timeout_action
+    en: "TODO"
+  - id: domain.update.diagnostic.no_updater
+    en: "TODO"
+  - id: domain.update.next_action.no_updater_act
+    en: "TODO"
+  - id: domain.update.diagnostic.no_state
+    en: "TODO"
+  - id: domain.update.next_action.no_state_act
+    en: "TODO"
+  - id: domain.update.stage.resolve_project
+    en: "TODO"
+  - id: domain.update.stage.allocate_name
+    en: "TODO"
+  - id: domain.update.stage.coordinate
+    en: "TODO"
+  - id: domain.update.stage.plan
+    en: "TODO"
+  - id: domain.update.stage.build
+    en: "TODO"
+  - id: domain.update.stage.pull
+    en: "TODO"
+  - id: domain.update.stage.apply
+    en: "TODO"
+  - id: domain.update.stage.verify
+    en: "TODO"
+  - id: domain.update.stage.record
+    en: "TODO"
+  - id: domain.update.diagnostic.empty_service
+    en: "TODO"
+  - id: domain.update.next_action.empty_service_act
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy_one
+    en: "TODO"
+  - id: domain.update.diagnostic.stack_busy_two
+    en: "TODO"
+  - id: domain.update.diagnostic.state_failed
+    en: "TODO"
+  - id: domain.update.diagnostic.state_fail_one
+    en: "TODO"
+  - id: domain.update.diagnostic.state_fail_two
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict1
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict2
+    en: "TODO"
+  - id: domain.update.diagnostic.name_conflict3
+    en: "TODO"
+  - id: domain.update.diagnostic.build_skipped
+    en: "TODO"
+  - id: domain.update.diagnostic.build_opt_ignore
+    en: "TODO"
+  - id: domain.update.diagnostic.pull_skipped
+    en: "TODO"
+  - id: domain.update.diagnostic.no_pull_notice
+    en: "TODO"
+  - id: domain.update.diagnostic.image_missing
+    en: "TODO %s"
+  - id: domain.update.next_action.image_missing_act
+    en: "TODO"
+  - id: domain.update.diagnostic.image_missing_act2
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_work
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_build
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_pull
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_flag_header
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_cache_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_build_secrets
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_build_pull_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_pull_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_force_cost
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_default_recreate
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_force_recreate
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_service_only
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_whole_stack
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_verify
+    en: "TODO %s"
+  - id: domain.update.diagnostic.plan_disclaimer
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_auto_name
+    en: "TODO"
+  - id: domain.update.diagnostic.plan_no_env
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed
+    en: "TODO %s %s"
+  - id: domain.update.diagnostic.update_failed_one
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_two
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_three
+    en: "TODO"
+  - id: domain.update.diagnostic.update_failed_four
+    en: "TODO"
+  - id: domain.update.diagnostic.pull_failed_hint
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed
+    en: "TODO %s"
+  - id: domain.update.diagnostic.readiness_timeout
+    en: "TODO %s %s"
+  - id: domain.update.diagnostic.readiness_failed_one
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed_two
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed3
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_failed4
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_no_state
+    en: "TODO"
+  - id: domain.update.diagnostic.state_unreadable
+    en: "TODO"
+  - id: domain.update.diagnostic.state_no_container
+    en: "TODO"
+  - id: domain.update.diagnostic.good_recorded
+    en: "TODO"
+  - id: domain.update.diagnostic.good_record_failed
+    en: "TODO"
+  - id: domain.update.diagnostic.good_no_images
+    en: "TODO"
+  - id: domain.update.diagnostic.good_mixed_images
+    en: "TODO %s"
+  - id: domain.update.diagnostic.good_multi_notice
+    en: "TODO"
+  - id: domain.update.diagnostic.good_retention_note
+    en: "TODO"
+  - id: domain.update.diagnostic.good_not_captured
+    en: "TODO"
+  - id: domain.update.diagnostic.good_late_cancel
+    en: "TODO"
+  - id: domain.update.diagnostic.success_header
+    en: "TODO"
+  - id: domain.update.diagnostic.success_unverified
+    en: "TODO"
+  - id: domain.update.diagnostic.success_no_services
+    en: "TODO"
+  - id: domain.update.diagnostic.success_folder
+    en: "TODO"
+  - id: domain.update.diagnostic.success_files
+    en: "TODO"
+  - id: domain.update.diagnostic.success_env_files
+    en: "TODO"
+  - id: domain.update.diagnostic.success_profiles
+    en: "TODO"
+  - id: domain.update.diagnostic.success_project
+    en: "TODO"
+  - id: domain.update.diagnostic.success_env
+    en: "TODO"
+  - id: domain.update.diagnostic.success_services
+    en: "TODO"
+  - id: domain.update.diagnostic.success_whole
+    en: "TODO"
+  - id: domain.update.diagnostic.success_work
+    en: "TODO"
+  - id: domain.update.diagnostic.success_build
+    en: "TODO"
+  - id: domain.update.diagnostic.success_pull
+    en: "TODO"
+  - id: domain.update.diagnostic.success_apply
+    en: "TODO"
+  - id: domain.update.diagnostic.success_none
+    en: "TODO"
+  - id: domain.update.diagnostic.success_readiness
+    en: "TODO"
+  - id: domain.update.diagnostic.success_record
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_status
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_update
+    en: "TODO"
+  - id: domain.update.diagnostic.success_next_roll
+    en: "TODO"
+  - id: domain.update.diagnostic.health_verified
+    en: "TODO"
+  - id: domain.update.diagnostic.health_unverified
+    en: "TODO"
+  - id: domain.update.diagnostic.health_unhealthy
+    en: "TODO"
+  - id: domain.update.diagnostic.health_starting
+    en: "TODO"
+  - id: domain.update.diagnostic.state_exited
+    en: "TODO"
+  - id: domain.update.diagnostic.state_restarting
+    en: "TODO"
+  - id: domain.update.diagnostic.state_not_started
+    en: "TODO"
+  - id: domain.update.diagnostic.state_missing
+    en: "TODO"
+  - id: domain.update.diagnostic.state_timeout
+    en: "TODO"
+  - id: domain.update.diagnostic.column_service
+    en: "TODO"
+  - id: domain.update.diagnostic.column_status
+    en: "TODO"
+  - id: domain.update.diagnostic.column_detail
+    en: "TODO"
+  - id: domain.update.diagnostic.notices_label
+    en: "TODO"
+  - id: domain.rollback.stage.load_record
+    en: "TODO"
+  - id: domain.rollback.stage.precheck
+    en: "TODO"
+  - id: domain.rollback.stage.apply
+    en: "TODO"
+  - id: domain.rollback.stage.verify
+    en: "TODO"
+  - id: domain.rollback.stage.report
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_controller
+    en: "TODO"
+  - id: domain.rollback.next_action.no_controller_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_state
+    en: "TODO"
+  - id: domain.rollback.next_action.no_state_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.no_record_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_invalid
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.record_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_missing
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.input_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_missing
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.image_i_d_missing
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.image_tag_missing
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.image_tag_moved
+    en: "TODO %s %s %s"
+  - id: domain.rollback.diagnostic.secret_unavailable
+    en: "TODO"
+  - id: domain.rollback.diagnostic.secret_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.secret_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_failed
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.apply_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.apply_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_unknown
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_image_mismatch
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_image_detail
+    en: "TODO %s %s %s"
+  - id: domain.rollback.diagnostic.verify_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.verify_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_failed
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.readiness_timeout
+    en: "TODO %d %s"
+  - id: domain.rollback.diagnostic.readiness_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.readiness_act3
+    en: "TODO"
+  - id: domain.rollback.diagnostic.health_starting
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_no_container
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_restarting
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.stack_busy_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_failed
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_act1
+    en: "TODO"
+  - id: domain.rollback.diagnostic.state_act2
+    en: "TODO"
+  - id: domain.rollback.diagnostic.invalid_timeout
+    en: "TODO %s"
+  - id: domain.rollback.next_action.invalid_timeout_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.project_name_conflict
+    en: "TODO"
+  - id: domain.rollback.next_action.project_name_conflict_act
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_folder
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_files
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_env_files
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_profiles
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_project
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_env
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_recorded
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_services
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_images
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_apply
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_apply_value
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_approval
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_interrupt
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_not_restored
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_not_restored_value
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_record_note
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_repeat_note
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_disclaimer
+    en: "TODO"
+  - id: domain.rollback.diagnostic.plan_extra
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.plan_orphans
+    en: "TODO %s"
+  - id: domain.rollback.diagnostic.success_header
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_unverified
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_work
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_readiness
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_record
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_record_kept
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_none
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_status
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_update
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_next_data
+    en: "TODO"
+  - id: domain.rollback.diagnostic.success_already
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_service
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_image
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_tag
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_status
+    en: "TODO"
+  - id: domain.rollback.diagnostic.column_detail
+    en: "TODO"
+  - id: domain.update.inline.serviceunknown
+    en: "TODO %s"
+  - id: domain.update.inline.availableservices
+    en: "TODO"
+  - id: domain.update.inline.serviceunknownactone
+    en: "TODO"
+  - id: domain.update.inline.serviceunknownacttwo
+    en: "TODO"
+  - id: domain.update.inline.containersummary
+    en: "TODO %d %d %d %d"
+  - id: domain.update.inline.ownerenvironment
+    en: "TODO"
+  - id: domain.update.inline.ownerexternal
+    en: "TODO"
+  - id: domain.update.inline.ownerfolders
+    en: "TODO %s %s"
+  - id: domain.update.inline.busyholder
+    en: "TODO %s %d"
+  - id: domain.update.inline.cachenormal
+    en: "TODO"
+  - id: domain.update.inline.cachedisabled
+    en: "TODO"
+  - id: domain.update.inline.pullbase
+    en: "TODO"
+  - id: domain.update.inline.planbuild
+    en: "TODO %s %s"
+  - id: domain.update.inline.planacquire
+    en: "TODO %s %s"
+  - id: domain.update.inline.planskippull
+    en: "TODO %s %s"
+  - id: domain.update.inline.planapply
+    en: "TODO %s"
+  - id: domain.update.inline.planflag
+    en: "TODO %s %s"
+  - id: domain.update.inline.planlist
+    en: "TODO %s %s %d"
+  - id: domain.update.inline.plannocache
+    en: "TODO %s"
+  - id: domain.update.inline.planpullbase
+    en: "TODO %s"
+  - id: domain.update.inline.planpull
+    en: "TODO %s"
+  - id: domain.update.inline.planforce
+    en: "TODO %s"
+  - id: domain.update.inline.timeoutseconds
+    en: "TODO %d"
+  - id: domain.update.inline.yes
+    en: "TODO"
+  - id: domain.update.inline.no
+    en: "TODO"
+  - id: domain.update.inline.caution
+    en: "TODO"
+  - id: domain.update.inline.runningprefix
+    en: "TODO"
+  - id: domain.update.inline.healthcheckconfigured
+    en: "TODO"
+  - id: domain.update.inline.healthchecknone
+    en: "TODO"
+  - id: domain.rollback.inline.ownerenvironment
+    en: "TODO"
+  - id: domain.rollback.inline.busyholder
+    en: "TODO %s %d"
+  - id: domain.rollback.inline.projectnamemismatch
+    en: "TODO %s %s"
+  - id: domain.rollback.inline.servicenotrecorded
+    en: "TODO %q"
+  - id: domain.rollback.inline.detailnotfolder
+    en: "TODO"
+  - id: domain.rollback.inline.detailcompose
+    en: "TODO"
+  - id: domain.rollback.inline.detailenv
+    en: "TODO"
+  - id: domain.rollback.inline.detailsecretnoname
+    en: "TODO"
+  - id: domain.rollback.inline.detailsecretstage
+    en: "TODO %q %s"
+  - id: domain.rollback.inline.detailenvmissing
+    en: "TODO"
+  - id: domain.rollback.inline.detailfilemissing
+    en: "TODO"
+  - id: domain.rollback.inline.detailaws
+    en: "TODO %s %s %s"
+  - id: domain.rollback.inline.detailunsupportedsource
+    en: "TODO %q"
+  - id: domain.rollback.inline.awsunavailable
+    en: "TODO"
+  - id: domain.rollback.inline.planpin
+    en: "TODO %s %s %s"
+  - id: domain.rollback.inline.caution
+    en: "TODO"
+  - id: domain.rollback.inline.staterunninghealthy
+    en: "TODO"
+  - id: domain.rollback.inline.staterunningunverified
+    en: "TODO"
+  - id: domain.rollback.inline.staterunningunhealthy
+    en: "TODO"
+  - id: domain.rollback.inline.staterestarting
+    en: "TODO"
+  - id: domain.rollback.inline.stateexited
+    en: "TODO"
+  - id: domain.rollback.inline.statenotstarted
+    en: "TODO"
+  - id: domain.rollback.inline.statenocontainer
+    en: "TODO"
+  - id: domain.rollback.inline.statetimeout
+    en: "TODO"
+  - id: domain.rollback.inline.statehealthcheckconfigured
+    en: "TODO"
+  - id: domain.rollback.inline.statehealthchecknone
+    en: "TODO"
+  - id: domain.rollback.diagnostic.container_summary
+    en: "TODO %d %d %d %d"
+  - id: domain.rollback.inline.detail_target
+    en: "TODO %s"
+  - id: domain.rollback.inline.plan_pin_line
+    en: "TODO %s %s %s"

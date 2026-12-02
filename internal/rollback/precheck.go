@@ -3,7 +3,6 @@ package rollback
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -25,9 +24,9 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 		return plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInvalidOption,
 			Severity:    core.SeverityError,
-			Message:     msgProjectNameConflict,
-			Detail:      fmt.Sprintf("요청한 프로젝트 이름: %s; 기록된 이름: %s", explicit, rec.Target.ProjectName),
-			NextActions: []string{msgProjectNameConflictAct},
+			Message:     text(msgProjectNameConflict),
+			Detail:      text(msgProjectNameMismatch, explicit, rec.Target.ProjectName),
+			NextActions: []string{text(msgProjectNameConflictAct)},
 		})
 	}
 	opTarget := recordedTarget(rec)
@@ -50,9 +49,9 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 			return plan{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryRollbackRecordInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgRecordInvalid,
-				Detail:      fmt.Sprintf("기록된 서비스 %q가 기록된 Compose 설정에 없음.", svc.Service),
-				NextActions: []string{msgRecordAct1, msgRecordAct2},
+				Message:     text(msgRecordInvalid),
+				Detail:      text(msgServiceNotRecorded, svc.Service),
+				NextActions: []string{text(msgRecordAct1), text(msgRecordAct2)},
 			})
 		}
 		p.services = append(p.services, svc.Service)
@@ -74,7 +73,7 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 	}
 	if len(p.extraServices) > 0 {
 		sort.Strings(p.extraServices)
-		p.notices = append(p.notices, fmt.Sprintf(msgPlanExtra, strings.Join(p.extraServices, ", ")))
+		p.notices = append(p.notices, text(msgPlanExtra, strings.Join(p.extraServices, ", ")))
 	}
 
 	if err := c.checkImages(ctx, p.pins); err != nil {
@@ -103,7 +102,7 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 	}
 	sort.Strings(p.orphanServices)
 	if len(p.orphanServices) > 0 {
-		p.notices = append(p.notices, fmt.Sprintf(msgPlanOrphans, strings.Join(p.orphanServices, ", ")))
+		p.notices = append(p.notices, text(msgPlanOrphans, strings.Join(p.orphanServices, ", ")))
 	}
 	p.alreadyAtVersion = len(p.pins) > 0
 	for _, pin := range p.pins {
@@ -120,7 +119,7 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 		}
 	}
 	if p.alreadyAtVersion {
-		p.notices = append(p.notices, msgSuccessAlready)
+		p.notices = append(p.notices, text(msgSuccessAlready))
 	}
 	return p, nil
 }
@@ -130,18 +129,18 @@ func (c *Controller) precheck(ctx context.Context, in core.Invocation, rec state
 func checkInputs(target core.Target) error {
 	var problems []string
 	if info, err := os.Stat(target.ProjectDir); err != nil {
-		problems = append(problems, "대상 폴더: "+target.ProjectDir)
+		problems = append(problems, text(msgDetailTarget, target.ProjectDir))
 	} else if !info.IsDir() {
-		problems = append(problems, "대상 폴더가 폴더가 아님: "+target.ProjectDir)
+		problems = append(problems, text(msgDetailNotFolder)+target.ProjectDir)
 	}
 	for _, file := range target.Files {
 		if info, err := os.Stat(file); err != nil || !info.Mode().IsRegular() {
-			problems = append(problems, "Compose 파일: "+file)
+			problems = append(problems, text(msgDetailCompose)+file)
 		}
 	}
 	for _, file := range target.EnvFiles {
 		if info, err := os.Stat(file); err != nil || !info.Mode().IsRegular() {
-			problems = append(problems, "환경 파일: "+file)
+			problems = append(problems, text(msgDetailEnv)+file)
 		}
 	}
 	if len(problems) == 0 {
@@ -150,9 +149,9 @@ func checkInputs(target core.Target) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRollbackInputMissing,
 		Severity:    core.SeverityError,
-		Message:     msgInputMissing,
+		Message:     text(msgInputMissing),
 		Detail:      strings.Join(problems, "; "),
-		NextActions: []string{msgInputAct1, msgInputAct2},
+		NextActions: []string{text(msgInputAct1), text(msgInputAct2)},
 	})
 }
 
@@ -172,13 +171,13 @@ func (c *Controller) checkImages(ctx context.Context, pins []stack.RollbackPin) 
 			}
 			var missing *stack.ImageMissingError
 			if errors.As(err, &missing) {
-				problems = append(problems, fmt.Sprintf(msgImageIDMissing, pin.ImageID))
+				problems = append(problems, text(msgImageIDMissing, pin.ImageID))
 				continue
 			}
 			return err
 		}
 		if got != pin.ImageID {
-			problems = append(problems, fmt.Sprintf(msgImageTagMoved, pin.ImageID, pin.ImageID, got))
+			problems = append(problems, text(msgImageTagMoved, pin.ImageID, pin.ImageID, got))
 			continue
 		}
 		tagID, err := c.updater.ImageID(ctx, pin.RetentionTag)
@@ -188,13 +187,13 @@ func (c *Controller) checkImages(ctx context.Context, pins []stack.RollbackPin) 
 			}
 			var missing *stack.ImageMissingError
 			if errors.As(err, &missing) {
-				problems = append(problems, fmt.Sprintf(msgImageTagMissing, pin.RetentionTag))
+				problems = append(problems, text(msgImageTagMissing, pin.RetentionTag))
 				continue
 			}
 			return err
 		}
 		if tagID != pin.ImageID {
-			problems = append(problems, fmt.Sprintf(msgImageTagMoved, pin.RetentionTag, pin.ImageID, tagID))
+			problems = append(problems, text(msgImageTagMoved, pin.RetentionTag, pin.ImageID, tagID))
 		}
 	}
 	if len(problems) == 0 {
@@ -203,9 +202,9 @@ func (c *Controller) checkImages(ctx context.Context, pins []stack.RollbackPin) 
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRollbackImageMissing,
 		Severity:    core.SeverityError,
-		Message:     msgImageMissing,
+		Message:     text(msgImageMissing),
 		Detail:      strings.Join(problems, "; "),
-		NextActions: []string{msgImageAct1, msgImageAct2},
+		NextActions: []string{text(msgImageAct1), text(msgImageAct2)},
 	})
 }
 
@@ -223,7 +222,7 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 		}
 		name := strings.TrimSpace(ref.Name)
 		if name == "" {
-			problems = append(problems, "기록된 비밀값 참조에 이름이 없음 (service="+ref.Service+")")
+			problems = append(problems, text(msgDetailSecretNoName)+ref.Service+")")
 			continue
 		}
 		// Runtime and build-phase references are both re-checked for source
@@ -233,14 +232,14 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 		switch phase {
 		case "", string(secretref.PhaseRuntime), string(secretref.PhaseBuild):
 		default:
-			problems = append(problems, fmt.Sprintf("기록된 비밀값 참조의 단계를 알 수 없음: %q (service=%s)", ref.Phase, ref.Service))
+			problems = append(problems, text(msgDetailSecretStage, ref.Phase, ref.Service))
 			continue
 		}
 		source := strings.ToLower(strings.TrimSpace(ref.Source))
 		switch source {
 		case "env":
 			if strings.TrimSpace(c.getenv(name)) == "" {
-				problems = append(problems, "환경변수 원본이 없음: "+name)
+				problems = append(problems, text(msgDetailEnvMissing)+name)
 			}
 		case "file":
 			path := name
@@ -248,7 +247,7 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 				path = filepath.Join(target.ProjectDir, path)
 			}
 			if err := readableFile(path); err != nil {
-				problems = append(problems, "파일 원본을 읽을 수 없음: "+name)
+				problems = append(problems, text(msgDetailFileMissing)+name)
 			}
 		case "aws":
 			awsRef := secretref.Reference{
@@ -260,10 +259,10 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 				if ctxErr := ctx.Err(); ctxErr != nil {
 					return ctxErr
 				}
-				problems = append(problems, fmt.Sprintf("%s:%s AWS 원본 확인 불가: %s", ref.Service, name, diagnosticMessage(err)))
+				problems = append(problems, text(msgDetailAWS, ref.Service, name, diagnosticMessage(err)))
 			}
 		default:
-			problems = append(problems, fmt.Sprintf("지원하지 않는 비밀값 원본: %q", ref.Source))
+			problems = append(problems, text(msgDetailUnsupportedSource, ref.Source))
 		}
 	}
 
@@ -273,9 +272,9 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRollbackSecretUnavailable,
 		Severity:    core.SeverityError,
-		Message:     msgSecretUnavailable,
+		Message:     text(msgSecretUnavailable),
 		Detail:      strings.Join(problems, "; "),
-		NextActions: []string{msgSecretAct1, msgSecretAct2},
+		NextActions: []string{text(msgSecretAct1), text(msgSecretAct2)},
 	})
 }
 
@@ -284,7 +283,7 @@ func (c *Controller) checkSecrets(ctx context.Context, target core.Target, rec s
 // reference as available.
 func (c *Controller) checkAWSReference(ctx context.Context, ref secretref.Reference) error {
 	if c.awsChecker == nil {
-		return errors.New("AWS 비밀값 조회 연결이 준비되지 않았음")
+		return errors.New(text(msgAWSUnavailable))
 	}
 	return c.awsChecker.CheckAWS(ctx, ref)
 }

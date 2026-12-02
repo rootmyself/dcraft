@@ -22,10 +22,10 @@ func (c *Controller) observe(ctx context.Context, target core.Target, defs []sta
 		Poll:         c.poll,
 		Settle:       c.settle,
 		Messages: readiness.Messages{
-			NoContainer:    msgStateNoContainer,
-			HealthStarting: msgHealthStarting,
-			Restarting:     msgStateRestarting,
-			NoState:        msgReadinessNoState,
+			NoContainer:    text(msgStateNoContainer),
+			HealthStarting: text(msgHealthStarting),
+			Restarting:     text(msgStateRestarting),
+			NoState:        text(msgReadinessNoState),
 		},
 	}.Observe(ctx, defs, baseline, timeout)
 }

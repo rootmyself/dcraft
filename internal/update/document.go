@@ -20,8 +20,8 @@ func Document(res core.Result) core.Document {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
-			Title:  msgPlanHeader,
-			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: msgNoUpdater}},
+			Title:  text(msgPlanHeader),
+			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: text(msgNoUpdater)}},
 		}
 	}
 	report := payload.Update
@@ -31,11 +31,11 @@ func Document(res core.Result) core.Document {
 		{Kind: core.BlockKeyValues, Pairs: documentPairs(res, report)},
 	}
 	if len(report.Readiness) > 0 {
-		blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: msgSuccessReadiness})
+		blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: text(msgSuccessReadiness)})
 		blocks = append(blocks, core.Block{Kind: core.BlockTable, Table: readinessTable(report.Readiness)})
 	}
 	if len(report.Notices) > 0 {
-		blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: msgNoticesLabel})
+		blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: text(msgNoticesLabel)})
 		var lines []string
 		for i, notice := range report.Notices {
 			lines = append(lines, fmt.Sprintf("%d. %s", i+1, notice))
@@ -46,64 +46,64 @@ func Document(res core.Result) core.Document {
 			Text:    strings.Join(lines, "\n"),
 		})
 	}
-	blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: msgSuccessRecord})
+	blocks = append(blocks, core.Block{Kind: core.BlockHeading, Text: text(msgSuccessRecord)})
 	blocks = append(blocks, core.Block{Kind: core.BlockParagraph, Text: recordText(report)})
 	// The report states what happened; the screen's own keys lead onward, so it
 	// does not repeat the menu as a list of next steps.
-	return core.Document{Title: msgSuccessHeader, Blocks: blocks}
+	return core.Document{Title: text(msgSuccessHeader), Blocks: blocks}
 }
 
 func documentBadges(report Report) []core.Badge {
 	kind := core.BadgeRunning
-	text := msgSuccessHeader
+	label := text(msgSuccessHeader)
 	if !report.Verified {
 		kind = core.BadgeStarting
-		text = msgSuccessUnverified
+		label = text(msgSuccessUnverified)
 	}
-	badges := []core.Badge{{Kind: kind, Text: text}}
+	badges := []core.Badge{{Kind: kind, Text: label}}
 	if len(report.Built) > 0 {
-		badges = append(badges, core.Badge{Text: fmt.Sprintf("%s %d", msgSuccessBuild, len(report.Built))})
+		badges = append(badges, core.Badge{Text: fmt.Sprintf("%s %d", text(msgSuccessBuild), len(report.Built))})
 	}
 	if len(report.Pulled) > 0 {
-		badges = append(badges, core.Badge{Text: fmt.Sprintf("%s %d", msgSuccessPull, len(report.Pulled))})
+		badges = append(badges, core.Badge{Text: fmt.Sprintf("%s %d", text(msgSuccessPull), len(report.Pulled))})
 	}
 	return badges
 }
 
 func documentPairs(res core.Result, report Report) []core.Pair {
-	pairs := []core.Pair{{Key: msgSuccessProject, Value: report.ProjectName, Kind: core.ValueProject}}
+	pairs := []core.Pair{{Key: text(msgSuccessProject), Value: report.ProjectName, Kind: core.ValueProject}}
 	if res.Target.ProjectDir != "" {
-		pairs = append(pairs, core.Pair{Key: msgSuccessFolder, Value: res.Target.ProjectDir, Kind: core.ValuePath})
+		pairs = append(pairs, core.Pair{Key: text(msgSuccessFolder), Value: res.Target.ProjectDir, Kind: core.ValuePath})
 	}
 	files := strings.Join(res.Target.Files, ", ")
 	if files == "" {
-		files = msgSuccessNone
+		files = text(msgSuccessNone)
 	}
-	pairs = append(pairs, core.Pair{Key: msgSuccessFiles, Value: files, Kind: core.ValuePath})
+	pairs = append(pairs, core.Pair{Key: text(msgSuccessFiles), Value: files, Kind: core.ValuePath})
 	if res.Target.Environment != "" {
-		pairs = append(pairs, core.Pair{Key: msgSuccessEnv, Value: res.Target.Environment})
+		pairs = append(pairs, core.Pair{Key: text(msgSuccessEnv), Value: res.Target.Environment})
 	}
-	scope := msgSuccessWhole
+	scope := text(msgSuccessWhole)
 	if report.Scope == "services" {
 		scope = strings.Join(report.Services, ", ")
 	}
-	pairs = append(pairs, core.Pair{Key: msgSuccessServices, Value: scope})
-	build := msgSuccessNone
+	pairs = append(pairs, core.Pair{Key: text(msgSuccessServices), Value: scope})
+	build := text(msgSuccessNone)
 	if len(report.Built) > 0 {
 		build = strings.Join(report.Built, ", ")
 	}
-	pull := msgSuccessNone
+	pull := text(msgSuccessNone)
 	if len(report.Pulled) > 0 {
 		pull = strings.Join(report.Pulled, ", ")
 	}
-	apply := msgPlanDefaultRecreate
+	apply := text(msgPlanDefaultRecreate)
 	if report.Options.ForceRecreate {
-		apply = msgPlanForceRecreate
+		apply = text(msgPlanForceRecreate)
 	}
 	pairs = append(pairs,
-		core.Pair{Key: msgSuccessBuild, Value: build},
-		core.Pair{Key: msgSuccessPull, Value: pull},
-		core.Pair{Key: msgSuccessApply, Value: strings.TrimSpace(apply)},
+		core.Pair{Key: text(msgSuccessBuild), Value: build},
+		core.Pair{Key: text(msgSuccessPull), Value: pull},
+		core.Pair{Key: text(msgSuccessApply), Value: strings.TrimSpace(apply)},
 	)
 	return pairs
 }
@@ -112,11 +112,11 @@ func documentPairs(res core.Result, report Report) []core.Pair {
 // badge so a failure reads without color.
 func readinessTable(readiness []stack.ServiceReadiness) *core.Table {
 	table := &core.Table{
-		EmptyText: msgSuccessNoServices,
+		EmptyText: text(msgSuccessNoServices),
 		Columns: []core.Column{
-			{Header: msgColumnService, Weight: 40, Min: 12, Max: 30},
-			{Header: msgColumnStatus, Fixed: 14},
-			{Header: msgColumnDetail, Weight: 60, Min: 12, DropPriority: 2},
+			{Header: text(msgColumnService), Weight: 40, Min: 12, Max: 30},
+			{Header: text(msgColumnStatus), Fixed: 14},
+			{Header: text(msgColumnDetail), Weight: 60, Min: 12, DropPriority: 2},
 		},
 	}
 	for _, svc := range readiness {
@@ -139,16 +139,16 @@ func recordText(report Report) string {
 	case RecordRecorded:
 		lines := goodVersionSummary(report.GoodVersion)
 		if report.GoodVersion != nil {
-			lines = append(lines, msgGoodRetentionNote)
+			lines = append(lines, text(msgGoodRetentionNote))
 		}
 		return strings.Join(lines, "\n")
 	case RecordFailed:
-		lines := []string{msgGoodRecordFailed}
+		lines := []string{text(msgGoodRecordFailed)}
 		if strings.TrimSpace(report.RecordDetail) != "" {
 			lines = append(lines, report.RecordDetail)
 		}
 		return strings.Join(lines, "\n")
 	default:
-		return msgSuccessNone
+		return text(msgSuccessNone)
 	}
 }

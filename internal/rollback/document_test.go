@@ -72,10 +72,10 @@ func TestDocumentDoesNotClaimVerifiedWhenItIsNot(t *testing.T) {
 	if len(badges) != 1 {
 		t.Fatalf("badges = %+v", badges)
 	}
-	if badges[0].Kind == core.BadgeRunning && badges[0].Text == msgSuccessHeader {
+	if badges[0].Kind == core.BadgeRunning && badges[0].Text == text(msgSuccessHeader) {
 		t.Fatalf("an unverified rollback claimed completion: %+v", badges[0])
 	}
-	if badges[0].Text != msgSuccessUnverified {
-		t.Fatalf("badge text = %q, want %q", badges[0].Text, msgSuccessUnverified)
+	if badges[0].Text != text(msgSuccessUnverified) {
+		t.Fatalf("badge text = %q, want %q", badges[0].Text, text(msgSuccessUnverified))
 	}
 }

@@ -553,10 +553,10 @@ func reportState(report *ExecutionReport) DataState {
 // writeFailureHeader states the stage, data state and artifact location that
 // every failure detail begins with.
 func writeFailureHeader(b *strings.Builder, report *ExecutionReport, stage string, state DataState) {
-	fmt.Fprintf(b, text(msgStageLabel)+"\n", stage)
-	fmt.Fprintf(b, text(msgDataStateLabel)+"\n", state)
+	fmt.Fprintf(b, "%s\n", text(msgStageLabel, stage))
+	fmt.Fprintf(b, "%s\n", text(msgDataStateLabel, state))
 	if report != nil && report.ArtifactPath != "" {
-		fmt.Fprintf(b, text(msgArtifactLocation)+"\n", report.ArtifactPath)
+		fmt.Fprintf(b, "%s\n", text(msgArtifactLocation, report.ArtifactPath))
 	}
 }
 
@@ -567,18 +567,18 @@ func failureDetail(report *ExecutionReport, stage string) string {
 	var b strings.Builder
 	writeFailureHeader(&b, report, stage, state)
 	if report != nil && report.SafetyBackup != "" {
-		fmt.Fprintf(&b, text(msgSafetyLocationLabel)+"\n", report.SafetyBackup)
+		fmt.Fprintf(&b, "%s\n", text(msgSafetyLocationLabel, report.SafetyBackup))
 	}
 	switch state {
 	case DataUntouched:
 		b.WriteString(text(msgRecoveryUntouched))
 	case DataReplaced:
 		if report != nil && report.SafetyBackup != "" {
-			fmt.Fprintf(&b, text(msgRecoverySafety), report.SafetyBackup)
+			fmt.Fprintf(&b, "%s", text(msgRecoverySafety, report.SafetyBackup))
 		}
 	default:
 		if report != nil && report.SafetyBackup != "" {
-			fmt.Fprintf(&b, text(msgRecoverySafety), report.SafetyBackup)
+			fmt.Fprintf(&b, "%s", text(msgRecoverySafety, report.SafetyBackup))
 		} else {
 			b.WriteString(text(msgRecoveryNoSafety))
 		}

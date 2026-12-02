@@ -33,9 +33,9 @@ func validateRecord(rec state.GoodVersion, current core.Target) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRollbackRecordInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgRecordInvalid,
+			Message:     text(msgRecordInvalid),
 			Detail:      detail,
-			NextActions: []string{msgRecordAct1, msgRecordAct2},
+			NextActions: []string{text(msgRecordAct1), text(msgRecordAct2)},
 		})
 	}
 	if rec.Version > state.GoodVersionVersion {
@@ -122,28 +122,28 @@ func sameFolder(a, b string) bool {
 func noRecordDiagnostic(target core.Target) core.Diagnostic {
 	detail := target.ProjectDir
 	if target.Environment != "" {
-		detail += " (환경 " + target.Environment + ")"
+		detail += text(msgOwnerEnvironment) + target.Environment + ")"
 	}
 	return core.Diagnostic{
 		Category:    core.CategoryRollbackUnavailable,
 		Severity:    core.SeverityError,
-		Message:     msgNoRecord,
+		Message:     text(msgNoRecord),
 		Detail:      detail,
-		NextActions: []string{msgNoRecordAct1, msgNoRecordAct2, msgNoRecordAct3},
+		NextActions: []string{text(msgNoRecordAct1), text(msgNoRecordAct2), text(msgNoRecordAct3)},
 	}
 }
 
 func stackBusyDiagnostic(busy *state.BusyError) core.Diagnostic {
 	detail := busy.Error()
 	if busy.HasHolder && busy.Holder.StartedAt.IsZero() {
-		detail = fmt.Sprintf("진행 중인 작업: %s (PID %d)", busy.Holder.Action, busy.Holder.PID)
+		detail = text(msgBusyHolder, busy.Holder.Action, busy.Holder.PID)
 	}
 	return core.Diagnostic{
 		Category:    core.CategoryStackBusy,
 		Severity:    core.SeverityError,
-		Message:     msgStackBusy,
+		Message:     text(msgStackBusy),
 		Detail:      detail,
-		NextActions: []string{msgStackBusyAct1, msgStackBusyAct2},
+		NextActions: []string{text(msgStackBusyAct1), text(msgStackBusyAct2)},
 	}
 }
 
@@ -151,9 +151,9 @@ func stateFailedDiagnostic(err error) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     msgStateFailed,
+		Message:     text(msgStateFailed),
 		Detail:      truncate(err.Error(), 500),
-		NextActions: []string{msgStateAct1, msgStateAct2},
+		NextActions: []string{text(msgStateAct1), text(msgStateAct2)},
 	}
 }
 

@@ -2,7 +2,6 @@ package rollback
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
@@ -23,10 +22,10 @@ func (c *Controller) observe(ctx context.Context, target core.Target, defs []sta
 		Poll:         c.poll,
 		Settle:       c.settle,
 		Messages: readiness.Messages{
-			NoContainer:    msgStateNoContainer,
-			HealthStarting: msgHealthStarting,
-			Restarting:     msgStateRestarting,
-			NoState:        msgStateNoContainer,
+			NoContainer:    text(msgStateNoContainer),
+			HealthStarting: text(msgHealthStarting),
+			Restarting:     text(msgStateRestarting),
+			NoState:        text(msgStateNoContainer),
 		},
 	}.Observe(ctx, defs, baseline, timeout)
 }
@@ -60,7 +59,7 @@ func imageMismatches(pins []stack.RollbackPin, services []stack.ServiceReadiness
 		}
 		for _, in := range svc.Instances {
 			if in.ImageID != wantID {
-				problems = append(problems, fmt.Sprintf(msgVerifyImageDetail, svc.Service+"/"+in.Name, wantID, in.ImageID))
+				problems = append(problems, text(msgVerifyImageDetail, svc.Service+"/"+in.Name, wantID, in.ImageID))
 			}
 		}
 	}
@@ -69,15 +68,15 @@ func imageMismatches(pins []stack.RollbackPin, services []stack.ServiceReadiness
 
 func readinessFailure(outcome readiness.Outcome, timeout time.Duration) error {
 	summary := readiness.Summary(outcome.Services)
-	message := fmt.Sprintf(msgReadinessFailed, summary)
+	message := text(msgReadinessFailed, summary)
 	if outcome.TimedOut {
-		message = fmt.Sprintf(msgReadinessTimeout, int(timeout/time.Second), summary)
+		message = text(msgReadinessTimeout, int(timeout/time.Second), summary)
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryReadinessFailed,
 		Severity:    core.SeverityError,
 		Message:     message,
-		Detail:      readiness.InstanceSummary(outcome.Services, msgStateNoContainer, true),
-		NextActions: []string{msgReadinessAct1, msgReadinessAct2, msgReadinessAct3},
+		Detail:      readiness.InstanceSummary(outcome.Services, text(msgStateNoContainer), true),
+		NextActions: []string{text(msgReadinessAct1), text(msgReadinessAct2), text(msgReadinessAct3)},
 	})
 }

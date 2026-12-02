@@ -1,7 +1,6 @@
 package rollback
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -41,9 +40,9 @@ func ParseOptions(in core.Invocation) (Options, error) {
 		return Options{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInvalidOption,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgInvalidTimeout, raw),
+			Message:     text(msgInvalidTimeout, raw),
 			Detail:      "timeout",
-			NextActions: []string{msgInvalidTimeoutAct},
+			NextActions: []string{text(msgInvalidTimeoutAct)},
 		})
 	}
 	opts.Timeout = time.Duration(seconds) * time.Second
