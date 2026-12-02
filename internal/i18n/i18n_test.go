@@ -109,6 +109,19 @@ func TestTextRendersArgumentsAndRawValues(t *testing.T) {
 	}
 }
 
+// A hint whose counts change every frame is stored as a template and formatted
+// per draw. Template therefore returns the text with its verbs intact; Text
+// would leave %!d(MISSING) because no argument was supplied.
+func TestTemplateKeepsArgumentsUnapplied(t *testing.T) {
+	cat := mustLoad(t, fixtureKO, fixtureEN)
+	if got, want := cat.Template("ui.visual.hint_below"), "↓ %d개 더 있음 · PgUp/PgDn"; got != want {
+		t.Fatalf("Template = %q, want %q", got, want)
+	}
+	if got, want := cat.Text("ui.visual.hint_below", 3), "↓ 3개 더 있음 · PgUp/PgDn"; got != want {
+		t.Fatalf("Text = %q, want %q", got, want)
+	}
+}
+
 // English selects singular and plural forms; Korean keeps its single form.
 func TestPluralFormsFollowTheActiveLanguage(t *testing.T) {
 	cat := mustLoad(t, fixtureKO, fixtureEN)
