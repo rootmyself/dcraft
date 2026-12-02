@@ -89,6 +89,25 @@ func readStateFile(path string) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
+// EnsurePrivateDir creates the private directory when missing and verifies it.
+// A write path outside this package (the user preference file) uses it instead
+// of re-implementing the 0700 / owner rule.
+func EnsurePrivateDir(root string) error { return ensureRoot(root) }
+
+// VerifyPrivateDirIfExists checks an existing private directory without
+// creating it. A read path uses it so reading a preference never creates state.
+func VerifyPrivateDirIfExists(root string) error { return verifyRootIfExists(root) }
+
+// ReadPrivateFile reads one file without following a symlink and requires a
+// regular file.
+func ReadPrivateFile(path string) ([]byte, error) { return readStateFile(path) }
+
+// OpenPrivateFile opens one file without following a symlink, for a caller that
+// keeps its own lock file next to the state it protects.
+func OpenPrivateFile(path string, flag int, perm os.FileMode) (*os.File, error) {
+	return openStateFile(path, flag, perm)
+}
+
 func refuseSymlink(path string) error {
 	info, err := os.Lstat(path)
 	if err != nil {

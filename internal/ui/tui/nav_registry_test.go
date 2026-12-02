@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // The navigation grouping must come from the registry, not from a second loop
@@ -28,9 +29,9 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	var want []string
 	for _, section := range tree.Sections {
 		for _, entry := range section.Entries {
-			want = append(want, entry.Entry.Label.String(core.DefaultCatalog()))
+			want = append(want, entry.Entry.Label.String(i18n.MustNew()))
 			for _, child := range entry.Children {
-				want = append(want, child.Entry.Label.String(core.DefaultCatalog()))
+				want = append(want, child.Entry.Label.String(i18n.MustNew()))
 			}
 		}
 	}
@@ -42,7 +43,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 				rendered = append(rendered, row.group.label)
 				continue
 			}
-			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label.String(core.DefaultCatalog()))
+			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label.String(i18n.MustNew()))
 		}
 	}
 	if strings.Join(rendered, "|") != strings.Join(want, "|") {
@@ -61,7 +62,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	// A heading is never addressable: every index names a non-group entry.
 	for _, entry := range nav.entries {
 		if entry.menu.Group {
-			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label.String(core.DefaultCatalog()))
+			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label.String(i18n.MustNew()))
 		}
 	}
 }
@@ -147,14 +148,14 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 			if row.group != nil {
 				continue
 			}
-			label := nav.entries[row.entryIndex].menu.Entry.Label.String(core.DefaultCatalog())
+			label := nav.entries[row.entryIndex].menu.Entry.Label.String(i18n.MustNew())
 			if !strings.Contains(label, "스택") {
 				t.Fatalf("filtered menu kept %q", label)
 			}
 		}
-		idx := sectionIndex(core.DefaultCatalog().Text(section.section.MsgID()))
+		idx := sectionIndex(i18n.MustNew().Text(section.section.MsgID()))
 		if idx <= last {
-			t.Fatalf("section %q is out of order", core.DefaultCatalog().Text(section.section.MsgID()))
+			t.Fatalf("section %q is out of order", i18n.MustNew().Text(section.section.MsgID()))
 		}
 		last = idx
 	}
@@ -162,7 +163,7 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 
 func sectionIndex(title string) int {
 	for i, section := range core.Sections() {
-		if core.DefaultCatalog().Text(section.MsgID()) == title {
+		if i18n.MustNew().Text(section.MsgID()) == title {
 			return i
 		}
 	}

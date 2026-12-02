@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -50,10 +51,10 @@ func (c *Controller) Preview(ctx context.Context, in core.Invocation) (Plan, err
 	if err != nil {
 		return Plan{}, err
 	}
-	return Plan{Text: planText(rec, p)}, nil
+	return Plan{Text: planText(rec, p, in.Catalog)}, nil
 }
 
-func planText(rec state.GoodVersion, p plan) string {
+func planText(rec state.GoodVersion, p plan, cat *i18n.Catalog) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s\n", msgPlanHeader)
 	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessFolder, rec.Target.ProjectDir)
@@ -75,7 +76,7 @@ func planText(rec state.GoodVersion, p plan) string {
 		fmt.Fprintf(&b, "    - %s: %s (태그: %s)\n", pin.Service, pin.ImageID, pin.RetentionTag)
 	}
 	fmt.Fprintf(&b, "  %s: %s\n", msgPlanApply, msgPlanApplyValue)
-	fmt.Fprintf(&b, "  %s: %s (%s, %s)\n", msgPlanApproval, core.DefaultCatalog().Text(core.ApprovalPreviousGood.MsgID()), core.ApprovalPreviousGood, "previous_version")
+	fmt.Fprintf(&b, "  %s: %s (%s, %s)\n", msgPlanApproval, cat.Text(core.ApprovalPreviousGood.MsgID()), core.ApprovalPreviousGood, "previous_version")
 	b.WriteString(msgPlanInterrupt + "\n")
 	fmt.Fprintf(&b, "  %s: %s\n", msgPlanNotRestored, msgPlanNotRestoredValue)
 	b.WriteString(msgPlanRecordNote + "\n")

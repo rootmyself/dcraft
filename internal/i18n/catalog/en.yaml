@@ -722,3 +722,45 @@ messages:
     en: "Target name"
   - id: feature.secrets.wizard.title
     en: "Secret delivery setup"
+
+  # Ticket 3: locale selection, storage and the language feature.
+  - id: locale.warning.env_invalid
+    en: "Ignoring DCRAFT_LANG: unknown value %s. Use auto, ko or en."
+  - id: locale.warning.env_not_ready
+    en: "Ignoring DCRAFT_LANG=en: English support is not ready yet."
+  - id: locale.warning.stored_invalid
+    en: "Ignoring the stored language: %s. Use auto, ko or en."
+  - id: locale.warning.config_unreadable
+    en: "Could not read the user settings: %s. Continuing with the default."
+  - id: locale.warning.config_malformed
+    en: "The user settings are malformed: %s. Continuing with the default."
+  - id: locale.warning.config_unknown_key
+    en: "Ignoring an unknown user settings key: %s"
+  - id: feature.language.title
+    en: "Language"
+  - id: feature.language.summary
+    en: "Show and change the interface language"
+  - id: feature.language.usage.note
+    en: "Show the active language, why it won and the stored value.\n--set stores the value and switches this run immediately.\nThe settings file is config.yaml in the state folder."
+  - id: feature.language.flag.set.usage
+    en: "Language to store: auto, ko or en. auto follows the system locale."
+  - id: feature.language.present.title
+    en: "Language"
+  - id: feature.language.present.effective
+    en: "Effective"
+  - id: feature.language.present.stored
+    en: "Stored"
+  - id: feature.language.present.config
+    en: "Config file"
+  - id: feature.language.present.not_stored
+    en: "none"
+  - id: feature.language.diagnostic.set_invalid
+    en: "Unknown language: %s. Use auto, ko or en."
+  - id: feature.language.diagnostic.set_not_ready
+    en: "English support is not ready yet. Use --lang ko or --lang auto."
+  - id: feature.language.diagnostic.set_failed
+    en: "Could not save the language setting. Check the config file permissions and free space."
+  - id: feature.language.diagnostic.unavailable
+    en: "The language setting is not available."
+  - id: feature.language.next_action.report
+    en: "Run dcraft language to see the current value."

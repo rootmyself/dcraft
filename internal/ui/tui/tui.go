@@ -11,6 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/stack/present"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
@@ -35,6 +36,11 @@ type Options struct {
 	MarqueeTick func(time.Duration, func(time.Time) tea.Msg) tea.Cmd
 	// MouseNow supplies the clock used to detect double clicks.
 	MouseNow func() time.Time
+	// Catalog is the one mutable catalog the process resolved. The TUI resolves
+	// every label through it, so a language switch shows on the next render.
+	// Nil uses the engine's catalog and then a Korean one, which keeps a
+	// directly assembled model working.
+	Catalog *i18n.Catalog
 }
 
 // Run starts the interactive program. Normal quit (q or ctrl+c) does not touch
@@ -92,6 +98,9 @@ type Model struct {
 	engine   *core.Engine
 	registry *core.Registry
 	target   core.TargetRequest
+	// catalog is the one mutable catalog the process resolved; every label the
+	// model renders is resolved through it in the active language.
+	catalog *i18n.Catalog
 
 	features []core.Feature
 	primary  core.Feature
@@ -280,10 +289,18 @@ func NewModel(ctx context.Context, opts Options) *Model {
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	catalog := opts.Catalog
+	if catalog == nil && opts.Engine != nil {
+		catalog = opts.Engine.Catalog
+	}
+	if catalog == nil {
+		catalog = i18n.MustNew()
+	}
 	m := &Model{
 		ctx: ctx, engine: opts.Engine, registry: opts.Registry, target: opts.Target, envSelected: -1,
-		theme: resolveTheme(nil, opts.Theme),
-		facts: initialFacts(opts.Target),
+		catalog: catalog,
+		theme:   resolveTheme(nil, opts.Theme),
+		facts:   initialFacts(opts.Target),
 	}
 	m.spinnerInterval = opts.SpinnerInterval
 	m.marqueeInterval = opts.MarqueeInterval
@@ -1805,11 +1822,11 @@ func (m *Model) serviceTable(compact bool) core.Table {
 		if m.serviceCursor == i+1 {
 			marker = m.theme.Glyphs.Sel
 		}
-		state := present.StateLabelValue(svc.State, core.DefaultCatalog())
+		state := present.StateLabelValue(svc.State, m.catalog)
 		stateBadge := present.StateBadgeValue(svc.State)
 		stateEmphasis := present.StateEmphasisValue(svc.State)
 		if compact {
-			if folded, ok := serviceFoldedHealth(svc.Health); ok {
+			if folded, ok := serviceFoldedHealth(svc.Health, m.catalog); ok {
 				state, stateBadge, stateEmphasis = folded, present.HealthBadgeValue(svc.Health), core.EmphasisNone
 			}
 		}
@@ -1820,7 +1837,7 @@ func (m *Model) serviceTable(compact bool) core.Table {
 				{Text: svc.Name, Detail: svc.Name},
 				{Text: state, Badge: stateBadge, Emphasis: stateEmphasis},
 				{Text: fmt.Sprintf("%d", svc.Instances)},
-				{Text: present.HealthLabelValue(svc.Health, core.DefaultCatalog()), Badge: present.HealthBadgeValue(svc.Health)},
+				{Text: present.HealthLabelValue(svc.Health, m.catalog), Badge: present.HealthBadgeValue(svc.Health)},
 				{Text: serviceImageLabel(svc), Detail: svc.Image},
 				{Text: servicePortLabel(svc), Detail: svc.Ports},
 			},
@@ -1993,10 +2010,10 @@ func (m *Model) followServiceCursor() {
 // A healthy or absent healthcheck is not a problem, so the container state
 // stays: `실행 중` says more than `정상` when the column is already gone. The
 // word itself comes from the shared mapping, never a second copy.
-func serviceFoldedHealth(health string) (string, bool) {
+func serviceFoldedHealth(health string, cat *i18n.Catalog) (string, bool) {
 	switch stack.Health(health) {
 	case stack.HealthUnhealthy, stack.HealthStarting:
-		return present.HealthLabelValue(health, core.DefaultCatalog()), true
+		return present.HealthLabelValue(health, cat), true
 	default:
 		return "", false
 	}

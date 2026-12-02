@@ -17,7 +17,10 @@ const (
 	msgFlagEnvironment = "실행환경 별칭 (.dcraft.yaml에 등록된 경우 필수)"
 	msgFlagApprove     = "명시적 승인 (install, script_trust, previous_version, data_restore, file_overwrite)"
 	msgFlagService     = "대상 Compose 서비스 (반복 가능)"
+	msgFlagLang        = "인터페이스 언어: auto, ko, en (기본: auto)"
 	msgHelpShort       = "명령 도움말 표시."
+	msgLangInvalid     = "--lang %s: 알 수 없는 값. auto, ko, en 중 하나 사용"
+	msgLangNotReady    = "--lang en: 영어 지원 준비 중. --lang ko 또는 --lang auto 사용"
 
 	msgNonInteractive = "dcraft: 대화형 터미널이 아니어서 화면을 열지 않았음.\n" +
 		"다음처럼 명령을 지정해 실행:\n"

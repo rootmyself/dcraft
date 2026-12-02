@@ -1,6 +1,10 @@
 package core
 
-import "time"
+import (
+	"time"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
 
 // Clock is injected so stage timestamps and history are testable.
 type Clock interface {
@@ -88,6 +92,10 @@ type Invocation struct {
 	Reporter    Reporter
 	Clock       Clock
 	State       StateStore
+	// Catalog resolves the text this invocation was started in. It is the
+	// same object the UI holds, so a language switch is visible to the next run
+	// and an already-finished run keeps the locale it recorded (decision D2).
+	Catalog *i18n.Catalog
 }
 
 // Option returns a feature flag value, or "" when absent.

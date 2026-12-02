@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -37,11 +38,10 @@ func (m *Model) navFilterMatches(entry core.MenuEntry) bool {
 	if needle == "" {
 		return true
 	}
-	return menuEntryContains(entry, needle)
+	return menuEntryContains(entry, needle, m.catalog)
 }
 
-func menuEntryContains(entry core.MenuEntry, needle string) bool {
-	cat := core.DefaultCatalog()
+func menuEntryContains(entry core.MenuEntry, needle string, cat *i18n.Catalog) bool {
 	return strings.Contains(strings.ToLower(entry.Label.String(cat)), needle) ||
 		strings.Contains(strings.ToLower(entry.Summary.String(cat)), needle)
 }
@@ -137,10 +137,9 @@ func (m *Model) nav() navMenu {
 			if len(kept) == 0 {
 				continue
 			}
-			cat := core.DefaultCatalog()
 			rows = append(rows, tuiMenuRow{group: &tuiMenuGroup{
-				label:   entry.Entry.Label.String(cat),
-				summary: entry.Entry.Summary.String(cat),
+				label:   entry.Entry.Label.String(m.catalog),
+				summary: entry.Entry.Summary.String(m.catalog),
 			}})
 			for _, child := range kept {
 				out.appendEntry(&rows, child, entry.Entry.Feature)
@@ -194,17 +193,16 @@ func (m *Model) visualNav(nav navMenu, selected int) visual.Nav {
 			}
 			entry := nav.entries[row.entryIndex]
 			d := entry.menu.Feature.Descriptor()
-			cat := core.DefaultCatalog()
 			items = append(items, visual.NavItem{
 				Name:     d.Name,
-				Title:    entry.menu.Entry.Label.String(cat),
-				Summary:  entry.menu.Entry.Summary.String(cat),
+				Title:    entry.menu.Entry.Label.String(m.catalog),
+				Summary:  entry.menu.Entry.Summary.String(m.catalog),
 				Danger:   d.Destructive,
 				Selected: entry.index == selected,
 				Child:    entry.parent != "",
 			})
 		}
-		out.Sections = append(out.Sections, visual.NavSection{Title: core.DefaultCatalog().Text(section.section.MsgID()), Items: items})
+		out.Sections = append(out.Sections, visual.NavSection{Title: m.catalog.Text(section.section.MsgID()), Items: items})
 	}
 	return out
 }

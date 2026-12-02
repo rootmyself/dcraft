@@ -13,6 +13,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	hooklib "github.com/rootmyself/dcraft/internal/hooks"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is the registered hooks command.
@@ -22,6 +23,9 @@ type Feature struct {
 	// projectDir is captured by the wizard "steps" run so the pure
 	// WizardPreview can resolve relative paths without a target argument.
 	projectDir string
+	// catalog is the language the run started in; Present and the wizard
+	// preview resolve their text in it (decision D2).
+	catalog *i18n.Catalog
 }
 
 func New(service *hooklib.Service) *Feature { return &Feature{service: service} }
@@ -89,6 +93,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // list/add/remove.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.projectDir = in.Target.ProjectDir
+	f.catalog = in.Catalog
 	switch in.Option("wizard") {
 	case "steps":
 		return f.wizardSteps(ctx, in)
@@ -276,7 +281,7 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 	var b strings.Builder
 	b.WriteString(msgWizardPreviewTitle)
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "동작: %s\n", actionLabel(action))
+	fmt.Fprintf(&b, "동작: %s\n", actionLabel(action, f.catalog))
 	fmt.Fprintf(&b, "시점: %s\n", stageLabel(stage))
 	b.WriteString(msgWizardWorkdirPrefix + msgWizardWorkdir)
 	b.WriteString("\n")
@@ -408,14 +413,14 @@ func stageLabel(stage hooklib.Stage) string {
 	return msgStagePreLabel
 }
 
-func actionLabel(action string) string {
+func actionLabel(action string, cat *i18n.Catalog) string {
 	switch action {
 	case "remove":
-		return msgWizardRemoveLabel.String(core.DefaultCatalog())
+		return msgWizardRemoveLabel.String(cat)
 	case "list":
 		return msgPresentActionList
 	default:
-		return msgWizardAddLabel.String(core.DefaultCatalog())
+		return msgWizardAddLabel.String(cat)
 	}
 }
 

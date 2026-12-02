@@ -6,6 +6,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/deps"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // menuLabels flattens the assembled menu tree into readable rows: a heading is
@@ -17,16 +18,16 @@ func menuLabels(t *testing.T) []string {
 	Register(reg, &deps.Deps{Getenv: func(string) string { return "" }})
 	var out []string
 	for _, section := range reg.MenuBySection(nil).Sections {
-		out = append(out, "## "+core.DefaultCatalog().Text(section.Section.MsgID()))
+		out = append(out, "## "+i18n.MustNew().Text(section.Section.MsgID()))
 		for _, entry := range section.Entries {
 			if entry.Group {
-				out = append(out, "["+entry.Entry.Label.String(core.DefaultCatalog())+"]")
+				out = append(out, "["+entry.Entry.Label.String(i18n.MustNew())+"]")
 				for _, child := range entry.Children {
-					out = append(out, "  - "+child.Entry.Label.String(core.DefaultCatalog()))
+					out = append(out, "  - "+child.Entry.Label.String(i18n.MustNew()))
 				}
 				continue
 			}
-			out = append(out, "- "+entry.Entry.Label.String(core.DefaultCatalog()))
+			out = append(out, "- "+entry.Entry.Label.String(i18n.MustNew()))
 		}
 	}
 	return out
@@ -69,10 +70,10 @@ func TestAssembledMenuCountsSelectableEntries(t *testing.T) {
 	reg := core.NewRegistry()
 	Register(reg, &deps.Deps{Getenv: func(string) string { return "" }})
 	tree := reg.MenuBySection(nil)
-	// Eighteen features, one extra entry for the environment switch, and the
+	// Nineteen features, one extra entry for the environment switch, and the
 	// host-script heading adds no entry of its own.
-	if got := tree.Count(); got != 19 {
-		t.Fatalf("selectable entries = %d, want 19", got)
+	if got := tree.Count(); got != 20 {
+		t.Fatalf("selectable entries = %d, want 20", got)
 	}
 	// The heading is drawn but never addressable: two headings now, one per
 	// grouped part of the configuration section.
@@ -100,9 +101,9 @@ func TestEnvironmentSwitchRowNeedsTheWriteCapability(t *testing.T) {
 	var labels []string
 	for _, section := range reg.MenuBySection(include).Sections {
 		for _, entry := range section.Entries {
-			labels = append(labels, entry.Entry.Label.String(core.DefaultCatalog()))
+			labels = append(labels, entry.Entry.Label.String(i18n.MustNew()))
 			for _, child := range entry.Children {
-				labels = append(labels, child.Entry.Label.String(core.DefaultCatalog()))
+				labels = append(labels, child.Entry.Label.String(i18n.MustNew()))
 			}
 		}
 	}

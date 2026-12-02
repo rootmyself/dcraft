@@ -11,6 +11,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // imageFixture is one resolved image source: the engine ID plus the tags that
@@ -379,7 +380,7 @@ func TestWizardStepsListImagesAfterVolumesAndBindsAndPreviewShowsTheLimits(t *te
 	var imageLabel string
 	for _, option := range options {
 		if option.Value == "image:app" {
-			imageLabel = option.Label.String(core.DefaultCatalog())
+			imageLabel = option.Label.String(i18n.MustNew())
 		}
 	}
 	for _, want := range []string{"acme/app:local", "서비스 중지 없음", "5.0 MiB", shortImageID(id)} {

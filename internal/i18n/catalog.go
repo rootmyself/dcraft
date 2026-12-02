@@ -63,6 +63,27 @@ func New() (*Catalog, error) {
 	return NewFromFS(sub)
 }
 
+// MustNew is New for a caller that cannot report the error: a test fixture that
+// needs a Korean catalog, or an object built directly in a test. A structural
+// catalog error is a build defect, so the panic is the loud, correct outcome.
+func MustNew() *Catalog {
+	cat, err := New()
+	if err != nil {
+		panic(err)
+	}
+	return cat
+}
+
+// NewIn loads a fresh embedded catalog and activates locale, ignoring a value
+// that names no loaded catalog. It is the fallback for a renderer built outside
+// a run: the result records the language it was produced in, so a document can
+// still resolve in that language without a captured catalog.
+func NewIn(locale Locale) *Catalog {
+	cat := MustNew()
+	cat.SetLocale(locale)
+	return cat
+}
+
 // NewFromFS loads ko.yaml and en.yaml from the root of fsys. It is also the
 // fixture seam the catalog tests use.
 func NewFromFS(fsys fs.FS) (*Catalog, error) {

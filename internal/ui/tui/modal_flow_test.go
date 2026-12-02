@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -194,8 +195,8 @@ func TestConfirmModalListsEveryApprovalKindInKorean(t *testing.T) {
 	resize(t, m, 120, 36)
 	view := m.View()
 	for _, kind := range m.pendingApprovals {
-		if !strings.Contains(view, core.DefaultCatalog().Text(kind.MsgID())) {
-			t.Fatalf("approval %q (%s) is not listed:\n%s", core.DefaultCatalog().Text(kind.MsgID()), kind, view)
+		if !strings.Contains(view, i18n.MustNew().Text(kind.MsgID())) {
+			t.Fatalf("approval %q (%s) is not listed:\n%s", i18n.MustNew().Text(kind.MsgID()), kind, view)
 		}
 	}
 	if !strings.Contains(view, "필요한 승인") {

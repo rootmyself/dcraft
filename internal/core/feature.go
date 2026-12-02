@@ -65,6 +65,11 @@ type Descriptor struct {
 	// without Compose configuration is not an error. Status and every stack
 	// operation keep the default (a Compose project is required).
 	TargetOptional bool
+	// Targetless marks a feature that operates on no project at all. The
+	// engine skips target resolution and preflight entirely and leaves
+	// Invocation.Target zero, so a preference command works in any folder with
+	// no Compose configuration and no Docker (docs/i18n.md §8.2).
+	Targetless bool
 	// AcceptsArgs allows positional arguments (for example exec commands).
 	AcceptsArgs bool
 	// Flags are feature-owned options parsed by the shared CLI assembly.
@@ -128,7 +133,7 @@ var (
 var reservedFlagNames = map[string]bool{
 	"path": true, "file": true, "env-file": true, "profile": true,
 	"project-name": true, "env": true, "json": true, "approve": true,
-	"help": true, "service": true,
+	"help": true, "service": true, "lang": true,
 }
 
 // Reserved shorthands belong to the shared CLI assembly. Features must not
@@ -140,6 +145,28 @@ var reservedShorthands = map[string]bool{
 func validateDescriptor(d Descriptor) error {
 	if !featureNameRe.MatchString(d.Name) {
 		return fmt.Errorf("feature name %q must match %s", d.Name, featureNameRe)
+	}
+	// Targetless means "this feature operates on no project". Every capability
+	// below needs one, so the combination is a contradiction rather than a
+	// feature that quietly ignores the project (docs/i18n.md §8.2). It is
+	// checked first so the failure names the real conflict.
+	if d.Targetless {
+		switch {
+		case d.SupportsServices:
+			return fmt.Errorf("feature %q: a targetless feature cannot support services", d.Name)
+		case d.Hooks != HookNone:
+			return fmt.Errorf("feature %q: a targetless feature cannot run host hooks", d.Name)
+		case d.RecordsHistory:
+			return fmt.Errorf("feature %q: a targetless feature cannot record history", d.Name)
+		case d.Approval != ApprovalNone:
+			return fmt.Errorf("feature %q: a targetless feature cannot require approval", d.Name)
+		case d.Wizard:
+			return fmt.Errorf("feature %q: a targetless feature cannot be a wizard", d.Name)
+		case d.Primary:
+			return fmt.Errorf("feature %q: a targetless feature cannot be primary", d.Name)
+		case len(d.Requires) > 0:
+			return fmt.Errorf("feature %q: a targetless feature declares no preflight requirements", d.Name)
+		}
 	}
 	cat, err := validationCatalog()
 	if err != nil {

@@ -928,7 +928,7 @@ func (m *Model) screenTitle() string {
 	if shown == nil {
 		return ""
 	}
-	return shown.Descriptor().Title.String(core.DefaultCatalog())
+	return shown.Descriptor().Title.String(m.catalog)
 }
 
 // phaseBody renders the content of the current phase. Screen content is

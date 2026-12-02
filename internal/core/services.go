@@ -153,56 +153,62 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 
 	var target Target
 	var warnings []Diagnostic
-	resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
-	if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
-		report.Target = target
-	}
-	report.Diagnostics = append(report.Diagnostics, warnings...)
-	if resolveErr != nil {
-		if isCanceled(ctx, resolveErr) {
-			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+	if !desc.Targetless {
+		resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
+		if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
+			report.Target = target
+		}
+		report.Diagnostics = append(report.Diagnostics, warnings...)
+		if resolveErr != nil {
+			if isCanceled(ctx, resolveErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
 			return report
 		}
-		report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
-		return report
 	}
 
 	var pf PreflightReport
-	preflightErr := e.runPreflight(ctx, rec, desc, &pf)
-	report.Tools = pf.Tools
-	if preflightErr != nil {
-		if isCanceled(ctx, preflightErr) {
+	if !desc.Targetless {
+		preflightErr := e.runPreflight(ctx, rec, desc, &pf)
+		report.Tools = pf.Tools
+		if preflightErr != nil {
+			if isCanceled(ctx, preflightErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
+			if !HasError(report.Diagnostics) {
+				report.Diagnostics = append(report.Diagnostics, Diagnostic{
+					Category:    CategoryInternal,
+					Severity:    SeverityError,
+					Message:     msgPreflightFailed,
+					Detail:      errDetail(preflightErr),
+					NextActions: []string{msgPreflightFailedAction},
+				})
+			}
+			return report
+		}
+		report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
+	}
+
+	// The catalog is a query path: it uses the same read-only identity helper
+	// as every other read-only feature, never the lifecycle allocation path.
+	if !desc.Targetless {
+		warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
+		if identErr != nil {
 			report.Outcome = OutcomeCanceled
 			addCanceledDiagnosticTo(&report.Diagnostics)
 			return report
 		}
-		report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
-		if !HasError(report.Diagnostics) {
-			report.Diagnostics = append(report.Diagnostics, Diagnostic{
-				Category:    CategoryInternal,
-				Severity:    SeverityError,
-				Message:     msgPreflightFailed,
-				Detail:      errDetail(preflightErr),
-				NextActions: []string{msgPreflightFailedAction},
-			})
+		if warning != nil {
+			report.Diagnostics = append(report.Diagnostics, *warning)
 		}
-		return report
+		report.Target.ProjectName = target.ProjectName
 	}
-	report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
-
-	// The catalog is a query path: it uses the same read-only identity helper
-	// as every other read-only feature, never the lifecycle allocation path.
-	warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
-	if identErr != nil {
-		report.Outcome = OutcomeCanceled
-		addCanceledDiagnosticTo(&report.Diagnostics)
-		return report
-	}
-	if warning != nil {
-		report.Diagnostics = append(report.Diagnostics, *warning)
-	}
-	report.Target.ProjectName = target.ProjectName
 
 	inv := Invocation{
 		Target:      target,
@@ -212,6 +218,7 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		Reporter:    rec,
 		Clock:       clock,
 		State:       e.State,
+		Catalog:     e.catalog(),
 	}
 	services, catalogErr := RunStageValue(rec, "service_catalog", msgStageServiceCatalog, func() ([]ServiceStatus, error) {
 		return callServiceCatalog(ctx, catalog, inv)

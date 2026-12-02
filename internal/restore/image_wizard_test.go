@@ -9,6 +9,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // imageWizardController builds a controller whose cached discovery matches the
@@ -86,7 +87,7 @@ func TestWizardOffersImageArtifactsInTheArtifactList(t *testing.T) {
 	var imageLabel string
 	for _, option := range artifact.Options {
 		if option.Value == movedImage {
-			imageLabel = option.Label.String(core.DefaultCatalog())
+			imageLabel = option.Label.String(i18n.MustNew())
 		}
 	}
 	if !strings.Contains(imageLabel, "이미지") {

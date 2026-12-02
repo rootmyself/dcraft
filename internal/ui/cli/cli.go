@@ -15,6 +15,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+	"github.com/rootmyself/dcraft/internal/locale"
 	"github.com/rootmyself/dcraft/internal/ui/view"
 )
 
@@ -23,12 +25,19 @@ type HomeFunc func(ctx context.Context, target core.TargetRequest) error
 
 // Options are the shared CLI dependencies.
 type Options struct {
-	Engine      *core.Engine
-	Registry    *core.Registry
-	Interactive bool
-	Stdout      io.Writer
-	Stderr      io.Writer
-	Home        HomeFunc
+	Engine   *core.Engine
+	Registry *core.Registry
+	// Catalog is the one mutable catalog the process resolved. It resolves the
+	// help text built here, so the language choice shows in `--help` too. Nil
+	// means a Korean catalog, which keeps a directly assembled CLI working.
+	Catalog *i18n.Catalog
+	// EnglishReady reports whether --lang en may be accepted. False is the
+	// release state; a test passes true instead of mutating i18n.EnglishReady.
+	EnglishReady bool
+	Interactive  bool
+	Stdout       io.Writer
+	Stderr       io.Writer
+	Home         HomeFunc
 }
 
 // ExitError carries a stable process exit status without an extra message.
@@ -47,6 +56,7 @@ type targetFlags struct {
 	projectName string
 	environment string
 	approvals   []string
+	lang        string
 }
 
 // New builds the root command and every registered feature command.
@@ -57,6 +67,9 @@ func New(opts Options) *cobra.Command {
 	if opts.Stderr == nil {
 		opts.Stderr = io.Discard
 	}
+	if opts.Catalog == nil {
+		opts.Catalog = i18n.MustNew()
+	}
 	tf := &targetFlags{}
 
 	root := &cobra.Command{
@@ -66,6 +79,19 @@ func New(opts Options) *cobra.Command {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.NoArgs,
+		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			// Cobra owns the flag's value and help; the same rule the process
+			// entry pre-scan applies is repeated here so a library caller gets
+			// the same exit status.
+			if !cmd.Flags().Changed("lang") {
+				return nil
+			}
+			if _, err := locale.ParseFlag(tf.lang, opts.EnglishReady); err != nil {
+				fmt.Fprintln(opts.Stderr, LanguageFlagError(tf.lang, err))
+				return &ExitError{Code: 2}
+			}
+			return nil
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runHome(cmd, opts, tf)
 		},
@@ -89,6 +115,7 @@ func New(opts Options) *cobra.Command {
 	pf.StringVarP(&tf.projectName, "project-name", "p", "", msgFlagProjectName)
 	pf.StringVar(&tf.environment, "env", "", msgFlagEnvironment)
 	pf.StringArrayVar(&tf.approvals, "approve", nil, msgFlagApprove)
+	pf.StringVar(&tf.lang, "lang", "", msgFlagLang)
 
 	if opts.Registry != nil {
 		for _, feature := range opts.Registry.All() {
@@ -120,7 +147,7 @@ func New(opts Options) *cobra.Command {
 
 func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cobra.Command {
 	d := feature.Descriptor()
-	cat := core.DefaultCatalog()
+	cat := opts.Catalog
 	use := d.Name
 	argsFn := cobra.NoArgs
 	if d.AcceptsArgs {
@@ -263,11 +290,11 @@ func runHome(cmd *cobra.Command, opts Options, tf *targetFlags) error {
 		return &ExitError{Code: 2}
 	}
 	if !opts.Interactive {
-		printNonInteractiveUsage(opts.Stderr, opts.Registry)
+		printNonInteractiveUsage(opts.Stderr, opts.Registry, opts.Catalog)
 		return &ExitError{Code: 2}
 	}
 	if opts.Home == nil {
-		printNonInteractiveUsage(opts.Stderr, opts.Registry)
+		printNonInteractiveUsage(opts.Stderr, opts.Registry, opts.Catalog)
 		return &ExitError{Code: 2}
 	}
 	if err := opts.Home(cmd.Context(), tf.targetRequest()); err != nil {
@@ -281,7 +308,16 @@ func runHome(cmd *cobra.Command, opts Options, tf *targetFlags) error {
 	return nil
 }
 
-func printNonInteractiveUsage(w io.Writer, registry *core.Registry) {
+// LanguageFlagError words one rejected --lang value. It is exported because the
+// process entry pre-scans the flag before the command tree exists.
+func LanguageFlagError(value string, err error) string {
+	if errors.Is(err, locale.ErrNotReady) {
+		return msgLangNotReady
+	}
+	return fmt.Sprintf(msgLangInvalid, value)
+}
+
+func printNonInteractiveUsage(w io.Writer, registry *core.Registry, cat *i18n.Catalog) {
 	fmt.Fprint(w, msgNonInteractive)
 	if registry == nil {
 		fmt.Fprint(w, msgHelpHint)
@@ -297,7 +333,7 @@ func printNonInteractiveUsage(w io.Writer, registry *core.Registry) {
 		}
 		for _, f := range features {
 			d := f.Descriptor()
-			fmt.Fprintf(w, "  dcraft %-*s  %s\n", width, d.Name, d.Summary.String(core.DefaultCatalog()))
+			fmt.Fprintf(w, "  dcraft %-*s  %s\n", width, d.Name, d.Summary.String(cat))
 		}
 	}
 	fmt.Fprint(w, msgNonInteractiveJSON)

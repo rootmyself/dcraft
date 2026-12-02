@@ -16,7 +16,7 @@ func (f *Feature) Present(res core.Result, width int) string {
 	report := payload.Hooks
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s: %s\n", msgPresentConfig, report.ConfigFile)
-	fmt.Fprintf(&b, "%s: %s\n", msgPresentAction, actionLabel(report.Action))
+	fmt.Fprintf(&b, "%s: %s\n", msgPresentAction, actionLabel(report.Action, f.catalog))
 	if len(report.Registrations) == 0 {
 		fmt.Fprintf(&b, "%s\n", msgNoHooks)
 	} else {

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/stack/present"
 )
@@ -14,10 +15,14 @@ import (
 // successful snapshot is a statement of fact; the screen's own keys refresh it,
 // so no separate next-action callout repeats them. The CLI keeps using Present.
 func (f *Feature) Document(res core.Result) core.Document {
+	cat := f.catalog
+	if cat == nil {
+		cat = i18n.NewIn(i18n.Locale(res.Locale))
+	}
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
-			Title: msgTitle.String(core.DefaultCatalog()),
+			Title: msgTitle.String(cat),
 			Blocks: []core.Block{
 				{Kind: core.BlockParagraph, Text: msgNoPayload},
 			},
@@ -25,11 +30,11 @@ func (f *Feature) Document(res core.Result) core.Document {
 	}
 	snap := payload.Stack
 	return core.Document{
-		Title: msgTitle.String(core.DefaultCatalog()),
+		Title: msgTitle.String(cat),
 		Blocks: []core.Block{
 			{Kind: core.BlockBadges, Badges: documentBadges(snap)},
 			{Kind: core.BlockKeyValues, Pairs: documentPairs(res, snap)},
-			{Kind: core.BlockTable, Table: documentTable(snap)},
+			{Kind: core.BlockTable, Table: documentTable(snap, cat)},
 		},
 	}
 }
@@ -102,7 +107,7 @@ func observedAt(res core.Result) string {
 // documentTable is the comparable view of every service. Columns and widths are
 // the approved T1 contract; the renderer owns actual cells and drops columns it
 // cannot fit.
-func documentTable(snap stack.Snapshot) *core.Table {
+func documentTable(snap stack.Snapshot, cat *i18n.Catalog) *core.Table {
 	table := &core.Table{
 		EmptyText: msgEmptyStack,
 		Columns: []core.Column{
@@ -119,9 +124,9 @@ func documentTable(snap stack.Snapshot) *core.Table {
 			Selectable: svc.Configured,
 			Cells: []core.Cell{
 				{Text: svc.Name, Detail: svc.Name, Kind: core.ValueService},
-				{Text: present.StateLabel(svc.State, core.DefaultCatalog()), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
+				{Text: present.StateLabel(svc.State, cat), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
 				{Text: fmt.Sprintf("%d", len(svc.Instances))},
-				{Text: present.HealthLabel(svc.Health, core.DefaultCatalog()), Badge: present.HealthBadge(svc.Health), DetailNote: healthDetail(svc)},
+				{Text: present.HealthLabel(svc.Health, cat), Badge: present.HealthBadge(svc.Health), DetailNote: healthDetail(svc)},
 				{Text: imageText(svc), Detail: imageText(svc), Kind: core.ValueImage},
 				{Text: portText(svc), Detail: portDetail(svc)},
 			},

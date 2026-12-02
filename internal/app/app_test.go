@@ -39,8 +39,8 @@ func TestRegistrationWiresStatusIntoBothInterfaces(t *testing.T) {
 			t.Fatalf("registered features = %v, missing %q", features, name)
 		}
 	}
-	if len(features) != 18 {
-		t.Fatalf("registered features = %d, want 18", len(features))
+	if len(features) != 19 {
+		t.Fatalf("registered features = %d, want 19", len(features))
 	}
 	for _, name := range []string{"up", "stop", "restart", "update"} {
 		if !byName[name].Descriptor().SupportsServices {

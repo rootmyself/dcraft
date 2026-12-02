@@ -12,6 +12,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -185,8 +186,8 @@ func TestPlanImageIsReadOnlyAndShowsTheLimits(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"이미지", "load", "up"} {
-		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
-			t.Fatalf("image plan missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("image plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	for _, event := range backend.events {
@@ -289,19 +290,19 @@ func TestImagePlanStatesTheConflictWithAndWithoutTheOverride(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Plan: %v", err)
 	}
-	if !strings.Contains(plan.Text.String(core.DefaultCatalog()), "없이는 복원하지 않음") {
-		t.Fatalf("plan did not state the conflict:\n%s", plan.Text.String(core.DefaultCatalog()))
+	if !strings.Contains(plan.Text.String(i18n.MustNew()), "없이는 복원하지 않음") {
+		t.Fatalf("plan did not state the conflict:\n%s", plan.Text.String(i18n.MustNew()))
 	}
 
 	plan, err = controller.Plan(context.Background(), restoreInvocation(t, t.TempDir(), artifact, map[string]string{"replace-image": "true"}))
 	if err != nil {
 		t.Fatalf("Plan with --replace-image: %v", err)
 	}
-	if strings.Contains(plan.Text.String(core.DefaultCatalog()), "없이는 복원하지 않음") {
-		t.Fatalf("plan kept the refusal after the override:\n%s", plan.Text.String(core.DefaultCatalog()))
+	if strings.Contains(plan.Text.String(i18n.MustNew()), "없이는 복원하지 않음") {
+		t.Fatalf("plan kept the refusal after the override:\n%s", plan.Text.String(i18n.MustNew()))
 	}
-	if !strings.Contains(plan.Text.String(core.DefaultCatalog()), "태그 교체") {
-		t.Fatalf("plan did not state the explicit replacement:\n%s", plan.Text.String(core.DefaultCatalog()))
+	if !strings.Contains(plan.Text.String(i18n.MustNew()), "태그 교체") {
+		t.Fatalf("plan did not state the explicit replacement:\n%s", plan.Text.String(i18n.MustNew()))
 	}
 }
 
@@ -335,8 +336,8 @@ func TestImagePreviewStatesTheSourceProjectAndEnvironment(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"other", "staging"} {
-		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 }
@@ -369,8 +370,8 @@ func TestImagePlanShowsTheConflictingImageID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Plan: %v", err)
 	}
-	if !strings.Contains(plan.Text.String(core.DefaultCatalog()), other) {
-		t.Fatalf("plan does not show the current image ID:\n%s", plan.Text.String(core.DefaultCatalog()))
+	if !strings.Contains(plan.Text.String(i18n.MustNew()), other) {
+		t.Fatalf("plan does not show the current image ID:\n%s", plan.Text.String(i18n.MustNew()))
 	}
 }
 

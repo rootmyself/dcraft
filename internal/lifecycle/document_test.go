@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/lifecycle"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
@@ -60,7 +61,7 @@ func renderDoc(t *testing.T, doc core.Document, width int) string {
 func TestLifecycleDocumentShapeForEveryAction(t *testing.T) {
 	snap := snapshot()
 	for _, action := range []string{"up", "stop", "restart", "down"} {
-		doc := lifecycle.Document(lifecycleResult(action, &snap))
+		doc := lifecycle.Document(lifecycleResult(action, &snap), i18n.MustNew())
 		var kinds []core.BlockKind
 		for _, b := range doc.Blocks {
 			kinds = append(kinds, b.Kind)
@@ -81,7 +82,7 @@ func TestLifecycleDocumentShapeForEveryAction(t *testing.T) {
 // screens compare the same facts.
 func TestLifecycleStateTableMatchesTheStatusColumns(t *testing.T) {
 	snap := snapshot()
-	doc := lifecycle.Document(lifecycleResult("up", &snap))
+	doc := lifecycle.Document(lifecycleResult("up", &snap), i18n.MustNew())
 	var table *core.Table
 	for _, b := range doc.Blocks {
 		if b.Kind == core.BlockTable {
@@ -112,7 +113,7 @@ func TestLifecycleStateTableMatchesTheStatusColumns(t *testing.T) {
 // An unread state is a warning, not an empty stack: the document must not render
 // an empty table that would read as "no services".
 func TestLifecycleDocumentUnreadStateIsAWarning(t *testing.T) {
-	doc := lifecycle.Document(lifecycleResult("up", nil))
+	doc := lifecycle.Document(lifecycleResult("up", nil), i18n.MustNew())
 	joined := renderDoc(t, doc, 80)
 	if strings.Contains(joined, "서비스") && strings.Contains(joined, "인스턴스") {
 		// A table header would claim rows exist.
@@ -143,11 +144,11 @@ func TestLifecycleDocumentShowsTheExactScope(t *testing.T) {
 		Action: "stop", ProjectName: "acme-platform", ProjectNameSource: "configured",
 		Scope: "services", Services: []string{"api", "web"}, State: &snap,
 	}}
-	joined := renderDoc(t, lifecycle.Document(res), 80)
+	joined := renderDoc(t, lifecycle.Document(res, i18n.MustNew()), 80)
 	if !strings.Contains(joined, "api, web") {
 		t.Fatalf("selected scope missing:\n%s", joined)
 	}
-	whole := renderDoc(t, lifecycle.Document(lifecycleResult("stop", &snap)), 80)
+	whole := renderDoc(t, lifecycle.Document(lifecycleResult("stop", &snap), i18n.MustNew()), 80)
 	if !strings.Contains(whole, "스택 전체") {
 		t.Fatalf("whole-stack scope missing:\n%s", whole)
 	}
@@ -157,7 +158,7 @@ func TestLifecycleDocumentShowsTheExactScope(t *testing.T) {
 // than breaking the frame.
 func TestLifecycleDocumentFitsEveryWidth(t *testing.T) {
 	for _, width := range []int{40, 80, 120} {
-		doc := lifecycle.Document(lifecycleResult("up", ptrSnapshot()))
+		doc := lifecycle.Document(lifecycleResult("up", ptrSnapshot()), nil)
 		joined := renderDoc(t, doc, width)
 		for _, want := range []string{"스택 시작", "프로젝트", "서비스"} {
 			if !strings.Contains(joined, want) {
@@ -191,7 +192,7 @@ func TestLifecycleCLIPresenterUnchanged(t *testing.T) {
 func TestLifecycleDocumentHasNoNextActionCallout(t *testing.T) {
 	snap := snapshot()
 	for _, action := range []string{"up", "stop", "restart", "down"} {
-		doc := lifecycle.Document(lifecycleResult(action, &snap))
+		doc := lifecycle.Document(lifecycleResult(action, &snap), i18n.MustNew())
 		for _, b := range doc.Blocks {
 			if b.Kind == core.BlockCallout && b.Callout == core.CalloutInfo {
 				t.Fatalf("%s: success document still carries a guidance callout:\n%s", action, b.Text)
@@ -206,7 +207,7 @@ func TestLifecycleDocumentHasNoNextActionCallout(t *testing.T) {
 
 // The unread-state document still says what to check next.
 func TestLifecycleDocumentUnreadStateGuidance(t *testing.T) {
-	doc := lifecycle.Document(lifecycleResult("up", nil))
+	doc := lifecycle.Document(lifecycleResult("up", nil), i18n.MustNew())
 	joined := renderDoc(t, doc, 80)
 	if !strings.Contains(joined, "현재 상태 확인 실패") {
 		t.Fatalf("unread state does not state the failure:\n%s", joined)

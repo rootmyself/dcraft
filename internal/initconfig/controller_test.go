@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type fakeValidator struct {
@@ -347,8 +348,8 @@ func TestPlanShowsTheExactFileAndDoesNotSave(t *testing.T) {
 		"dcraft up",
 		"저장은 실행이 아님",
 	} {
-		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	if saver.calls != 0 {
@@ -395,7 +396,7 @@ func TestWizardStepsSuggestsFilesWithoutSelectingThemSilently(t *testing.T) {
 	if err != nil {
 		t.Fatalf("steps: %v", err)
 	}
-	if spec.Title.String(core.DefaultCatalog()) == "" || len(spec.Steps) == 0 {
+	if spec.Title.String(i18n.MustNew()) == "" || len(spec.Steps) == 0 {
 		t.Fatalf("spec = %+v", spec)
 	}
 	steps := map[string]core.WizardStep{}
@@ -572,11 +573,11 @@ func TestPlanNamesACustomDestinationFromItsOwnDirectory(t *testing.T) {
 		t.Fatalf("plan: %v", err)
 	}
 	want := "cd '" + gen + "' && dcraft up -f 'compose.yaml'"
-	if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
-		t.Fatalf("plan does not name the custom destination command %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
+	if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+		t.Fatalf("plan does not name the custom destination command %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 	}
-	if strings.Contains(plan.Text.String(core.DefaultCatalog()), "\n다음 명령: dcraft up\n") {
-		t.Fatalf("plan claims the default command for a custom path:\n%s", plan.Text.String(core.DefaultCatalog()))
+	if strings.Contains(plan.Text.String(i18n.MustNew()), "\n다음 명령: dcraft up\n") {
+		t.Fatalf("plan claims the default command for a custom path:\n%s", plan.Text.String(i18n.MustNew()))
 	}
 }
 

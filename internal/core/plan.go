@@ -28,6 +28,10 @@ type Plan struct {
 // never checks or consumes an approval and never records history.
 type PlanReport struct {
 	Feature string `json:"feature"`
+	// Locale is the language the preview was rendered in. It is not part of
+	// the fingerprint, so an approval collected in one language stays valid in
+	// the other.
+	Locale string `json:"locale"`
 	// Fingerprint identifies the resolved inputs this plan was previewed
 	// against. The caller passes it back in Request.PlanFingerprint; Run
 	// refuses a selection that changed while the approval was on screen.
@@ -61,6 +65,7 @@ func (r PlanReport) Result() Result {
 	}
 	res := Result{
 		SchemaVersion: SchemaVersion,
+		Locale:        r.Locale,
 		Action:        r.Feature,
 		Outcome:       outcome,
 		Target:        r.Target,
