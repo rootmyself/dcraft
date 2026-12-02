@@ -104,6 +104,7 @@ func New(opts Options) (*App, error) {
 	store := state.New(stateRoot)
 	secretRuntime := secretref.NewRuntimeWithRunner(store, opts.Getenv, opts.Runner)
 	hookService := hooks.New(store, opts.Getenv)
+	hookService.SetCatalog(catalog)
 	composeAdapter := compose.New(opts.Runner, opts.Getenv)
 	composeAdapter.SetSecretRuntime(secretRuntime)
 	controller := lifecycle.New(composeAdapter, composeAdapter, composeAdapter, store, opts.Clock)

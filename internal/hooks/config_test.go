@@ -65,7 +65,7 @@ func coreAs(err error, target **core.Error) bool {
 }
 
 func TestLoadMissingConfigIsEmpty(t *testing.T) {
-	cat, err := hooks.Load(t.TempDir())
+	cat, err := hooks.Load(t.TempDir(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ hooks:
     stage: post
 secrets: []
 `)
-	cat, err := hooks.Load(dir)
+	cat, err := hooks.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestConcurrentAddsDoNotLoseRegistrations(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			<-start
-			_, err := hooks.Add(dir, hooks.Registration{Path: name, Stage: hooks.StagePre})
+			_, err := hooks.Add(dir, hooks.Registration{Path: name, Stage: hooks.StagePre}, nil)
 			errs <- err
 		}()
 	}
@@ -132,7 +132,7 @@ func TestConcurrentAddsDoNotLoseRegistrations(t *testing.T) {
 			t.Fatalf("concurrent add: %v", err)
 		}
 	}
-	cat, err := hooks.Load(dir)
+	cat, err := hooks.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestLoadRejectsInvalidRegistrations(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
 			write(t, filepath.Join(dir, ".dcraft.yaml"), content)
-			_, err := hooks.Load(dir)
+			_, err := hooks.Load(dir, nil)
 			hasCategory(t, err, core.CategoryHookInvalid)
 		})
 	}
@@ -202,7 +202,7 @@ environments:
 custom_unknown:
   nested: true
 `)
-	cat, err := hooks.Add(dir, hooks.Registration{Path: "scripts/pre.sh", Stage: hooks.StagePre})
+	cat, err := hooks.Add(dir, hooks.Registration{Path: "scripts/pre.sh", Stage: hooks.StagePre}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,18 +226,18 @@ custom_unknown:
 
 func TestAddValidatesTheScriptBeforeSaving(t *testing.T) {
 	dir := t.TempDir()
-	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/missing.sh", Stage: hooks.StagePre}); err == nil {
+	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/missing.sh", Stage: hooks.StagePre}, nil); err == nil {
 		t.Fatal("missing script was registered")
 	}
 	hasCategory(t, func() error {
-		_, err := hooks.Add(dir, hooks.Registration{Path: "scripts/missing.sh", Stage: hooks.StagePre})
+		_, err := hooks.Add(dir, hooks.Registration{Path: "scripts/missing.sh", Stage: hooks.StagePre}, nil)
 		return err
 	}(), core.CategoryHookInvalid)
 
 	if err := os.Mkdir(filepath.Join(dir, "adir"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	_, err := hooks.Add(dir, hooks.Registration{Path: "adir", Stage: hooks.StagePre})
+	_, err := hooks.Add(dir, hooks.Registration{Path: "adir", Stage: hooks.StagePre}, nil)
 	hasCategory(t, err, core.CategoryHookInvalid)
 
 	if _, err := os.Stat(filepath.Join(dir, ".dcraft.yaml")); !os.IsNotExist(err) {
@@ -249,10 +249,10 @@ func TestAddIsIdempotentForTheSameRegistration(t *testing.T) {
 	dir := t.TempDir()
 	script(t, dir, "scripts/pre.sh")
 	reg := hooks.Registration{Path: "scripts/pre.sh", Stage: hooks.StagePre}
-	if _, err := hooks.Add(dir, reg); err != nil {
+	if _, err := hooks.Add(dir, reg, nil); err != nil {
 		t.Fatal(err)
 	}
-	cat, err := hooks.Add(dir, reg)
+	cat, err := hooks.Add(dir, reg, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -265,30 +265,30 @@ func TestRemoveDeletesOnlyTheMatchingRegistration(t *testing.T) {
 	dir := t.TempDir()
 	script(t, dir, "scripts/pre.sh")
 	script(t, dir, "scripts/post.sh")
-	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/pre.sh", Stage: hooks.StagePre}); err != nil {
+	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/pre.sh", Stage: hooks.StagePre}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/post.sh", Stage: hooks.StagePost}); err != nil {
+	if _, err := hooks.Add(dir, hooks.Registration{Path: "scripts/post.sh", Stage: hooks.StagePost}, nil); err != nil {
 		t.Fatal(err)
 	}
-	cat, err := hooks.Remove(dir, "scripts/pre.sh", hooks.StagePre)
+	cat, err := hooks.Remove(dir, "scripts/pre.sh", hooks.StagePre, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(cat.Registrations) != 1 || cat.Registrations[0].Path != "scripts/post.sh" {
 		t.Fatalf("catalog = %+v", cat.Registrations)
 	}
-	_, err = hooks.Remove(dir, "scripts/pre.sh", hooks.StagePre)
+	_, err = hooks.Remove(dir, "scripts/pre.sh", hooks.StagePre, nil)
 	hasCategory(t, err, core.CategoryHookInvalid)
 }
 
 func TestResolvePathRejectsEscapingRelativePaths(t *testing.T) {
 	dir := t.TempDir()
-	if _, err := hooks.ResolvePath(dir, "../outside.sh"); err == nil {
+	if _, err := hooks.ResolvePath(dir, "../outside.sh", nil); err == nil {
 		t.Fatal("relative path escaping the project was accepted")
 	}
 	abs := script(t, t.TempDir(), "elsewhere.sh")
-	if _, err := hooks.ResolvePath(dir, abs); err != nil {
+	if _, err := hooks.ResolvePath(dir, abs, nil); err != nil {
 		t.Fatalf("absolute local script rejected: %v", err)
 	}
 }

@@ -52,7 +52,7 @@ func payloadOf(t *testing.T, data any) feature.Report {
 
 func TestListShowsRegistrationsAndTrustStateWithoutWriting(t *testing.T) {
 	dir, f, svc := setup(t)
-	if _, err := hooklib.Add(dir, hooklib.Registration{Path: "scripts/pre.sh", Stage: hooklib.StagePre}); err != nil {
+	if _, err := hooklib.Add(dir, hooklib.Registration{Path: "scripts/pre.sh", Stage: hooklib.StagePre}, nil); err != nil {
 		t.Fatal(err)
 	}
 	data, err := run(t, f, dir, map[string]string{})
@@ -102,7 +102,7 @@ func TestAddAndRemoveUseTheSharedRegistrationRecord(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	cat, err := hooklib.Load(dir)
+	cat, err := hooklib.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestAddAndRemoveUseTheSharedRegistrationRecord(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	cat, err = hooklib.Load(dir)
+	cat, err = hooklib.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,7 +207,7 @@ func TestWizardApplySavesThroughTheSameRecord(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	cat, err := hooklib.Load(dir)
+	cat, err := hooklib.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +229,7 @@ func TestWizardApplyRegistersEveryListedScript(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	cat, err := hooklib.Load(dir)
+	cat, err := hooklib.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -291,7 +291,7 @@ func TestWizardApplyReportsAScriptThatFailedPartway(t *testing.T) {
 		t.Fatalf("message = %q", d.Message)
 	}
 	// The first registration is real and stays.
-	cat, loadErr := hooklib.Load(dir)
+	cat, loadErr := hooklib.Load(dir, nil)
 	if loadErr != nil {
 		t.Fatal(loadErr)
 	}

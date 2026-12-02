@@ -149,11 +149,11 @@ func (f *Feature) change(ctx context.Context, in core.Invocation, action, script
 	switch action {
 	case "add":
 		_, err = core.RunStageValue(in.Reporter, "register", msgStageRegister, func() (hooklib.Catalog, error) {
-			return hooklib.Add(in.Target.ProjectDir, reg)
+			return hooklib.Add(in.Target.ProjectDir, reg, in.Catalog)
 		})
 	case "remove":
 		_, err = core.RunStageValue(in.Reporter, "remove", msgStageRemove, func() (hooklib.Catalog, error) {
-			return hooklib.Remove(in.Target.ProjectDir, script, parsed)
+			return hooklib.Remove(in.Target.ProjectDir, script, parsed, in.Catalog)
 		})
 	default:
 		return nil, inputError(msgActionConflict, action)
@@ -287,7 +287,7 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 	b.WriteString("\n")
 	if action == "add" {
 		for _, script := range scripts {
-			resolved, err := hooklib.ResolvePath(f.lastProjectDir(answers), script)
+			resolved, err := hooklib.ResolvePath(f.lastProjectDir(answers), script, f.catalog)
 			if err != nil {
 				return "", err
 			}
@@ -309,15 +309,15 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 			}
 		}
 	} else {
-		cat, err := hooklib.Load(f.lastProjectDir(answers))
+		cat, err := hooklib.Load(f.lastProjectDir(answers), f.catalog)
 		if err != nil {
 			return "", err
 		}
 		for _, script := range scripts {
 			found := false
 			for _, reg := range cat.Registrations {
-				regPath, _ := hooklib.ResolvePath(cat.ProjectDir, reg.Path)
-				wantPath, _ := hooklib.ResolvePath(f.lastProjectDir(answers), script)
+				regPath, _ := hooklib.ResolvePath(cat.ProjectDir, reg.Path, f.catalog)
+				wantPath, _ := hooklib.ResolvePath(f.lastProjectDir(answers), script, f.catalog)
 				if regPath == wantPath && reg.Stage == stage {
 					found = true
 				}

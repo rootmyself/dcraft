@@ -1862,3 +1862,95 @@ messages:
     en: "Run it again after the other dcraft command finishes."
   - id: domain.environments.next_action.lock_permissions
     en: "Check the permissions of .dcraft.lock in the project folder."
+  - id: domain.hooks.diagnostic.config_unreadable
+    en: "Cannot read the hooks section in .dcraft.yaml."
+  - id: domain.hooks.diagnostic.config_malformed
+    en: "The hooks section in .dcraft.yaml has an invalid format."
+  - id: domain.hooks.diagnostic.config_root
+    en: "The top level of .dcraft.yaml is not a mapping."
+  - id: domain.hooks.diagnostic.config_hooks_list
+    en: "The hooks key must be a list."
+  - id: domain.hooks.diagnostic.config_encode
+    en: "The hooks section could not be encoded for saving."
+  - id: domain.hooks.diagnostic.config_write
+    en: "Saving the hooks section failed."
+  - id: domain.hooks.next_action.config_check
+    en: "Check the hooks entries (path, stage) in .dcraft.yaml."
+  - id: domain.hooks.next_action.config_list
+    en: "Run dcraft hooks --list to see the registered scripts."
+  - id: domain.hooks.diagnostic.config_locked
+    en: "Another dcraft operation is changing .dcraft.yaml. Wait and run it again."
+  - id: domain.hooks.diagnostic.config_lock_failed
+    en: "Could not lock .dcraft.yaml for editing."
+  - id: domain.hooks.next_action.lock_permissions
+    en: "Check the .dcraft.lock file and folder write permission in the project folder."
+  - id: domain.hooks.next_action.lock_running
+    en: "Check that no other dcraft command is running."
+  - id: domain.hooks.next_action.lock_wait
+    en: "Run it again after the other dcraft command finishes."
+  - id: domain.hooks.diagnostic.registration_mapping
+    en: "Each hooks entry must be a mapping with path and stage."
+  - id: domain.hooks.diagnostic.registration_field_key
+    en: "A hooks entry has an invalid field name."
+  - id: domain.hooks.diagnostic.unknown_field
+    en: "A hooks entry has an unknown field: %s"
+  - id: domain.hooks.diagnostic.duplicate_field
+    en: "A hooks entry repeats a field: %s"
+  - id: domain.hooks.diagnostic.field_string
+    en: "The %s value of a hooks entry must be a string."
+  - id: domain.hooks.diagnostic.duplicate_registration
+    en: "The same script is registered twice for the same stage: %s (%s)"
+  - id: domain.hooks.diagnostic.unknown_stage
+    en: "Unsupported stage: %s (pre or post)"
+  - id: domain.hooks.diagnostic.path_empty
+    en: "The script path is empty."
+  - id: domain.hooks.diagnostic.path_control
+    en: "A script path cannot contain control characters."
+  - id: domain.hooks.diagnostic.path_invalid
+    en: "Checking the script path failed."
+  - id: domain.hooks.diagnostic.path_escape
+    en: "A relative path outside the project folder cannot be registered: %s"
+  - id: domain.hooks.diagnostic.script_missing
+    en: "The script file to register was not found: %s"
+  - id: domain.hooks.diagnostic.script_unreadable
+    en: "Checking the script file failed."
+  - id: domain.hooks.diagnostic.script_directory
+    en: "The script path is a folder: %s"
+  - id: domain.hooks.diagnostic.script_not_regular
+    en: "The script path is not a regular file: %s"
+  - id: domain.hooks.diagnostic.script_not_executable
+    en: "The script is not executable: %s"
+  - id: domain.hooks.state.not_executable
+    en: "not executable"
+  - id: domain.hooks.diagnostic.remove_not_found
+    en: "Registered script not found: %s (%s)"
+  - id: domain.hooks.diagnostic.state_unavailable
+    en: "Cannot read the state folder for the script trust record."
+  - id: domain.hooks.diagnostic.trust_unreadable
+    en: "Cannot read the script trust record."
+  - id: domain.hooks.diagnostic.trust_corrupt
+    en: "The script trust record has an invalid format."
+  - id: domain.hooks.diagnostic.trust_newer
+    en: "The script trust record is newer than this dcraft."
+  - id: domain.hooks.diagnostic.trust_write
+    en: "Saving the script trust record failed."
+  - id: domain.hooks.next_action.state_permissions
+    en: "Check write permission and free space in the state folder (DCRAFT_STATE_DIR)."
+  - id: domain.hooks.next_action.trust_repair
+    en: "If the trust record is corrupt, check that script-trust.json and approve again."
+  - id: domain.hooks.diagnostic.content_changed
+    en: "The script content changed after approval: %s (%s). The previous approval is not reused."
+  - id: domain.hooks.next_action.content_changed_approve
+    en: "Check the script content, then run it again to approve script trust."
+  - id: domain.hooks.next_action.content_changed_not_run
+    en: "dcraft did not run this script."
+  - id: domain.hooks.next_action.not_executable_chmod
+    en: "Grant execute permission with chmod +x, then run it again."
+  - id: domain.hooks.next_action.not_executable_no_interpreter
+    en: "dcraft does not guess an interpreter and run it for you."
+  - id: domain.hooks.diagnostic.start_failed
+    en: "Starting the script as executable failed: %s - check execute permission and the shebang on the first line."
+  - id: domain.hooks.next_action.start_check
+    en: "Check the script's execute permission and the first line (shebang)."
+  - id: domain.hooks.next_action.start_no_interpreter
+    en: "dcraft does not guess an interpreter."

@@ -1,45 +1,61 @@
 package hooks
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Korean user-facing messages for host-script registration and execution.
 const (
-	msgConfigUnreadable    = ".dcraft.yaml의 hooks 설정 읽지 못함."
-	msgConfigMalformed     = ".dcraft.yaml의 hooks 설정 형식이 올바르지 않음."
-	msgConfigRoot          = ".dcraft.yaml의 최상위 구조가 매핑이 아님."
-	msgConfigHooksList     = "hooks 항목은 목록이어야 함."
-	msgConfigEncode        = "hooks 설정을 저장할 형식으로 만들지 못함."
-	msgConfigWrite         = "hooks 설정 저장 실패."
-	msgConfigActionOne     = ".dcraft.yaml의 hooks 항목(path, stage)을 확인."
-	msgConfigActionTwo     = "dcraft hooks --list로 등록된 스크립트 확인 가능."
-	msgConfigLocked        = "다른 dcraft 작업이 .dcraft.yaml을 수정하고 있음. 잠시 기다린 뒤 다시 실행."
-	msgConfigLockFailed    = ".dcraft.yaml 수정 잠금 만들지 못함."
-	msgConfigLockActionOne = "프로젝트 폴더의 .dcraft.lock 파일과 폴더 쓰기 권한 확인."
-	msgConfigLockActionTwo = "다른 dcraft 명령이 실행 중이지 않은지 확인."
+	msgConfigUnreadable    = i18n.MsgID("domain.hooks.diagnostic.config_unreadable")
+	msgConfigMalformed     = i18n.MsgID("domain.hooks.diagnostic.config_malformed")
+	msgConfigRoot          = i18n.MsgID("domain.hooks.diagnostic.config_root")
+	msgConfigHooksList     = i18n.MsgID("domain.hooks.diagnostic.config_hooks_list")
+	msgConfigEncode        = i18n.MsgID("domain.hooks.diagnostic.config_encode")
+	msgConfigWrite         = i18n.MsgID("domain.hooks.diagnostic.config_write")
+	msgConfigActionOne     = i18n.MsgID("domain.hooks.next_action.config_check")
+	msgConfigActionTwo     = i18n.MsgID("domain.hooks.next_action.config_list")
+	msgConfigLocked        = i18n.MsgID("domain.hooks.diagnostic.config_locked")
+	msgConfigLockFailed    = i18n.MsgID("domain.hooks.diagnostic.config_lock_failed")
+	msgConfigLockActionOne = i18n.MsgID("domain.hooks.next_action.lock_permissions")
+	msgConfigLockActionTwo = i18n.MsgID("domain.hooks.next_action.lock_running")
 
-	msgRegistrationMapping      = "hooks의 각 항목은 path와 stage를 가진 매핑이어야 함."
-	msgRegistrationFieldKey     = "hooks 항목의 필드 이름이 올바르지 않음."
-	msgUnknownField             = "hooks 항목에 알 수 없는 필드가 있음: %s"
-	msgDuplicateField           = "hooks 항목에 같은 필드가 두 번 있음: %s"
-	msgFieldString              = "hooks 항목의 %s 값은 문자열이어야 함."
-	msgDuplicateRegistration    = "같은 스크립트가 같은 시점에 두 번 등록되어 있음: %s (%s)"
-	msgUnknownStage             = "지원하지 않는 실행 시점: %s (pre 또는 post)"
-	msgPathEmpty                = "스크립트 경로가 비어 있음."
-	msgPathControl              = "스크립트 경로에 제어 문자 사용 불가."
-	msgPathInvalid              = "스크립트 경로 확인 실패."
-	msgPathEscape               = "프로젝트 폴더 밖의 상대 경로는 등록 불가: %s"
-	msgScriptMissing            = "등록할 스크립트 파일 찾지 못함: %s"
-	msgScriptUnreadable         = "스크립트 파일 확인 실패."
-	msgScriptDirectory          = "스크립트 경로가 폴더: %s"
-	msgScriptNotRegular         = "스크립트 경로가 일반 파일이 아님: %s"
-	msgScriptNotExecutable      = "스크립트에 실행 권한이 없음: %s"
-	msgScriptNotExecutableShort = "실행 권한 없음"
-	msgRemoveNotFound           = "등록된 스크립트 찾지 못함: %s (%s)"
+	msgRegistrationMapping      = i18n.MsgID("domain.hooks.diagnostic.registration_mapping")
+	msgRegistrationFieldKey     = i18n.MsgID("domain.hooks.diagnostic.registration_field_key")
+	msgUnknownField             = i18n.MsgID("domain.hooks.diagnostic.unknown_field")
+	msgDuplicateField           = i18n.MsgID("domain.hooks.diagnostic.duplicate_field")
+	msgFieldString              = i18n.MsgID("domain.hooks.diagnostic.field_string")
+	msgDuplicateRegistration    = i18n.MsgID("domain.hooks.diagnostic.duplicate_registration")
+	msgUnknownStage             = i18n.MsgID("domain.hooks.diagnostic.unknown_stage")
+	msgPathEmpty                = i18n.MsgID("domain.hooks.diagnostic.path_empty")
+	msgPathControl              = i18n.MsgID("domain.hooks.diagnostic.path_control")
+	msgPathInvalid              = i18n.MsgID("domain.hooks.diagnostic.path_invalid")
+	msgPathEscape               = i18n.MsgID("domain.hooks.diagnostic.path_escape")
+	msgScriptMissing            = i18n.MsgID("domain.hooks.diagnostic.script_missing")
+	msgScriptUnreadable         = i18n.MsgID("domain.hooks.diagnostic.script_unreadable")
+	msgScriptDirectory          = i18n.MsgID("domain.hooks.diagnostic.script_directory")
+	msgScriptNotRegular         = i18n.MsgID("domain.hooks.diagnostic.script_not_regular")
+	msgScriptNotExecutable      = i18n.MsgID("domain.hooks.diagnostic.script_not_executable")
+	msgScriptNotExecutableShort = i18n.MsgID("domain.hooks.state.not_executable")
+	msgRemoveNotFound           = i18n.MsgID("domain.hooks.diagnostic.remove_not_found")
 
-	msgStateUnavailable = "스크립트 신뢰 기록을 둘 상태 폴더 확인 실패."
-	msgTrustUnreadable  = "스크립트 신뢰 기록 읽지 못함."
-	msgTrustCorrupt     = "스크립트 신뢰 기록 형식이 올바르지 않음."
-	msgTrustNewer       = "이 dcraft보다 새로운 형식의 스크립트 신뢰 기록."
-	msgTrustWrite       = "스크립트 신뢰 기록 저장 실패."
-	msgStateActionOne   = "상태 폴더(DCRAFT_STATE_DIR)의 쓰기 권한과 여유 공간 확인."
-	msgStateActionTwo   = "신뢰 기록이 손상되었다면 해당 script-trust.json을 확인한 뒤 다시 승인."
+	msgStateUnavailable = i18n.MsgID("domain.hooks.diagnostic.state_unavailable")
+	msgTrustUnreadable  = i18n.MsgID("domain.hooks.diagnostic.trust_unreadable")
+	msgTrustCorrupt     = i18n.MsgID("domain.hooks.diagnostic.trust_corrupt")
+	msgTrustNewer       = i18n.MsgID("domain.hooks.diagnostic.trust_newer")
+	msgTrustWrite       = i18n.MsgID("domain.hooks.diagnostic.trust_write")
+	msgStateActionOne   = i18n.MsgID("domain.hooks.next_action.state_permissions")
+	msgStateActionTwo   = i18n.MsgID("domain.hooks.next_action.trust_repair")
 	msgRedacted         = "[REDACTED]"
+
+	// The same wait advice used by the busy lock, next to the config lock so a
+	// reader sees both lock paths together.
+	msgLockWait = i18n.MsgID("domain.hooks.next_action.lock_wait")
+
+	// Script execution failures. They are diagnostics, not screen text.
+	msgContentChanged        = i18n.MsgID("domain.hooks.diagnostic.content_changed")
+	msgContentChangedNextOne = i18n.MsgID("domain.hooks.next_action.content_changed_approve")
+	msgContentChangedNextTwo = i18n.MsgID("domain.hooks.next_action.content_changed_not_run")
+	msgNotExecutableNextOne  = i18n.MsgID("domain.hooks.next_action.not_executable_chmod")
+	msgNotExecutableNextTwo  = i18n.MsgID("domain.hooks.next_action.not_executable_no_interpreter")
+	msgStartFailed           = i18n.MsgID("domain.hooks.diagnostic.start_failed")
+	msgStartCheck            = i18n.MsgID("domain.hooks.next_action.start_check")
+	msgStartNoInterpreter    = i18n.MsgID("domain.hooks.next_action.start_no_interpreter")
 )

@@ -16,6 +16,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/projectconfig"
 )
 
@@ -54,7 +55,8 @@ var hookPathControl = regexp.MustCompile(`[\x00-\x1f\x7f]`)
 // Load reads <projectDir>/.dcraft.yaml and parses only its hooks section. A
 // missing file is empty. Structural problems are hook_invalid errors so a
 // malformed registration never silently disables a script.
-func Load(projectDir string) (Catalog, error) {
+func Load(projectDir string, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
 	path := filepath.Join(projectDir, FileName)
 	cat := Catalog{Path: path, ProjectDir: projectDir, Registrations: []Registration{}}
 	data, err := os.ReadFile(path)
@@ -62,25 +64,25 @@ func Load(projectDir string) (Catalog, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return cat, nil
 		}
-		return cat, invalid(msgConfigUnreadable, err.Error())
+		return cat, invalid(words, msgConfigUnreadable, err.Error())
 	}
 	doc, err := projectconfig.Decode(data)
 	if err != nil {
-		return cat, invalid(msgConfigMalformed, err.Error())
+		return cat, invalid(words, msgConfigMalformed, err.Error())
 	}
 	if doc == nil {
 		return cat, nil
 	}
 	root := doc.Content[0]
 	if root.Kind != yaml.MappingNode {
-		return cat, invalid(msgConfigRoot, projectconfig.LineOf(FileName, root))
+		return cat, invalid(words, msgConfigRoot, projectconfig.LineOf(FileName, root))
 	}
-	return parseCatalogRoot(projectDir, root)
+	return parseCatalogRoot(projectDir, root, words)
 }
 
 // parseCatalogRoot reads only the hooks section from an already decoded
 // document, so the locked writer never reads the file twice.
-func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
+func parseCatalogRoot(projectDir string, root *yaml.Node, words *i18n.Catalog) (Catalog, error) {
 	cat := Catalog{
 		Path:          filepath.Join(projectDir, FileName),
 		ProjectDir:    projectDir,
@@ -91,9 +93,9 @@ func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
 		return cat, nil
 	}
 	if node.Kind != yaml.SequenceNode {
-		return cat, invalid(msgConfigHooksList, projectconfig.LineOf(FileName, node))
+		return cat, invalid(words, msgConfigHooksList, projectconfig.LineOf(FileName, node))
 	}
-	regs, err := parseRegistrations(projectDir, node)
+	regs, err := parseRegistrations(projectDir, node, words)
 	if err != nil {
 		return cat, err
 	}
@@ -105,37 +107,38 @@ func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
 // file must already exist and be a regular file; Add never creates scripts and
 // never grants script trust. A bounded project-config lock serializes
 // concurrent registrations so no update is lost.
-func Add(projectDir string, reg Registration) (Catalog, error) {
-	cat, err := Load(projectDir)
+func Add(projectDir string, reg Registration, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
+	cat, err := Load(projectDir, words)
 	if err != nil {
 		return cat, err
 	}
-	if err := validateRegistration(projectDir, reg, true); err != nil {
+	if err := validateRegistration(projectDir, reg, true, words); err != nil {
 		return cat, err
 	}
-	resolved, _ := ResolvePath(projectDir, reg.Path)
+	resolved, _ := ResolvePath(projectDir, reg.Path, words)
 	reg.Path = strings.TrimSpace(reg.Path)
 	err = projectconfig.Update(projectDir, func(root *yaml.Node) error {
-		current, err := parseCatalogRoot(projectDir, root)
+		current, err := parseCatalogRoot(projectDir, root, words)
 		if err != nil {
 			return err
 		}
 		cat = current
 		for _, existing := range current.Registrations {
-			existingPath, _ := ResolvePath(projectDir, existing.Path)
+			existingPath, _ := ResolvePath(projectDir, existing.Path, words)
 			if existingPath == resolved && existing.Stage == reg.Stage {
 				return projectconfig.ErrNoChange
 			}
 		}
 		regs := append(append([]Registration{}, current.Registrations...), reg)
-		if err := setHooks(root, regs); err != nil {
+		if err := setHooks(root, regs, words); err != nil {
 			return err
 		}
 		cat.Registrations = regs
 		return nil
 	})
 	if err != nil {
-		return cat, configWriteError(err)
+		return cat, configWriteError(err, words)
 	}
 	return cat, nil
 }
@@ -143,17 +146,18 @@ func Add(projectDir string, reg Registration) (Catalog, error) {
 // Remove deletes one registration identified by script path and stage. A
 // missing registration is a hook_invalid error. It takes the same bounded
 // project-config lock as Add.
-func Remove(projectDir, scriptPath string, stage Stage) (Catalog, error) {
-	cat, err := Load(projectDir)
+func Remove(projectDir, scriptPath string, stage Stage, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
+	cat, err := Load(projectDir, words)
 	if err != nil {
 		return cat, err
 	}
-	resolved, err := ResolvePath(projectDir, scriptPath)
+	resolved, err := ResolvePath(projectDir, scriptPath, words)
 	if err != nil {
 		return cat, err
 	}
 	err = projectconfig.Update(projectDir, func(root *yaml.Node) error {
-		current, err := parseCatalogRoot(projectDir, root)
+		current, err := parseCatalogRoot(projectDir, root, words)
 		if err != nil {
 			return err
 		}
@@ -161,7 +165,7 @@ func Remove(projectDir, scriptPath string, stage Stage) (Catalog, error) {
 		regs := make([]Registration, 0, len(current.Registrations))
 		removed := false
 		for _, existing := range current.Registrations {
-			existingPath, _ := ResolvePath(projectDir, existing.Path)
+			existingPath, _ := ResolvePath(projectDir, existing.Path, words)
 			if existingPath == resolved && existing.Stage == stage {
 				removed = true
 				continue
@@ -169,16 +173,16 @@ func Remove(projectDir, scriptPath string, stage Stage) (Catalog, error) {
 			regs = append(regs, existing)
 		}
 		if !removed {
-			return invalid(fmt.Sprintf(msgRemoveNotFound, scriptPath, stage), "")
+			return invalid(words, msgRemoveNotFound, "", scriptPath, stage)
 		}
-		if err := setHooks(root, regs); err != nil {
+		if err := setHooks(root, regs, words); err != nil {
 			return err
 		}
 		cat.Registrations = regs
 		return nil
 	})
 	if err != nil {
-		return cat, configWriteError(err)
+		return cat, configWriteError(err, words)
 	}
 	return cat, nil
 }
@@ -186,28 +190,29 @@ func Remove(projectDir, scriptPath string, stage Stage) (Catalog, error) {
 // ResolvePath turns a configured path into a canonical absolute path. Relative
 // paths must stay inside the project folder; absolute local scripts are
 // allowed for machine-local automation.
-func ResolvePath(projectDir, configured string) (string, error) {
+func ResolvePath(projectDir, configured string, words *i18n.Catalog) (string, error) {
+	words = i18n.OrKorean(words)
 	raw := strings.TrimSpace(configured)
 	if raw == "" {
-		return "", invalid(msgPathEmpty, "")
+		return "", invalid(words, msgPathEmpty, "")
 	}
 	if hookPathControl.MatchString(raw) {
-		return "", invalid(msgPathControl, "")
+		return "", invalid(words, msgPathControl, "")
 	}
 	if filepath.IsAbs(raw) {
 		return canonicalExisting(filepath.Clean(raw)), nil
 	}
 	base, err := filepath.Abs(projectDir)
 	if err != nil {
-		return "", invalid(msgPathInvalid, err.Error())
+		return "", invalid(words, msgPathInvalid, err.Error())
 	}
 	resolved := filepath.Clean(filepath.Join(base, raw))
 	if escapes(base, resolved) {
-		return "", invalid(msgPathEscape, raw)
+		return "", invalid(words, msgPathEscape, "", raw)
 	}
 	if canonical, err := filepath.EvalSymlinks(resolved); err == nil {
 		if escapes(canonicalExisting(base), canonical) {
-			return "", invalid(msgPathEscape, raw)
+			return "", invalid(words, msgPathEscape, "", raw)
 		}
 		return canonical, nil
 	}
@@ -229,11 +234,11 @@ func canonicalExisting(path string) string {
 	return path
 }
 
-func validateRegistration(projectDir string, reg Registration, requireFile bool) error {
+func validateRegistration(projectDir string, reg Registration, requireFile bool, words *i18n.Catalog) error {
 	if reg.Stage != StagePre && reg.Stage != StagePost {
-		return invalid(fmt.Sprintf(msgUnknownStage, reg.Stage), "")
+		return invalid(words, msgUnknownStage, "", reg.Stage)
 	}
-	resolved, err := ResolvePath(projectDir, reg.Path)
+	resolved, err := ResolvePath(projectDir, reg.Path, words)
 	if err != nil {
 		return err
 	}
@@ -243,45 +248,45 @@ func validateRegistration(projectDir string, reg Registration, requireFile bool)
 	info, err := os.Stat(resolved)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return invalid(fmt.Sprintf(msgScriptMissing, reg.Path), resolved)
+			return invalid(words, msgScriptMissing, resolved, reg.Path)
 		}
-		return invalid(msgScriptUnreadable, err.Error())
+		return invalid(words, msgScriptUnreadable, err.Error())
 	}
 	if info.IsDir() {
-		return invalid(fmt.Sprintf(msgScriptDirectory, reg.Path), resolved)
+		return invalid(words, msgScriptDirectory, resolved, reg.Path)
 	}
 	if !info.Mode().IsRegular() {
-		return invalid(fmt.Sprintf(msgScriptNotRegular, reg.Path), resolved)
+		return invalid(words, msgScriptNotRegular, resolved, reg.Path)
 	}
 	return nil
 }
 
-func parseRegistrations(projectDir string, node *yaml.Node) ([]Registration, error) {
+func parseRegistrations(projectDir string, node *yaml.Node, words *i18n.Catalog) ([]Registration, error) {
 	regs := make([]Registration, 0, len(node.Content))
 	seen := map[string]string{}
 	for _, item := range node.Content {
 		item := projectconfig.ResolveAlias(item)
 		if item == nil || item.Kind != yaml.MappingNode {
-			return nil, invalid(msgRegistrationMapping, projectconfig.LineOf(FileName, item))
+			return nil, invalid(words, msgRegistrationMapping, projectconfig.LineOf(FileName, item))
 		}
 		values := map[string]string{}
 		lines := map[string]int{}
 		for i := 0; i+1 < len(item.Content); i += 2 {
 			keyNode, valueNode := item.Content[i], item.Content[i+1]
 			if keyNode.Kind != yaml.ScalarNode || keyNode.Tag != "!!str" {
-				return nil, invalid(msgRegistrationFieldKey, projectconfig.LineOf(FileName, keyNode))
+				return nil, invalid(words, msgRegistrationFieldKey, projectconfig.LineOf(FileName, keyNode))
 			}
 			field := keyNode.Value
 			if field != "path" && field != "stage" {
-				return nil, invalid(fmt.Sprintf(msgUnknownField, field), projectconfig.LineOf(FileName, keyNode))
+				return nil, invalid(words, msgUnknownField, projectconfig.LineOf(FileName, keyNode), field)
 			}
 			if prev, dup := lines[field]; dup {
-				return nil, invalid(fmt.Sprintf(msgDuplicateField, field), fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, keyNode.Line))
+				return nil, invalid(words, msgDuplicateField, fmt.Sprintf("%s:%d and %s:%d", FileName, prev, FileName, keyNode.Line), field)
 			}
 			lines[field] = keyNode.Line
 			valueNode = projectconfig.ResolveAlias(valueNode)
 			if valueNode == nil || valueNode.Kind != yaml.ScalarNode || valueNode.Tag != "!!str" {
-				return nil, invalid(fmt.Sprintf(msgFieldString, field), projectconfig.LineOf(FileName, valueNode))
+				return nil, invalid(words, msgFieldString, projectconfig.LineOf(FileName, valueNode), field)
 			}
 			values[field] = valueNode.Value
 		}
@@ -289,13 +294,13 @@ func parseRegistrations(projectDir string, node *yaml.Node) ([]Registration, err
 			Path:  strings.TrimSpace(values["path"]),
 			Stage: Stage(strings.TrimSpace(values["stage"])),
 		}
-		if err := validateRegistration(projectDir, reg, false); err != nil {
+		if err := validateRegistration(projectDir, reg, false, words); err != nil {
 			return nil, err
 		}
-		resolved, _ := ResolvePath(projectDir, reg.Path)
+		resolved, _ := ResolvePath(projectDir, reg.Path, words)
 		key := resolved + "\x00" + string(reg.Stage)
 		if prev, dup := seen[key]; dup {
-			return nil, invalid(fmt.Sprintf(msgDuplicateRegistration, reg.Path, reg.Stage), prev)
+			return nil, invalid(words, msgDuplicateRegistration, prev, reg.Path, reg.Stage)
 		}
 		seen[key] = fmt.Sprintf("%s:%d", FileName, item.Line)
 		regs = append(regs, reg)
@@ -303,7 +308,7 @@ func parseRegistrations(projectDir string, node *yaml.Node) ([]Registration, err
 	return regs, nil
 }
 
-func setHooks(root *yaml.Node, regs []Registration) error {
+func setHooks(root *yaml.Node, regs []Registration, words *i18n.Catalog) error {
 	key := projectconfig.MappingKey(root, "hooks")
 	if len(regs) == 0 {
 		if key >= 0 {
@@ -313,7 +318,7 @@ func setHooks(root *yaml.Node, regs []Registration) error {
 	}
 	value := &yaml.Node{}
 	if err := value.Encode(regs); err != nil {
-		return invalid(msgConfigEncode, err.Error())
+		return invalid(words, msgConfigEncode, err.Error())
 	}
 	if key >= 0 {
 		root.Content[key+1] = value
@@ -328,7 +333,7 @@ func setHooks(root *yaml.Node, regs []Registration) error {
 
 // configWriteError keeps the feature's diagnostic category while mapping the
 // shared writer's failure kinds onto the existing messages.
-func configWriteError(err error) error {
+func configWriteError(err error, words *i18n.Catalog) error {
 	if err == nil {
 		return nil
 	}
@@ -340,52 +345,57 @@ func configWriteError(err error) error {
 	if errors.As(err, &pe) {
 		switch pe.Kind {
 		case projectconfig.KindUnreadable:
-			return invalid(msgConfigUnreadable, pe.Detail)
+			return invalid(words, msgConfigUnreadable, pe.Detail)
 		case projectconfig.KindMalformed:
-			return invalid(msgConfigMalformed, pe.Detail)
+			return invalid(words, msgConfigMalformed, pe.Detail)
 		case projectconfig.KindRoot:
-			return invalid(msgConfigRoot, pe.Detail)
+			return invalid(words, msgConfigRoot, pe.Detail)
 		case projectconfig.KindEncode:
-			return invalid(msgConfigEncode, pe.Detail)
+			return invalid(words, msgConfigEncode, pe.Detail)
 		case projectconfig.KindLockBusy:
-			return configLockBusy(pe.Detail)
+			return configLockBusy(pe.Detail, words)
 		case projectconfig.KindLockFailed, projectconfig.KindUnsupported:
-			return configLockError(pe)
+			return configLockError(pe, words)
 		}
-		return invalid(msgConfigWrite, pe.Detail)
+		return invalid(words, msgConfigWrite, pe.Detail)
 	}
-	return invalid(msgConfigWrite, err.Error())
+	return invalid(words, msgConfigWrite, err.Error())
 }
 
-func invalid(message, detail string) *core.Error {
+// text resolves one hooks message in the catalog the caller passed.
+func text(words *i18n.Catalog, id i18n.MsgID, args ...any) string {
+	return i18n.Msg(id, args...).String(i18n.OrKorean(words))
+}
+
+func invalid(words *i18n.Catalog, id i18n.MsgID, detail string, args ...any) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryHookInvalid,
 		Severity:    core.SeverityError,
-		Message:     message,
+		Message:     i18n.Msg(id, args...).String(i18n.OrKorean(words)),
 		Detail:      detail,
-		NextActions: []string{msgConfigActionOne, msgConfigActionTwo},
+		NextActions: []string{text(words, msgConfigActionOne), text(words, msgConfigActionTwo)},
 	})
 }
 
-func configLockError(err error) *core.Error {
+func configLockError(err error, words *i18n.Catalog) *core.Error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryHookInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgConfigLockFailed,
+		Message:     text(words, msgConfigLockFailed),
 		Detail:      err.Error(),
-		NextActions: []string{msgConfigLockActionOne, msgConfigLockActionTwo},
+		NextActions: []string{text(words, msgConfigLockActionOne), text(words, msgConfigLockActionTwo)},
 	})
 }
 
-func configLockBusy(path string) *core.Error {
+func configLockBusy(path string, words *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category: core.CategoryHookInvalid,
 		Severity: core.SeverityError,
-		Message:  msgConfigLocked,
+		Message:  text(words, msgConfigLocked),
 		Detail:   path,
 		NextActions: []string{
-			msgConfigLockActionOne,
-			"다른 dcraft 명령이 끝난 뒤 다시 실행.",
+			text(words, msgConfigLockActionOne),
+			text(words, msgLockWait),
 		},
 	})
 }

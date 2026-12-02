@@ -1970,3 +1970,108 @@ messages:
     ko: "다른 dcraft 명령이 끝난 뒤 다시 실행."
   - id: domain.environments.next_action.lock_permissions
     ko: "프로젝트 폴더의 .dcraft.lock 권한 확인."
+  - id: domain.hooks.diagnostic.config_unreadable
+    ko: ".dcraft.yaml의 hooks 설정 읽지 못함."
+  - id: domain.hooks.diagnostic.config_malformed
+    ko: ".dcraft.yaml의 hooks 설정 형식이 올바르지 않음."
+  - id: domain.hooks.diagnostic.config_root
+    ko: ".dcraft.yaml의 최상위 구조가 매핑이 아님."
+  - id: domain.hooks.diagnostic.config_hooks_list
+    ko: "hooks 항목은 목록이어야 함."
+  - id: domain.hooks.diagnostic.config_encode
+    ko: "hooks 설정을 저장할 형식으로 만들지 못함."
+  - id: domain.hooks.diagnostic.config_write
+    ko: "hooks 설정 저장 실패."
+  - id: domain.hooks.next_action.config_check
+    ko: ".dcraft.yaml의 hooks 항목(path, stage)을 확인."
+  - id: domain.hooks.next_action.config_list
+    ko: "dcraft hooks --list로 등록된 스크립트 확인 가능."
+  - id: domain.hooks.diagnostic.config_locked
+    ko: "다른 dcraft 작업이 .dcraft.yaml을 수정하고 있음. 잠시 기다린 뒤 다시 실행."
+  - id: domain.hooks.diagnostic.config_lock_failed
+    ko: ".dcraft.yaml 수정 잠금 만들지 못함."
+  - id: domain.hooks.next_action.lock_permissions
+    ko: "프로젝트 폴더의 .dcraft.lock 파일과 폴더 쓰기 권한 확인."
+  - id: domain.hooks.next_action.lock_running
+    ko: "다른 dcraft 명령이 실행 중이지 않은지 확인."
+  - id: domain.hooks.next_action.lock_wait
+    ko: "다른 dcraft 명령이 끝난 뒤 다시 실행."
+  - id: domain.hooks.diagnostic.registration_mapping
+    ko: "hooks의 각 항목은 path와 stage를 가진 매핑이어야 함."
+  - id: domain.hooks.diagnostic.registration_field_key
+    ko: "hooks 항목의 필드 이름이 올바르지 않음."
+  - id: domain.hooks.diagnostic.unknown_field
+    args: [field:string]
+    ko: "hooks 항목에 알 수 없는 필드가 있음: %s"
+  - id: domain.hooks.diagnostic.duplicate_field
+    args: [field:string]
+    ko: "hooks 항목에 같은 필드가 두 번 있음: %s"
+  - id: domain.hooks.diagnostic.field_string
+    args: [field:string]
+    ko: "hooks 항목의 %s 값은 문자열이어야 함."
+  - id: domain.hooks.diagnostic.duplicate_registration
+    args: [path:string, stage:string]
+    ko: "같은 스크립트가 같은 시점에 두 번 등록되어 있음: %s (%s)"
+  - id: domain.hooks.diagnostic.unknown_stage
+    args: [stage:string]
+    ko: "지원하지 않는 실행 시점: %s (pre 또는 post)"
+  - id: domain.hooks.diagnostic.path_empty
+    ko: "스크립트 경로가 비어 있음."
+  - id: domain.hooks.diagnostic.path_control
+    ko: "스크립트 경로에 제어 문자 사용 불가."
+  - id: domain.hooks.diagnostic.path_invalid
+    ko: "스크립트 경로 확인 실패."
+  - id: domain.hooks.diagnostic.path_escape
+    args: [path:string]
+    ko: "프로젝트 폴더 밖의 상대 경로는 등록 불가: %s"
+  - id: domain.hooks.diagnostic.script_missing
+    args: [path:string]
+    ko: "등록할 스크립트 파일 찾지 못함: %s"
+  - id: domain.hooks.diagnostic.script_unreadable
+    ko: "스크립트 파일 확인 실패."
+  - id: domain.hooks.diagnostic.script_directory
+    args: [path:string]
+    ko: "스크립트 경로가 폴더: %s"
+  - id: domain.hooks.diagnostic.script_not_regular
+    args: [path:string]
+    ko: "스크립트 경로가 일반 파일이 아님: %s"
+  - id: domain.hooks.diagnostic.script_not_executable
+    args: [path:string]
+    ko: "스크립트에 실행 권한이 없음: %s"
+  - id: domain.hooks.state.not_executable
+    ko: "실행 권한 없음"
+  - id: domain.hooks.diagnostic.remove_not_found
+    args: [path:string, stage:string]
+    ko: "등록된 스크립트 찾지 못함: %s (%s)"
+  - id: domain.hooks.diagnostic.state_unavailable
+    ko: "스크립트 신뢰 기록을 둘 상태 폴더 확인 실패."
+  - id: domain.hooks.diagnostic.trust_unreadable
+    ko: "스크립트 신뢰 기록 읽지 못함."
+  - id: domain.hooks.diagnostic.trust_corrupt
+    ko: "스크립트 신뢰 기록 형식이 올바르지 않음."
+  - id: domain.hooks.diagnostic.trust_newer
+    ko: "이 dcraft보다 새로운 형식의 스크립트 신뢰 기록."
+  - id: domain.hooks.diagnostic.trust_write
+    ko: "스크립트 신뢰 기록 저장 실패."
+  - id: domain.hooks.next_action.state_permissions
+    ko: "상태 폴더(DCRAFT_STATE_DIR)의 쓰기 권한과 여유 공간 확인."
+  - id: domain.hooks.next_action.trust_repair
+    ko: "신뢰 기록이 손상되었다면 해당 script-trust.json을 확인한 뒤 다시 승인."
+  - id: domain.hooks.diagnostic.content_changed
+    args: [path:string, stage:string]
+    ko: "승인 이후 스크립트 내용이 바뀌었음: %s (%s). 이전 승인을 재사용하지 않음."
+  - id: domain.hooks.next_action.content_changed_approve
+    ko: "스크립트 내용을 확인한 뒤 다시 실행해 스크립트 신뢰를 승인."
+  - id: domain.hooks.next_action.content_changed_not_run
+    ko: "dcraft는 이 스크립트를 실행하지 않았음."
+  - id: domain.hooks.next_action.not_executable_chmod
+    ko: "chmod +x로 실행 권한을 부여한 뒤 다시 실행."
+  - id: domain.hooks.next_action.not_executable_no_interpreter
+    ko: "dcraft는 인터프리터를 추측해 대신 실행하지 않음."
+  - id: domain.hooks.diagnostic.start_failed
+    args: [path:string]
+    ko: "스크립트를 실행 형식으로 시작 실패: %s — 실행 권한과 첫 줄 셔뱅 확인."
+  - id: domain.hooks.next_action.start_check
+    ko: "스크립트의 실행 권한과 첫 줄(셔뱅)을 확인."
+  - id: domain.hooks.next_action.start_no_interpreter
+    ko: "dcraft는 인터프리터를 추측하지 않음."
