@@ -71,11 +71,13 @@ func New(opts Options) *cobra.Command {
 		opts.Catalog = i18n.MustNew()
 	}
 	tf := &targetFlags{}
+	cat := opts.Catalog
+	helpTemplate := cat.Text(msgHelpTemplate)
 
 	root := &cobra.Command{
 		Use:           "dcraft",
-		Short:         msgRootShort,
-		Long:          msgRootLong,
+		Short:         cat.Text(msgRootShort),
+		Long:          cat.Text(msgRootLong),
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.NoArgs,
@@ -87,7 +89,7 @@ func New(opts Options) *cobra.Command {
 				return nil
 			}
 			if _, err := locale.ParseFlag(tf.lang, opts.EnglishReady); err != nil {
-				fmt.Fprintln(opts.Stderr, LanguageFlagError(tf.lang, err))
+				fmt.Fprint(opts.Stderr, LanguageFlagLine(cat, tf.lang, err))
 				return &ExitError{Code: 2}
 			}
 			return nil
@@ -103,36 +105,36 @@ func New(opts Options) *cobra.Command {
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.InitDefaultHelpFlag()
 	if f := root.Flags().Lookup("help"); f != nil {
-		f.Usage = msgFlagHelp
+		f.Usage = cat.Text(msgFlagHelp)
 	}
 
 	pf := root.PersistentFlags()
-	pf.BoolVar(&tf.json, "json", false, msgFlagJSON)
-	pf.StringVar(&tf.path, "path", "", msgFlagPath)
-	pf.StringArrayVarP(&tf.files, "file", "f", nil, msgFlagFile)
-	pf.StringArrayVar(&tf.envFiles, "env-file", nil, msgFlagEnvFile)
-	pf.StringArrayVar(&tf.profiles, "profile", nil, msgFlagProfile)
-	pf.StringVarP(&tf.projectName, "project-name", "p", "", msgFlagProjectName)
-	pf.StringVar(&tf.environment, "env", "", msgFlagEnvironment)
-	pf.StringArrayVar(&tf.approvals, "approve", nil, msgFlagApprove)
-	pf.StringVar(&tf.lang, "lang", "", msgFlagLang)
+	pf.BoolVar(&tf.json, "json", false, cat.Text(msgFlagJSON))
+	pf.StringVar(&tf.path, "path", "", cat.Text(msgFlagPath))
+	pf.StringArrayVarP(&tf.files, "file", "f", nil, cat.Text(msgFlagFile))
+	pf.StringArrayVar(&tf.envFiles, "env-file", nil, cat.Text(msgFlagEnvFile))
+	pf.StringArrayVar(&tf.profiles, "profile", nil, cat.Text(msgFlagProfile))
+	pf.StringVarP(&tf.projectName, "project-name", "p", "", cat.Text(msgFlagProjectName))
+	pf.StringVar(&tf.environment, "env", "", cat.Text(msgFlagEnvironment))
+	pf.StringArrayVar(&tf.approvals, "approve", nil, cat.Text(msgFlagApprove))
+	pf.StringVar(&tf.lang, "lang", "", cat.Text(msgFlagLang))
 
 	if opts.Registry != nil {
 		for _, feature := range opts.Registry.All() {
-			root.AddCommand(newFeatureCommand(opts, tf, feature))
+			root.AddCommand(newFeatureCommand(opts, tf, feature, helpTemplate))
 		}
 	}
 
 	help := &cobra.Command{
-		Use:   "help [명령]",
-		Short: msgHelpShort,
+		Use:   "help [" + cat.Text(msgHelpUseArg) + "]",
+		Short: cat.Text(msgHelpShort),
 		Args:  cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := root
 			if len(args) > 0 {
 				found, _, err := root.Find(args)
 				if err != nil || found == nil {
-					fmt.Fprintf(opts.Stderr, "오류: 알 수 없는 명령: %s\n", strings.Join(args, " "))
+					fmt.Fprint(opts.Stderr, cat.Text(msgUnknownCommand, strings.Join(args, " ")))
 					return &ExitError{Code: 2}
 				}
 				target = found
@@ -145,7 +147,7 @@ func New(opts Options) *cobra.Command {
 	return root
 }
 
-func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cobra.Command {
+func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature, helpTemplate string) *cobra.Command {
 	d := feature.Descriptor()
 	cat := opts.Catalog
 	use := d.Name
@@ -173,7 +175,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 	}
 	cmd.InitDefaultHelpFlag()
 	if f := cmd.Flags().Lookup("help"); f != nil {
-		f.Usage = msgFlagHelp
+		f.Usage = cat.Text(msgFlagHelp)
 	}
 
 	for _, fl := range d.Flags {
@@ -188,13 +190,13 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 		}
 	}
 	if d.SupportsServices {
-		cmd.Flags().StringArrayP("service", "s", nil, msgFlagService)
+		cmd.Flags().StringArrayP("service", "s", nil, cat.Text(msgFlagService))
 	}
 
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		approvals, err := parseApprovals(tf.approvals)
+		approvals, err := parseApprovals(tf.approvals, cat)
 		if err != nil {
-			fmt.Fprintf(opts.Stderr, "오류: %v\n도움말: dcraft --help\n", err)
+			fmt.Fprint(opts.Stderr, cat.Text(msgUsageError, err))
 			return &ExitError{Code: 2}
 		}
 		options := map[string]string{}
@@ -218,7 +220,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 		}
 		if tf.json {
 			if live, ok := feature.(core.LiveFeature); ok && live.LiveMode() == core.LiveStream {
-				fmt.Fprint(opts.Stderr, msgJSONLiveUnsupported)
+				fmt.Fprint(opts.Stderr, cat.Text(msgJSONLiveUnsupported))
 				return &ExitError{Code: 2}
 			}
 		}
@@ -240,7 +242,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 			JSON: tf.json,
 		}
 		if opts.Engine == nil {
-			fmt.Fprint(opts.Stderr, "오류: 작업 엔진이 준비되지 않았음.\n")
+			fmt.Fprint(opts.Stderr, cat.Text(msgEngineUnready))
 			return &ExitError{Code: 1}
 		}
 		if !tf.json {
@@ -286,7 +288,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 
 func runHome(cmd *cobra.Command, opts Options, tf *targetFlags) error {
 	if tf.json {
-		fmt.Fprint(opts.Stderr, msgJSONNeedsCommand)
+		fmt.Fprint(opts.Stderr, opts.Catalog.Text(msgJSONNeedsCommand))
 		return &ExitError{Code: 2}
 	}
 	if !opts.Interactive {
@@ -302,7 +304,7 @@ func runHome(cmd *cobra.Command, opts Options, tf *targetFlags) error {
 		if errors.As(err, &ee) {
 			return ee
 		}
-		fmt.Fprintf(opts.Stderr, "오류: %v\n", err)
+		fmt.Fprint(opts.Stderr, opts.Catalog.Text(msgErrorLine, err))
 		return &ExitError{Code: 1}
 	}
 	return nil
@@ -310,17 +312,39 @@ func runHome(cmd *cobra.Command, opts Options, tf *targetFlags) error {
 
 // LanguageFlagError words one rejected --lang value. It is exported because the
 // process entry pre-scans the flag before the command tree exists.
-func LanguageFlagError(value string, err error) string {
+func LanguageFlagError(c *i18n.Catalog, value string, err error) string {
 	if errors.Is(err, locale.ErrNotReady) {
-		return msgLangNotReady
+		return c.Text(msgLangNotReady)
 	}
-	return fmt.Sprintf(msgLangInvalid, value)
+	return c.Text(msgLangInvalid, value)
+}
+
+// LanguageFlagLine words one rejected --lang value as the full error line the
+// process entry prints before the command tree exists.
+func LanguageFlagLine(c *i18n.Catalog, value string, err error) string {
+	return c.Text(msgErrorLine, LanguageFlagError(c, value, err))
+}
+
+// LanguageMissingText words a --lang flag that was given no value. The process
+// entry pre-scans that shape before Cobra can own it.
+func LanguageMissingText(c *i18n.Catalog) string {
+	return c.Text(msgLangMissing)
+}
+
+// UsageError words one usage failure with the help hint the CLI always prints.
+func UsageError(c *i18n.Catalog, err error) string {
+	return c.Text(msgUsageError, err)
+}
+
+// InitError words a failure to build the application graph.
+func InitError(c *i18n.Catalog, err error) string {
+	return c.Text(msgInitError, err)
 }
 
 func printNonInteractiveUsage(w io.Writer, registry *core.Registry, cat *i18n.Catalog) {
-	fmt.Fprint(w, msgNonInteractive)
+	fmt.Fprint(w, cat.Text(msgNonInteractive))
 	if registry == nil {
-		fmt.Fprint(w, msgHelpHint)
+		fmt.Fprint(w, cat.Text(msgHelpHint))
 		return
 	}
 	features := registry.All()
@@ -336,8 +360,8 @@ func printNonInteractiveUsage(w io.Writer, registry *core.Registry, cat *i18n.Ca
 			fmt.Fprintf(w, "  dcraft %-*s  %s\n", width, d.Name, d.Summary.String(cat))
 		}
 	}
-	fmt.Fprint(w, msgNonInteractiveJSON)
-	fmt.Fprint(w, msgHelpHint)
+	fmt.Fprint(w, cat.Text(msgNonInteractiveJSON))
+	fmt.Fprint(w, cat.Text(msgHelpHint))
 }
 
 func (tf *targetFlags) targetRequest() core.TargetRequest {
@@ -351,7 +375,7 @@ func (tf *targetFlags) targetRequest() core.TargetRequest {
 	}
 }
 
-func parseApprovals(values []string) ([]core.ApprovalKind, error) {
+func parseApprovals(values []string, cat *i18n.Catalog) ([]core.ApprovalKind, error) {
 	out := make([]core.ApprovalKind, 0, len(values))
 	for _, raw := range values {
 		v := strings.TrimSpace(raw)
@@ -371,7 +395,7 @@ func parseApprovals(values []string) ([]core.ApprovalKind, error) {
 		case "file_overwrite":
 			kind = core.ApprovalFileOverwrite
 		default:
-			return nil, fmt.Errorf("알 수 없는 승인 종류: %s (install, script_trust, previous_version, data_restore, file_overwrite)", v)
+			return nil, errors.New(cat.Text(msgUnknownApproval, v))
 		}
 		out = append(out, kind)
 	}
@@ -384,12 +408,12 @@ func renderResult(stdout, stderr io.Writer, feature core.Feature, res core.Resul
 		// never leaves partial JSON on stdout.
 		data, err := json.MarshalIndent(res, "", "  ")
 		if err != nil {
-			fmt.Fprintf(stderr, "오류: 결과를 JSON으로 출력 실패: %v\n", err)
+			fmt.Fprint(stderr, cat.Text(msgJSONEncodeError, err))
 			return err
 		}
 		data = append(data, '\n')
 		if _, err := stdout.Write(data); err != nil {
-			fmt.Fprintf(stderr, "오류: 결과 출력 실패: %v\n", err)
+			fmt.Fprint(stderr, cat.Text(msgWriteError, err))
 			return err
 		}
 		return nil
