@@ -5060,3 +5060,365 @@ messages:
     en: "TODO %d"
   - id: domain.rollback.diagnostic.readiness_exit_code
     en: "TODO %d"
+  - id: feature.init.stage_collect
+    en: "TODO"
+  - id: feature.init.stage_preview
+    en: "TODO"
+  - id: feature.init.stage_validate
+    en: "TODO"
+  - id: feature.init.stage_write
+    en: "TODO"
+  - id: feature.init.diagnostic.mode_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.mode_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.service_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.service_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.image_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.image_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.image_mode_only
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_mode
+    en: "TODO"
+  - id: feature.init.diagnostic.port_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.volume_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.env_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.restart_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.output_invalid
+    en: "TODO"
+  - id: feature.init.diagnostic.output_symlink
+    en: "TODO"
+  - id: feature.init.diagnostic.output_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.output_parent
+    en: "TODO"
+  - id: feature.init.diagnostic.output_special
+    en: "TODO"
+  - id: feature.init.diagnostic.context_missing
+    en: "TODO"
+  - id: feature.init.diagnostic.context_not_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.dockerfile_not_reg
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_config
+    en: "TODO"
+  - id: feature.init.next_action.existing_action
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.existing_untouched
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_rejected
+    en: "TODO"
+  - id: feature.init.next_action.compose_rejected_act
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_no_file
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_missing
+    en: "TODO"
+  - id: feature.init.next_action.compose_missing_act
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_output
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_service_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.compose_name_miss
+    en: "TODO"
+  - id: feature.init.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.init.next_action.save_failed_act
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_one
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_two
+    en: "TODO"
+  - id: feature.init.diagnostic.destination_changed_act_three
+    en: "TODO"
+  - id: feature.init.diagnostic.tool_missing
+    en: "TODO"
+  - id: feature.init.next_action.tool_action
+    en: "TODO"
+  - id: feature.init.diagnostic.next_command
+    en: "TODO"
+  - id: feature.init.diagnostic.no_run
+    en: "TODO"
+  - id: feature.init.diagnostic.run_in_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_env_plain
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_expose
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_editable
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_outside
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_project_name
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_compose_name
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_title
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_mode
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_service
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_path
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_name
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_content
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_end
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_check
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_creates
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_resources
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_next
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_ref
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_approval
+    en: "TODO"
+  - id: feature.init.diagnostic.approval_overwrite
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_no_save
+    en: "TODO"
+  - id: feature.init.diagnostic.preview_in_dir
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_existing_notice
+    en: "TODO %s"
+  - id: feature.init.diagnostic.wizard_running_notice
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_no
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_always
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_unless
+    en: "TODO"
+  - id: feature.init.diagnostic.wizard_restart_failure
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_other_existing
+    en: "TODO"
+  - id: feature.init.diagnostic.notice_override
+    en: "TODO %s"
+  - id: feature.init.diagnostic.saved
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_path
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_service
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_check
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_changed
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_new
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_replace
+    en: "TODO"
+  - id: feature.init.diagnostic.saved_no_other
+    en: "TODO"
+  - id: feature.init.diagnostic.canceled
+    en: "TODO"
+  - id: feature.init.next_action.canceled_act
+    en: "TODO"
+  - id: domain.initconfig.inline.targetfolderfailed
+    en: "TODO"
+  - id: domain.initconfig.inline.validatornotready
+    en: "TODO"
+  - id: domain.initconfig.inline.rebuildaction
+    en: "TODO"
+  - id: domain.initconfig.inline.composecreatesbyup
+    en: "TODO"
+  - id: domain.initconfig.inline.overwriteneedsoutput
+    en: "TODO"
+  - id: domain.initconfig.inline.overwritedetail
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.overwriteactionoutput
+    en: "TODO"
+  - id: domain.initconfig.inline.overwriteactionauto
+    en: "TODO"
+  - id: domain.initconfig.inline.existingfilesprefix
+    en: "TODO"
+  - id: domain.initconfig.inline.requestedoutputprefix
+    en: "TODO"
+  - id: domain.initconfig.inline.savernotready
+    en: "TODO"
+  - id: domain.initconfig.inline.regularfile
+    en: "TODO"
+  - id: domain.initconfig.inline.interactivefirst
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardoverwriteneeded
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardoverwritedetail
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.wizardback
+    en: "TODO"
+  - id: domain.initconfig.inline.wizardcliapprove
+    en: "TODO"
+  - id: domain.initconfig.inline.volumerelative
+    en: "TODO %q"
+  - id: domain.initconfig.inline.anonymousvolumenotice
+    en: "TODO"
+  - id: domain.initconfig.inline.buildcontext
+    en: "build context: %s"
+  - id: domain.initconfig.inline.savedbydcraft
+    en: "TODO"
+  - id: domain.initconfig.inline.createdbycompose
+    en: "TODO"
+  - id: domain.initconfig.inline.hostpathnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.homepathnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.imagemodelabel
+    en: "image"
+  - id: domain.initconfig.inline.helphint
+    en: "TODO"
+  - id: domain.initconfig.inline.noguessnotice
+    en: "TODO"
+  - id: domain.initconfig.inline.fromecho
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.invalidservicename
+    en: "TODO %q"
+  - id: domain.initconfig.inline.invalidimageref
+    en: "TODO %q %s"
+  - id: domain.initconfig.inline.imagenospace
+    en: "spaces are not allowed"
+  - id: domain.initconfig.inline.imagenoaddress
+    en: "TODO"
+  - id: domain.initconfig.inline.imageatonce
+    en: "TODO"
+  - id: domain.initconfig.inline.imagedigest
+    en: "TODO"
+  - id: domain.initconfig.inline.imagenorepo
+    en: "TODO"
+  - id: domain.initconfig.inline.imagetag
+    en: "TODO"
+  - id: domain.initconfig.inline.imageemptypart
+    en: "TODO"
+  - id: domain.initconfig.inline.imageregistry
+    en: "TODO"
+  - id: domain.initconfig.inline.imageregistryport
+    en: "TODO"
+  - id: domain.initconfig.inline.imagerepochars
+    en: "TODO"
+  - id: domain.initconfig.inline.emptyvalue
+    en: "TODO"
+  - id: domain.initconfig.inline.portnospace
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6bracket
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostip
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6colon
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portipv6format
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostformat
+    en: "TODO %q"
+  - id: domain.initconfig.inline.porthostempty
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portrangepair
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portrangelength
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portprotocolonce
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portprotocol
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portnumberrange
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portbounds
+    en: "TODO %q"
+  - id: domain.initconfig.inline.portend
+    en: "TODO %q"
+  - id: domain.initconfig.inline.volumeinvalid
+    en: "TODO %q %s"
+  - id: domain.initconfig.inline.volumeempty
+    en: "TODO"
+  - id: domain.initconfig.inline.volumevar
+    en: "TODO"
+  - id: domain.initconfig.inline.volumeformat
+    en: "TODO"
+  - id: domain.initconfig.inline.volumesourceempty
+    en: "TODO"
+  - id: domain.initconfig.inline.volumetargetabs
+    en: "TODO"
+  - id: domain.initconfig.inline.volumetargetdotdot
+    en: "TODO"
+  - id: domain.initconfig.inline.volumemode
+    en: "TODO %s"
+  - id: domain.initconfig.inline.volumename
+    en: "TODO"
+  - id: domain.initconfig.inline.envformat
+    en: "TODO"
+  - id: domain.initconfig.inline.envname
+    en: "TODO %q"
+  - id: domain.initconfig.inline.envduplicate
+    en: "TODO %s"
+  - id: domain.initconfig.inline.restartinvalid
+    en: "TODO %q"
+  - id: domain.initconfig.inline.outputstdout
+    en: "TODO"
+  - id: domain.initconfig.inline.outputhome
+    en: "TODO"
+  - id: domain.initconfig.inline.outputvar
+    en: "TODO"
+  - id: domain.initconfig.inline.outputnul
+    en: "TODO"
+  - id: domain.initconfig.inline.outputfolder
+    en: "TODO %s"
+  - id: domain.initconfig.inline.outputnotfolder
+    en: "TODO %s"
+  - id: domain.initconfig.inline.modebuildnote
+    en: "TODO"
+  - id: domain.initconfig.inline.modeimagenote
+    en: "TODO"
+  - id: domain.initconfig.inline.projectnamelabel
+    en: "TODO"
+  - id: domain.initconfig.inline.verifypassed
+    en: "TODO"
+  - id: domain.initconfig.inline.existingconfigaction
+    en: "TODO"
+  - id: domain.initconfig.inline.previewimage
+    en: "TODO %s"
+  - id: domain.initconfig.inline.previewoverwrite
+    en: "TODO"
+  - id: domain.initconfig.inline.previewwarning
+    en: "TODO %s"
+  - id: domain.initconfig.inline.previewvalidation
+    en: "TODO %s %s %s"
+  - id: domain.initconfig.inline.previewapprovalline
+    en: "TODO %s %s"
+  - id: domain.initconfig.inline.resourcenamedvolume
+    en: "TODO"
+  - id: domain.initconfig.inline.resourceanonymousvolume
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcehostpath
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcenetwork
+    en: "TODO"
+  - id: domain.initconfig.inline.resourcefile
+    en: "file"
+  - id: domain.initconfig.inline.serviceresult
+    en: "TODO %s %s"
+  - id: feature.init.diagnostic.not_wired
+    en: "The first-run configurator is not wired."
+  - id: feature.init.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."

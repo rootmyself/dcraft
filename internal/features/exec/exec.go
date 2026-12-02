@@ -216,7 +216,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		if remember.Created {
 			// The file exists for the first time, so this is the one place the
 			// ignore rule can be stated.
-			report.Notices = append(report.Notices, fmt.Sprintf(text(f.catalog, msgHistoryIgnore), historyIgnoreLine))
+			report.Notices = append(report.Notices, text(f.catalog, msgHistoryIgnore, historyIgnoreLine))
 		}
 	}
 	return Payload{Exec: report}, nil
@@ -291,7 +291,7 @@ func parseIndex(raw string, cat *i18n.Catalog) (int, error) {
 		return -1, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(text(cat, msgInvalidIndex), raw),
+			Message:     text(cat, msgInvalidIndex, raw),
 			NextActions: []string{text(cat, msgInvalidIndexActionOne), text(cat, msgInvalidIndexActionTwo)},
 		})
 	}
@@ -320,12 +320,12 @@ func execFailure(err error, cat *i18n.Catalog) error {
 // confused with dcraft's usage exit 2.
 func remoteFailure(report Report, result stack.ExecResult, cat *i18n.Catalog) error {
 	code := result.ExitCode
-	message := fmt.Sprintf(text(cat, msgRemoteFailed), code)
+	message := text(cat, msgRemoteFailed, code)
 	if looksLikeMissingCommand(result.Output) {
-		message = fmt.Sprintf(text(cat, msgCommandMissing), report.Command[0])
+		message = text(cat, msgCommandMissing, report.Command[0])
 	}
 	if looksLikeNotRunning(result.Output) {
-		message = fmt.Sprintf(text(cat, msgServiceStopped), report.Service)
+		message = text(cat, msgServiceStopped, report.Service)
 	}
 	diag := core.Diagnostic{
 		Category:    core.CategoryExecFailed,

@@ -247,7 +247,7 @@ func forgetCommand(projectDir, command string, cat *i18n.Catalog) (any, error) {
 			NextActions: []string{text(cat, msgForgetAction)},
 		})
 	}
-	return Payload{Exec: Report{Command: []string{command}, Notices: []string{fmt.Sprintf(text(cat, msgForgotCommand), command)}}}, nil
+	return Payload{Exec: Report{Command: []string{command}, Notices: []string{text(cat, msgForgotCommand, command)}}}, nil
 }
 
 // bashProbeResult is the pre-attach check's answer. Only an explicit "absent"

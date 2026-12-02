@@ -140,7 +140,7 @@ func (f *Feature) change(ctx context.Context, in core.Invocation, action, script
 		missing = append(missing, "stage")
 	}
 	if len(missing) > 0 {
-		return nil, inputError(fmt.Sprintf(text(f.catalog, msgMissingInput), strings.Join(missing, ", ")), strings.Join(missing, ","), f.catalog)
+		return nil, inputError(text(f.catalog, msgMissingInput, strings.Join(missing, ", ")), strings.Join(missing, ","), f.catalog)
 	}
 	parsed, err := parseStage(stage, f.catalog)
 	if err != nil {
@@ -294,10 +294,10 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 			}
 			info, statErr := os.Stat(resolved)
 			if statErr != nil {
-				return "", inputError(fmt.Sprintf(text(f.catalog, msgWizardMissing), script), resolved, f.catalog)
+				return "", inputError(text(f.catalog, msgWizardMissing, script), resolved, f.catalog)
 			}
 			if info.IsDir() {
-				return "", inputError(fmt.Sprintf(text(f.catalog, msgWizardDirectory), script), resolved, f.catalog)
+				return "", inputError(text(f.catalog, msgWizardDirectory, script), resolved, f.catalog)
 			}
 			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardScriptLine, script))
 			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardResolvedLine, resolved))
@@ -324,7 +324,7 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 				}
 			}
 			if !found {
-				return "", inputError(fmt.Sprintf(text(f.catalog, msgWizardNotRegistered), script, stage), "", f.catalog)
+				return "", inputError(text(f.catalog, msgWizardNotRegistered, script, stage), "", f.catalog)
 			}
 			fmt.Fprintf(&b, "%s\n", text(f.catalog, msgWizardScriptLine, script))
 		}
@@ -403,7 +403,7 @@ func parseStage(value string, cat *i18n.Catalog) (hooklib.Stage, error) {
 	case string(hooklib.StagePost):
 		return hooklib.StagePost, nil
 	default:
-		return "", inputError(fmt.Sprintf(text(cat, msgUnknownStage), value), "", cat)
+		return "", inputError(text(cat, msgUnknownStage, value), "", cat)
 	}
 }
 

@@ -27,6 +27,6 @@ var (
 )
 
 const (
-msgNoController = i18n.MsgID("feature.update.diagnostic.not_wired")
-msgNoControllerNext = i18n.MsgID("feature.update.diagnostic.not_wired_next")
+	msgNoController     = i18n.MsgID("feature.update.diagnostic.not_wired")
+	msgNoControllerNext = i18n.MsgID("feature.update.diagnostic.not_wired_next")
 )

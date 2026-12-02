@@ -19,6 +19,6 @@ var (
 )
 
 const (
-msgNoController = i18n.MsgID("feature.rollback.diagnostic.not_wired")
-msgNoControllerNext = i18n.MsgID("feature.rollback.diagnostic.not_wired_next")
+	msgNoController     = i18n.MsgID("feature.rollback.diagnostic.not_wired")
+	msgNoControllerNext = i18n.MsgID("feature.rollback.diagnostic.not_wired_next")
 )

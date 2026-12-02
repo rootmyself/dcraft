@@ -27,7 +27,7 @@ const (
 type Feature struct {
 	// catalog is the language the run started in (decision D2).
 	// Present, Document and the wizard preview resolve their text in it.
-	catalog *i18n.Catalog
+	catalog  *i18n.Catalog
 	backend  stack.Backend
 	streamer stack.Streamer
 }
@@ -249,7 +249,7 @@ func parseIndex(raw string, cat *i18n.Catalog) (int, error) {
 		return -1, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(text(cat, msgInvalidIndex), raw),
+			Message:     text(cat, msgInvalidIndex, raw),
 			NextActions: []string{text(cat, msgInvalidIndexActionOne), text(cat, msgInvalidIndexActionTwo)},
 		})
 	}

@@ -286,7 +286,7 @@ func writeCompactService(b *strings.Builder, svc stack.Service, width int, cat *
 		for _, in := range svc.Instances {
 			names = append(names, in.Name)
 		}
-		rest = append(rest, fmt.Sprintf(text(cat, msgStateInstanceCount), len(names), strings.Join(names, ", ")))
+		rest = append(rest, text(cat, msgStateInstanceCount, len(names), strings.Join(names, ", ")))
 	}
 	rest = append(rest, present.StateLabel(svc.State, cat))
 	if health := healthLabel(svc, cat); health != "" {
@@ -344,7 +344,7 @@ func instanceDetail(in stack.Instance, cat *i18n.Catalog) string {
 		parts = append(parts, string(in.Health))
 	}
 	if in.State == string(stack.StateExited) {
-		parts = append(parts, fmt.Sprintf(text(cat, msgExitCode), in.ExitCode))
+		parts = append(parts, text(cat, msgExitCode, in.ExitCode))
 	}
 	return " (" + strings.Join(parts, ", ") + ")"
 }

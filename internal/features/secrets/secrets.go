@@ -18,7 +18,7 @@ import (
 type Feature struct {
 	// catalog is the language the run started in (decision D2).
 	// Present, Document and the wizard preview resolve their text in it.
-	catalog *i18n.Catalog
+	catalog  *i18n.Catalog
 	identity stack.Identity
 	runtime  *secretref.Runtime
 	builds   []BuildModelReader
@@ -232,7 +232,7 @@ func (f *Feature) remove(ctx context.Context, in core.Invocation, services []str
 		}
 	}
 	if removed == nil {
-		return nil, inputError(fmt.Sprintf(text(f.catalog, msgRemoveMissing), service, string(delivery), target), "", f.catalog)
+		return nil, inputError(text(f.catalog, msgRemoveMissing, service, string(delivery), target), "", f.catalog)
 	}
 	cat, err := core.RunStageValue(in.Reporter, "remove", text(f.catalog, msgStageRemove), func() (secretref.Catalog, error) {
 		return secretref.Remove(in.Target.ProjectDir, service, delivery, target)
@@ -306,7 +306,7 @@ func (f *Feature) validateBuildService(ctx context.Context, in core.Invocation, 
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategoryBuildServiceInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(text(f.catalog, msgBuildServiceMissing), ref.Service),
+				Message:     text(f.catalog, msgBuildServiceMissing, ref.Service),
 				NextActions: []string{text(f.catalog, msgBuildServiceAction)},
 			})
 		}
@@ -315,7 +315,7 @@ func (f *Feature) validateBuildService(ctx context.Context, in core.Invocation, 
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(text(f.catalog, msgBuildServiceUnknown), ref.Service),
+		Message:     text(f.catalog, msgBuildServiceUnknown, ref.Service),
 		NextActions: []string{text(f.catalog, msgUnknownServiceAction)},
 	})
 }
@@ -568,7 +568,7 @@ func requireAddInput(ref secretref.Reference, cat *i18n.Catalog) error {
 		missing = append(missing, "ref")
 	}
 	if len(missing) > 0 {
-		return inputError(fmt.Sprintf(text(cat, msgMissingInput), strings.Join(missing, ", ")), strings.Join(missing, ","), cat)
+		return inputError(text(cat, msgMissingInput, strings.Join(missing, ", ")), strings.Join(missing, ","), cat)
 	}
 	return nil
 }
@@ -576,13 +576,13 @@ func requireAddInput(ref secretref.Reference, cat *i18n.Catalog) error {
 func effectText(ref secretref.Reference, cat *i18n.Catalog) string {
 	target := ref.EffectiveTarget()
 	if ref.Phase == secretref.PhaseBuild {
-		return fmt.Sprintf(text(cat, msgEffectBuild), target, "/run/secrets/"+target)
+		return text(cat, msgEffectBuild, target, "/run/secrets/"+target)
 	}
 	switch ref.Delivery {
 	case secretref.DeliveryEnvironment:
-		return fmt.Sprintf(text(cat, msgEffectEnv), target)
+		return text(cat, msgEffectEnv, target)
 	case secretref.DeliveryFile:
-		return fmt.Sprintf(text(cat, msgEffectFile), ref.TargetPath())
+		return text(cat, msgEffectFile, ref.TargetPath())
 	default:
 		return text(cat, msgEffectUnknown)
 	}
@@ -634,13 +634,13 @@ func phaseLabel(phase secretref.Phase, cat *i18n.Catalog) string {
 
 func deliveryLabel(phase secretref.Phase, delivery secretref.Delivery, target string, cat *i18n.Catalog) string {
 	if phase == secretref.PhaseBuild {
-		return fmt.Sprintf(text(cat, msgDeliveryBuildLabel), "/run/secrets/"+target)
+		return text(cat, msgDeliveryBuildLabel, "/run/secrets/"+target)
 	}
 	switch delivery {
 	case secretref.DeliveryEnvironment:
-		return fmt.Sprintf(text(cat, msgDeliveryEnvLabel), target)
+		return text(cat, msgDeliveryEnvLabel, target)
 	case secretref.DeliveryFile:
-		return fmt.Sprintf(text(cat, msgDeliveryFileLabel), "/run/secrets/"+target)
+		return text(cat, msgDeliveryFileLabel, "/run/secrets/"+target)
 	default:
 		return string(delivery)
 	}

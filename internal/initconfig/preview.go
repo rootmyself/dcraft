@@ -8,60 +8,60 @@ import (
 
 func previewText(p *prepared) string {
 	var b strings.Builder
-	b.WriteString(msgPreviewTitle)
+	b.WriteString(text(msgPreviewTitle))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewMode, p.input.modeLabel())
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewService, p.input.Service)
+	fmt.Fprintf(&b, "%s: %s\n", text(msgPreviewMode), p.input.modeLabel())
+	fmt.Fprintf(&b, "%s: %s\n", text(msgPreviewService), p.input.Service)
 	if p.input.Mode == ModeDockerfile {
-		fmt.Fprintf(&b, "빌드 컨텍스트: %s\nDockerfile: %s\n", p.input.Context, p.input.Dockerfile)
+		fmt.Fprintf(&b, "%s", text(msgBuildContext, p.input.Context, p.input.Dockerfile))
 	} else {
-		fmt.Fprintf(&b, "이미지: %s\n", p.input.Image)
+		fmt.Fprintf(&b, "%s", text(msgPreviewImage, p.input.Image))
 	}
 	pathLine := p.dest.Path
 	if p.overwrite {
-		pathLine += " (기존 파일을 덮어씀)"
+		pathLine += text(msgPreviewOverwrite)
 	}
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewPath, pathLine)
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewName, p.validation.ProjectName)
+	fmt.Fprintf(&b, "%s: %s\n", text(msgPreviewPath), pathLine)
+	fmt.Fprintf(&b, "%s: %s\n", text(msgPreviewName), p.validation.ProjectName)
 	if p.dest.Outside {
-		fmt.Fprintf(&b, "경고: %s\n", msgNoticeOutside)
+		fmt.Fprintf(&b, "%s", text(msgPreviewWarning, text(msgNoticeOutside)))
 	}
 	b.WriteString("\n")
-	b.WriteString(msgPreviewContent)
+	b.WriteString(text(msgPreviewContent))
 	b.WriteString(":\n")
 	b.WriteString(p.spec.Content)
 	if !strings.HasSuffix(p.spec.Content, "\n") {
 		b.WriteString("\n")
 	}
-	b.WriteString(msgPreviewEnd)
+	b.WriteString(text(msgPreviewEnd))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, "%s: %s 통과 (서비스: %s)\n", msgPreviewCheck, p.validation.Command, strings.Join(p.validation.Services, ", "))
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewCreates, p.dest.Path)
+	fmt.Fprintf(&b, "%s", text(msgPreviewValidation, text(msgPreviewCheck), p.validation.Command, strings.Join(p.validation.Services, ", ")))
+	fmt.Fprintf(&b, "%s: %s\n", text(msgPreviewCreates), p.dest.Path)
 	resourceLines := resourceTexts(p.resources)
 	if len(resourceLines) > 0 {
-		b.WriteString(msgPreviewResources)
+		b.WriteString(text(msgPreviewResources))
 		b.WriteString(":\n")
 		for _, line := range resourceLines {
 			fmt.Fprintf(&b, "- %s\n", line)
 		}
 	}
 	if p.overwrite {
-		fmt.Fprintf(&b, "%s: %s (file_overwrite) — 자동화에서는 --approve file_overwrite를 명시.\n", msgPreviewApproval, msgApprovalOverwrite)
+		fmt.Fprintf(&b, "%s", text(msgPreviewApprovalLine, text(msgPreviewApproval), text(msgApprovalOverwrite)))
 	}
 	if len(p.notices) > 0 {
 		b.WriteString("\n")
-		b.WriteString(msgPreviewRef)
+		b.WriteString(text(msgPreviewRef))
 		b.WriteString(":\n")
 		for _, notice := range p.notices {
 			fmt.Fprintf(&b, "- %s\n", notice)
 		}
 	}
-	fmt.Fprintf(&b, "\n%s: %s\n", msgPreviewNext, p.nextCommand)
-	if p.nextCommand == msgNextCommand {
-		b.WriteString(msgPreviewInDir)
+	fmt.Fprintf(&b, "\n%s: %s\n", text(msgPreviewNext), p.nextCommand)
+	if p.nextCommand == text(msgNextCommand) {
+		b.WriteString(text(msgPreviewInDir))
 		b.WriteString("\n")
 	}
-	b.WriteString(msgNoRun)
+	b.WriteString(text(msgNoRun))
 	b.WriteString("\n")
 	return b.String()
 }
@@ -80,15 +80,15 @@ func resourceTexts(resources []Resource) []string {
 func resourceLabel(kind string) string {
 	switch kind {
 	case "named_volume":
-		return "이름 있는 볼륨"
+		return text(msgResourceNamedVolume)
 	case "anonymous_volume":
-		return "익명 볼륨"
+		return text(msgResourceAnonymousVolume)
 	case "bind":
-		return "호스트 경로"
+		return text(msgResourceHostPath)
 	case "network":
-		return "네트워크"
+		return text(msgResourceNetwork)
 	case "file":
-		return "파일"
+		return text(msgResourceFile)
 	default:
 		return kind
 	}
@@ -104,7 +104,7 @@ func nextCommandFor(dest Destination, projectDir, projectName string) string {
 	if filepath.Clean(dest.Dir) == filepath.Clean(projectDir) {
 		for _, name := range standardComposeFiles {
 			if base == name {
-				command = msgNextCommand
+				command = text(msgNextCommand)
 				break
 			}
 		}
