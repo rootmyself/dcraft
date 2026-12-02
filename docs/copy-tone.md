@@ -1,3 +1,5 @@
+한국어 | [English](copy-tone.en.md)
+
 # Product copy tone
 
 dcraft's product copy is short and fragment-style. The reader scans it in a
@@ -15,6 +17,7 @@ Applies to:
 - JSON `message` and `next_actions` fields
 - Printed guidance from generated scripts (`say`, `die`, and equivalent)
 - Descriptors shown in both surfaces: title, summary, usage
+- Korean text in `internal/i18n/catalog/ko.yaml`
 
 Does not apply to:
 
@@ -63,6 +66,10 @@ It enforces two shapes: no formal sentence ending, and no parenthesised detail
 ending in a space (`(…닫아야 )`). The second one catches a copy rewrite that
 deleted an ending and left a bare particle behind, which reads as a truncated
 sentence rather than a cause.
+
+The same guard scans `internal/i18n/catalog/ko.yaml` with these rules.
+`en.yaml` is scanned with the English rules in
+[copy-tone.en.md](copy-tone.en.md).
 
 `toneAllowlist` in that test names the only exceptions: a string that quotes
 another tool's output or reproduces an exact command/example. Add an entry only

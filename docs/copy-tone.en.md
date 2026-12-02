@@ -1,3 +1,5 @@
+[한국어](copy-tone.md) | English
+
 # English copy tone
 
 Rules for `internal/i18n/catalog/en.yaml` and the English documents
@@ -77,6 +79,10 @@ matrix.
 - no double space and no trailing space
 - no trailing period on a key declared as a label
 - the length ceiling per key class, taken from the table above
+
+A multi-line block is measured one line at a time, because that is the unit a
+terminal wraps. A value that concatenates directly with another value is exempt
+from the trailing-space rule: the trailing space is the join, not prose spacing.
 
 The remaining rules are reviewed by a human. The guard catches the shapes that
 come back whenever copy is edited quickly; it cannot judge whether a sentence

@@ -1,3 +1,5 @@
+한국어 | [English](secrets.en.md)
+
 # 비밀값 연결 (secrets)
 
 dcraft는 비밀값 자체를 저장하지 않습니다. 서비스·시점·전달 방식·원본 위치만
