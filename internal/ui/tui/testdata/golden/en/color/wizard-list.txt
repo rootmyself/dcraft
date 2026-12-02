@@ -5,7 +5,7 @@
 
 === 40x18 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
 Settings
 
@@ -25,7 +25,7 @@ One per line
 
 === 40x30 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
 Settings
 
@@ -57,7 +57,7 @@ One per line
 
 === 40x50 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
 Settings
 
@@ -109,7 +109,7 @@ One per line
 
 === 80x18 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references
+Secrets
 
 Settings
 
@@ -129,7 +129,7 @@ One per line
 
 === 80x30 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references
+Secrets
 
 Settings
 
@@ -161,7 +161,7 @@ One per line
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references
+Secrets
 
 Settings
 
@@ -213,27 +213,27 @@ One per line
 
 === 120x18 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references
+╭ Menu · 19 ── esc close ╮ Secrets
 │Data                    │
 │  Data backup           │ Settings
 │  Data … ▲ destructive  │
 │  Previ… ▲ destructive  │ Step 1/1
 │                        │ Volumes
 │Settings                │
-│  Create environment    │ Enter a volume
-│  Host scripts          │
-│    Custom              │   * cache:/data:ro,Z
-│    Git                 │ > _
-│    S3                  │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
-│  Install Compose       │ One per line
-│▸ Secret references     │
+│  Scripts               │ Enter a volume
+│    Custom              │
+│    Git                 │   * cache:/data:ro,Z
+│    S3                  │ > _
+│  Install Compose       │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│▸ Secrets               │ One per line
 │  First setup           │
+│                        │
 ╰────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard
 
 === 120x30 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references
+╭ Menu · 19 ── esc close ╮ Secrets
 │Operate                 │
 │  Remov… ▲ destructive  │ Settings
 │  Restart stack         │
@@ -247,25 +247,25 @@ One per line
 │  Previ… ▲ destructive  │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
 │                        │ One per line
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
-│▸ Secret references     │
+│▸ Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │────────────────────────│
-│ ▸ Secret references    │
-│ Register secret refere │
+│ ▸ Secrets              │
+│ Save, inspect and remo │
 ╰────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard
 
 === 120x50 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references
+╭ Menu · 19 ── esc close ╮ Secrets
 │Inspect                 │
 │  Service shell         │ Settings
 │  Service logs          │
@@ -284,16 +284,16 @@ One per line
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
-│▸ Secret references     │
+│▸ Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -310,34 +310,34 @@ One per line
 │                        │
 │                        │
 │────────────────────────│
-│ ▸ Secret references    │
-│ Register secret refere │
+│ ▸ Secrets              │
+│ Save, inspect and remo │
 ╰────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard
 
 === 200x18 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references
+╭ Menu · 19 ────── esc close ╮ Secrets
 │Data                        │
 │  Data backup               │ Settings
 │  Data rest… ▲ destructive  │
 │  Previous … ▲ destructive  │ Step 1/1
 │                            │ Volumes
 │Settings                    │
-│  Create environment        │ Enter a volume
-│  Host scripts              │
-│    Custom                  │   * cache:/data:ro,Z
-│    Git                     │ > _
-│    S3                      │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
-│  Install Compose           │ One per line
-│▸ Secret references         │
+│  Scripts                   │ Enter a volume
+│    Custom                  │
+│    Git                     │   * cache:/data:ro,Z
+│    S3                      │ > _
+│  Install Compose           │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│▸ Secrets                   │ One per line
 │  First setup               │
+│                            │
 ╰────────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard
 
 === 200x30 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references
+╭ Menu · 19 ────── esc close ╮ Secrets
 │Operate                     │
 │  Remove st… ▲ destructive  │ Settings
 │  Restart stack             │
@@ -351,25 +351,25 @@ One per line
 │  Previous … ▲ destructive  │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
 │                            │ One per line
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
-│▸ Secret references         │
+│▸ Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │────────────────────────────│
-│ ▸ Secret references        │
-│ Register secret references │
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
 ╰────────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard
 
 === 200x50 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references
+╭ Menu · 19 ────── esc close ╮ Secrets
 │Inspect                     │
 │  Service shell             │ Settings
 │  Service logs              │
@@ -388,16 +388,16 @@ One per line
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
-│▸ Secret references         │
+│▸ Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -414,7 +414,7 @@ One per line
 │                            │
 │                            │
 │────────────────────────────│
-│ ▸ Secret references        │
-│ Register secret references │
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
 ╰────────────────────────────╯
 [↑↓] Select  [enter] Add/done  [esc] Cancel wizard

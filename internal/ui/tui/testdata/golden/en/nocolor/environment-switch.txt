@@ -252,14 +252,14 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
+│  Install Compose       │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
 
@@ -284,16 +284,16 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │  Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
 
@@ -356,14 +356,14 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
+│  Install Compose           │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
 
@@ -388,16 +388,16 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │  Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ An environment separates Compose input, dcraft state and history, but not volum�
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel

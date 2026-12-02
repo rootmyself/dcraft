@@ -42,8 +42,9 @@ type Engine struct {
 	// inputs. The application installs it so the engine never reads the
 	// environment.
 	LanguageResolver LanguageResolver
-	// EnglishReady reports whether the English catalog may be selected.
-	// EnglishReady false is the release state (docs/i18n.md §5.2).
+	// EnglishReady reports whether the English catalog may be selected. The
+	// application threads i18n.EnglishReady, which is true in this release; a
+	// directly built engine leaves the zero value false.
 	EnglishReady bool
 	// CWD returns the process working directory. Injected for tests.
 	CWD func() (string, error)
@@ -757,6 +758,7 @@ func (e *Engine) Inputs(ctx context.Context, req Request, sink Sink) (report Inp
 		clock = SystemClock{}
 	}
 	report = InputsReport{
+		Locale:      string(e.catalog().Active()),
 		Feature:     req.Feature,
 		Outcome:     OutcomeFailure,
 		Target:      Target{ProjectDir: req.Target.Path, Environment: req.Target.Environment},

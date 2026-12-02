@@ -5,15 +5,15 @@
 
 === 40x18 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret
-to.
+Choose the Compose service to deliver
+the secret to.
 
 > api · platform-api
   worker · platform-worker
@@ -25,15 +25,15 @@ to.
 
 === 40x30 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret
-to.
+Choose the Compose service to deliver
+the secret to.
 
 > api · platform-api
   worker · platform-worker
@@ -57,15 +57,15 @@ to.
 
 === 40x50 ===
  dcraft · acme-platform · staging
-Secret references
+Secrets
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret
-to.
+Choose the Compose service to deliver
+the secret to.
 
 > api · platform-api
   worker · platform-worker
@@ -109,14 +109,14 @@ to.
 
 === 80x18 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references                                                          1-2/3
+Secrets                                                                    1-2/3
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret to.
+Choose the Compose service to deliver the secret to.
 
 ╭────────────────────────────╮
 │ > api · platform-api       │
@@ -129,14 +129,14 @@ Select the service to connect the secret to.
 
 === 80x30 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references
+Secrets
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret to.
+Choose the Compose service to deliver the secret to.
 
 ╭────────────────────────────╮
 │ > api · platform-api       │
@@ -161,14 +161,14 @@ Select the service to connect the secret to.
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Secret references
+Secrets
 
-Secret reference setup
+Secret delivery setup
 
 Step 1/3
-Select service
+Choose service
 
-Select the service to connect the secret to.
+Choose the Compose service to deliver the secret to.
 
 ╭────────────────────────────╮
 │ > api · platform-api       │
@@ -213,66 +213,66 @@ Select the service to connect the secret to.
 
 === 120x18 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references                                                                       1-2/3
+╭ Menu · 19 ── esc close ╮ Secrets                                                                                 1-2/3
 │Data                    │
-│  Data backup           │ Secret reference setup
+│  Data backup           │ Secret delivery setup
 │  Data … ▲ destructive  │
 │  Previ… ▲ destructive  │ Step 1/3
-│                        │ Select service
+│                        │ Choose service
 │Settings                │
-│  Create environment    │ Select the service to connect the secret to.
-│  Host scripts          │
-│    Custom              │ ╭────────────────────────────╮
-│    Git                 │ │ > api · platform-api       │
-│    S3                  │ ╰────────────────────────────╯
-│  Install Compose       │ ╭────────────────────────────╮
-│▸ Secret references     │ │   worker · platform-worker │
-│  First setup           │ ╰────────────────────────────╯
+│  Scripts               │ Choose the Compose service to deliver the secret to.
+│    Custom              │
+│    Git                 │ ╭────────────────────────────╮
+│    S3                  │ │ > api · platform-api       │
+│  Install Compose       │ ╰────────────────────────────╯
+│▸ Secrets               │ ╭────────────────────────────╮
+│  First setup           │ │   worker · platform-worker │
+│                        │ ╰────────────────────────────╯
 ╰────────────────────────╯                                                                      1 more below · PgUp/PgDn
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help
 
 === 120x30 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references
+╭ Menu · 19 ── esc close ╮ Secrets
 │Operate                 │
-│  Remov… ▲ destructive  │ Secret reference setup
+│  Remov… ▲ destructive  │ Secret delivery setup
 │  Restart stack         │
 │  Stop stack            │ Step 1/3
-│  Start stack           │ Select service
+│  Start stack           │ Choose service
 │  Update                │
-│                        │ Select the service to connect the secret to.
+│                        │ Choose the Compose service to deliver the secret to.
 │Data                    │
 │  Data backup           │ ╭────────────────────────────╮
 │  Data … ▲ destructive  │ │ > api · platform-api       │
 │  Previ… ▲ destructive  │ ╰────────────────────────────╯
 │                        │ ╭────────────────────────────╮
 │Settings                │ │   worker · platform-worker │
-│  Create environment    │ ╰────────────────────────────╯
-│  Host scripts          │ ╭────────────────────────────╮
-│    Custom              │ │   web · nginx              │
-│    Git                 │ ╰────────────────────────────╯
-│    S3                  │
+│  Scripts               │ ╰────────────────────────────╯
+│    Custom              │ ╭────────────────────────────╮
+│    Git                 │ │   web · nginx              │
+│    S3                  │ ╰────────────────────────────╯
 │  Install Compose       │
-│▸ Secret references     │
+│▸ Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │────────────────────────│
-│ ▸ Secret references    │
-│ Register secret refere │
+│ ▸ Secrets              │
+│ Save, inspect and remo │
 ╰────────────────────────╯
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help
 
 === 120x50 ===
  dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ── esc close ╮ Secret references
+╭ Menu · 19 ── esc close ╮ Secrets
 │Inspect                 │
-│  Service shell         │ Secret reference setup
+│  Service shell         │ Secret delivery setup
 │  Service logs          │
 │  Stack status          │ Step 1/3
-│                        │ Select service
+│                        │ Choose service
 │Operate                 │
-│  Remov… ▲ destructive  │ Select the service to connect the secret to.
+│  Remov… ▲ destructive  │ Choose the Compose service to deliver the secret to.
 │  Restart stack         │
 │  Stop stack            │ ╭────────────────────────────╮
 │  Start stack           │ │ > api · platform-api       │
@@ -284,16 +284,16 @@ Select the service to connect the secret to.
 │  Previ… ▲ destructive  │ │   web · nginx              │
 │                        │ ╰────────────────────────────╯
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
-│▸ Secret references     │
+│▸ Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -310,73 +310,73 @@ Select the service to connect the secret to.
 │                        │
 │                        │
 │────────────────────────│
-│ ▸ Secret references    │
-│ Register secret refere │
+│ ▸ Secrets              │
+│ Save, inspect and remo │
 ╰────────────────────────╯
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help
 
 === 200x18 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references                                                                                                                                                   1-2/3
+╭ Menu · 19 ────── esc close ╮ Secrets                                                                                                                                                             1-2/3
 │Data                        │
-│  Data backup               │ Secret reference setup
+│  Data backup               │ Secret delivery setup
 │  Data rest… ▲ destructive  │
 │  Previous … ▲ destructive  │ Step 1/3
-│                            │ Select service
+│                            │ Choose service
 │Settings                    │
-│  Create environment        │ Select the service to connect the secret to.
-│  Host scripts              │
-│    Custom                  │ ╭────────────────────────────╮
-│    Git                     │ │ > api · platform-api       │
-│    S3                      │ ╰────────────────────────────╯
-│  Install Compose           │ ╭────────────────────────────╮
-│▸ Secret references         │ │   worker · platform-worker │
-│  First setup               │ ╰────────────────────────────╯
+│  Scripts                   │ Choose the Compose service to deliver the secret to.
+│    Custom                  │
+│    Git                     │ ╭────────────────────────────╮
+│    S3                      │ │ > api · platform-api       │
+│  Install Compose           │ ╰────────────────────────────╯
+│▸ Secrets                   │ ╭────────────────────────────╮
+│  First setup               │ │   worker · platform-worker │
+│                            │ ╰────────────────────────────╯
 ╰────────────────────────────╯                                                                                                                                                  1 more below · PgUp/PgDn
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help
 
 === 200x30 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references
+╭ Menu · 19 ────── esc close ╮ Secrets
 │Operate                     │
-│  Remove st… ▲ destructive  │ Secret reference setup
+│  Remove st… ▲ destructive  │ Secret delivery setup
 │  Restart stack             │
 │  Stop stack                │ Step 1/3
-│  Start stack               │ Select service
+│  Start stack               │ Choose service
 │  Update                    │
-│                            │ Select the service to connect the secret to.
+│                            │ Choose the Compose service to deliver the secret to.
 │Data                        │
 │  Data backup               │ ╭────────────────────────────╮
 │  Data rest… ▲ destructive  │ │ > api · platform-api       │
 │  Previous … ▲ destructive  │ ╰────────────────────────────╯
 │                            │ ╭────────────────────────────╮
 │Settings                    │ │   worker · platform-worker │
-│  Create environment        │ ╰────────────────────────────╯
-│  Host scripts              │ ╭────────────────────────────╮
-│    Custom                  │ │   web · nginx              │
-│    Git                     │ ╰────────────────────────────╯
-│    S3                      │
+│  Scripts                   │ ╰────────────────────────────╯
+│    Custom                  │ ╭────────────────────────────╮
+│    Git                     │ │   web · nginx              │
+│    S3                      │ ╰────────────────────────────╯
 │  Install Compose           │
-│▸ Secret references         │
+│▸ Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │────────────────────────────│
-│ ▸ Secret references        │
-│ Register secret references │
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
 ╰────────────────────────────╯
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help
 
 === 200x50 ===
  dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
-╭ Menu · 19 ────── esc close ╮ Secret references
+╭ Menu · 19 ────── esc close ╮ Secrets
 │Inspect                     │
-│  Service shell             │ Secret reference setup
+│  Service shell             │ Secret delivery setup
 │  Service logs              │
 │  Stack status              │ Step 1/3
-│                            │ Select service
+│                            │ Choose service
 │Operate                     │
-│  Remove st… ▲ destructive  │ Select the service to connect the secret to.
+│  Remove st… ▲ destructive  │ Choose the Compose service to deliver the secret to.
 │  Restart stack             │
 │  Stop stack                │ ╭────────────────────────────╮
 │  Start stack               │ │ > api · platform-api       │
@@ -388,16 +388,16 @@ Select the service to connect the secret to.
 │  Previous … ▲ destructive  │ │   web · nginx              │
 │                            │ ╰────────────────────────────╯
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
-│▸ Secret references         │
+│▸ Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -414,7 +414,7 @@ Select the service to connect the secret to.
 │                            │
 │                            │
 │────────────────────────────│
-│ ▸ Secret references        │
-│ Register secret references │
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
 ╰────────────────────────────╯
 [↑↓] select  [enter] next  [left] prev  [esc] cancel  [q] quit  [?] help

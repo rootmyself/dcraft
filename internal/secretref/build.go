@@ -72,7 +72,7 @@ func buildOverrideData(refs []Reference, pathFor func(Reference) (string, error)
 // operations that have build-phase references.
 func (r *Runtime) BuildOverridePath(target core.Target) (string, error) {
 	if r == nil || r.dirs == nil {
-		return "", applyError(text(msgApplyPrepareFailed), "state directories are not configured")
+		return "", applyError(text(msgBuildPrepareFailed), "state directories are not configured")
 	}
 	stackDir, err := r.dirs.StackDir(target)
 	if err != nil {
@@ -86,7 +86,7 @@ func (r *Runtime) BuildOverridePath(target core.Target) (string, error) {
 // private files so Compose build.secrets always reads a regular 0600 file.
 func (r *Runtime) BuildMaterializedPath(target core.Target, ref Reference) (string, error) {
 	if r == nil || r.dirs == nil {
-		return "", applyError(text(msgApplyPrepareFailed), "state directories are not configured")
+		return "", applyError(text(msgBuildPrepareFailed), "state directories are not configured")
 	}
 	stackDir, err := r.dirs.StackDir(target)
 	if err != nil {
@@ -211,7 +211,7 @@ func (r *Runtime) PrepareBuild(ctx context.Context, target core.Target, services
 		return BuildSession{}, err
 	}
 	if r == nil || r.dirs == nil {
-		return BuildSession{}, applyError(text(msgApplyPrepareFailed), "state directories are not configured")
+		return BuildSession{}, applyError(text(msgBuildPrepareFailed), "state directories are not configured")
 	}
 	if strings.TrimSpace(target.ProjectDir) == "" {
 		return BuildSession{}, applyError(text(msgApplyTargetFolder), "target has no project folder")

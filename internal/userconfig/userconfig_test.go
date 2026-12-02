@@ -103,6 +103,30 @@ func TestLoadKeepsAnUnknownValueForTheResolver(t *testing.T) {
 	}
 }
 
+// An unknown key warns, but it must not discard the language the file does
+// declare: the reader has already printed the one warning, and the report must
+// still name the stored value (docs/i18n.md §7, user story 13).
+func TestStoredLanguageKeepsTheKnownValueBesideAnUnknownKey(t *testing.T) {
+	store := newStore(t)
+	if err := os.WriteFile(store.Path(), []byte("language: en\ntheme: dark\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stored, err := store.StoredLanguage()
+	if err != nil {
+		t.Fatalf("StoredLanguage: %v", err)
+	}
+	if stored != "en" {
+		t.Fatalf("stored = %q, want en", stored)
+	}
+	cfg, problem := store.Load()
+	if problem == nil || string(problem.Key) != "locale.warning.config_unknown_key" {
+		t.Fatalf("the unknown key stopped warning: %+v", problem)
+	}
+	if cfg.Language != "en" {
+		t.Fatalf("the known key was lost: %q", cfg.Language)
+	}
+}
+
 // The first --set creates the directory 0700 and the file 0600, then a later
 // read finds it (docs/i18n.md §7).
 func TestStoreLanguageCreatesPrivateDirectoryAndFile(t *testing.T) {

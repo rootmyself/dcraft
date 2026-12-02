@@ -252,14 +252,14 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │  Previ… ▲ destructive  │ api-1  | 2026-11-20T09:14:49.343Z INFO  request completed method=GET path=/v1/health status…
 │                        │ api-1  | 2026-11-20T09:14:50.350Z INFO  request completed method=GET path=/v1/health status…
 │Settings                │ api-1  | 2026-11-20T09:14:51.357Z INFO  request completed method=GET path=/v1/health status…
-│  Create environment    │ api-1  | 2026-11-20T09:14:52.364Z INFO  request completed method=GET path=/v1/health status…
-│  Host scripts          │ api-1  | 2026-11-20T09:14:53.371Z INFO  request completed method=GET path=/v1/health status…
-│    Custom              │ api-1  | 2026-11-20T09:14:54.378Z INFO  request completed method=GET path=/v1/health status…█
-│    Git                 │ api-1  | 2026-11-20T09:14:55.385Z INFO  request completed method=GET path=/v1/health status…█
-│    S3                  │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status…█
+│  Scripts               │ api-1  | 2026-11-20T09:14:52.364Z INFO  request completed method=GET path=/v1/health status…
+│    Custom              │ api-1  | 2026-11-20T09:14:53.371Z INFO  request completed method=GET path=/v1/health status…
+│    Git                 │ api-1  | 2026-11-20T09:14:54.378Z INFO  request completed method=GET path=/v1/health status…█
+│    S3                  │ api-1  | 2026-11-20T09:14:55.385Z INFO  request completed method=GET path=/v1/health status…█
+│  Install Compose       │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status…█
 │────────────────────────│ api-1  | 2026-11-20T09:14:57.399Z INFO  request completed method=GET path=/v1/health status…█
 │ ▸ Stack status         │ api-1  | 2026-11-20T09:14:58.406Z INFO  request completed method=GET path=/v1/health status…█
-│ Show the current stack │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status…█
+│ Show service state and │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status…█
 ╰────────────────────────╯ 42-60/60                                                                      PgUp/PgDn · g/G
 [q] close screen  [ctrl+c] stop  [PgUp/PgDn] scroll  [g/G] start/end  [?] help
 
@@ -284,16 +284,16 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │  Previ… ▲ destructive  │ api-1  | 2026-11-20T09:14:29.203Z INFO  request completed method=GET path=/v1/health status…
 │                        │ api-1  | 2026-11-20T09:14:30.210Z INFO  request completed method=GET path=/v1/health status…
 │Settings                │ api-1  | 2026-11-20T09:14:31.217Z INFO  request completed method=GET path=/v1/health status…
-│  Create environment    │ api-1  | 2026-11-20T09:14:32.224Z INFO  request completed method=GET path=/v1/health status…
-│  Host scripts          │ api-1  | 2026-11-20T09:14:33.231Z INFO  request completed method=GET path=/v1/health status…
-│    Custom              │ api-1  | 2026-11-20T09:14:34.238Z INFO  request completed method=GET path=/v1/health status…
-│    Git                 │ api-1  | 2026-11-20T09:14:35.245Z INFO  request completed method=GET path=/v1/health status…█
-│    S3                  │ api-1  | 2026-11-20T09:14:36.252Z INFO  request completed method=GET path=/v1/health status…█
-│  Install Compose       │ api-1  | 2026-11-20T09:14:37.259Z INFO  request completed method=GET path=/v1/health status…█
-│  Secrets               │ api-1  | 2026-11-20T09:14:38.266Z INFO  request completed method=GET path=/v1/health status…█
-│  First setup           │ api-1  | 2026-11-20T09:14:39.273Z INFO  request completed method=GET path=/v1/health status…█
-│  Switch environment    │ api-1  | 2026-11-20T09:14:40.280Z INFO  request completed method=GET path=/v1/health status…█
-│                        │ api-1  | 2026-11-20T09:14:41.287Z INFO  request completed method=GET path=/v1/health status…█
+│  Scripts               │ api-1  | 2026-11-20T09:14:32.224Z INFO  request completed method=GET path=/v1/health status…
+│    Custom              │ api-1  | 2026-11-20T09:14:33.231Z INFO  request completed method=GET path=/v1/health status…
+│    Git                 │ api-1  | 2026-11-20T09:14:34.238Z INFO  request completed method=GET path=/v1/health status…
+│    S3                  │ api-1  | 2026-11-20T09:14:35.245Z INFO  request completed method=GET path=/v1/health status…█
+│  Install Compose       │ api-1  | 2026-11-20T09:14:36.252Z INFO  request completed method=GET path=/v1/health status…█
+│  Secrets               │ api-1  | 2026-11-20T09:14:37.259Z INFO  request completed method=GET path=/v1/health status…█
+│  First setup           │ api-1  | 2026-11-20T09:14:38.266Z INFO  request completed method=GET path=/v1/health status…█
+│  Environments          │ api-1  | 2026-11-20T09:14:39.273Z INFO  request completed method=GET path=/v1/health status…█
+│    Create              │ api-1  | 2026-11-20T09:14:40.280Z INFO  request completed method=GET path=/v1/health status…█
+│    Switch              │ api-1  | 2026-11-20T09:14:41.287Z INFO  request completed method=GET path=/v1/health status…█
 │                        │ api-1  | 2026-11-20T09:14:42.294Z INFO  request completed method=GET path=/v1/health status…█
 │                        │ api-1  | 2026-11-20T09:14:43.301Z INFO  request completed method=GET path=/v1/health status…█
 │                        │ api-1  | 2026-11-20T09:14:44.308Z INFO  request completed method=GET path=/v1/health status…█
@@ -311,7 +311,7 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │                        │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status…█
 │────────────────────────│ api-1  | 2026-11-20T09:14:57.399Z INFO  request completed method=GET path=/v1/health status…█
 │ ▸ Stack status         │ api-1  | 2026-11-20T09:14:58.406Z INFO  request completed method=GET path=/v1/health status…█
-│ Show the current stack │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status…█
+│ Show service state and │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status…█
 ╰────────────────────────╯ 22-60/60                                                                      PgUp/PgDn · g/G
 [q] close screen  [ctrl+c] stop  [PgUp/PgDn] scroll  [g/G] start/end  [?] help
 
@@ -356,14 +356,14 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │  Previous … ▲ destructive  │ api-1  | 2026-11-20T09:14:49.343Z INFO  request completed method=GET path=/v1/health status=200 duration=8ms
 │                            │ api-1  | 2026-11-20T09:14:50.350Z INFO  request completed method=GET path=/v1/health status=200 duration=9ms
 │Settings                    │ api-1  | 2026-11-20T09:14:51.357Z INFO  request completed method=GET path=/v1/health status=200 duration=10ms
-│  Create environment        │ api-1  | 2026-11-20T09:14:52.364Z INFO  request completed method=GET path=/v1/health status=200 duration=11ms
-│  Host scripts              │ api-1  | 2026-11-20T09:14:53.371Z INFO  request completed method=GET path=/v1/health status=200 duration=12ms
-│    Custom                  │ api-1  | 2026-11-20T09:14:54.378Z INFO  request completed method=GET path=/v1/health status=200 duration=13ms                                                           █
-│    Git                     │ api-1  | 2026-11-20T09:14:55.385Z INFO  request completed method=GET path=/v1/health status=200 duration=3ms                                                            █
-│    S3                      │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status=200 duration=4ms                                                            █
+│  Scripts                   │ api-1  | 2026-11-20T09:14:52.364Z INFO  request completed method=GET path=/v1/health status=200 duration=11ms
+│    Custom                  │ api-1  | 2026-11-20T09:14:53.371Z INFO  request completed method=GET path=/v1/health status=200 duration=12ms
+│    Git                     │ api-1  | 2026-11-20T09:14:54.378Z INFO  request completed method=GET path=/v1/health status=200 duration=13ms                                                           █
+│    S3                      │ api-1  | 2026-11-20T09:14:55.385Z INFO  request completed method=GET path=/v1/health status=200 duration=3ms                                                            █
+│  Install Compose           │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status=200 duration=4ms                                                            █
 │────────────────────────────│ api-1  | 2026-11-20T09:14:57.399Z INFO  request completed method=GET path=/v1/health status=200 duration=5ms                                                            █
 │ ▸ Stack status             │ api-1  | 2026-11-20T09:14:58.406Z INFO  request completed method=GET path=/v1/health status=200 duration=6ms                                                            █
-│ Show the current stack and │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
+│ Show service state and con │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
 ╰────────────────────────────╯ 42-60/60                                                                                                                                                  PgUp/PgDn · g/G
 [q] close screen  [ctrl+c] stop  [PgUp/PgDn] scroll  [g/G] start/end  [?] help
 
@@ -388,16 +388,16 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │  Previous … ▲ destructive  │ api-1  | 2026-11-20T09:14:29.203Z INFO  request completed method=GET path=/v1/health status=200 duration=10ms
 │                            │ api-1  | 2026-11-20T09:14:30.210Z INFO  request completed method=GET path=/v1/health status=200 duration=11ms
 │Settings                    │ api-1  | 2026-11-20T09:14:31.217Z INFO  request completed method=GET path=/v1/health status=200 duration=12ms
-│  Create environment        │ api-1  | 2026-11-20T09:14:32.224Z INFO  request completed method=GET path=/v1/health status=200 duration=13ms
-│  Host scripts              │ api-1  | 2026-11-20T09:14:33.231Z INFO  request completed method=GET path=/v1/health status=200 duration=3ms
-│    Custom                  │ api-1  | 2026-11-20T09:14:34.238Z INFO  request completed method=GET path=/v1/health status=200 duration=4ms
-│    Git                     │ api-1  | 2026-11-20T09:14:35.245Z INFO  request completed method=GET path=/v1/health status=200 duration=5ms                                                            █
-│    S3                      │ api-1  | 2026-11-20T09:14:36.252Z INFO  request completed method=GET path=/v1/health status=200 duration=6ms                                                            █
-│  Install Compose           │ api-1  | 2026-11-20T09:14:37.259Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
-│  Secrets                   │ api-1  | 2026-11-20T09:14:38.266Z INFO  request completed method=GET path=/v1/health status=200 duration=8ms                                                            █
-│  First setup               │ api-1  | 2026-11-20T09:14:39.273Z INFO  request completed method=GET path=/v1/health status=200 duration=9ms                                                            █
-│  Switch environment        │ api-1  | 2026-11-20T09:14:40.280Z INFO  request completed method=GET path=/v1/health status=200 duration=10ms                                                           █
-│                            │ api-1  | 2026-11-20T09:14:41.287Z INFO  request completed method=GET path=/v1/health status=200 duration=11ms                                                           █
+│  Scripts                   │ api-1  | 2026-11-20T09:14:32.224Z INFO  request completed method=GET path=/v1/health status=200 duration=13ms
+│    Custom                  │ api-1  | 2026-11-20T09:14:33.231Z INFO  request completed method=GET path=/v1/health status=200 duration=3ms
+│    Git                     │ api-1  | 2026-11-20T09:14:34.238Z INFO  request completed method=GET path=/v1/health status=200 duration=4ms
+│    S3                      │ api-1  | 2026-11-20T09:14:35.245Z INFO  request completed method=GET path=/v1/health status=200 duration=5ms                                                            █
+│  Install Compose           │ api-1  | 2026-11-20T09:14:36.252Z INFO  request completed method=GET path=/v1/health status=200 duration=6ms                                                            █
+│  Secrets                   │ api-1  | 2026-11-20T09:14:37.259Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
+│  First setup               │ api-1  | 2026-11-20T09:14:38.266Z INFO  request completed method=GET path=/v1/health status=200 duration=8ms                                                            █
+│  Environments              │ api-1  | 2026-11-20T09:14:39.273Z INFO  request completed method=GET path=/v1/health status=200 duration=9ms                                                            █
+│    Create                  │ api-1  | 2026-11-20T09:14:40.280Z INFO  request completed method=GET path=/v1/health status=200 duration=10ms                                                           █
+│    Switch                  │ api-1  | 2026-11-20T09:14:41.287Z INFO  request completed method=GET path=/v1/health status=200 duration=11ms                                                           █
 │                            │ api-1  | 2026-11-20T09:14:42.294Z INFO  request completed method=GET path=/v1/health status=200 duration=12ms                                                           █
 │                            │ api-1  | 2026-11-20T09:14:43.301Z INFO  request completed method=GET path=/v1/health status=200 duration=13ms                                                           █
 │                            │ api-1  | 2026-11-20T09:14:44.308Z INFO  request completed method=GET path=/v1/health status=200 duration=3ms                                                            █
@@ -415,6 +415,6 @@ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/�
 │                            │ api-1  | 2026-11-20T09:14:56.392Z INFO  request completed method=GET path=/v1/health status=200 duration=4ms                                                            █
 │────────────────────────────│ api-1  | 2026-11-20T09:14:57.399Z INFO  request completed method=GET path=/v1/health status=200 duration=5ms                                                            █
 │ ▸ Stack status             │ api-1  | 2026-11-20T09:14:58.406Z INFO  request completed method=GET path=/v1/health status=200 duration=6ms                                                            █
-│ Show the current stack and │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
+│ Show service state and con │ api-1  | 2026-11-20T09:14:59.413Z INFO  request completed method=GET path=/v1/health status=200 duration=7ms                                                            █
 ╰────────────────────────────╯ 22-60/60                                                                                                                                                  PgUp/PgDn · g/G
 [q] close screen  [ctrl+c] stop  [PgUp/PgDn] scroll  [g/G] start/end  [?] help

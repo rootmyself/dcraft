@@ -72,18 +72,51 @@ func runEntry(t *testing.T, getenv func(string) string, args ...string) (string,
 	return stdout.String(), stderr.String(), code
 }
 
-// The gate is applied at the process entry: exit 2, accepted values named, and
-// nothing else runs (docs/i18n.md §5.2).
-func TestEntryRefusesLangEnglishBeforeItShips(t *testing.T) {
-	_, getenv := entryEnv(t)
-	_, stderr, code := runEntry(t, getenv, "--lang", "en", "language")
-	if code != 2 {
-		t.Fatalf("exit = %d, want 2\n%s", code, stderr)
-	}
-	for _, want := range []string{"영어 지원 준비 중", "--lang ko", "--lang auto"} {
-		if !strings.Contains(stderr, want) {
-			t.Fatalf("stderr missing %q:\n%s", want, stderr)
+// entryEnvWith layers a fixed environment over the private state root, so a
+// test can set the system locale without inheriting the machine's.
+func entryEnvWith(t *testing.T, values map[string]string) (string, func(string) string) {
+	t.Helper()
+	root, base := entryEnv(t)
+	return root, func(key string) string {
+		if value, ok := values[key]; ok {
+			return value
 		}
+		return base(key)
+	}
+}
+
+// The gate is open in this release: --lang en selects English at the process
+// entry and the command runs in it (docs/i18n.md §5.2, ticket 7).
+func TestEntryAcceptsLangEnglish(t *testing.T) {
+	_, getenv := entryEnv(t)
+	stdout, stderr, code := runEntry(t, getenv, "--lang", "en", "language")
+	if code != 0 {
+		t.Fatalf("exit = %d, want 0\n%s", code, stderr)
+	}
+	for _, want := range []string{"Language", "Effective"} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("stdout missing %q:\n%s", want, stdout)
+		}
+	}
+	if strings.Contains(stdout, "언어") {
+		t.Fatalf("the command still printed Korean:\n%s", stdout)
+	}
+}
+
+// A non-Korean system locale resolves to English now that the catalog ships.
+func TestEntrySystemLocaleRunsInEnglish(t *testing.T) {
+	for _, lang := range []string{"en_US.UTF-8", "ja_JP.UTF-8"} {
+		lang := lang
+		t.Run(lang, func(t *testing.T) {
+			_, getenv := entryEnvWith(t, map[string]string{"LANG": lang})
+			stdout, stderr, code := runEntry(t, getenv, "language")
+			if code != 0 {
+				t.Fatalf("exit = %d, want 0\n%s", code, stderr)
+			}
+			if !strings.Contains(stdout, "Language") || strings.Contains(stdout, "언어") {
+				t.Fatalf("stdout is not English for LANG=%s:\n%s", lang, stdout)
+			}
+		})
 	}
 }
 
@@ -119,6 +152,54 @@ func TestEntryLangFlagBeatsTheStoredValue(t *testing.T) {
 	}
 	if envelope.Data.Language.Stored != "en" {
 		t.Fatalf("stored = %q, want the untouched stored value", envelope.Data.Language.Stored)
+	}
+}
+
+// An unknown settings key warns once but does not discard the valid stored
+// language, and a later --set leaves the unknown key and comments in place
+// (docs/i18n.md §7; #91 acceptance).
+func TestEntryKeepsStoredLanguageBesideAnUnknownKey(t *testing.T) {
+	root, getenv := entryEnv(t)
+	path := filepath.Join(root, "config.yaml")
+	body := "# keep this comment\nlanguage: en\ntheme: dark  # future setting\n"
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, stderr, code := runEntry(t, getenv, "language", "--json")
+	if code != 0 {
+		t.Fatalf("exit = %d\n%s", code, stderr)
+	}
+	lines := strings.Split(strings.TrimRight(stderr, "\n"), "\n")
+	if len(lines) != 1 || !strings.Contains(lines[0], "theme") {
+		t.Fatalf("stderr = %q, want exactly the one unknown-key warning", stderr)
+	}
+	var envelope struct {
+		Data struct {
+			Language struct {
+				Effective string `json:"effective"`
+				Stored    string `json:"stored"`
+			} `json:"language"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &envelope); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, stdout)
+	}
+	if envelope.Data.Language.Stored != "en" || envelope.Data.Language.Effective != "en" {
+		t.Fatalf("report = %+v, want stored and effective en", envelope.Data.Language)
+	}
+
+	if _, stderr, code := runEntry(t, getenv, "language", "--set", "ko"); code != 0 {
+		t.Fatalf("--set exit = %d\n%s", code, stderr)
+	}
+	updated, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"# keep this comment", "theme: dark", "language: ko"} {
+		if !strings.Contains(string(updated), want) {
+			t.Fatalf("--set lost %q:\n%s", want, updated)
+		}
 	}
 }
 

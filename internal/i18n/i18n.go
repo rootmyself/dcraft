@@ -44,8 +44,9 @@ const (
 // EnglishReady reports whether the English catalog is complete and approved.
 //
 // It is a package-level variable, not a constant, so the release can flip it in
-// one place (docs/i18n.md §4.4). It defaults to false: English copy is drafted,
-// reviewed and approved by the maintainer before the gate opens. Callers thread
-// the value as an argument instead of reading it late, so a test passes true
-// explicitly rather than mutating a process-global.
+// one place (docs/i18n.md §4.4). The release default is true: en.yaml is
+// complete and every gate is open. A test injects readiness through the
+// app/tui/resolver options instead of mutating this variable. If a future
+// language is drafted, the default flips back to false so its catalog can be
+// finished behind the gate without shipping a half-translated interface.
 var EnglishReady = true

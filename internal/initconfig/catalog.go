@@ -1,18 +1,27 @@
 package initconfig
 
-import "github.com/rootmyself/dcraft/internal/i18n"
+import (
+	"sync/atomic"
 
-// catalog is the language the process resolved. It is supplied once by the app
-// wiring (or, for a feature-owned library, by the feature from its invocation);
-// a nil catalog resolves in Korean, which keeps the migrated Korean output
-// byte-identical.
-var catalog *i18n.Catalog
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
 
-// SetCatalog supplies the catalog this package renders its text in.
-func SetCatalog(c *i18n.Catalog) { catalog = c }
+// catalog is the language the process resolved. It is stored once at wiring,
+// before any command runs, and only read afterwards. An atomic pointer lets a
+// concurrent render read it while the wiring is still finishing without the
+// package ever writing it from a run.
+var catalog atomic.Pointer[i18n.Catalog]
+
+// SetCatalog supplies the catalog this package renders its text in. It is the
+// one process wiring call and must not be used as a per-run switch.
+func SetCatalog(c *i18n.Catalog) { catalog.Store(c) }
+
+// CurrentCatalog returns the wired catalog, or nil while a package-owned test
+// builds the feature directly. A nil catalog resolves in Korean.
+func CurrentCatalog() *i18n.Catalog { return catalog.Load() }
 
 // text resolves one message. It is the only catalog lookup in this package, so
 // every diagnostic and report line follows the same rule.
 func text(id i18n.MsgID, args ...any) string {
-	return i18n.Resolve(catalog, id, args...)
+	return i18n.Resolve(catalog.Load(), id, args...)
 }

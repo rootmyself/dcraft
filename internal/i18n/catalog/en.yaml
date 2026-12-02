@@ -731,6 +731,8 @@ messages:
     en: "Ignoring DCRAFT_LANG: unknown value %s. Use auto, ko or en."
   - id: locale.warning.env_not_ready
     en: "Ignoring DCRAFT_LANG=en: English support is not ready yet."
+  - id: locale.warning.stored_not_ready
+    en: "Ignoring the stored language en: English support is not ready yet."
   - id: locale.warning.stored_invalid
     en: "Ignoring the stored language: %s. Use auto, ko or en."
   - id: locale.warning.config_unreadable
@@ -2201,6 +2203,8 @@ messages:
     en: "Cleaning the secret delivery file failed."
   - id: domain.secretref.diagnostic.apply_state_dir_create
     en: "Creating the secret delivery state folder failed."
+  - id: domain.secretref.diagnostic.build_prepare_failed
+    en: "Build-time secret delivery is not ready"
   - id: domain.secretref.diagnostic.build_override_create
     en: "Creating the dcraft-managed build secret override failed."
   - id: domain.secretref.diagnostic.build_override_cleanup
@@ -2274,7 +2278,7 @@ messages:
   - id: domain.secretref.diagnostic.validation_aws_arn
     en: "The ref value is not an AWS Secrets Manager ARN: %s"
   - id: domain.secretref.diagnostic.validation_aws_ref_invalid
-    en: "The ref value has characters that cannot be used."
+    en: "The ref value has characters that cannot be used: %s"
   - id: domain.secretref.diagnostic.validation_aws_field_chars
     en: "The field path has characters that cannot be used."
   - id: domain.secretref.diagnostic.validation_aws_field_path
@@ -5144,6 +5148,8 @@ messages:
   - id: feature.init.next_action.compose_rejected_act
     en: "Fix the field named in the Compose error, then run again."
   - id: feature.init.diagnostic.compose_no_file
+    en: "The generated file was not saved"
+  - id: feature.init.diagnostic.compose_unchanged
     en: "No file was saved and no existing file was changed."
   - id: feature.init.diagnostic.compose_missing
     en: "Docker Compose not found. dcraft init validates the generated content with Compose."
@@ -5298,6 +5304,8 @@ messages:
   - id: domain.initconfig.inline.anonymousvolumenotice
     en: "Compose may create an anonymous volume on dcraft up"
   - id: domain.initconfig.inline.buildcontext
+    en: "build context: %s\nDockerfile: %s\n"
+  - id: domain.initconfig.inline.buildcontextline
     en: "build context: %s"
   - id: domain.initconfig.inline.savedbydcraft
     en: "File dcraft saves"

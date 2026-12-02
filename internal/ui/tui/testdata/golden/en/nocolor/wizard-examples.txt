@@ -220,14 +220,14 @@ Example: local · staging · production
 │  Previ… ▲ destructive  │ Step 1/4
 │                        │ Alias name
 │Settings                │
-│  Create environment    │ Type the name to call this alias. It is never chosen automatically.
-│  Host scripts          │
-│    Custom              │ > _
-│    Git                 │ Example: local · staging · production
-│    S3                  │
+│  Scripts               │ Type the name to call this alias. It is never chosen automatically.
+│    Custom              │
+│    Git                 │ > _
+│    S3                  │ Example: local · staging · production
 │  Install Compose       │
 │▸ Environment aliases   │
 │  First setup           │
+│                        │
 ╰────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit
 
@@ -247,19 +247,19 @@ Example: local · staging · production
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │▸ Environment aliases   │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │────────────────────────│
 │ ▸ Environment aliases  │
-│ Create or remove an en │
+│ Create, inspect and re │
 ╰────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit
 
@@ -284,16 +284,16 @@ Example: local · staging · production
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │▸ Environment aliases   │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ Example: local · staging · production
 │                        │
 │────────────────────────│
 │ ▸ Environment aliases  │
-│ Create or remove an en │
+│ Create, inspect and re │
 ╰────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit
 
@@ -324,14 +324,14 @@ Example: local · staging · production
 │  Previous … ▲ destructive  │ Step 1/4
 │                            │ Alias name
 │Settings                    │
-│  Create environment        │ Type the name to call this alias. It is never chosen automatically.
-│  Host scripts              │
-│    Custom                  │ > _
-│    Git                     │ Example: local · staging · production
-│    S3                      │
+│  Scripts                   │ Type the name to call this alias. It is never chosen automatically.
+│    Custom                  │
+│    Git                     │ > _
+│    S3                      │ Example: local · staging · production
 │  Install Compose           │
 │▸ Environment aliases       │
 │  First setup               │
+│                            │
 ╰────────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit
 
@@ -351,19 +351,19 @@ Example: local · staging · production
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │▸ Environment aliases       │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │────────────────────────────│
 │ ▸ Environment aliases      │
-│ Create or remove an enviro │
+│ Create, inspect and remove │
 ╰────────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit
 
@@ -388,16 +388,16 @@ Example: local · staging · production
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │▸ Environment aliases       │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ Example: local · staging · production
 │                            │
 │────────────────────────────│
 │ ▸ Environment aliases      │
-│ Create or remove an enviro │
+│ Create, inspect and remove │
 ╰────────────────────────────╯
 [enter] next  [left] prev  [esc] cancel  [q] quit

@@ -14,9 +14,6 @@ import (
 // Feature is the registered first-run configuration command.
 type Feature struct {
 	control *initimpl.Controller
-	// catalog is the language the run started in; the wizard preview and the
-	// cancelled diagnostic resolve their text in it.
-	catalog *i18n.Catalog
 }
 
 func New(control *initimpl.Controller) *Feature { return &Feature{control: control} }
@@ -92,14 +89,12 @@ func (f *Feature) Descriptor() core.Descriptor {
 // Run implements core.Feature. The wizard "steps" run only builds questions;
 // "apply" and the ordinary CLI path share the same generator and saver.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
-	f.catalog = in.Catalog
-	initimpl.SetCatalog(in.Catalog)
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     i18n.Resolve(f.catalog, msgNoControl),
-			NextActions: []string{i18n.Resolve(f.catalog, msgNoControlNext)},
+			Message:     i18n.Resolve(in.Catalog, msgNoControl),
+			NextActions: []string{i18n.Resolve(in.Catalog, msgNoControlNext)},
 		})
 	}
 	if in.Option("wizard") == "steps" {
@@ -111,14 +106,12 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // Plan is the CLI's read-only preview before the ordinary (no-approval) save.
 // It shows the exact file and effects and writes nothing.
 func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
-	f.catalog = in.Catalog
-	initimpl.SetCatalog(in.Catalog)
 	if f.control == nil {
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     i18n.Resolve(f.catalog, msgNoControl),
-			NextActions: []string{i18n.Resolve(f.catalog, msgNoControlNext)},
+			Message:     i18n.Resolve(in.Catalog, msgNoControl),
+			NextActions: []string{i18n.Resolve(in.Catalog, msgNoControlNext)},
 		})
 	}
 	return f.control.Plan(ctx, in)
@@ -127,8 +120,6 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 // RequiredApproval implements core.ConditionalApproval: file_overwrite is
 // needed only when the chosen destination already exists.
 func (f *Feature) RequiredApproval(ctx context.Context, in core.Invocation) (core.ApprovalKind, error) {
-	f.catalog = in.Catalog
-	initimpl.SetCatalog(in.Catalog)
 	if f.control == nil {
 		return core.ApprovalNone, nil
 	}
@@ -139,11 +130,12 @@ func (f *Feature) RequiredApproval(ctx context.Context, in core.Invocation) (cor
 // effects without saving.
 func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 	if f.control == nil {
+		catalog := initimpl.CurrentCatalog()
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     i18n.Resolve(f.catalog, msgNoControl),
-			NextActions: []string{i18n.Resolve(f.catalog, msgNoControlNext)},
+			Message:     i18n.Resolve(catalog, msgNoControl),
+			NextActions: []string{i18n.Resolve(catalog, msgNoControlNext)},
 		})
 	}
 	return f.control.WizardPreview(answers)

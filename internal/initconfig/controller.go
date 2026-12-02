@@ -201,7 +201,7 @@ func (c *Controller) prepare(ctx context.Context, in core.Invocation, wizard, pr
 				Category:    core.CategoryInitInvalid,
 				Severity:    core.SeverityError,
 				Message:     text(msgComposeOutput),
-				NextActions: []string{text(msgComposeRejectedAct), text(msgComposeNoFile)},
+				NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 			})
 		}
 		if err := validationError(result, collect.input.Service); err != nil {
@@ -334,7 +334,7 @@ func (c *Controller) save(ctx context.Context, prepared *prepared) error {
 			Severity:    core.SeverityError,
 			Message:     text(msgOutputInvalid),
 			Detail:      fmt.Sprintf("%s: %v", prepared.dest.Path, err),
-			NextActions: []string{text(msgRegularFile), text(msgComposeNoFile)},
+			NextActions: []string{text(msgRegularFile), text(msgComposeUnchanged)},
 		})
 	default:
 		return core.FailCause(err, core.Diagnostic{
@@ -342,7 +342,7 @@ func (c *Controller) save(ctx context.Context, prepared *prepared) error {
 			Severity:    core.SeverityError,
 			Message:     text(msgSaveFailed),
 			Detail:      fmt.Sprintf("%s: %v", prepared.dest.Path, err),
-			NextActions: []string{text(msgSaveFailedAct), text(msgComposeNoFile)},
+			NextActions: []string{text(msgSaveFailedAct), text(msgComposeUnchanged)},
 		})
 	}
 }

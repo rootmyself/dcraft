@@ -89,16 +89,16 @@ Data
   Previous version restore ▲ destructive
 
 Settings
-  Create environment
-  Host scripts
+  Scripts
     Custom
     Git
     S3
   Install Compose
   Secrets
   First setup
-  Switch environment
-
+  Environments
+    Create
+    Switch
 
 
 
@@ -122,9 +122,9 @@ Project        acme-platform
 No services. Check that the Compose file has a services entry.
 Tasks
 Inspect
-  Service shell (exec) · Connect to a running service.
-  Service logs (logs) · Follow service logs.
-▸ Stack status (status) · Show the current stack and service state.
+  Service shell (exec) · Run an exact command in a running service instance
+  Service logs (logs) · Follow a service log live or read the last lines
+▸ Stack status (status) · Show service state and connection details
 [↑↓] move  [enter] run  [q] quit  [?] help  [d] detail
 
 === 80x30 ===
@@ -142,21 +142,21 @@ Project        acme-platform
 No services. Check that the Compose file has a services entry.
 Tasks
 Inspect
-  Service shell (exec) · Connect to a running service.
-  Service logs (logs) · Follow service logs.
-▸ Stack status (status) · Show the current stack and service state.
+  Service shell (exec) · Run an exact command in a running service instance
+  Service logs (logs) · Follow a service log live or read the last lines
+▸ Stack status (status) · Show service state and connection details
 
 Operate
-  Remove stack ▲ destructive (down) · Remove containers and networks.
-  Restart stack (restart) · Start the stack again.
-  Stop stack (stop) · Stop selected services or the stack.
-  Start stack (up) · Start the stack in the current folder.
-  Update (update) · Update images and apply changes.
+  Remove stack ▲ destructive (down) · Remove stack containers and the default n…
+  Restart stack (restart) · Restart stack containers
+  Stop stack (stop) · Stop the stack or selected services
+  Start stack (up) · Start the stack in the current folder
+  Update (update) · Build local images, fetch image-only services and apply cha…
 
 Data
-  Data backup (backup) · Back up volumes and folders.
-  Data restore ▲ destructive (restore) · Restore data from a backup.
-  Previous version restore ▲ destructive (rollback) · Return to the last good v…
+  Data backup (backup) · Back up data volumes, bind folders and images into a l…
+  Data restore ▲ destructive (restore) · Restore a verified backup over volumes…
+  Previous version restore ▲ destructive (rollback) · Return to the image and s…
 [↑↓] move  [enter] run  [q] quit  [?] help  [d] detail
 
 === 80x50 ===
@@ -174,33 +174,33 @@ Project        acme-platform
 No services. Check that the Compose file has a services entry.
 Tasks
 Inspect
-  Service shell (exec) · Connect to a running service.
-  Service logs (logs) · Follow service logs.
-▸ Stack status (status) · Show the current stack and service state.
+  Service shell (exec) · Run an exact command in a running service instance
+  Service logs (logs) · Follow a service log live or read the last lines
+▸ Stack status (status) · Show service state and connection details
 
 Operate
-  Remove stack ▲ destructive (down) · Remove containers and networks.
-  Restart stack (restart) · Start the stack again.
-  Stop stack (stop) · Stop selected services or the stack.
-  Start stack (up) · Start the stack in the current folder.
-  Update (update) · Update images and apply changes.
+  Remove stack ▲ destructive (down) · Remove stack containers and the default n…
+  Restart stack (restart) · Restart stack containers
+  Stop stack (stop) · Stop the stack or selected services
+  Start stack (up) · Start the stack in the current folder
+  Update (update) · Build local images, fetch image-only services and apply cha…
 
 Data
-  Data backup (backup) · Back up volumes and folders.
-  Data restore ▲ destructive (restore) · Restore data from a backup.
-  Previous version restore ▲ destructive (rollback) · Return to the last good v…
+  Data backup (backup) · Back up data volumes, bind folders and images into a l…
+  Data restore ▲ destructive (restore) · Restore a verified backup over volumes…
+  Previous version restore ▲ destructive (rollback) · Return to the image and s…
 
 Settings
-  Create environment (environments) · Create or remove an environment alias.
-  Host scripts · Scripts to run before or after up/update.
-    Custom (hooks) · Register an existing script by path.
-    Git (generate-git-hook) · Generate a script that fetches a repository.
-    S3 (generate-s3-hook) · Generate a script that fetches from S3.
-  Install Compose (install-compose) · Install the Compose binary.
-  Secrets (secrets) · Register secret references.
-  First setup (init) · Create a Compose file and .env.
-  Switch environment (environments) · Pick the environment to work in.
-
+  Scripts · Scripts to run before or after up/update
+    Custom (hooks) · Register an existing script by path
+    Git (generate-git-hook) · Generate a script that fetches a repository
+    S3 (generate-s3-hook) · Generate a script that fetches from S3
+  Install Compose (install-compose) · Install a missing Docker Compose from the…
+  Secrets (secrets) · Save, inspect and remove secret source references
+  First setup (init) · Create a regular Compose file from a Dockerfile or image
+  Environments · Manage Compose input combinations as aliases
+    Create (environments) · Create or remove an environment alias
+    Switch (environments) · Pick the environment to work on
 
 
 
@@ -252,14 +252,14 @@ Settings
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
+│  Install Compose       │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
 
@@ -284,16 +284,16 @@ Settings
 │  Previ… ▲ destructive  │
 │                        │
 │Settings                │
-│  Create environment    │
-│  Host scripts          │
+│  Scripts               │
 │    Custom              │
 │    Git                 │
 │    S3                  │
 │  Install Compose       │
 │  Secrets               │
 │  First setup           │
-│  Switch environment    │
-│                        │
+│  Environments          │
+│    Create              │
+│    Switch              │
 │                        │
 │                        │
 │                        │
@@ -311,7 +311,7 @@ Settings
 │                        │
 │────────────────────────│
 │ ▸ Stack status         │
-│ Show the current stack │
+│ Show service state and │
 ╰────────────────────────╯
 [↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
 
@@ -356,14 +356,14 @@ Settings
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
+│  Install Compose           │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
 
@@ -388,16 +388,16 @@ Settings
 │  Previous … ▲ destructive  │
 │                            │
 │Settings                    │
-│  Create environment        │
-│  Host scripts              │
+│  Scripts                   │
 │    Custom                  │
 │    Git                     │
 │    S3                      │
 │  Install Compose           │
 │  Secrets                   │
 │  First setup               │
-│  Switch environment        │
-│                            │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
 │                            │
 │                            │
 │                            │
@@ -415,6 +415,6 @@ Settings
 │                            │
 │────────────────────────────│
 │ ▸ Stack status             │
-│ Show the current stack and │
+│ Show service state and con │
 ╰────────────────────────────╯
 [↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help

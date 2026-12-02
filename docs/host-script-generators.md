@@ -71,10 +71,11 @@ to `generator_input_invalid`. A write failure maps to `generator_failed`
 
 ## 3. Generated Git script semantics
 
-The script starts with `#!/usr/bin/env bash` and `set -euo pipefail`, checks
-`git` before doing anything, validates the ref, and refuses unsafe destinations.
-It contains Korean comments for inputs, execution location, effects,
-prerequisites, failure behavior and how to edit; commands stay English.
+The script starts with `#!/usr/bin/env bash` and `set -euo pipefail`, records
+the generation locale in a `# dcraft locale: ko|en` header, checks `git` before
+doing anything, validates the ref, and refuses unsafe destinations. The
+human-facing `say`/`die` copy is rendered in the locale active at generation
+time; comments and commands stay English.
 
 Safe default:
 
@@ -109,8 +110,8 @@ Reuse, do not fork:
 - `internal/generators.ResolveLayout` for the S3 destination and script path;
 - `internal/generators.WriteScript`, `ScriptMode` and `InputError`;
 - the same feature shape: flat command, `TargetOptional`, `Wizard`, required
-  CLI flags, `core.Planner` preview, `core.Wizard` preview, stages in Korean,
-  `data.<feature>` JSON payload, `ApprovalFileOverwrite` for saving;
+  CLI flags, `core.Planner` preview, `core.Wizard` preview, catalog-resolved
+  stages, `data.<feature>` JSON payload, `ApprovalFileOverwrite` for saving;
 - the same separation: generation approval ≠ first-run `script_trust`;
   no auto-registration, no auto-run, no generation-time network/tool install.
 
@@ -152,10 +153,10 @@ dcraft up --approve script_trust
 
 Generated script rules:
 
-- `#!/usr/bin/env bash` and `set -euo pipefail`; Korean comments cover inputs,
-  execution location, changed files, effects, prerequisites, failure behavior
-  and how to edit. No `eval`, no interpolation of uncontrolled input, and no
-  credentials or credential exports.
+- `#!/usr/bin/env bash` and `set -euo pipefail`; the `# dcraft locale:` header
+  records the generation locale, and the human-facing `say`/`die` copy is
+  rendered in it. Comments stay English. No `eval`, no interpolation of
+  uncontrolled input, and no credentials or credential exports.
 - Checks `aws` before any destination work; `tar` mode also checks `tar` and
   `gzip`. It never installs tools. Existing AWS CLI configuration (environment,
   `~/.aws`, SSO, role) is used; `aws configure` is not run and AWS CLI error

@@ -98,6 +98,13 @@ func TestResolvePrecedence(t *testing.T) {
 			warnings: 1,
 		},
 		{
+			name:     "stored en warns and falls through while English is not ready",
+			in:       Inputs{Stored: "en", System: "en_US.UTF-8"},
+			want:     i18n.LocaleKO,
+			wantSrc:  i18n.SourceLocale,
+			warnings: 1,
+		},
+		{
 			name:     "an invalid stored value warns and the system locale applies",
 			in:       Inputs{Stored: "fr", System: "ko_KR.UTF-8"},
 			ready:    true,
