@@ -1741,7 +1741,7 @@ messages:
   - id: domain.selector.instance_list_header
     en: "%s instances (zero-based):"
   - id: domain.selector.no_instances
-    en: "The %s service has no container instances."
+    en: "The %s service has no container instances"
   - id: domain.selector.diagnostic.service_required
     en: "Name one service to run."
   - id: domain.selector.diagnostic.multiple_services
