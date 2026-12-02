@@ -5044,3 +5044,19 @@ messages:
     en: "TODO %s"
   - id: feature.hooks.diagnostic.wizard_sha256_line
     en: "TODO %s"
+  - id: feature.update.diagnostic.not_wired
+    en: "TODO"
+  - id: feature.update.diagnostic.not_wired_next
+    en: "TODO"
+  - id: feature.rollback.diagnostic.not_wired
+    en: "TODO"
+  - id: feature.rollback.diagnostic.not_wired_next
+    en: "TODO"
+  - id: domain.update.diagnostic.readiness_restarts
+    en: "TODO %d"
+  - id: domain.update.diagnostic.readiness_exit_code
+    en: "TODO %d"
+  - id: domain.rollback.diagnostic.readiness_restarts
+    en: "TODO %d"
+  - id: domain.rollback.diagnostic.readiness_exit_code
+    en: "TODO %d"

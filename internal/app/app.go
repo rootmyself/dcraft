@@ -7,19 +7,25 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/artifacts"
+	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/compose"
+	"github.com/rootmyself/dcraft/internal/composeinstall"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/deps"
 	"github.com/rootmyself/dcraft/internal/execx"
 	"github.com/rootmyself/dcraft/internal/features/all"
+	"github.com/rootmyself/dcraft/internal/generators"
 	"github.com/rootmyself/dcraft/internal/hooks"
 	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/identity"
 	"github.com/rootmyself/dcraft/internal/lifecycle"
 	"github.com/rootmyself/dcraft/internal/locale"
+	"github.com/rootmyself/dcraft/internal/restore"
+	"github.com/rootmyself/dcraft/internal/rollback"
 	"github.com/rootmyself/dcraft/internal/secretref"
 	"github.com/rootmyself/dcraft/internal/state"
 	"github.com/rootmyself/dcraft/internal/target"
+	"github.com/rootmyself/dcraft/internal/update"
 	"github.com/rootmyself/dcraft/internal/userconfig"
 )
 
@@ -106,6 +112,16 @@ func New(opts Options) (*App, error) {
 	secretref.SetCatalog(catalog)
 	hookService := hooks.New(store, opts.Getenv)
 	hookService.SetCatalog(catalog)
+	// The domain packages that outlive a single feature call read the same
+	// catalog. It is written once here, before any goroutine starts, so a
+	// finished result keeps the language the process resolved.
+	backup.SetCatalog(catalog)
+	compose.SetCatalog(catalog)
+	composeinstall.SetCatalog(catalog)
+	generators.SetCatalog(catalog)
+	restore.SetCatalog(catalog)
+	rollback.SetCatalog(catalog)
+	update.SetCatalog(catalog)
 	composeAdapter := compose.New(opts.Runner, opts.Getenv)
 	composeAdapter.SetSecretRuntime(secretRuntime)
 	controller := lifecycle.New(composeAdapter, composeAdapter, composeAdapter, store, opts.Clock)

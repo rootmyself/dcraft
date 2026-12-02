@@ -5405,3 +5405,23 @@ messages:
   - id: feature.hooks.diagnostic.wizard_sha256_line
     args: [arg1:string]
     ko: "내용 식별자: sha256:%s"
+  - id: feature.update.diagnostic.not_wired
+    ko: "갱신 컨트롤러가 준비되지 않았음."
+  - id: feature.update.diagnostic.not_wired_next
+    ko: "dcraft를 다시 빌드하거나 설치한 뒤 다시 실행."
+  - id: feature.rollback.diagnostic.not_wired
+    ko: "이전 버전 복원 컨트롤러가 준비되지 않았음."
+  - id: feature.rollback.diagnostic.not_wired_next
+    ko: "dcraft를 다시 빌드하거나 설치한 뒤 다시 실행."
+  - id: domain.update.diagnostic.readiness_restarts
+    args: [arg1:int]
+    ko: " · 재시작 %d회"
+  - id: domain.update.diagnostic.readiness_exit_code
+    args: [arg1:int]
+    ko: " · 종료 코드 %d"
+  - id: domain.rollback.diagnostic.readiness_restarts
+    args: [arg1:int]
+    ko: " · 재시작 %d회"
+  - id: domain.rollback.diagnostic.readiness_exit_code
+    args: [arg1:int]
+    ko: " · 종료 코드 %d"

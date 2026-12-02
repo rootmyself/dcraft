@@ -28,6 +28,11 @@ type Messages struct {
 	HealthStarting string
 	Restarting     string
 	NoState        string
+	// RestartCount and ExitCode are the suffixes appended to one container's
+	// detail line. The caller supplies them in its own language, so this
+	// package holds no copy.
+	RestartCount string
+	ExitCode     string
 }
 
 // Observer is one bounded readiness run. Containers is required; zero Poll,
@@ -168,7 +173,7 @@ func (o Observer) classify(defs []stack.ServiceDefinition, containers []stack.Co
 		}
 		result.Status = aggregateStatus(statuses)
 		result.AppVerified = result.Status == stack.ReadinessHealthy
-		result.Detail = readinessDetail(records)
+		result.Detail = o.readinessDetail(records)
 		out = append(out, result)
 	}
 	return out
@@ -302,7 +307,7 @@ func changedServices(containers []stack.Container, before map[string]int) map[st
 	return changed
 }
 
-func readinessDetail(records []stack.Container) string {
+func (o Observer) readinessDetail(records []stack.Container) string {
 	var parts []string
 	for _, rec := range records {
 		line := rec.State
@@ -310,10 +315,10 @@ func readinessDetail(records []stack.Container) string {
 			line += " · health:" + rec.Health
 		}
 		if rec.RestartCount > 0 {
-			line += fmt.Sprintf(" · 재시작 %d회", rec.RestartCount)
+			line += fmt.Sprintf(o.Messages.RestartCount, rec.RestartCount)
 		}
 		if strings.EqualFold(rec.State, "exited") {
-			line += fmt.Sprintf(" · 종료 코드 %d", rec.ExitCode)
+			line += fmt.Sprintf(o.Messages.ExitCode, rec.ExitCode)
 		}
 		parts = append(parts, line)
 	}

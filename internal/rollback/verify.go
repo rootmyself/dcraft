@@ -26,6 +26,8 @@ func (c *Controller) observe(ctx context.Context, target core.Target, defs []sta
 			HealthStarting: text(msgHealthStarting),
 			Restarting:     text(msgStateRestarting),
 			NoState:        text(msgStateNoContainer),
+			RestartCount:   text(msgReadinessRestarts),
+			ExitCode:       text(msgReadinessExitCode),
 		},
 	}.Observe(ctx, defs, baseline, timeout)
 }

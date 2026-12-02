@@ -27,6 +27,6 @@ var (
 )
 
 const (
-	msgNoController     = "갱신 컨트롤러가 준비되지 않았음."
-	msgNoControllerNext = "dcraft를 다시 빌드하거나 설치한 뒤 다시 실행."
+msgNoController = i18n.MsgID("feature.update.diagnostic.not_wired")
+msgNoControllerNext = i18n.MsgID("feature.update.diagnostic.not_wired_next")
 )
