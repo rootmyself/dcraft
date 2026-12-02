@@ -28,7 +28,8 @@ func init() {
 				OS:        runtime.GOOS,
 				Arch:      runtime.GOARCH,
 			},
-			PID: os.Getpid(),
+			PID:   os.Getpid(),
+			Space: backupimpl.DiskSpace{},
 		})))
 	})
 }

@@ -81,6 +81,13 @@ const (
 	CategoryBackupBindUnknown Category = "backup_bind_unknown"
 	CategoryBackupBindInvalid Category = "backup_bind_invalid"
 	CategoryBackupBindUnsafe  Category = "backup_bind_unsafe"
+	// Image backup (ticket #50/#63). backup_image_unknown and
+	// backup_image_build_only are invalid caller input (exit 2); the remaining
+	// values are operation failures and keep exit 1.
+	CategoryBackupImageUnknown   Category = "backup_image_unknown"
+	CategoryBackupImageBuildOnly Category = "backup_image_build_only"
+	CategoryBackupImageFailed    Category = "backup_image_failed"
+	CategoryBackupImageSpace     Category = "backup_image_space_insufficient"
 	// Data restore (ticket #18). restore_backup_required and
 	// restore_volume_unknown are missing/invalid caller input (exit 2); the
 	// rest are operation failures (exit 1). The values are additive.
@@ -92,12 +99,16 @@ const (
 	CategoryRestoreTargetMismatch    Category = "restore_target_mismatch"
 	CategoryRestoreTargetUnsupported Category = "restore_target_unsupported"
 	CategoryRestoreTargetInvalid     Category = "restore_target_invalid"
-	CategoryRestoreConsumerUnsafe    Category = "restore_consumer_unsafe"
-	CategoryRestoreSafetyFailed      Category = "restore_safety_failed"
-	CategoryRestoreFailed            Category = "restore_failed"
-	CategoryRestoreVerifyFailed      Category = "restore_verification_failed"
-	CategoryRestoreStateFailed       Category = "restore_state_restore_failed"
-	CategoryStackBusy                Category = "stack_busy"
+	// CategoryRestoreImageConflict means a recorded image tag already points at
+	// a different image ID. It is an operation refusal (exit 1): the artifact
+	// is valid, but replacing needs the explicit --replace-image decision.
+	CategoryRestoreImageConflict  Category = "restore_image_conflict"
+	CategoryRestoreConsumerUnsafe Category = "restore_consumer_unsafe"
+	CategoryRestoreSafetyFailed   Category = "restore_safety_failed"
+	CategoryRestoreFailed         Category = "restore_failed"
+	CategoryRestoreVerifyFailed   Category = "restore_verification_failed"
+	CategoryRestoreStateFailed    Category = "restore_state_restore_failed"
+	CategoryStackBusy             Category = "stack_busy"
 	// CategoryPlanStale means the selection changed after the plan was shown
 	// (files, env files, .dcraft.yaml, name map or resolved identity). It is a
 	// usage input problem (exit 2) and no stack change was made.

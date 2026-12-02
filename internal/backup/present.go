@@ -34,7 +34,15 @@ func Present(res core.Result, width int) string {
 	core.WriteSection(&b, "산출물:")
 	for _, art := range report.Artifacts {
 		fmt.Fprintf(&b, "  - %s\n", art.Path)
-		fmt.Fprintf(&b, "    완료: %t · 형식: dcraft 백업 v1 · %s: %s · %s: %d\n",
+		if art.Source.Kind == data.KindImage {
+			fmt.Fprintf(&b, "    완료: %t · 형식: dcraft 백업 v2 · 이미지 · %s: %s\n",
+				art.Complete, msgSizeLabel, humanBytes(art.ArtifactSizeBytes))
+			fmt.Fprintf(&b, "    이미지 ID: %s · 태그: %s\n",
+				art.Source.ImageID, joinOrNone(art.Source.ImageRefs))
+			fmt.Fprintf(&b, "    SHA-256: %s\n", art.SHA256)
+			continue
+		}
+		fmt.Fprintf(&b, "    완료: %t · 형식: dcraft 백업 v2 · %s: %s · %s: %d\n",
 			art.Complete, msgSizeLabel, humanBytes(art.ArtifactSizeBytes), msgFilesLabel, art.Entries)
 		fmt.Fprintf(&b, "    데이터 %.1f%% · SHA-256: %s\n",
 			percent(art.SizeBytes, art.ArtifactSizeBytes), art.SHA256)
@@ -61,19 +69,23 @@ func payloadFrom(data any) (Payload, bool) {
 func sourceKeys(sources []Source) []string {
 	out := make([]string, 0, len(sources))
 	for _, src := range sources {
-		if src.Kind == data.KindBind {
-			label := "폴더 " + src.HostPath
-			if label != "" {
-				out = append(out, label)
+		switch src.Kind {
+		case data.KindBind:
+			out = append(out, "폴더 "+src.HostPath)
+		case data.KindImage:
+			label := "이미지 " + strings.Join(src.Services, ",")
+			if len(src.ImageRefs) > 0 {
+				label += " → " + src.ImageRefs[0]
 			}
-			continue
-		}
-		key := src.VolumeKey
-		if key == "" {
-			key = src.VolumeName
-		}
-		if key != "" {
-			out = append(out, key)
+			out = append(out, label)
+		default:
+			key := src.VolumeKey
+			if key == "" {
+				key = src.VolumeName
+			}
+			if key != "" {
+				out = append(out, key)
+			}
 		}
 	}
 	return out

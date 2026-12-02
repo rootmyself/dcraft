@@ -31,6 +31,9 @@ type Config struct {
 	Clock   core.Clock
 	Tool    Tool
 	PID     int
+	// Space checks free bytes on the output filesystem before an image save.
+	// nil uses the host `df` implementation.
+	Space SpaceChecker
 }
 
 // Controller owns the backup operation and the shared discovery used by plan,
@@ -64,8 +67,13 @@ type Report struct {
 	Stopped          []string         `json:"stopped"`
 	Restarted        []string         `json:"restarted"`
 	Artifacts        []ArtifactReport `json:"artifacts"`
-	SensitiveData    bool             `json:"sensitive_data"`
-	Notices          []string         `json:"notices"`
+	// TotalBytes is the sum of every artifact's payload plus its manifest, so
+	// one number answers "how big was this backup". ImageCount counts the
+	// published image artifacts, which carry no entries.
+	TotalBytes    int64    `json:"total_bytes"`
+	ImageCount    int      `json:"image_count"`
+	SensitiveData bool     `json:"sensitive_data"`
+	Notices       []string `json:"notices"`
 }
 
 // Payload is the feature payload. JSON consumers read data.backup.
@@ -171,7 +179,9 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		return nil, err
 	}
 
-	// 4. Discover data sources, observed states and the user's selection.
+	// 4. Discover data sources, observed states and the user's selection. Image
+	// sources are opt-in and are read only when the caller asked for one, so a
+	// volume or bind backup never depends on image discovery.
 	var discovery Discovery
 	var selected []data.DataSource
 	err = core.RunStage(in.Reporter, "discover", msgStageDiscover, func() error {
@@ -179,8 +189,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		if dErr != nil {
 			return dErr
 		}
+		if len(in.OptionList("image")) > 0 {
+			if imageErr := d.DiscoverImages(ctx, c.cfg.Backend); imageErr != nil {
+				return imageInspectError(imageErr)
+			}
+		}
 		discovery = d
-		sources, sErr := d.Select(in.OptionList("volume"), in.OptionList("bind"))
+		sources, sErr := d.SelectAll(in.OptionList("volume"), in.OptionList("bind"), in.OptionList("image"))
 		if sErr != nil {
 			return selectionError(sErr, d.Sources)
 		}
@@ -192,14 +207,19 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	}
 
 	// 5. Re-resolve immediately before any stop. A plan or interactive preview
-	// is only advisory; a changed volume or bind identity must never be
-	// archived or attributed to the stack the user saw.
+	// is only advisory; a changed volume, bind folder or image identity must
+	// never be archived or attributed to the stack the user saw.
 	err = core.RunStage(in.Reporter, "recheck_selection", msgStageRecheck, func() error {
 		fresh, freshErr := Discover(ctx, c.cfg.Backend, target, projectName)
 		if freshErr != nil {
 			return freshErr
 		}
-		freshSelected, selectErr := fresh.Select(in.OptionList("volume"), in.OptionList("bind"))
+		if len(in.OptionList("image")) > 0 {
+			if imageErr := fresh.DiscoverImages(ctx, c.cfg.Backend); imageErr != nil {
+				return imageInspectError(imageErr)
+			}
+		}
+		freshSelected, selectErr := fresh.SelectAll(in.OptionList("volume"), in.OptionList("bind"), in.OptionList("image"))
 		if selectErr != nil {
 			return selectionError(selectErr, fresh.Sources)
 		}
@@ -241,12 +261,28 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		return nil, err
 	}
 
-	affected := discovery.AffectedServices(selected)
+	// 5.2 Free-space preflight. Image payloads are sized from the inspected
+	// image, so a huge save fails here instead of midway through the run. It
+	// reads the output filesystem only and touches no source.
+	err = core.RunStage(in.Reporter, "preflight_space", msgStageSpace, func() error {
+		return c.checkImageSpace(ctx, selected, outputDir)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Services that consume volumes or bind folders. Image sources never
+	// justify a stop: docker save is read-only, so an image-only run leaves the
+	// stack running and a mixed run keeps the existing volume/bind rules.
+	consumerSources := dataSourcesOfKind(selected, data.KindVolume, data.KindBind)
+	affected := discovery.AffectedServices(consumerSources)
 	running := discovery.RunningAmong(affected)
 
-	// 6. Refuse anything that cannot be stopped or restored safely.
+	// 6. Refuse anything that cannot be stopped or restored safely. Image
+	// sources have no volume or host path, so they are excluded from the
+	// consumer query instead of being mistaken for a volume.
 	err = core.RunStage(in.Reporter, "inspect_consumers", msgStageConsumers, func() error {
-		report, cErr := discovery.CheckConsumers(ctx, c.cfg.Backend, selected)
+		report, cErr := discovery.CheckConsumers(ctx, c.cfg.Backend, consumerSources)
 		if cErr != nil {
 			return cErr
 		}
@@ -285,7 +321,21 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		}
 	}()
 
-	// 7. Stop only the affected services that were running.
+	// 7. Archive images first. docker save does not stop a container, so this is
+	// safe before the volume/bind stop and is skipped entirely by an
+	// image-only run's no-stop rule.
+	for _, src := range dataSourcesOfKind(selected, data.KindImage) {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
+		artifact, archiveErr := c.archiveImage(ctx, in, target, outputDir, src, projectName, affected, running, clock)
+		if archiveErr != nil {
+			return nil, annotatePublished(archiveErr, artifacts)
+		}
+		artifacts = append(artifacts, artifact)
+	}
+
+	// 8. Stop only the affected services that were running.
 	if len(running) > 0 {
 		stopped = append(stopped, running...)
 		err = core.RunStage(in.Reporter, "stop_consumers", msgStageStop, func() error {
@@ -303,9 +353,9 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		}
 	}
 
-	// 8. Archive each selected volume. One failure stops the run; earlier
-	// published artifacts are kept and named in the failure.
-	for _, src := range selected {
+	// 9. Archive each selected volume or bind folder. One failure stops the run;
+	// earlier published artifacts are kept and named in the failure.
+	for _, src := range dataSourcesOfKind(selected, data.KindVolume, data.KindBind) {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return nil, ctxErr
 		}
@@ -316,7 +366,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		artifacts = append(artifacts, artifact)
 	}
 
-	// 9. Restore only the services this operation stopped.
+	// 10. Restore only the services this operation stopped.
 	if restoreErr := restore(); restoreErr != nil {
 		return nil, restoreErr
 	}
@@ -325,11 +375,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	for _, src := range selected {
 		sources = append(sources, SourceFrom(src, projectName, target.Environment, target.ProjectDir))
 	}
-	var anyVolume, anyBind bool
+	var anyVolume, anyBind, anyImage bool
 	for _, src := range selected {
 		switch src.Kind {
 		case data.KindBind:
 			anyBind = true
+		case data.KindImage:
+			anyImage = true
 		default:
 			anyVolume = true
 		}
@@ -341,12 +393,18 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 	if anyBind {
 		notices = append(notices, msgBindHostArchiveNotice)
 	}
+	if anyImage {
+		notices = append(notices, msgImageNoStopNotice, msgImageNoBuildNotice)
+	}
 	notices = append(notices, msgSensitiveNotice)
 	if anyVolume {
 		notices = append(notices, msgOwnershipNote)
 	}
 	if anyBind {
 		notices = append(notices, msgBindOwnershipNote)
+	}
+	if anyImage {
+		notices = append(notices, msgImageOwnershipNote)
 	}
 	notices = append(notices, msgExcludedNotice, msgNoAutoDeleteNote)
 	if len(stopped) == 0 {
@@ -361,6 +419,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (payload any, 
 		Stopped:          stopped,
 		Restarted:        restarted,
 		Artifacts:        artifacts,
+		TotalBytes:       totalArtifactBytes(artifacts),
+		ImageCount:       imageArtifactCount(artifacts),
 		SensitiveData:    true,
 		Notices:          notices,
 	}}, nil
@@ -398,21 +458,28 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	if err != nil {
 		return core.Plan{}, err
 	}
-	selected, err := discovery.Select(in.OptionList("volume"), in.OptionList("bind"))
+	if len(in.OptionList("image")) > 0 {
+		if imageErr := discovery.DiscoverImages(ctx, c.cfg.Backend); imageErr != nil {
+			return core.Plan{}, imageInspectError(imageErr)
+		}
+	}
+	selected, err := discovery.SelectAll(in.OptionList("volume"), in.OptionList("bind"), in.OptionList("image"))
 	if err != nil {
 		return core.Plan{}, selectionError(err, discovery.Sources)
 	}
 	if err := CheckBindSources(selected, outputDir); err != nil {
 		return core.Plan{}, bindSelectionError(err)
 	}
-	report, err := discovery.CheckConsumers(ctx, c.cfg.Backend, selected)
+	consumerSources := dataSourcesOfKind(selected, data.KindVolume, data.KindBind)
+	report, err := discovery.CheckConsumers(ctx, c.cfg.Backend, consumerSources)
 	if err != nil {
 		return core.Plan{}, err
 	}
 	if len(report.Outside) > 0 {
 		return core.Plan{}, outsideConsumerError(report.Outside)
 	}
-	affected := discovery.AffectedServices(selected)
+	// Only volume and bind consumers are stopped; an image save is read-only.
+	affected := discovery.AffectedServices(consumerSources)
 	if paused := discovery.ServicesInState(affected, "paused"); len(paused) > 0 {
 		return core.Plan{}, pausedServiceError(paused)
 	}
@@ -431,11 +498,14 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	for _, src := range selected {
 		fmt.Fprintf(&b, "  - %s\n", DescribeSource(src))
 	}
-	var anyVolume, anyBind bool
+	var anyVolume, anyBind, anyImage bool
 	for _, src := range selected {
-		if src.Kind == data.KindBind {
+		switch src.Kind {
+		case data.KindBind:
 			anyBind = true
-		} else {
+		case data.KindImage:
+			anyImage = true
+		default:
 			anyVolume = true
 		}
 	}
@@ -455,7 +525,11 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		b.WriteString(msgPlanBindOwnership)
 		b.WriteString("\n")
 	}
-	b.WriteString(msgPlanStopStep)
+	if anyImage {
+		b.WriteString(msgImagePlanLine)
+		b.WriteString("\n")
+	}
+	b.WriteString(planStepLine(anyVolume, anyBind, anyImage))
 	b.WriteString("\n")
 	b.WriteString(msgPlanLock)
 	b.WriteString("\n")
@@ -469,6 +543,41 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	b.WriteString("\n")
 	b.WriteString(msgPlanNoAutoDelete)
 	return core.Plan{Text: b.String()}, nil
+}
+
+// totalArtifactBytes is the backup's on-disk size: every payload plus its
+// manifest.
+func totalArtifactBytes(artifacts []ArtifactReport) int64 {
+	var total int64
+	for _, art := range artifacts {
+		total += art.ArtifactSizeBytes
+	}
+	return total
+}
+
+// imageArtifactCount is the number of published image artifacts.
+func imageArtifactCount(artifacts []ArtifactReport) int {
+	count := 0
+	for _, art := range artifacts {
+		if art.Source.Kind == data.KindImage {
+			count++
+		}
+	}
+	return count
+}
+
+// planStepLine states the stages this selection will pass through. An
+// image-only run stops nothing, so it must not print the stop step; a mixed
+// run saves the image before the volume/bind stop.
+func planStepLine(hasVolume, hasBind, hasImage bool) string {
+	switch {
+	case hasImage && !hasVolume && !hasBind:
+		return msgPlanStepImageOnly
+	case hasImage:
+		return msgPlanStopStep
+	default:
+		return msgPlanStepNoStop
+	}
 }
 
 func (c *Controller) effectiveName(ctx context.Context, target core.Target) (string, error) {
@@ -669,6 +778,257 @@ func (c *Controller) archiveOne(ctx context.Context, in core.Invocation, target 
 	}, nil
 }
 
+// dataSourcesOfKind keeps only the named kinds, preserving the selection order.
+func dataSourcesOfKind(sources []data.DataSource, kinds ...data.Kind) []data.DataSource {
+	var out []data.DataSource
+	for _, src := range sources {
+		for _, kind := range kinds {
+			if src.Kind == kind {
+				out = append(out, src)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// checkImageSpace proves the output filesystem can hold every selected image
+// payload before the first byte is written. It reads only the output location;
+// an unreadable filesystem is skipped instead of failing a legitimate backup.
+func (c *Controller) checkImageSpace(ctx context.Context, selected []data.DataSource, outputDir string) error {
+	images := dataSourcesOfKind(selected, data.KindImage)
+	if len(images) == 0 || strings.TrimSpace(outputDir) == "" {
+		return nil
+	}
+	var needed int64
+	for _, src := range images {
+		bytes := src.ImageBytes
+		if bytes <= 0 && src.ImageID != "" {
+			// Discovery may not have inspected this image; do it now so the
+			// check uses the real payload size instead of an assumption.
+			info, err := c.cfg.Backend.InspectImage(ctx, src.ImageID)
+			if err != nil {
+				return imageInspectError(err)
+			}
+			bytes = info.Bytes
+		}
+		if bytes <= 0 {
+			continue
+		}
+		needed += requiredImageSpace(bytes)
+	}
+	if needed == 0 {
+		return nil
+	}
+	checker := c.cfg.Space
+	if checker == nil {
+		checker = DiskSpace{}
+	}
+	available, err := checker.AvailableBytes(outputDir)
+	if err != nil {
+		return nil
+	}
+	if available < needed {
+		return imageSpaceError(needed, available)
+	}
+	return nil
+}
+
+func imageSpaceError(needed, available int64) error {
+	return core.Fail(core.Diagnostic{
+		Category:    core.CategoryBackupImageSpace,
+		Severity:    core.SeverityError,
+		Message:     msgImageSpaceInsufficient,
+		Detail:      fmt.Sprintf(msgImageSpaceDetail, needed, available),
+		NextActions: []string{msgImageSpaceAction},
+	})
+}
+
+// imageInspectError keeps the backend's own diagnostic when it has one and
+// otherwise wraps a read-only image discovery/inspection failure, so a missing
+// image never becomes a volume or bind error.
+func imageInspectError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var ce *core.Error
+	if errors.As(err, &ce) {
+		return err
+	}
+	return core.FailCause(err, core.Diagnostic{
+		Category:    core.CategoryBackupImageFailed,
+		Severity:    core.SeverityError,
+		Message:     msgImageInspectFailed,
+		Detail:      err.Error(),
+		NextActions: []string{msgImageInspectFailedAct},
+	})
+}
+
+// archiveImage writes one image artifact. The `docker save` stream goes into
+// `<name>.partial/image.tar`; BuildImageArtifact records size/SHA-256 and
+// writes the completion marker last; then the directory is renamed into its
+// final name and re-verified. The stack is never stopped by this path.
+func (c *Controller) archiveImage(ctx context.Context, in core.Invocation, target core.Target, outputDir string, src data.DataSource, projectName string, affected, running []string, clock core.Clock) (ArtifactReport, error) {
+	redact := func(text string) string {
+		return c.cfg.Backend.Redact(ctx, target, text)
+	}
+	source := SourceFrom(src, projectName, target.Environment, target.ProjectDir)
+	base := ArtifactName(source, clock.Now())
+	final, err := UniqueArtifactPath(outputDir, base)
+	if err != nil {
+		return ArtifactReport{}, outputError(err)
+	}
+	partial := final + PartialSuffix
+	if err := os.Mkdir(partial, 0o700); err != nil {
+		return ArtifactReport{}, archiveFailure("", err, partial)
+	}
+	cleanup := func() string {
+		if removeErr := os.RemoveAll(partial); removeErr != nil {
+			return fmt.Sprintf(msgPartialLocation+" ("+msgPartialKept+")", partial)
+		}
+		return msgPartialCleaned
+	}
+
+	ref := src.ImageID
+	if ref == "" && len(src.ImageRefs) > 0 {
+		ref = src.ImageRefs[0]
+	}
+	err = core.RunStage(in.Reporter, "archive", msgStageArchiveImage+": "+src.Key, func() error {
+		res, saveErr := c.cfg.Backend.SaveImage(ctx, target, ref, partial)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		if saveErr != nil {
+			return imageSaveError(errors.New(redact(saveErr.Error())), redact(res.Output), partial)
+		}
+		return nil
+	})
+	if err != nil {
+		return ArtifactReport{}, decoratePartial(err, cleanup())
+	}
+
+	var manifest Manifest
+	var size int64
+	var sum string
+	err = core.RunStage(in.Reporter, "verify_archive", msgStageVerifyArchive, func() error {
+		payload := filepath.Join(partial, ImageFile)
+		var hashErr error
+		size, sum, hashErr = fileSHA256(payload)
+		if hashErr != nil {
+			return integrityError(errors.New(redact(hashErr.Error())), partial)
+		}
+		if syncErr := syncFile(payload); syncErr != nil {
+			return archiveFailure("", syncErr, partial)
+		}
+		stack := StackState{
+			ProjectName:      projectName,
+			Services:         append([]string{}, affected...),
+			RunningBefore:    append([]string{}, running...),
+			StoppedForBackup: []string{},
+		}
+		built, buildErr := BuildImageArtifact(partial, source, stack, c.cfg.Tool, clock.Now())
+		if buildErr != nil {
+			return integrityError(errors.New(redact(buildErr.Error())), partial)
+		}
+		manifest = built
+		return nil
+	})
+	if err != nil {
+		return ArtifactReport{}, decoratePartial(err, cleanup())
+	}
+
+	published := false
+	err = core.RunStage(in.Reporter, "publish", msgStagePublish, func() error {
+		if _, statErr := os.Lstat(final); statErr == nil {
+			return outputError(fmt.Errorf("%w: %s already exists", ErrOutputInvalid, final))
+		}
+		if renameErr := os.Rename(partial, final); renameErr != nil {
+			return core.FailCause(renameErr, core.Diagnostic{
+				Category:    core.CategoryBackupFailed,
+				Severity:    core.SeverityError,
+				Message:     msgPublishFailed,
+				Detail:      fmt.Sprintf("%s\n%s", renameErr.Error(), fmt.Sprintf(msgPartialLocation, partial)),
+				NextActions: []string{msgPublishFailedAction},
+			})
+		}
+		published = true
+		if syncErr := syncDir(outputDir); syncErr != nil {
+			return core.FailCause(syncErr, core.Diagnostic{
+				Category:    core.CategoryBackupFailed,
+				Severity:    core.SeverityError,
+				Message:     msgPublishFailed,
+				Detail:      fmt.Sprintf("%s\n%s", syncErr.Error(), fmt.Sprintf(msgPartialLocation, final)),
+				NextActions: []string{msgPublishFailedAction},
+			})
+		}
+		return nil
+	})
+	if err != nil {
+		if published {
+			return ArtifactReport{}, decoratePublished(err, final)
+		}
+		return ArtifactReport{}, decoratePartial(err, cleanup())
+	}
+
+	// Re-verify in the final location. A failure here demotes the artifact back
+	// to `.partial` so it can never be mistaken for a complete backup.
+	err = core.RunStage(in.Reporter, "complete", msgStageComplete, func() error {
+		if _, verifyErr := Verify(final); verifyErr != nil {
+			return invalidatePublished(final, errors.New(redact(verifyErr.Error())))
+		}
+		if syncErr := syncDir(final); syncErr != nil {
+			return invalidatePublished(final, syncErr)
+		}
+		return nil
+	})
+	if err != nil {
+		return ArtifactReport{}, err
+	}
+
+	artifactSize := size
+	if info, statErr := os.Stat(filepath.Join(final, ManifestFile)); statErr == nil {
+		artifactSize += info.Size()
+	}
+	return ArtifactReport{
+		Source:            manifest.Source,
+		Path:              final,
+		ManifestPath:      filepath.Join(final, ManifestFile),
+		SizeBytes:         size,
+		ArtifactSizeBytes: artifactSize,
+		SHA256:            sum,
+		Entries:           0,
+		Complete:          true,
+	}, nil
+}
+
+func imageSaveError(err error, output, location string) error {
+	detail := strings.TrimSpace(output)
+	if err != nil {
+		if detail != "" {
+			detail += "\n"
+		}
+		detail += err.Error()
+	}
+	if location != "" {
+		detail += "\n" + fmt.Sprintf(msgPartialLocation, location)
+	}
+	lower := strings.ToLower(output + " " + err.Error())
+	message := msgImageSaveFailed
+	actions := []string{msgImageSaveFailedAction}
+	if strings.Contains(lower, "no space left") || strings.Contains(lower, "write error") {
+		message = msgArchiveDiskFull
+		actions = []string{msgArchiveDiskFullNext}
+	}
+	diag := core.Diagnostic{
+		Category:    core.CategoryBackupImageFailed,
+		Severity:    core.SeverityError,
+		Message:     message,
+		Detail:      detail,
+		NextActions: actions,
+	}
+	return core.FailCause(err, diag)
+}
+
 func (c *Controller) restoreState(ctx context.Context, in core.Invocation, target core.Target, services []string, artifacts []ArtifactReport, restarted *[]string) error {
 	// The restore must run even when the operation context was canceled.
 	restoreCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
@@ -758,6 +1118,8 @@ func selectionError(err error, sources []DataSource) error {
 	var unknownBind *UnknownBindError
 	var ambiguous *AmbiguousBindError
 	var bindAsVolume *BindAsVolumeError
+	var unknownImage *UnknownImageError
+	var buildOnly *BuildOnlyImageError
 	switch {
 	case errors.Is(err, ErrVolumeRequired):
 		available := []string{}
@@ -778,6 +1140,22 @@ func selectionError(err error, sources []DataSource) error {
 			diag.Detail = "사용 가능한 데이터 원본: " + strings.Join(available, ", ")
 		}
 		return core.Fail(diag)
+	case errors.As(err, &unknownImage):
+		return core.Fail(core.Diagnostic{
+			Category:    core.CategoryBackupImageUnknown,
+			Severity:    core.SeverityError,
+			Message:     msgImageUnknown,
+			Detail:      unknownImage.Error(),
+			NextActions: []string{msgImageUnknownAction},
+		})
+	case errors.As(err, &buildOnly):
+		return core.Fail(core.Diagnostic{
+			Category:    core.CategoryBackupImageBuildOnly,
+			Severity:    core.SeverityError,
+			Message:     msgImageBuildOnly,
+			Detail:      buildOnly.Error(),
+			NextActions: []string{msgImageBuildOnlyAction},
+		})
 	case errors.As(err, &unknown):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupVolumeUnknown,
@@ -1097,11 +1475,19 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		return core.WizardSpec{}, err
 	}
 	selectable := SelectableSources(discovery.Sources)
-	if len(selectable) == 0 {
+	// Image sources are offered after the volume and bind entries. A discovery
+	// failure is not fatal here: the step lists what it can and the apply run
+	// reports the image problem with its own category.
+	var images []data.DataSource
+	imageErr := discovery.DiscoverImages(ctx, c.cfg.Backend)
+	if imageErr == nil {
+		images = discovery.Images
+	}
+	if len(selectable) == 0 && len(images) == 0 {
 		return core.WizardSpec{}, selectionError(ErrVolumeRequired, discovery.Sources)
 	}
 	shared := map[string][]data.ContainerConsumer{}
-	options := make([]core.WizardOption, 0, len(selectable))
+	options := make([]core.WizardOption, 0, len(selectable)+len(images))
 	for _, src := range selectable {
 		value := "volume:" + src.Key
 		label := "볼륨 " + DescribeSource(src)
@@ -1123,6 +1509,12 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 			}
 		}
 		options = append(options, core.WizardOption{Value: value, Label: label})
+	}
+	for _, src := range images {
+		options = append(options, core.WizardOption{
+			Value: "image:" + src.Key,
+			Label: imageOptionLabel(src),
+		})
 	}
 	c.cacheWizardPreview(discovery, shared)
 	return core.WizardSpec{
@@ -1156,18 +1548,19 @@ func (c *Controller) WizardPreview(answers map[string]string) string {
 }
 
 func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
+	var hasBind, hasVolume, hasImage bool
 	output := strings.TrimSpace(answers["output"])
 	if output == "" {
 		output = msgWizardOutputDefault
 	}
-	volumes, binds := ParseWizardSources(answers["sources"])
+	volumes, binds, images := ParseWizardSelection(answers["sources"])
 	var b strings.Builder
 	b.WriteString(msgPlanHeader)
 	b.WriteString("\n\n")
 	cached := c.wizardCache()
 	var selected []DataSource
 	if cached != nil {
-		chosen, err := cached.discovery.Select(volumes, binds)
+		chosen, err := cached.discovery.SelectAll(volumes, binds, images)
 		if err != nil {
 			return "", selectionError(err, cached.discovery.Sources)
 		}
@@ -1196,10 +1589,21 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 		for _, path := range binds {
 			fmt.Fprintf(&b, "  - 폴더 %s\n", path)
 		}
+		for _, service := range images {
+			fmt.Fprintf(&b, "  - "+msgWizardImagePrefix+"%s\n", service)
+		}
 		b.WriteString(msgWizardRecheck)
 		b.WriteString("\n")
 	} else {
 		for _, src := range selected {
+			switch src.Kind {
+			case data.KindBind:
+				hasBind = true
+			case data.KindImage:
+				hasImage = true
+			default:
+				hasVolume = true
+			}
 			fmt.Fprintf(&b, "  - %s\n", DescribeSource(src))
 			if src.Kind == data.KindBind && cached != nil {
 				outside := cached.shared[src.Name]
@@ -1209,22 +1613,22 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 					b.WriteString("    " + msgPlanSharedNone + "\n")
 				}
 			}
+			if src.Kind == data.KindImage {
+				if id := shortImageID(src.ImageID); id != "" {
+					fmt.Fprintf(&b, "    "+msgImagePlanRef+"\n", id)
+				}
+				if src.ImageBytes > 0 {
+					fmt.Fprintf(&b, "    "+msgImagePlanSize+"\n", humanBytes(src.ImageBytes))
+				}
+				b.WriteString("    " + msgWizardImageNoStop + "\n")
+			}
 		}
-		affected := cached.discovery.AffectedServices(selected)
+		affected := cached.discovery.AffectedServices(dataSourcesOfKind(selected, data.KindVolume, data.KindBind))
 		running := cached.discovery.RunningAmong(affected)
 		stopped := difference(affected, running)
 		fmt.Fprintf(&b, msgPlanServices+"\n", joinOrNone(affected))
 		fmt.Fprintf(&b, msgPlanRunning+"\n", joinOrNone(running))
 		fmt.Fprintf(&b, msgPlanStopped+"\n", joinOrNone(stopped))
-		hasBind := false
-		hasVolume := false
-		for _, src := range selected {
-			if src.Kind == data.KindBind {
-				hasBind = true
-			} else {
-				hasVolume = true
-			}
-		}
 		if hasVolume {
 			fmt.Fprintf(&b, msgPlanHelper+"\n", c.cfg.Backend.HelperImage())
 		}
@@ -1234,9 +1638,13 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 			b.WriteString(msgPlanBindOwnership)
 			b.WriteString("\n")
 		}
+		if hasImage {
+			b.WriteString(msgImagePlanLine)
+			b.WriteString("\n")
+		}
 	}
 	fmt.Fprintf(&b, msgPlanOutput+"\n", output)
-	b.WriteString(msgPlanStopStep)
+	b.WriteString(planStepLine(hasVolume, hasBind, hasImage))
 	b.WriteString("\n")
 	b.WriteString(msgPlanSensitive)
 	b.WriteString("\n")
@@ -1244,10 +1652,10 @@ func (c *Controller) wizardPreview(answers map[string]string) (string, error) {
 	return b.String(), nil
 }
 
-// ParseWizardSources splits the mixed TUI answer into volume keys and bind
-// paths. Values are prefixed so a host path can never be mistaken for a
-// Compose volume key.
-func ParseWizardSources(raw string) (volumes, binds []string) {
+// ParseWizardSelection splits the mixed TUI answer into volume keys, bind paths
+// and image service names. Values are prefixed so a host path can never be
+// mistaken for a Compose volume key and an image service never for a volume.
+func ParseWizardSelection(raw string) (volumes, binds, images []string) {
 	for _, line := range strings.Split(raw, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
@@ -1259,9 +1667,44 @@ func ParseWizardSources(raw string) (volumes, binds []string) {
 			if value := strings.TrimSpace(strings.TrimPrefix(line, "bind:")); value != "" {
 				binds = append(binds, value)
 			}
+		case strings.HasPrefix(line, "image:"):
+			if value := strings.TrimSpace(strings.TrimPrefix(line, "image:")); value != "" {
+				images = append(images, value)
+			}
 		}
 	}
-	return volumes, binds
+	return volumes, binds, images
+}
+
+// imageOptionLabel is the wizard list text for one image: service, the first
+// repository reference, a short content ID and the inspected size, followed by
+// the no-stop fact. It never claims the image will be built or pushed.
+func imageOptionLabel(src data.DataSource) string {
+	parts := []string{msgWizardImagePrefix + src.Key}
+	if len(src.ImageRefs) > 0 {
+		parts = append(parts, src.ImageRefs[0])
+	}
+	if id := shortImageID(src.ImageID); id != "" {
+		parts = append(parts, id)
+	}
+	if src.ImageBytes > 0 {
+		parts = append(parts, humanBytes(src.ImageBytes))
+	}
+	if src.BuildOnly || src.ImageID == "" {
+		return strings.Join(parts, " · ") + msgWizardImageBuildOnly
+	}
+	parts = append(parts, msgWizardImageNoStop)
+	return strings.Join(parts, " · ")
+}
+
+// shortImageID trims the "sha256:" prefix and keeps the first 12 hex digits so
+// the list stays readable; the manifest records the full ID.
+func shortImageID(id string) string {
+	id = strings.TrimPrefix(strings.TrimSpace(id), "sha256:")
+	if len(id) > 12 {
+		id = id[:12]
+	}
+	return id
 }
 
 func consumerNames(consumers []data.ContainerConsumer) string {
@@ -1302,9 +1745,13 @@ func sameSelection(a, b []DataSource) bool {
 		if a[i].Key != b[i].Key || a[i].Name != b[i].Name || a[i].Declared != b[i].Declared ||
 			a[i].Kind != b[i].Kind || a[i].Anonymous != b[i].Anonymous ||
 			a[i].External != b[i].External ||
+			a[i].ImageID != b[i].ImageID ||
+			a[i].BuildOnly != b[i].BuildOnly ||
+			a[i].ImageBytes != b[i].ImageBytes ||
 			!sameStrings(a[i].Services, b[i].Services) ||
 			!sameStrings(a[i].DeclaredPaths, b[i].DeclaredPaths) ||
-			!sameStrings(a[i].MountTargets, b[i].MountTargets) {
+			!sameStrings(a[i].MountTargets, b[i].MountTargets) ||
+			!sameStrings(a[i].ImageRefs, b[i].ImageRefs) {
 			return false
 		}
 	}

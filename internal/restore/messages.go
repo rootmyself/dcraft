@@ -5,13 +5,18 @@ package restore
 // diagnostics categories) stay English.
 const (
 	MsgTitle   = "데이터 복원"
-	MsgSummary = "검증한 백업으로 지정한 데이터 볼륨 또는 현재 스택이 선언한 연결 폴더를 안전 백업 후 교체."
-	MsgUsage   = `dcraft restore --backup <백업 폴더> [--volume <볼륨 키> | --bind <연결 폴더>] [--safety-output <폴더>] [--allow-path-mismatch] [--approve data_restore] [--path <스택 폴더>]
+	MsgSummary = "검증한 백업으로 지정한 데이터 볼륨·연결 폴더를 안전 백업 후 교체하거나, 이미지 백업을 load."
+	MsgUsage   = `dcraft restore --backup <백업 폴더> [--volume <볼륨 키> | --bind <연결 폴더> | --replace-image] [--safety-output <폴더>] [--allow-path-mismatch] [--approve data_restore] [--path <스택 폴더>]
 
-완료된 dcraft 백업 v1만 복원. 덮어쓰기 전에 백업 형식·완료·무결성·원본/대상
+완료된 dcraft 백업(v1·v2)만 복원. 덮어쓰기 전에 백업 형식·완료·무결성·원본/대상
 대응·경로 검사. 대상 서비스를 잠시 중지하고 현재 데이터의 별도 안전 백업을
 완성해야 교체. 복원은 병합이 아니라 교체. 실패·중단 시 남은 상태와 안전
 백업 위치를 보고.
+
+이미지 백업은 load만 수행. 서비스를 중지하지 않고 안전 백업·대상 폴더 단계를
+건너뛰며 compose 파일을 수정하거나 자동으로 up하지 않음. 같은 태그가 다른
+이미지 ID를 가리키면 기본은 거부하고 --replace-image로만 교체. 레지스트리
+push·pull과 이미지 삭제는 하지 않음.
 
 연결 폴더 복원 대상은 현재 스택의 Compose 파일이 선언한 폴더뿐. 백업에 기록된
 호스트 경로는 컴퓨터마다 다르므로 기본은 현재 선언 경로와 같아야 함. 다른 선언
@@ -35,11 +40,11 @@ const (
 	msgStageRestoreState = "서비스 상태 복구"
 
 	msgBackupRequired       = "복원할 백업 폴더를 지정하지 않았음."
-	msgBackupRequiredAction = "--backup으로 완료된 dcraft 백업 v1 폴더 지정. dcraft는 기본 백업을 추측하지 않음."
+	msgBackupRequiredAction = "--backup으로 완료된 dcraft 백업 폴더 지정. dcraft는 기본 백업을 추측하지 않음."
 	msgBackupUsageAction    = "예: dcraft restore --backup ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z --approve data_restore"
 
 	msgArtifactInvalid       = "백업을 복원 대상으로 사용 불가."
-	msgArtifactInvalidAction = "백업 폴더에 manifest.json과 data.tar.gz가 있고 완료 표시가 있는지 확인. 손상·미완료 백업은 복원하지 않음."
+	msgArtifactInvalidAction = "백업 폴더에 manifest.json과 data.tar.gz(이미지는 image.tar)가 있고 완료 표시가 있는지 확인. 손상·미완료 백업은 복원하지 않음."
 	msgIntegrityFailed       = "백업의 무결성 확인 실패."
 	msgIntegrityFailedAction = "백업 파일이 손상됐거나 완료되지 않았음. 다른 정상 백업 선택."
 
@@ -120,7 +125,7 @@ const (
 
 	msgWizardTitle       = "데이터 복원 설정"
 	msgWizardArtifact    = "복원할 백업 선택"
-	msgWizardArtifactWhy = "완료된 dcraft 백업 v1만 표시. 볼륨과 연결 폴더 백업을 모두 선택 가능. 다른 경로의 백업은 CLI의 --backup으로 지정."
+	msgWizardArtifactWhy = "완료된 dcraft 백업만 표시. 볼륨·연결 폴더·이미지 백업을 모두 선택 가능. 다른 경로의 백업은 CLI의 --backup으로 지정."
 	msgWizardArtifactIn  = "복원할 백업 폴더 경로 입력."
 	msgWizardArtifactDef = "./dcraft-backups"
 	msgWizardTarget      = "복원 대상 선택"

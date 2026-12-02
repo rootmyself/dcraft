@@ -34,6 +34,7 @@ type fakeBackend struct {
 	consumers     map[string][]data.ContainerConsumer
 	bindConsumers map[string][]data.ContainerConsumer
 	archive       func(volume, dir string) error
+	saveImage     func(ref, dir string) error
 	events        []string
 	stops         [][]string
 	starts        [][]string
@@ -42,6 +43,19 @@ type fakeBackend struct {
 	redact        func(string) string
 	sourcesSeq    [][]data.DataSource
 	sourcesCalls  int
+}
+
+// fakeSpace reports a fixed amount of free bytes and records the checked paths
+// so a test can prove the preflight ran before the payload was written.
+type fakeSpace struct {
+	available int64
+	err       error
+	checked   []string
+}
+
+func (f *fakeSpace) AvailableBytes(path string) (int64, error) {
+	f.checked = append(f.checked, path)
+	return f.available, f.err
 }
 
 func (f *fakeBackend) record(event string) {
@@ -122,6 +136,52 @@ func (f *fakeBackend) HelperImage() string {
 	return data.VolumeHelperImage
 }
 
+// ImageSources implements data.Backend for the image artifact tests. The fake
+// keeps images separate from volumes so a test can select either surface.
+func (f *fakeBackend) ImageSources(ctx context.Context, target core.Target) ([]data.DataSource, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []data.DataSource
+	for _, src := range f.sources {
+		if src.Kind == data.KindImage {
+			out = append(out, src)
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeBackend) InspectImage(ctx context.Context, ref string) (data.ImageInfo, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, src := range f.sources {
+		if src.Kind != data.KindImage {
+			continue
+		}
+		if src.ImageID == ref {
+			return data.ImageInfo{ID: src.ImageID, Refs: append([]string{}, src.ImageRefs...), Bytes: src.ImageBytes}, nil
+		}
+		for _, imageRef := range src.ImageRefs {
+			if imageRef == ref {
+				return data.ImageInfo{ID: src.ImageID, Refs: append([]string{}, src.ImageRefs...), Bytes: src.ImageBytes}, nil
+			}
+		}
+	}
+	return data.ImageInfo{}, core.Fail(core.Diagnostic{
+		Category:    core.CategoryBackupFailed,
+		Severity:    core.SeverityError,
+		Message:     "테스트 이미지 없음.",
+		NextActions: []string{"fake에 이미지 source 추가."},
+	})
+}
+
+func (f *fakeBackend) SaveImage(ctx context.Context, target core.Target, ref, hostDir string) (data.OpResult, error) {
+	f.record("save-image:" + ref)
+	if f.saveImage == nil {
+		return data.OpResult{}, errors.New("fake save-image hook is not configured")
+	}
+	return data.OpResult{}, f.saveImage(ref, hostDir)
+}
+
 func writeValidArchive(t *testing.T, dir string) {
 	t.Helper()
 	writeFixtureArchive(t, filepath.Join(dir, DataFile), []fixtureEntry{
@@ -141,6 +201,11 @@ func (f *fakeBackend) defaultArchive(t *testing.T) {
 
 func newController(t *testing.T, backend *fakeBackend, names fakeNames, stateDir string) (*Controller, *state.Store) {
 	t.Helper()
+	return newControllerWithSpace(t, backend, names, stateDir, nil)
+}
+
+func newControllerWithSpace(t *testing.T, backend *fakeBackend, names fakeNames, stateDir string, space SpaceChecker) (*Controller, *state.Store) {
+	t.Helper()
 	if err := os.Chmod(stateDir, 0o700); err != nil {
 		t.Fatalf("chmod state dir: %v", err)
 	}
@@ -152,6 +217,7 @@ func newController(t *testing.T, backend *fakeBackend, names fakeNames, stateDir
 		Clock:   fixedClock{now: time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC)},
 		Tool:    Tool{Version: "test"},
 		PID:     4242,
+		Space:   space,
 	}), store
 }
 
@@ -171,6 +237,16 @@ func invocation(t *testing.T, projectDir, output string, volumes ...string) core
 		OptionLists: map[string][]string{"volume": volumes},
 		Reporter:    report,
 	}
+}
+
+// imageInvocation selects images instead of volumes. An empty output keeps the
+// output-required path for the free-space and no-stop tests that do not need a
+// published artifact.
+func imageInvocation(t *testing.T, projectDir, output string, images ...string) core.Invocation {
+	t.Helper()
+	in := invocation(t, projectDir, output)
+	in.OptionLists = map[string][]string{"image": images}
+	return in
 }
 
 type recordReporter struct{}

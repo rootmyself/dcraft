@@ -74,8 +74,19 @@ type ExecutionReport struct {
 	DataState        DataState      `json:"data_state"`
 	ExplicitMapping  bool           `json:"explicit_mapping"`
 	PathMapping      bool           `json:"path_mapping,omitempty"`
-	Warnings         []string       `json:"warnings"`
-	Notices          []string       `json:"notices"`
+	// ImageID and ImageRefs are the recorded image identity of an image
+	// restore. They are empty for volume and bind restores.
+	ImageID string `json:"image_id,omitempty"`
+	// ImageRefs are the repository tags the restore puts back on ImageID.
+	ImageRefs []string `json:"image_refs,omitempty"`
+	// ImageLoaded reports that the payload was loaded and the ID verified. A
+	// tag failure after a verified load keeps it true and DataReplaced, so
+	// automation can tell the bytes arrived from the tag being applied. It is
+	// serialized even when false: an absent field would read as "not
+	// applicable" rather than "not loaded".
+	ImageLoaded bool     `json:"image_loaded"`
+	Warnings    []string `json:"warnings"`
+	Notices     []string `json:"notices"`
 }
 
 // Executor owns the published safe-replace sequence. It never bypasses the
@@ -530,23 +541,33 @@ func restoreStateError(output string, err error, services []string) error {
 	})
 }
 
+// reportState is the reported data state, defaulting to untouched when the
+// report has not advanced yet.
+func reportState(report *ExecutionReport) DataState {
+	if report != nil && report.DataState != "" {
+		return report.DataState
+	}
+	return DataUntouched
+}
+
+// writeFailureHeader states the stage, data state and artifact location that
+// every failure detail begins with.
+func writeFailureHeader(b *strings.Builder, report *ExecutionReport, stage string, state DataState) {
+	fmt.Fprintf(b, msgStageLabel+"\n", stage)
+	fmt.Fprintf(b, msgDataStateLabel+"\n", state)
+	if report != nil && report.ArtifactPath != "" {
+		fmt.Fprintf(b, msgArtifactLocation+"\n", report.ArtifactPath)
+	}
+}
+
 // failureDetail is the honest failure paragraph shared by every late failure:
 // stage, data state, artifact, safety backup and recovery action.
 func failureDetail(report *ExecutionReport, stage string) string {
-	state := DataUntouched
-	if report != nil && report.DataState != "" {
-		state = report.DataState
-	}
+	state := reportState(report)
 	var b strings.Builder
-	fmt.Fprintf(&b, msgStageLabel+"\n", stage)
-	fmt.Fprintf(&b, msgDataStateLabel+"\n", state)
-	if report != nil {
-		if report.ArtifactPath != "" {
-			fmt.Fprintf(&b, msgArtifactLocation+"\n", report.ArtifactPath)
-		}
-		if report.SafetyBackup != "" {
-			fmt.Fprintf(&b, msgSafetyLocationLabel+"\n", report.SafetyBackup)
-		}
+	writeFailureHeader(&b, report, stage, state)
+	if report != nil && report.SafetyBackup != "" {
+		fmt.Fprintf(&b, msgSafetyLocationLabel+"\n", report.SafetyBackup)
 	}
 	switch state {
 	case DataUntouched:

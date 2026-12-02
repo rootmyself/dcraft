@@ -525,3 +525,101 @@ func TestBackupRejectsAnArbitraryBindPathAndAnOutputInsideTheBindSource(t *testi
 		t.Fatal("dcraft created the output directory inside the bind source")
 	}
 }
+
+// imageConfig declares a plain image service. The fake ps is empty, so the
+// service resolves from its configured reference.
+const backupImageConfig = `{
+  "name": "backup-image-test",
+  "services": {
+    "app": {"image": "acme/app:local"}
+  },
+  "volumes": {}
+}`
+
+func backupImageFake(t *testing.T) *fakeDocker {
+	t.Helper()
+	f := newFakeDocker(t)
+	f.writeConfig(t, backupImageConfig)
+	f.writePS(t, "")
+	f.writeConsumers(t, "")
+	return f
+}
+
+func TestBackupImageOnlyCLISavesWithoutStoppingAndPublishesAV2Artifact(t *testing.T) {
+	fake := backupImageFake(t)
+	project := projectNamed(t, "backup-image-project")
+	stateDir := t.TempDir()
+	if err := os.Chmod(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	env := fake.env(t, stateDir)
+	outDir := filepath.Join(t.TempDir(), "backups")
+
+	res := runProcess(t, project, env, strings.NewReader(""), "backup", "--path", project, "--json",
+		"--image", "app", "--output", outDir)
+	if res.code != 0 {
+		t.Fatalf("exit=%d stdout=%q stderr=%q", res.code, res.stdout, res.stderr)
+	}
+	report := parseBackup(t, res.stdout).Data.Backup
+	if len(report.Stopped) != 0 || len(report.Restarted) != 0 {
+		t.Fatalf("image-only backup changed services: %v/%v", report.Stopped, report.Restarted)
+	}
+	if len(report.Artifacts) != 1 {
+		t.Fatalf("artifacts = %+v", report.Artifacts)
+	}
+	manifest, err := backup.Verify(report.Artifacts[0].Path)
+	if err != nil {
+		t.Fatalf("Verify: %v", err)
+	}
+	if manifest.FormatVersion != 2 || manifest.Source.Kind != backup.KindImage {
+		t.Fatalf("manifest = %+v", manifest)
+	}
+	if manifest.Source.ImageID == "" {
+		t.Fatalf("image ID not recorded: %+v", manifest.Source)
+	}
+	if !containsNotice(report.Notices, "서비스 중지 없음") {
+		t.Fatalf("no-stop notice missing: %+v", report.Notices)
+	}
+	log := strings.Join(fake.calls(t), "\n")
+	if !strings.Contains(log, "\nsave ") && !strings.HasPrefix(log, "save ") {
+		t.Fatalf("docker save was not used:\n%s", log)
+	}
+	if strings.Contains(log, " stop app") || strings.Contains(log, " create --name dcraft-backup-") {
+		t.Fatalf("image save stopped a service or used the volume helper:\n%s", log)
+	}
+}
+
+func TestBackupBuildOnlyImageFailsWithUpOrBuildGuidance(t *testing.T) {
+	fake := backupImageFake(t)
+	fake.writeConfig(t, `{
+  "name": "backup-image-test",
+  "services": {
+    "builder": {"build": {"context": "."}}
+  },
+  "volumes": {}
+}`)
+	project := projectNamed(t, "backup-image-project")
+	stateDir := t.TempDir()
+	if err := os.Chmod(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	env := fake.env(t, stateDir)
+	outDir := filepath.Join(t.TempDir(), "backups")
+
+	res := runProcess(t, project, env, strings.NewReader(""), "backup", "--path", project, "--json",
+		"--image", "builder", "--output", outDir)
+	if res.code != 2 {
+		t.Fatalf("exit = %d, want 2; stdout=%q", res.code, res.stdout)
+	}
+	parsed := parseBackup(t, res.stdout)
+	if !hasBackupCategory(parsed.Diagnostics, core.CategoryBackupImageBuildOnly) {
+		t.Fatalf("diagnostics = %+v", parsed.Diagnostics)
+	}
+	actions := strings.Join(parsed.Diagnostics[0].NextActions, " ")
+	if !strings.Contains(actions, "up") || !strings.Contains(actions, "build") {
+		t.Fatalf("next actions do not name up/build: %q", actions)
+	}
+	if calls := strings.Join(fake.calls(t), "\n"); strings.Contains(calls, "\nsave ") {
+		t.Fatalf("a build-only image was saved:\n%s", calls)
+	}
+}

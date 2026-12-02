@@ -404,3 +404,52 @@ func TestWizardMultiEnterWithoutTogglesSelectsTheHighlightedValue(t *testing.T) 
 		t.Fatalf("sources answer = %q", got)
 	}
 }
+
+// The backup wizard keeps one multi-select list; image entries arrive after the
+// volume and bind entries and carry their own preview lines. This is the model
+// side of the same contract internal/backup tests at the controller seam.
+func TestWizardMultiStepCollectsImageEntriesAfterVolumesAndShowsThePreview(t *testing.T) {
+	wizard := &wizardStub{
+		desc: core.Descriptor{Name: "backup", Title: "데이터 백업", Summary: "백업.", Usage: "dcraft backup", Section: core.SectionData, Wizard: true},
+		steps: core.WizardSpec{
+			Title: "데이터 백업 설정",
+			Steps: []core.WizardStep{
+				{
+					Name: "sources", Title: "백업할 데이터 선택", Prompt: "여러 항목을 고르.", Multi: true,
+					Options: []core.WizardOption{
+						{Value: "volume:data", Label: "볼륨 data → proj_data"},
+						{Value: "bind:/srv/app", Label: "폴더 /srv/app"},
+						{Value: "image:app", Label: "이미지 app · acme/app:local · acme · 서비스 중지 없음"},
+					},
+				},
+				{Name: "output", Title: "백업 저장 폴더", Prompt: "입력", AllowCustom: true, Default: "./dcraft-backups"},
+			},
+		},
+		preview: "백업 계획\n  - 이미지 app → acme/app:local\n    이미지 ID: acme\n    서비스 중지 없음",
+	}
+	m := newWizardModel(t, wizard)
+	openWizard(t, m)
+
+	if !strings.Contains(m.View(), "이미지 app") || !strings.Contains(m.View(), "서비스 중지 없음") {
+		t.Fatalf("image option not rendered:\n%s", m.View())
+	}
+	// Move to the image entry and check it alone.
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyDown}})
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyDown}})
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeySpace}})
+	if !strings.Contains(m.View(), "[x] 이미지 app") {
+		t.Fatalf("image entry did not toggle:\n%s", m.View())
+	}
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
+	if m.phase != phaseWizardPreview {
+		t.Fatalf("phase = %v, want preview:\n%s", m.phase, m.View())
+	}
+	if !strings.Contains(m.View(), "이미지 app") || !strings.Contains(m.View(), "서비스 중지 없음") {
+		t.Fatalf("preview missing the image effect:\n%s", m.View())
+	}
+	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
+	if got := wizard.runs[len(wizard.runs)-1]["sources"]; got != "image:app" {
+		t.Fatalf("sources answer = %q", got)
+	}
+}

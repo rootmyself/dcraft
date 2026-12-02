@@ -106,3 +106,63 @@ func TestBackupTUIWizardSelectsAMixOfVolumeAndBindFolder(t *testing.T) {
 		t.Fatalf("TUI did not stop and restart the bind consumer:\n%s", log)
 	}
 }
+
+// The backup wizard's single multi-select also offers images. Selecting one and
+// confirming must reach the same Run path, publish a v2 image artifact and
+// never stop a service.
+func TestBackupTUIWizardSelectsAnImageAndPublishesAnImageArtifact(t *testing.T) {
+	fake := backupImageFake(t)
+	fake.writeConfig(t, `{
+  "name": "backup-image-test",
+  "services": {
+    "app": {"image": "acme/app:local"}
+  },
+  "volumes": {}
+}`)
+	id := "sha256:" + strings.Repeat("ab", 32)
+	fake.writePS(t, "")
+	fake.writeConsumers(t, "")
+	env := fake.envExtra(t, t.TempDir(), map[string]string{
+		"DOCKER_FAKE_IMAGE_ID": id,
+		"DOCKER_FAKE_TAGS":     "acme/app:local=" + id,
+	})
+	project := projectNamed(t, "backup-image-project")
+
+	steps := []lifecyclePTYStep{
+		{wait: "[↑↓] 이동", send: strings.Repeat("\x1b[B", menuDownPresses(t, "backup"))},
+		{wait: "▸ 데이터 백업", send: "\r"},
+		{wait: "백업할 데이터 선택", send: " "}, // check the single image entry
+		{wait: "[x] 이미지 app", send: "\r"},
+		{wait: "백업 저장 폴더", send: "\r"},
+		{wait: "백업 계획", send: ""},
+		{wait: "이미지 저장(docker save, 서비스 중지 없음)", send: "\r"},
+		{wait: "백업 완료 · enter 계속", send: "\r"},
+		{wait: "백업 완료", send: ""},
+	}
+	output, code := runLifecyclePTYSteps(t, project, env, steps)
+	if code != 0 {
+		t.Fatalf("image TUI exit = %d\n%s", code, output)
+	}
+	for _, want := range []string{"백업할 데이터 선택", "이미지 app", "서비스 중지 없음", "백업 완료"} {
+		if !screenContains(output, want) {
+			t.Fatalf("TUI output missing %q:\n%s", want, output)
+		}
+	}
+	artifacts, err := backup.List(filepath.Join(project, "dcraft-backups"))
+	if err != nil {
+		t.Fatalf("list backups: %v", err)
+	}
+	if len(artifacts) != 1 || artifacts[0].Manifest.Source.Kind != backup.KindImage {
+		t.Fatalf("TUI image backup artifacts = %+v\n%s", artifacts, output)
+	}
+	if artifacts[0].Manifest.Source.ImageID != id {
+		t.Fatalf("recorded image ID = %q", artifacts[0].Manifest.Source.ImageID)
+	}
+	log := strings.Join(fake.calls(t), "\n")
+	if strings.Contains(log, " stop app") {
+		t.Fatalf("image backup stopped a service:\n%s", log)
+	}
+	if !strings.Contains("\n"+log, "\nsave ") {
+		t.Fatalf("image backup did not call docker save:\n%s", log)
+	}
+}

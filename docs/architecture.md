@@ -2074,6 +2074,10 @@ Desktop's VM-backed unix socket is **local**, not remote.
 | `backup_output_invalid` | output is not a writable directory or the artifact would escape it | error |
 | `backup_consumer_unsafe` | another stack, unmanaged container or paused service consumes the selected volume or bind folder | error |
 | `backup_selection_changed` | the selected source identity changed between discovery and stop | error |
+| `backup_image_unknown` | `--image` value names no Compose service or resolvable image ID of the stack | error (exit 2) |
+| `backup_image_build_only` | a selected service has a build definition and no resolvable image; run `up`/`build` first | error (exit 2) |
+| `backup_image_failed` | image discovery, inspection or `docker save` failed; the partial location is reported | error |
+| `backup_image_space_insufficient` | the output filesystem cannot hold the inspected image payloads; nothing was written | error |
 | `backup_failed` | stop, archive helper, filesystem write, publish or completion-marker failure | error |
 | `backup_integrity_failed` | archive truncation, unsafe entry or manifest mismatch | error |
 | `backup_state_restore_failed` | stopped services could not be started again after the copy | error |
@@ -2103,12 +2107,13 @@ the full `compose version` command confirms the classification.
 `service_unknown`, `invalid_option`, `secret_input_invalid`,
 `secret_unsupported`, `selection_required`, `instance_unknown`,
 `backup_output_required`, `backup_volume_required`,
-`backup_volume_unknown`, `backup_bind_unknown`, `hook_input_invalid`,
+`backup_volume_unknown`, `backup_bind_unknown`, `backup_image_unknown`,
+`backup_image_build_only`, `hook_input_invalid`,
 `generator_input_invalid` and
 `hook_content_changed`: those mean the caller must supply a different decision
 (an approval, an environment, a free name, an existing service, a valid option,
 a valid secret reference, a service/instance selection, or a backup
-volume/bind/output). dcraft never prompts to resolve them; non-interactive runs
+volume/bind/image/output). dcraft never prompts to resolve them; non-interactive runs
 fail with the explanation instead. `instance_stopped`, `logs_failed` and
 `exec_failed` are operation failures (exit 1). New categories are additive v1
 values.
@@ -2124,25 +2129,51 @@ previous record is untouched.
 ## 10.1 Data backup and backup format v1 (ticket #16)
 
 Feature: flat command `dcraft backup`; no approval (it exports data, it never
-replaces it), `RecordsHistory: true`, `Wizard: true`, and three feature-owned
+replaces it), `RecordsHistory: true`, `Wizard: true`, and four feature-owned
 flags: `--output/-o <dir>` (`FlagString`, required), repeatable `--volume <key>`
-(`FlagList`) and repeatable `--bind <path-or-mount-target>` (`FlagList`). At
-least one volume or bind is required. The CLI never invents a destination;
-a missing value is a `backup_output_required`/`backup_volume_required` failure
-(exit 2) with Korean guidance and no service stop. The TUI uses the published
-`core.Wizard` flow, not a feature-specific screen: the first read-only run
-(`Options["wizard"]="steps"`) lists named volumes and asks for the output
-directory, `WizardPreview` shows the selected volume, affected and running
-services and the effect, and only `enter` runs the same engine path with
-`wizard=apply`. A canceled wizard writes nothing.
+(`FlagList`), repeatable `--bind <path-or-mount-target>` (`FlagList`) and
+repeatable `--image <service>` (`FlagList`). At least one volume, bind or image
+is required; an image-only run is allowed and stops no service. The CLI never
+invents a destination; a missing value is a
+`backup_output_required`/`backup_volume_required` failure (exit 2) with Korean
+guidance and no service stop. The TUI uses the published `core.Wizard` flow,
+not a feature-specific screen: the first read-only run
+(`Options["wizard"]="steps"`) lists named volumes, declared bind folders and
+image entries (`image:<service>`, after the volume and bind entries), asks for
+the output directory, `WizardPreview` shows each selection's identity, the
+image ref/ID/size and "서비스 중지 없음", and only `enter` runs the same engine
+path with `wizard=apply`. A canceled wizard writes nothing.
 
 Stable stages: `output` (저장 위치 확인), `coordinate` (스택 잠금),
 `resolve_project` (프로젝트 확인), `discover` (데이터 선택),
 `recheck_selection` (선택 재확인), `check_paths` (경로 안전 확인),
-`inspect_consumers` (소비자 확인),
-`stop_consumers` (서비스 중지), `archive` (볼륨/폴더 복사),
+`preflight_space` (여유 공간 확인), `inspect_consumers` (소비자 확인),
+`stop_consumers` (서비스 중지), `archive` (볼륨/폴더 복사 또는 이미지 저장),
 `verify_archive` (무결성 확인), `publish` (백업 공개),
 `complete` (완료 표시), `restore_state` (서비스 상태 복구).
+
+### Images
+
+`--image <service>` (or the wizard's `image:<service>` entry) selects one
+artifact per unique image ID; two services on the same image are grouped and the
+manifest records every service. The data plane resolves the running container's
+exact image ID first, then a locally resolvable configured reference, and
+reports a build-only service with `backup_image_build_only` ("up 또는 build 후
+다시"); dcraft never builds during backup. Saving is read-only
+(`backup.BuildImageArtifact`, an uncompressed `docker save` stream in `image.tar`
+with size and SHA-256) so an image-only run stops nothing and, in a mixed run,
+the image save runs before the volume/bind stop. The preflight sizes every
+selected image and fails with `backup_image_space_insufficient` before writing
+anything. Artifacts are built in `.partial` and published atomically.
+
+The report adds `total_bytes` (every payload plus its manifest) and
+`image_count`, so one number and one count answer "how big was this backup"
+without summing the artifact rows. The interactive result table labels an image
+row `이미지 <service>`, prints `이미지` instead of a zero file count (an image
+artifact has no directory tree), and carries the no-stop/no-build/no-push
+statements. The plan's step line follows the selection: image-only prints no
+stop step, a mixed run prints the image save before the stop, and a
+volume/bind-only run prints neither.
 
 ### Selection and consumers
 
@@ -2353,6 +2384,9 @@ characters replaced and a numeric suffix on collision; it is generated by
   `backup_volume_unsupported`, `backup_output_invalid`,
   `backup_consumer_unsafe`, `backup_failed`, `backup_integrity_failed`,
   `backup_selection_changed`, `backup_state_restore_failed` (exit 1).
+- Image categories (additive v2): `backup_image_unknown` and
+  `backup_image_build_only` (exit 2); `backup_image_failed` and
+  `backup_image_space_insufficient` (exit 1).
 
 ---
 
@@ -2360,7 +2394,7 @@ characters replaced and a numeric suffix on collision; it is generated by
 
 Feature: flat command `dcraft restore --backup <artifact-dir> [--volume <key> |
 --bind <path-or-mount-target>] [--safety-output <dir>]
-[--allow-path-mismatch]`, `Approval: data_restore`,
+[--allow-path-mismatch] [--replace-image]`, `Approval: data_restore`,
 `RecordsHistory: true`, `Wizard: true`, no hooks. A non-interactive run without
 `--approve data_restore` exits 2 before any service or data change. The same
 command and pipeline restore named volumes (#18) and stack-declared bind
@@ -2493,6 +2527,64 @@ feature's `CanceledReporter` text. No project hooks run.
   `restore_safety_failed`, `restore_failed`, `restore_verification_failed`,
   `restore_state_restore_failed` (exit 1). `stack_busy` is shared.
 
+### Image restore (ticket #64, format v2)
+
+An image artifact takes a separate restore path. It reuses the artifact
+validation, the per-stack lock, the `data_restore` approval and the report and
+diagnostic types, and it skips the volume/bind destination, executor, safety
+backup, target checks and service stop/start entirely: there is no folder to
+empty and nothing to run. `Run` and `Plan` branch on `source.kind` after
+validation, so an unknown format version is still refused before any Docker
+call.
+
+Stable stages: `validate_artifact` (백업 검증), `coordinate` (스택 잠금),
+`select_image` (이미지 확인), `load_image` (이미지 load),
+`apply_tags` (태그 적용), `verify_image` (이미지 검증).
+
+Sequence: verify the payload hash again (`CheckArtifactData` reads `image.tar`
+and reports `validate_artifact`, the last published stage before the lock),
+`docker load --input <artifact>/image.tar`, require the recorded image ID among
+the loaded IDs, `docker tag <id> <ref>` for each recorded tag, then `docker
+image inspect <ref>` to prove every tag resolves to that ID. dcraft never
+parses the docker-save stream and never deletes an image.
+
+Policy:
+
+- A recorded tag that already points at a different image is
+  `restore_image_conflict` (exit 1) unless `--replace-image` is given. A tag
+  that is absent is not a conflict.
+- A tag/ID within the same recorded ID is allowed without the flag.
+- A different project is allowed with a warning: image tags are host-global.
+- `--volume`, `--bind` and `--allow-path-mismatch` are refused with
+  `invalid_option` (exit 2) for an image artifact, and `--replace-image` is
+  refused for a volume/bind artifact in both `Run` and `Plan`.
+  `--safety-output` is accepted and ignored; the result states that no safety
+  backup was made.
+- `DataState` is `untouched` before the load, `uncertain_partial` once a load
+  may have started, and `replaced_verified` after the ID is verified. A
+  verified load followed by a tag failure keeps `replaced_verified` and says
+  the image is present but the tag is not applied.
+- No compose rewrite and no automatic `up`. The result states that the next
+  `dcraft up` uses the loaded image.
+
+The TUI wizard keeps one flow for every artifact kind: the artifact list
+includes image entries (`이미지 <id>`), and choosing one routes the preview to
+the image plan, which ignores the volume target and safety answers and states
+the skipped steps. The wizard has no overwrite answer, so a conflicted tag is
+refused there with the CLI guidance: `--replace-image` is a CLI-only decision,
+and the `data_restore` approval never implies it. The plan and preview show the image ID, tags, size,
+services, provenance (another project is a warning), the observed host state
+(nothing/another ID) and the exact sequence.
+
+Published interfaces: `internal/data` adds `ImageRestorer.TagImage(ctx,
+imageID, ref)` (the same method `internal/compose` already implements for
+update retention tags) and `RestoreBackend` (`VolumeRestoreBackend` +
+`ImageRestorer`). `restore.Report`/`ExecutionReport` gain additive `image_id`,
+`image_refs` and `image_loaded` fields (`image_loaded` is serialized as `false`
+when the payload never loaded, so automation can tell it from "not
+applicable"). New category (additive):
+`restore_image_conflict` (exit 1).
+
 ## 10.3 Bind-folder backup (ticket #17)
 
 `dcraft backup` also accepts repeatable `--bind <path-or-mount-target>` next to
@@ -2600,6 +2692,12 @@ Tested seams:
   hardlinks, FIFOs), destination-symlink refusal, unreadable folder, changed
   names, cancellation after stop restoring services with no valid artifact,
   and the TUI multi-select/preview/apply path;
+- image restore with the fake backend and a real engine: artifact listing,
+  validation without entry checks, no-stop/no-safety path, tag/ID conflict
+  refusal, `--replace-image`, unverified load and failed load reporting,
+  cross-project warning, tag application and re-resolution, read-only plan and
+  the TUI artifact selection; a real-Docker test proves save → load keeps the
+  exact image ID and a moved tag is refused without the flag;
 - safe restore through the shared executor with fake and real bind
   destinations: declared-target resolution, path-mismatch refusal and explicit
   mapping warnings, undeclared/project-root/artifact-inside-target/safety-inside

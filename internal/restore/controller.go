@@ -23,9 +23,10 @@ type ProjectNameReader interface {
 }
 
 // Config are the shared services this feature consumes. Backend must implement
-// the volume restore capability; the same Controller is used by CLI and TUI.
+// both restore capabilities (volume/bind and image); the same Controller is
+// used by CLI and TUI.
 type Config struct {
-	Backend data.VolumeRestoreBackend
+	Backend data.RestoreBackend
 	Names   ProjectNameReader
 	Locks   state.Locker
 	Clock   core.Clock
@@ -87,6 +88,21 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 		stage = "validate_artifact"
 	}
 	state := string(rep.DataState)
+	// An image restore makes no safety backup by design. The volume wording
+	// would print an empty path and claim a recovery source that never
+	// existed, so the image path states its own honest partial effect.
+	if rep.TargetKind == data.KindImage {
+		if rep.ImageLoaded {
+			return core.Diagnostic{
+				Message:     fmt.Sprintf(msgCanceledImageLoaded, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state), rep.ImageID),
+				NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			}
+		}
+		return core.Diagnostic{
+			Message:     fmt.Sprintf(msgCanceledImageNoLoad, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
+			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+		}
+	}
 	switch rep.DataState {
 	case DataUntouched:
 		if rep.SafetyBackup != "" {
@@ -157,6 +173,18 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 		Warnings:     []string{},
 		Notices:      []string{},
 	})
+
+	// An image artifact is a separate restore path: it has no destination
+	// folder, no safety backup and no service to stop. It reuses the
+	// validation above, the lock and the approval, nothing else.
+	if artifact.Manifest.Source.Kind == data.KindImage {
+		return c.runImage(ctx, in, artifact)
+	}
+	// --replace-image only means something for an image tag. Ignoring it for a
+	// volume or bind restore would hide the caller's mistaken intent.
+	if in.BoolOption("replace-image") {
+		return nil, invalidOptionError(msgImageFlagReplaceImage)
+	}
 
 	var lock *state.StackLock
 	err = core.RunStage(in.Reporter, "coordinate", msgStageCoordinate, func() error {
@@ -255,6 +283,14 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	artifact, err := ValidateArtifact(in.Option("backup"), cwd)
 	if err != nil {
 		return core.Plan{}, artifactError(err)
+	}
+	if artifact.Manifest.Source.Kind == data.KindImage {
+		return c.planImage(ctx, in, artifact)
+	}
+	// The plan is the first screen a caller sees, so the same flag rule runs
+	// there; otherwise the refusal would only arrive after the preview.
+	if in.BoolOption("replace-image") {
+		return core.Plan{}, invalidOptionError(msgImageFlagReplaceImage)
 	}
 	target := in.Target
 	name, err := c.effectiveName(ctx, target)
@@ -842,7 +878,11 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		return core.WizardSpec{}, err
 	}
 	selectable := backup.SelectableSources(discovery.Sources)
-	if len(selectable) == 0 {
+	artifacts, _ := discoverArtifacts(cwd)
+	// A stack with no volume or bind folder used to be a dead end here. It is
+	// only a dead end when there is also no image artifact to restore: an image
+	// is host-global and needs no target.
+	if len(selectable) == 0 && !hasImageArtifact(artifacts) {
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreVolumeUnknown,
 			Severity:    core.SeverityError,
@@ -855,23 +895,29 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 	artifactStep := core.WizardStep{
 		Name: "backup", Title: msgWizardArtifact, Prompt: msgWizardArtifactWhy,
 	}
-	artifacts, _ := discoverArtifacts(cwd)
 	if len(artifacts) == 0 {
 		artifactStep.AllowCustom = true
 		artifactStep.CustomHint = "예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z"
 		artifactStep.Default = msgWizardArtifactDef
 	} else {
 		for _, art := range artifacts {
-			target := art.Manifest.Source.VolumeKey + " → " + art.Manifest.Source.VolumeName
-			kind := "볼륨"
-			if art.Manifest.Source.Kind == data.KindBind {
-				target = art.Manifest.Source.HostPath
-				kind = "폴더"
+			switch art.Manifest.Source.Kind {
+			case data.KindImage:
+				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
+					Value: art.Path,
+					Label: fmt.Sprintf("%s · 이미지 %s · %s", filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+				})
+			case data.KindBind:
+				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
+					Value: art.Path,
+					Label: fmt.Sprintf("%s · 폴더 %s · %s", filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+				})
+			default:
+				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
+					Value: art.Path,
+					Label: fmt.Sprintf("%s · 볼륨 %s → %s · %s", filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+				})
 			}
-			artifactStep.Options = append(artifactStep.Options, core.WizardOption{
-				Value: art.Path,
-				Label: fmt.Sprintf("%s · %s %s · %s", filepath.Base(art.Path), kind, target, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
-			})
 		}
 	}
 
@@ -929,6 +975,9 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 	artifact, err := ValidateArtifact(answers["backup"], cwd)
 	if err != nil {
 		return "", artifactError(err)
+	}
+	if artifact.Manifest.Source.Kind == data.KindImage {
+		return c.previewImage(context.Background(), artifact, cache)
 	}
 	targetAnswer := answers["target"]
 	if strings.TrimSpace(targetAnswer) == "" {
@@ -1034,7 +1083,7 @@ func discoverArtifacts(cwd string) ([]backup.Artifact, error) {
 				continue
 			}
 			switch art.Manifest.Source.Kind {
-			case data.KindVolume, data.KindBind:
+			case data.KindVolume, data.KindBind, data.KindImage:
 			default:
 				continue
 			}

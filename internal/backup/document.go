@@ -42,6 +42,9 @@ func Document(res core.Result) core.Document {
 	return core.Document{Title: msgDoneHeader, Blocks: blocks}
 }
 
+// documentPairs states the run's identity and effect. Stopped/restarted rows
+// appear only when this run stopped something, so an image-only backup does
+// not claim a service pause it never performed.
 func documentPairs(report Report) []core.Pair {
 	pairs := []core.Pair{
 		{Key: msgProjectLabel, Value: report.ProjectName, Kind: core.ValueProject},
@@ -74,21 +77,36 @@ func artifactTable(artifacts []ArtifactReport) *core.Table {
 		if !art.Complete {
 			state, badge = msgIncomplete, core.BadgeUnhealthy
 		}
+		entries := fmt.Sprintf("%d", art.Entries)
+		if art.Source.Kind == data.KindImage {
+			// An image artifact carries no directory tree, so a file count
+			// would read as zero files rather than "not applicable".
+			entries = msgColumnImagePayload
+		}
 		table.Rows = append(table.Rows, core.Row{Cells: []core.Cell{
 			{Text: artifactSourceLabel(art.Source), Detail: art.Path},
 			{Text: state, Badge: badge},
 			{Text: art.Path, Detail: art.Path, Kind: core.ValuePath},
 			{Text: humanBytes(art.ArtifactSizeBytes)},
-			{Text: fmt.Sprintf("%d", art.Entries)},
+			{Text: entries},
 		}})
 	}
 	return table
 }
 
 // artifactSourceLabel names the archived data the way the source list does.
+// Each kind has its own noun; an image has no volume key, so the volume
+// spellings must never be its fallback.
 func artifactSourceLabel(src Source) string {
-	if src.Kind == data.KindBind {
+	switch src.Kind {
+	case data.KindBind:
 		return "폴더 " + src.HostPath
+	case data.KindImage:
+		label := "이미지 " + strings.Join(src.Services, ",")
+		if len(src.ImageRefs) > 0 {
+			label += " → " + src.ImageRefs[0]
+		}
+		return label
 	}
 	if src.VolumeKey != "" {
 		return "볼륨 " + src.VolumeKey
@@ -97,13 +115,27 @@ func artifactSourceLabel(src Source) string {
 }
 
 // documentWarnings keeps only the statements a reader must carry forward.
+// An image backup adds the limits the user must expect: no service pause, no
+// rebuild or registry push, and the load-only restore.
 func documentWarnings(report Report) []string {
 	out := []string{msgTUIDataRisk}
 	if anyBind(report.Sources) {
 		out = append(out, msgTUIHostFolderLimit)
 	}
+	if anyImage(report.Sources) {
+		out = append(out, msgImageNoStopNotice, msgImageNoBuildNotice)
+	}
 	out = append(out, msgTUIKeepOld)
 	return out
+}
+
+func anyImage(sources []Source) bool {
+	for _, src := range sources {
+		if src.Kind == data.KindImage {
+			return true
+		}
+	}
+	return false
 }
 
 func anyBind(sources []Source) bool {

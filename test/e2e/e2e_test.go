@@ -110,6 +110,84 @@ case "$*" in
     exit 0 ;;
   *" config --format json") cat "$DOCKER_FAKE_CONFIG"; exit 0 ;;
   *" ps --all --format json") cat "$DOCKER_FAKE_PS"; exit 0 ;;
+  "image inspect "*)
+    # docker image inspect <ref> prints the engine ID, tags and size. The
+    # backup image path resolves each service through it, so the fake reads the
+    # same JSON the real CLI would. DOCKER_FAKE_IMAGE_MISSING lists refs that
+    # must fail, which is how a build-only service is simulated.
+    #
+    # References live in a state file ("<ref> <id>"), seeded from
+    # DOCKER_FAKE_TAGS ("ref=id;ref=id") and extended by "docker tag", so a
+    # restore sees exactly the tags the test gave it.
+    ref="$3"
+    state="${DOCKER_FAKE_STATE:-$(dirname "$LOG")/state}"
+    mkdir -p "$state"
+    if [ -n "$DOCKER_FAKE_TAGS" ] && [ ! -f "$state/tags.seeded" ]; then
+      echo "$DOCKER_FAKE_TAGS" | tr ';' '\n' | while IFS='=' read -r tag tag_id; do
+        [ -n "$tag" ] && printf '%s %s\n' "$tag" "$tag_id"
+      done >> "$state/tags"
+      : > "$state/tags.seeded"
+    fi
+    default_id="${DOCKER_FAKE_IMAGE_ID:-sha256:0000000000000000000000000000000000000000000000000000000000000000}"
+    resolved=""
+    if [ -f "$state/tags" ]; then
+      while read -r tag tag_id; do
+        if [ "$tag" = "$ref" ]; then resolved="$tag_id"; fi
+      done < "$state/tags"
+    fi
+    if [ -n "$DOCKER_FAKE_IMAGE_GONE" ] && [ "$ref" = "$DOCKER_FAKE_IMAGE_GONE" ]; then
+      echo "Error: No such image: $ref" >&2
+      exit 1
+    fi
+    if [ -n "$DOCKER_FAKE_IMAGE_MISSING" ]; then
+      for missing in $DOCKER_FAKE_IMAGE_MISSING; do
+        if [ "$missing" = "$ref" ]; then
+          echo "Error: No such image: $ref" >&2
+          exit 1
+        fi
+      done
+    fi
+    for last in "$@"; do :; done
+    if [ "$last" = "{{.Id}}" ] || [ "$last" = "{{.ID}}" ]; then
+      if [ -n "$resolved" ]; then
+        echo "$resolved"
+        exit 0
+      fi
+      if [ "$ref" = "$default_id" ]; then
+        echo "$default_id"
+        exit 0
+      fi
+      echo "Error: No such image: $ref" >&2
+      exit 1
+    fi
+    id="$default_id"
+    if [ -n "$resolved" ]; then id="$resolved"; fi
+    printf '[{"Id":"%s","RepoTags":["%s"],"Size":%s}]\n' "$id" "$ref" "${DOCKER_FAKE_IMAGE_SIZE:-1048576}"
+    exit 0 ;;
+  "tag "*)
+    # docker tag <id> <ref> moves the reference, exactly as the engine does.
+    state="${DOCKER_FAKE_STATE:-$(dirname "$LOG")/state}"
+    mkdir -p "$state"
+    printf '%s %s\n' "$3" "$2" >> "$state/tags"
+    exit 0 ;;
+  "load --input "*)
+    if [ -n "$DOCKER_FAKE_LOAD_FAIL" ]; then
+      echo "Error processing tar file: $DOCKER_FAKE_LOAD_FAIL" >&2
+      exit 1
+    fi
+    echo "Loaded image ID: ${DOCKER_FAKE_LOADED_ID:-${DOCKER_FAKE_IMAGE_ID:-sha256:0000000000000000000000000000000000000000000000000000000000000000}}"
+    exit 0 ;;
+  "save "*)
+    if [ -n "$DOCKER_FAKE_SAVE_FAIL" ]; then
+      echo "docker save: $DOCKER_FAKE_SAVE_FAIL" >&2
+      exit 1
+    fi
+    printf 'fake docker-save stream'
+    exit 0 ;;
+  *" ps -a -q")
+    # No containers: image resolution then falls back to each service's
+    # configured reference, and a build-only service stays build-only.
+    exit 0 ;;
   "volume inspect "*)
     if [ -n "$DOCKER_FAKE_VOLUME_MISSING" ]; then
       echo "Error: No such volume: $DOCKER_FAKE_VOLUME_MISSING" >&2

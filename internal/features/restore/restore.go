@@ -34,12 +34,12 @@ func (f *Feature) Descriptor() core.Descriptor {
 				Name:     "backup",
 				Kind:     core.FlagString,
 				Required: true,
-				Usage:    "복원할 완료된 dcraft 백업 v1 폴더 (필수, 예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z).",
+				Usage:    "복원할 완료된 dcraft 백업 폴더 (필수, 예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z). 이미지 백업이면 같은 --backup으로 이미지 복원 경로를 사용.",
 			},
 			{
 				Name:  "volume",
 				Kind:  core.FlagString,
-				Usage: "복원 대상 볼륨 키. 생략하면 백업에 기록된 볼륨 사용. 백업의 프로젝트·실행환경과 다른 대상은 항상 거부. 연결 폴더 백업에는 사용 불가.",
+				Usage: "복원 대상 볼륨 키. 생략하면 백업에 기록된 볼륨 사용. 백업의 프로젝트·실행환경과 다른 대상은 항상 거부. 연결 폴더·이미지 백업에는 사용 불가.",
 			},
 			{
 				Name:  "bind",
@@ -55,6 +55,11 @@ func (f *Feature) Descriptor() core.Descriptor {
 				Name:  "allow-path-mismatch",
 				Kind:  core.FlagBool,
 				Usage: "연결 폴더 백업에 기록된 경로와 현재 스택의 선언 폴더가 달라도 --bind로 지정한 폴더에 명시적으로 매핑. 경고를 표시하며 기본은 거부.",
+			},
+			{
+				Name:  "replace-image",
+				Kind:  core.FlagBool,
+				Usage: "이미지 백업 복원에서 같은 태그가 다른 이미지 ID를 가리켜도 기록된 ID로 교체. 기본은 거부하며 이미지를 삭제하지는 않음.",
 			},
 		},
 	}
@@ -87,6 +92,19 @@ func normalizeWizardInvocation(in core.Invocation) core.Invocation {
 	}
 	if in.Options == nil {
 		in.Options = map[string]string{}
+	}
+	// The target and safety answers belong to the volume/bind flow. A reader
+	// can go back and switch the artifact to an image after answering them, so
+	// the image path must not inherit a volume or bind selection. The kind is
+	// authoritative; an unreadable artifact keeps the existing behaviour and
+	// fails in the controller with its own diagnostic.
+	if restoreimpl.IsImageArtifact(in.Option("backup")) {
+		delete(in.OptionLists, "volume")
+		delete(in.OptionLists, "bind")
+		delete(in.Options, "volume")
+		delete(in.Options, "bind")
+		delete(in.Options, "allow-path-mismatch")
+		return in
 	}
 	volumes, binds := restoreimpl.ParseWizardTarget(in.Option("target"))
 	if len(in.OptionLists["volume"]) == 0 {

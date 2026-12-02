@@ -24,6 +24,10 @@ func TestExitCodesSeparateDecisionErrorsFromOperationFailures(t *testing.T) {
 		{core.OutcomeFailure, []core.Category{core.CategoryRestoreVolumeUnknown}, 2},
 		{core.OutcomeFailure, []core.Category{core.CategoryRestoreBindUnknown}, 2},
 		{core.OutcomeFailure, []core.Category{core.CategoryRestoreTargetMismatch}, 1},
+		{core.OutcomeFailure, []core.Category{core.CategoryBackupImageUnknown}, 2},
+		{core.OutcomeFailure, []core.Category{core.CategoryBackupImageBuildOnly}, 2},
+		{core.OutcomeFailure, []core.Category{core.CategoryBackupImageFailed}, 1},
+		{core.OutcomeFailure, []core.Category{core.CategoryBackupImageSpace}, 1},
 	}
 	for _, tc := range cases {
 		res := core.Result{Outcome: tc.outcome}

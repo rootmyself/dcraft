@@ -47,6 +47,12 @@ func (f *Feature) Descriptor() core.Descriptor {
 				Required: false,
 				Usage:    "백업할 호스트 연결 폴더 (반복 지정 가능, 예: --bind /srv/app/data). 현재 스택의 Compose 파일이 선언한 폴더만 지정 가능.",
 			},
+			{
+				Name:     "image",
+				Kind:     core.FlagList,
+				Required: false,
+				Usage:    "백업할 서비스 이미지 (반복 지정 가능, 예: --image app). --volume·--bind와 함께 사용 가능하며 이미지만 선택해도 됨. docker save는 읽기 전용이라 서비스를 중지하지 않음.",
+			},
 		},
 	}
 }
@@ -65,12 +71,13 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return f.control.WizardSteps(ctx, in)
 	case "apply":
 		// The TUI wizard answers use the same names as the CLI flags. The
-		// mixed "sources" answer carries volume:<key> and bind:<path> lines;
-		// it becomes the two repeatable option lists on the same Run path.
+		// mixed "sources" answer carries volume:<key>, bind:<path> and
+		// image:<service> lines; they become the three repeatable option lists
+		// on the same Run path.
 		if in.OptionLists == nil {
 			in.OptionLists = map[string][]string{}
 		}
-		volumes, binds := backupimpl.ParseWizardSources(in.Option("sources"))
+		volumes, binds, images := backupimpl.ParseWizardSelection(in.Option("sources"))
 		if len(in.OptionLists["volume"]) == 0 {
 			if len(volumes) > 0 {
 				in.OptionLists["volume"] = volumes
@@ -80,6 +87,9 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		}
 		if len(in.OptionLists["bind"]) == 0 && len(binds) > 0 {
 			in.OptionLists["bind"] = binds
+		}
+		if len(in.OptionLists["image"]) == 0 && len(images) > 0 {
+			in.OptionLists["image"] = images
 		}
 	}
 	return f.control.Run(ctx, in)

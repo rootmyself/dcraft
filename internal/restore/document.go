@@ -24,6 +24,9 @@ func Document(res core.Result) core.Document {
 		}
 	}
 	report := payload.Restore
+	if report.TargetKind == data.KindImage {
+		return imageDocument(report)
+	}
 	blocks := []core.Block{
 		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: msgDoneHeader}}},
 		{Kind: core.BlockKeyValues, Pairs: documentPairs(report)},
@@ -41,6 +44,39 @@ func Document(res core.Result) core.Document {
 		Text:    numberedList(documentWarnings(report)),
 	})
 	return core.Document{Title: msgDoneHeader, Blocks: blocks}
+}
+
+// imageDocument is the image result screen. An image restore replaces no data
+// and makes no safety backup, so the volume statements would be false here.
+func imageDocument(report Report) core.Document {
+	pairs := []core.Pair{
+		{Key: msgDocProject, Value: report.ProjectName, Kind: core.ValueProject},
+		{Key: msgDocBackup, Value: report.ArtifactPath, Kind: core.ValuePath},
+		{Key: msgImageDoneLoaded, Value: report.ImageID},
+		{Key: msgImageDoneTags, Value: joinOrNone(report.ImageRefs)},
+		{Key: msgImageDoneService, Value: joinOrNone(report.AffectedServices)},
+		{Key: msgImagePreviewSize, Value: humanBytes(report.BackupContent.Bytes)},
+	}
+	blocks := []core.Block{
+		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: msgImageDoneHeader}}},
+		{Kind: core.BlockKeyValues, Pairs: pairs},
+	}
+	if len(report.Warnings) > 0 {
+		blocks = append(blocks, core.Block{
+			Kind:    core.BlockCallout,
+			Callout: core.CalloutWarn,
+			Text:    numberedList(report.Warnings),
+		})
+	}
+	blocks = append(blocks, core.Block{
+		Kind:    core.BlockCallout,
+		Callout: core.CalloutNote,
+		Text:    numberedList([]string{msgImageNoStop, msgImageNoSafety, msgImageNoDelete, msgImageRegistryLimit}),
+	})
+	// The next up is the one action left, so the interactive screen states it
+	// with the same weight the CLI result gives it.
+	blocks = append(blocks, core.Block{Kind: core.BlockParagraph, Text: msgImageDoneNext})
+	return core.Document{Title: msgImageDoneHeader, Blocks: blocks}
 }
 
 func documentPairs(report Report) []core.Pair {
