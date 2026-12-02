@@ -37,8 +37,6 @@ func TestNoKoreanLiteralsInProductionGo(t *testing.T) {
 // the migration progresses and disappears with ticket 6; a package listed here
 // is invisible to this gate on purpose.
 var allowedPackages = []string{
-	// Ticket 5's TUI is proved by its own commit; this entry is removed there.
-	"internal/ui/tui/",
 	// Ticket 6: the feature and domain packages.
 	"internal/features/",
 	"internal/generators/",
