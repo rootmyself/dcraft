@@ -931,30 +931,30 @@ messages:
     ko: "대화형 화면에서는 같은 계획을 확인한 뒤 승인 가능."
   - id: core.diagnostic.hook_trust_next_sandbox
     ko: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
-  - id: core.hooks.state.new
+  - id: core.approval.script_trust.state.new
     ko: "새 스크립트"
-  - id: core.hooks.state.changed
+  - id: core.approval.script_trust.state.changed
     ko: "내용 변경됨"
-  - id: core.hooks.state.approved
+  - id: core.approval.script_trust.state.approved
     ko: "승인됨"
-  - id: core.hooks.state.changed_again
+  - id: core.approval.script_trust.state.changed_again
     ko: "내용 변경됨 — 새 승인 필요"
-  - id: core.hooks.state.new_again
+  - id: core.approval.script_trust.state.new_again
     ko: "새 승인 필요"
-  - id: core.hooks.plan.title
+  - id: core.approval.script_trust.plan.title
     ko: "호스트 스크립트 훅 (up/update 전후)"
-  - id: core.hooks.plan.help_entry
+  - id: core.approval.script_trust.plan.help_entry
     args: [stage:string, path:string, sha:string, state:string]
     ko: "  - %s: %s\n    내용 식별자: sha256:%s\n    상태: %s\n"
-  - id: core.hooks.plan.help_runner
+  - id: core.approval.script_trust.plan.help_runner
     ko: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행됨."
-  - id: core.hooks.plan.help_no_revert
+  - id: core.approval.script_trust.plan.help_no_revert
     ko: "일부 외부 변경이 남을 수 있고 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
-  - id: core.hooks.plan.approval
+  - id: core.approval.script_trust.plan.approval
     ko: "승인: 스크립트 신뢰 (script_trust) 필요"
-  - id: core.hooks.stage.pre
+  - id: core.approval.script_trust.stage.pre
     ko: "사전"
-  - id: core.hooks.stage.post
+  - id: core.approval.script_trust.stage.post
     ko: "사후"
   - id: ui.view.diagnostic.problem
     ko: "문제"
