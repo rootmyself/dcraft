@@ -12,6 +12,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	envconfig "github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 func write(t *testing.T, dir, name, body string) string {
@@ -198,11 +199,11 @@ func TestWizardCollectsAndPreviewsCreation(t *testing.T) {
 	}
 	spec := payload.(core.WizardSpec)
 	for _, step := range spec.Steps {
-		if !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), "예: ") || !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), " · ") {
-			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint.String(core.DefaultCatalog()))
+		if !strings.Contains(step.CustomHint.String(i18n.MustNew()), "예: ") || !strings.Contains(step.CustomHint.String(i18n.MustNew()), " · ") {
+			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint.String(i18n.MustNew()))
 		}
-		if step.Name != "name" && !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), "한 줄에 하나") {
-			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint.String(core.DefaultCatalog()))
+		if step.Name != "name" && !strings.Contains(step.CustomHint.String(i18n.MustNew()), "한 줄에 하나") {
+			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint.String(i18n.MustNew()))
 		}
 	}
 	names := make([]string, 0, len(spec.Steps))

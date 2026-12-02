@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -244,10 +245,10 @@ func TestSelectionSurvivesAResultRoundTrip(t *testing.T) {
 	if m.phase != phaseReady {
 		t.Fatalf("phase = %v, want ready", m.phase)
 	}
-	if got := m.active.Descriptor().Title.String(core.DefaultCatalog()); got != "데이터 복원" {
+	if got := m.active.Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 		t.Fatalf("active = %q, want 데이터 복원", got)
 	}
-	if got := m.selectedFeature().Descriptor().Title.String(core.DefaultCatalog()); got != "데이터 복원" {
+	if got := m.selectedFeature().Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 		t.Fatalf("selection = %q, want 데이터 복원", got)
 	}
 	if !strings.Contains(m.View(), "복원 본문") {
@@ -691,7 +692,7 @@ func TestResizeAcrossTheBreakpointKeepsTheCursor(t *testing.T) {
 
 	for _, size := range [][2]int{{80, 24}, {48, 20}, {120, 30}, {99, 30}, {100, 30}} {
 		resize(t, m, size[0], size[1])
-		if got := m.selectedFeature().Descriptor().Title.String(core.DefaultCatalog()); got != "데이터 복원" {
+		if got := m.selectedFeature().Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 			t.Fatalf("%dx%d: cursor moved to %q", size[0], size[1], got)
 		}
 	}
@@ -787,7 +788,7 @@ func TestEnterRunsNothingWhileTheFilterHidesEveryEntry(t *testing.T) {
 			if m.filter != "" {
 				t.Fatalf("%d cols: esc left the filter %q", width, m.filter)
 			}
-			if view := m.View(); !strings.Contains(view, logs.Descriptor().Title.String(core.DefaultCatalog())) {
+			if view := m.View(); !strings.Contains(view, logs.Descriptor().Title.String(i18n.MustNew())) {
 				t.Fatalf("%d cols: esc did not restore the menu:\n%s", width, view)
 			}
 			selected, ok := m.selectedMenu()
@@ -800,7 +801,7 @@ func TestEnterRunsNothingWhileTheFilterHidesEveryEntry(t *testing.T) {
 				t.Fatalf("%d cols: enter left the menu phase: %v", width, m.phase)
 			}
 			if got := m.active; got == nil || got.Descriptor().Name != selected.menu.Entry.Feature {
-				t.Fatalf("%d cols: enter did not open the visible selection %q", width, selected.menu.Entry.Label.String(core.DefaultCatalog()))
+				t.Fatalf("%d cols: enter did not open the visible selection %q", width, selected.menu.Entry.Label.String(i18n.MustNew()))
 			}
 		})
 	}

@@ -19,15 +19,6 @@ var validationCatalog = sync.OnceValues(func() (*i18n.Catalog, error) {
 	return i18n.New()
 })
 
-// DefaultCatalog is the embedded catalog the process falls back to before the
-// user's language choice is wired in. Ticket 3 stores the resolved locale in one
-// catalog instance and injects it; until then the CLI, the TUI and a directly
-// built engine resolve through this one, which starts in Korean.
-func DefaultCatalog() *i18n.Catalog {
-	cat, _ := validationCatalog()
-	return cat
-}
-
 // resolveText proves one user-facing text can be rendered. A raw value must not
 // be blank. A message must name a key the catalog knows, and its arguments are
 // resolved too so a typo in a placeholder is caught in the same pass.

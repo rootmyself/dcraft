@@ -115,7 +115,10 @@ type OperationRecord struct {
 // Result is the single outcome contract shared by CLI and TUI. Target, Action,
 // Stage and Outcome are separate from Diagnostics; progress is not embedded.
 type Result struct {
-	SchemaVersion    int          `json:"schema_version"`
+	SchemaVersion int `json:"schema_version"`
+	// Locale is the language this result was resolved in. It pins a finished
+	// result: presenting it again never retranslates the text (§6.3).
+	Locale           string       `json:"locale"`
 	OperationID      string       `json:"operation_id"`
 	Action           string       `json:"action"`
 	Outcome          Outcome      `json:"outcome"`

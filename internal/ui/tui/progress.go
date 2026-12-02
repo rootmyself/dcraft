@@ -175,7 +175,7 @@ func (m *Model) progressHeadingText() string {
 func (m *Model) completionLine() string {
 	action := ""
 	if m.active != nil {
-		action = m.active.Descriptor().Title.String(core.DefaultCatalog())
+		action = m.active.Descriptor().Title.String(m.catalog)
 	}
 	if action == "" {
 		action = msgWorking

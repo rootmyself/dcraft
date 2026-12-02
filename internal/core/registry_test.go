@@ -106,6 +106,7 @@ func TestRegistryValidatesFlags(t *testing.T) {
 		{"invalid name", core.Flag{Name: "Follow", Kind: core.FlagBool}},
 		{"reserved name", core.Flag{Name: "json", Kind: core.FlagBool}},
 		{"reserved environment name", core.Flag{Name: "env", Kind: core.FlagString}},
+		{"reserved language name", core.Flag{Name: "lang", Kind: core.FlagString}},
 		{"unknown kind", core.Flag{Name: "odd", Kind: core.FlagKind("odd")}},
 		{"bad bool default", core.Flag{Name: "follow", Kind: core.FlagBool, Default: "maybe"}},
 	}

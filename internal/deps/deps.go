@@ -23,8 +23,7 @@ type Deps struct {
 	Getenv  func(string) string
 	Clock   core.Clock
 	State   core.StateStore
-	Compose *compose.Compose
-	// Lifecycle executes and coordinates the four stack lifecycle commands.
+	Compose *compose.Compose // Lifecycle executes and coordinates the four stack lifecycle commands.
 	// It is published by ticket 03 and is the only write-capable stack
 	// service in this version.
 	Lifecycle *lifecycle.Controller
@@ -48,4 +47,17 @@ type Deps struct {
 	Data     data.Backend
 	Identity *identity.Reader
 	Locks    state.Locker
+	// Language is the narrow language seam the language command uses. The
+	// engine implements it, so a feature never reaches into engine state and
+	// never writes the preference file itself (docs/i18n.md §6.4).
+	Language LanguageService
+}
+
+// LanguageService reads and changes the interface language. It is implemented by
+// *core.Engine and assigned by the application.
+type LanguageService interface {
+	// Report returns the language in effect without changing anything.
+	Report() core.Language
+	// SetLanguage validates the value, stores it and swaps the active catalog.
+	SetLanguage(value string) (core.Language, error)
 }

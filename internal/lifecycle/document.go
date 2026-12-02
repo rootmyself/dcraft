@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/stack/present"
 )
@@ -16,7 +17,12 @@ import (
 // identity and effect key-values, the observed stack table, then the next
 // actions. A lifecycle result is a report of what just happened, so the first
 // badge states the outcome rather than a count.
-func Document(res core.Result) core.Document {
+func Document(res core.Result, cat *i18n.Catalog) core.Document {
+	if cat == nil {
+		// A document built outside a run has no captured catalog; the result
+		// still records the language it was produced in.
+		cat = i18n.NewIn(i18n.Locale(res.Locale))
+	}
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
@@ -31,7 +37,7 @@ func Document(res core.Result) core.Document {
 	blocks = append(blocks, core.Block{Kind: core.BlockBadges, Badges: documentBadges(action, report)})
 	blocks = append(blocks, core.Block{Kind: core.BlockKeyValues, Pairs: documentPairs(res, report, action)})
 	if report.State != nil {
-		blocks = append(blocks, core.Block{Kind: core.BlockTable, Table: StateTable(*report.State)})
+		blocks = append(blocks, core.Block{Kind: core.BlockTable, Table: StateTable(*report.State, cat)})
 	} else {
 		// An unread state is a fact, not an empty stack: say so in a callout
 		// instead of rendering a table that would look like "no services".
@@ -77,7 +83,7 @@ func documentPairs(res core.Result, report Report, action Action) []core.Pair {
 // StateTable is the observed stack after the operation, in the same column order
 // as the status screen. It is exported so the status feature and the lifecycle
 // features cannot drift apart on their table shape.
-func StateTable(snap stack.Snapshot) *core.Table {
+func StateTable(snap stack.Snapshot, cat *i18n.Catalog) *core.Table {
 	table := &core.Table{
 		EmptyText: msgStateEmpty,
 		Columns: []core.Column{
@@ -94,9 +100,9 @@ func StateTable(snap stack.Snapshot) *core.Table {
 			Selectable: svc.Configured,
 			Cells: []core.Cell{
 				{Text: svc.Name, Detail: svc.Name, Kind: core.ValueService},
-				{Text: present.StateLabel(svc.State, core.DefaultCatalog()), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
+				{Text: present.StateLabel(svc.State, cat), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
 				{Text: fmt.Sprintf("%d", len(svc.Instances))},
-				{Text: present.HealthLabel(svc.Health, core.DefaultCatalog()), Badge: present.HealthBadge(svc.Health)},
+				{Text: present.HealthLabel(svc.Health, cat), Badge: present.HealthBadge(svc.Health)},
 				{Text: svc.Image, Detail: svc.Image, Kind: core.ValueImage},
 				{Text: portText(svc), Detail: portDetail(svc)},
 			},

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
 
@@ -132,7 +133,7 @@ func TestLogsDescriptorIsReadOnlyLiveStreamingWithServiceSelection(t *testing.T)
 	if d.Name != "logs" || !d.ReadOnly || !d.SupportsServices {
 		t.Fatalf("descriptor = %+v", d)
 	}
-	if d.Title.String(core.DefaultCatalog()) == "" || d.Summary.String(core.DefaultCatalog()) == "" || d.Usage.String(core.DefaultCatalog()) == "" {
+	if d.Title.String(i18n.MustNew()) == "" || d.Summary.String(i18n.MustNew()) == "" || d.Usage.String(i18n.MustNew()) == "" {
 		t.Fatalf("missing Korean text: %+v", d)
 	}
 	if mode := f.LiveMode(); mode != core.LiveStream {

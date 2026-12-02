@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/stack/present"
 )
@@ -15,6 +16,9 @@ import (
 // Feature is the registered status command.
 type Feature struct {
 	backend stack.Backend
+	// catalog is the language the run started in. Present and Document resolve
+	// their text in it, so a finished result keeps its own language.
+	catalog *i18n.Catalog
 }
 
 func New(backend stack.Backend) *Feature { return &Feature{backend: backend} }
@@ -48,6 +52,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 
 // Run implements core.Feature.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.backend == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
@@ -117,7 +122,7 @@ func (f *Feature) Present(res core.Result, width int) string {
 		// The TUI has a bounded screen: keep one line per service so every
 		// service stays visible. Detail remains available via `dcraft status`.
 		for _, svc := range snap.Services {
-			writeCompactService(&b, svc, width)
+			writeCompactService(&b, svc, width, f.catalog)
 		}
 		b.WriteString("\n")
 	} else {
@@ -125,7 +130,7 @@ func (f *Feature) Present(res core.Result, width int) string {
 			if i > 0 {
 				b.WriteString("\n")
 			}
-			writeService(&b, svc)
+			writeService(&b, svc, f.catalog)
 		}
 		b.WriteString("\n")
 	}
@@ -228,9 +233,9 @@ func writeSummary(b *strings.Builder, snap stack.Snapshot) {
 	fmt.Fprintf(b, "%s\n", strings.Join(parts, " · "))
 }
 
-func writeService(b *strings.Builder, svc stack.Service) {
+func writeService(b *strings.Builder, svc stack.Service, cat *i18n.Catalog) {
 	fmt.Fprintf(b, "%s\n", svc.Name)
-	state := present.StateLabel(svc.State, core.DefaultCatalog())
+	state := present.StateLabel(svc.State, cat)
 	health := healthLabel(svc)
 	fmt.Fprintf(b, "  상태: %s", state)
 	if health != "" {
@@ -269,7 +274,7 @@ func writeService(b *strings.Builder, svc stack.Service) {
 // writeCompactService renders one service on a single line for the bounded TUI
 // screen. It keeps the identifying facts (service, instance, state, health,
 // image, connections) without the verbose multi-line block.
-func writeCompactService(b *strings.Builder, svc stack.Service, width int) {
+func writeCompactService(b *strings.Builder, svc stack.Service, width int, cat *i18n.Catalog) {
 	head := svc.Name
 	rest := make([]string, 0, 4)
 	if len(svc.Instances) == 1 {
@@ -281,7 +286,7 @@ func writeCompactService(b *strings.Builder, svc stack.Service, width int) {
 		}
 		rest = append(rest, fmt.Sprintf("인스턴스 %d개: %s", len(names), strings.Join(names, ", ")))
 	}
-	rest = append(rest, present.StateLabel(svc.State, core.DefaultCatalog()))
+	rest = append(rest, present.StateLabel(svc.State, cat))
 	if health := healthLabel(svc); health != "" {
 		rest = append(rest, health)
 	}

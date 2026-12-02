@@ -7,6 +7,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/features/status"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/lifecycle"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
@@ -64,7 +65,7 @@ func TestStatusAndLifecycleTablesAgreeOnStateAndHealth(t *testing.T) {
 			Scope:             "stack",
 			State:             &snap,
 		}},
-	})
+	}, i18n.MustNew())
 
 	statusRows := tableRows(t, statusDoc)
 	lifecycleRows := tableRows(t, lifecycleDoc)
@@ -102,7 +103,7 @@ func TestStatusAndLifecycleTablesRenderTheSameText(t *testing.T) {
 			Action: "up", ProjectName: "acme-platform",
 			ProjectNameSource: "configured", Scope: "stack", State: &snap,
 		}},
-	})
+	}, i18n.MustNew())
 
 	th := visual.Plain()
 	statusTable := tableLines(t, statusDoc, th)

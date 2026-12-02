@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/i18n"
@@ -30,14 +31,30 @@ type Engine struct {
 	// features that declare a HookScope; nil is a wiring error for them.
 	Hooks HookService
 	// Catalog resolves the text the engine itself produces: the plan preview
-	// and the approval-required diagnostic. Nil falls back to the embedded
-	// catalog, which starts in Korean, so a test that builds an engine directly
-	// keeps today's output. Ticket 3 stores the active language choice here.
+	// and the approval-required diagnostic. The application injects the single
+	// catalog it resolved, so a language switch is visible everywhere; a
+	// directly built engine falls back to one Korean catalog on first use.
 	Catalog *i18n.Catalog
+	// LanguageStore persists the user's language preference. The application
+	// wires it; nil means the language cannot be changed in this process.
+	LanguageStore LanguageStore
+	// LanguageResolver recomputes the effective language from the process
+	// inputs. The application installs it so the engine never reads the
+	// environment.
+	LanguageResolver LanguageResolver
+	// EnglishReady reports whether the English catalog may be selected.
+	// EnglishReady false is the release state (docs/i18n.md §5.2).
+	EnglishReady bool
 	// CWD returns the process working directory. Injected for tests.
 	CWD func() (string, error)
 	// NewOperationID returns the operation identifier.
 	NewOperationID func() string
+
+	// fallback is the Korean catalog a directly built engine resolves through
+	// when the application injected none. It is created on first use, so the
+	// application path holds exactly one catalog.
+	fallbackOnce sync.Once
+	fallback     *i18n.Catalog
 }
 
 // NewEngine builds an engine with production defaults for clock, working
@@ -57,15 +74,22 @@ func NewEngine(registry *Registry, resolver Resolver, preflight Preflight, state
 	}
 }
 
-// catalog is the catalog the engine resolves its own text through. A nil field
-// means the embedded catalog, which starts in Korean: tests that build an engine
-// directly keep the shipped wording, and the application wires the user's choice
-// in ticket 3.
+// catalog is the catalog the engine resolves its own text through. The
+// application injects the one catalog it built; a directly built engine gets one
+// Korean catalog lazily, never a package-level one.
 func (e *Engine) catalog() *i18n.Catalog {
+	if e == nil {
+		return nil
+	}
 	if e.Catalog != nil {
 		return e.Catalog
 	}
-	return DefaultCatalog()
+	e.fallbackOnce.Do(func() {
+		if cat, err := i18n.New(); err == nil {
+			e.fallback = cat
+		}
+	})
+	return e.fallback
 }
 
 // SupportsEnvironments reports whether the configured resolver can list named
@@ -149,6 +173,7 @@ func (e *Engine) Run(ctx context.Context, req Request, sink Sink) (res Result) {
 	}
 	res = Result{
 		SchemaVersion: SchemaVersion,
+		Locale:        string(e.catalog().Active()),
 		OperationID:   e.operationID(),
 		Action:        req.Feature,
 		Outcome:       OutcomeFailure,
@@ -197,14 +222,16 @@ func (e *Engine) Run(ctx context.Context, req Request, sink Sink) (res Result) {
 
 	var target Target
 	var warnings []Diagnostic
-	resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
-	if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
-		res.Target = target
-	}
-	res.Diagnostics = append(res.Diagnostics, warnings...)
-	if resolveErr != nil {
-		e.applyFailure(ctx, &res, resolveErr, nil)
-		return res
+	if !desc.Targetless {
+		resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
+		if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
+			res.Target = target
+		}
+		res.Diagnostics = append(res.Diagnostics, warnings...)
+		if resolveErr != nil {
+			e.applyFailure(ctx, &res, resolveErr, nil)
+			return res
+		}
 	}
 
 	// A wizard "steps" run only collects answers for a later, explicitly
@@ -236,33 +263,35 @@ func (e *Engine) Run(ctx context.Context, req Request, sink Sink) (res Result) {
 	}
 
 	var pf PreflightReport
-	preflightErr := e.runPreflight(ctx, rec, desc, &pf)
-	res.Tools = pf.Tools
-	if preflightErr != nil {
-		if isCanceled(ctx, preflightErr) {
-			res.Outcome = OutcomeCanceled
-			addCanceledDiagnostic(&res)
+	if !desc.Targetless {
+		preflightErr := e.runPreflight(ctx, rec, desc, &pf)
+		res.Tools = pf.Tools
+		if preflightErr != nil {
+			if isCanceled(ctx, preflightErr) {
+				res.Outcome = OutcomeCanceled
+				addCanceledDiagnostic(&res)
+				return res
+			}
+			res.Diagnostics = append(res.Diagnostics, pf.Diagnostics...)
+			res.Outcome = OutcomeFailure
+			if !HasError(res.Diagnostics) {
+				res.Diagnostics = append(res.Diagnostics, Diagnostic{
+					Category:    CategoryInternal,
+					Severity:    SeverityError,
+					Message:     msgPreflightFailed,
+					Detail:      errDetail(preflightErr),
+					NextActions: []string{msgPreflightFailedAction},
+				})
+			}
 			return res
 		}
 		res.Diagnostics = append(res.Diagnostics, pf.Diagnostics...)
-		res.Outcome = OutcomeFailure
-		if !HasError(res.Diagnostics) {
-			res.Diagnostics = append(res.Diagnostics, Diagnostic{
-				Category:    CategoryInternal,
-				Severity:    SeverityError,
-				Message:     msgPreflightFailed,
-				Detail:      errDetail(preflightErr),
-				NextActions: []string{msgPreflightFailedAction},
-			})
-		}
-		return res
 	}
-	res.Diagnostics = append(res.Diagnostics, pf.Diagnostics...)
 
 	// Read-only features must identify the same stack as stack-changing
 	// features. The shared helper only reads the recorded name; stack-changing
 	// features resolve their own name through the lifecycle allocation path.
-	if desc.ReadOnly {
+	if desc.ReadOnly && !desc.Targetless {
 		warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
 		if identErr != nil {
 			res.Outcome = OutcomeCanceled
@@ -300,6 +329,7 @@ func (e *Engine) Run(ctx context.Context, req Request, sink Sink) (res Result) {
 		Reporter:    rec,
 		Clock:       clock,
 		State:       e.State,
+		Catalog:     e.catalog(),
 	}
 
 	hookPlan, hookErr := e.prepareHooks(ctx, rec, req, desc, clock, &res, &target)
@@ -428,6 +458,12 @@ func (e *Engine) resolveTarget(ctx context.Context, rec *recorder, req Request, 
 // one. A wizard "steps" run is the read-only preview that collects those
 // answers, so it is exempt from the conditional check; the "apply" run is not.
 func (e *Engine) requiredApproval(ctx context.Context, req Request, desc Descriptor, feature Feature, target Target) (ApprovalKind, error) {
+	// A targetless feature operates on no project, and the descriptor cannot
+	// declare an approval. A conditional approval inspection would need a
+	// target, so it is skipped rather than called with a zero one.
+	if desc.Targetless {
+		return ApprovalNone, nil
+	}
 	wizardSteps := desc.Wizard && req.Options["wizard"] == "steps"
 	if required := desc.Approval; required != ApprovalNone && !wizardSteps && !HasApproval(req.Approvals, required) {
 		return required, nil
@@ -466,6 +502,7 @@ func (e *Engine) conditionalApproval(ctx context.Context, feature ConditionalApp
 		JSON:        req.JSON,
 		Clock:       e.Clock,
 		State:       e.State,
+		Catalog:     e.catalog(),
 	}
 	return feature.RequiredApproval(ctx, inv)
 }
@@ -499,6 +536,7 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 	}
 	report = PlanReport{
 		Feature:     req.Feature,
+		Locale:      string(e.catalog().Active()),
 		Outcome:     OutcomeFailure,
 		Target:      Target{ProjectDir: req.Target.Path, Environment: req.Target.Environment},
 		Stages:      []Stage{},
@@ -546,25 +584,27 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 
 	var target Target
 	var warnings []Diagnostic
-	resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
-	if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
-		report.Target = target
-	}
-	report.Diagnostics = append(report.Diagnostics, warnings...)
-	if resolveErr != nil {
-		if isCanceled(ctx, resolveErr) {
-			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+	if !desc.Targetless {
+		resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
+		if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
+			report.Target = target
+		}
+		report.Diagnostics = append(report.Diagnostics, warnings...)
+		if resolveErr != nil {
+			if isCanceled(ctx, resolveErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
 			return report
 		}
-		report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
-		return report
 	}
 
 	// A plan lists every independent approval the run will need, including a
 	// feature's conditionally required one. It never consumes an approval.
 	required := uniqueApprovals(desc.Approval)
-	if conditional, ok := feature.(ConditionalApproval); ok && !(desc.Wizard && req.Options["wizard"] == "steps") {
+	if conditional, ok := feature.(ConditionalApproval); ok && !desc.Targetless && !(desc.Wizard && req.Options["wizard"] == "steps") {
 		kind, condErr := e.conditionalApproval(ctx, conditional, req, target)
 		if condErr != nil {
 			if isCanceled(ctx, condErr) {
@@ -579,30 +619,32 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 	}
 
 	var pf PreflightReport
-	preflightErr := e.runPreflight(ctx, rec, desc, &pf)
-	report.Tools = pf.Tools
-	if preflightErr != nil {
-		if isCanceled(ctx, preflightErr) {
-			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+	if !desc.Targetless {
+		preflightErr := e.runPreflight(ctx, rec, desc, &pf)
+		report.Tools = pf.Tools
+		if preflightErr != nil {
+			if isCanceled(ctx, preflightErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
+			if !HasError(report.Diagnostics) {
+				report.Diagnostics = append(report.Diagnostics, Diagnostic{
+					Category:    CategoryInternal,
+					Severity:    SeverityError,
+					Message:     msgPreflightFailed,
+					Detail:      errDetail(preflightErr),
+					NextActions: []string{msgPreflightFailedAction},
+				})
+			}
 			return report
 		}
 		report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
-		if !HasError(report.Diagnostics) {
-			report.Diagnostics = append(report.Diagnostics, Diagnostic{
-				Category:    CategoryInternal,
-				Severity:    SeverityError,
-				Message:     msgPreflightFailed,
-				Detail:      errDetail(preflightErr),
-				NextActions: []string{msgPreflightFailedAction},
-			})
-		}
-		return report
 	}
-	report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
 
 	// The preview shows the same read-only identity Run will use.
-	if desc.ReadOnly {
+	if desc.ReadOnly && !desc.Targetless {
 		warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
 		if identErr != nil {
 			report.Outcome = OutcomeCanceled
@@ -654,6 +696,7 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 		Reporter:    rec,
 		Clock:       clock,
 		State:       e.State,
+		Catalog:     e.catalog(),
 	}
 
 	var planText string
@@ -766,47 +809,51 @@ func (e *Engine) Inputs(ctx context.Context, req Request, sink Sink) (report Inp
 
 	var target Target
 	var warnings []Diagnostic
-	resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
-	if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
-		report.Target = target
-	}
-	report.Diagnostics = append(report.Diagnostics, warnings...)
-	if resolveErr != nil {
-		if isCanceled(ctx, resolveErr) {
-			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+	if !desc.Targetless {
+		resolveErr := e.resolveTarget(ctx, rec, req, desc, &target, &warnings)
+		if len(target.ProjectDir) > 0 || target.Environment != "" || len(target.Files) > 0 {
+			report.Target = target
+		}
+		report.Diagnostics = append(report.Diagnostics, warnings...)
+		if resolveErr != nil {
+			if isCanceled(ctx, resolveErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
 			return report
 		}
-		report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
-		return report
 	}
 
 	var pf PreflightReport
-	preflightErr := e.runPreflight(ctx, rec, desc, &pf)
-	report.Tools = pf.Tools
-	if preflightErr != nil {
-		if isCanceled(ctx, preflightErr) {
-			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+	if !desc.Targetless {
+		preflightErr := e.runPreflight(ctx, rec, desc, &pf)
+		report.Tools = pf.Tools
+		if preflightErr != nil {
+			if isCanceled(ctx, preflightErr) {
+				report.Outcome = OutcomeCanceled
+				addCanceledDiagnosticTo(&report.Diagnostics)
+				return report
+			}
+			report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
+			if !HasError(report.Diagnostics) {
+				report.Diagnostics = append(report.Diagnostics, Diagnostic{
+					Category:    CategoryInternal,
+					Severity:    SeverityError,
+					Message:     msgPreflightFailed,
+					Detail:      errDetail(preflightErr),
+					NextActions: []string{msgPreflightFailedAction},
+				})
+			}
 			return report
 		}
 		report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
-		if !HasError(report.Diagnostics) {
-			report.Diagnostics = append(report.Diagnostics, Diagnostic{
-				Category:    CategoryInternal,
-				Severity:    SeverityError,
-				Message:     msgPreflightFailed,
-				Detail:      errDetail(preflightErr),
-				NextActions: []string{msgPreflightFailedAction},
-			})
-		}
-		return report
 	}
-	report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
 
 	// The form must see the same stack as Run. The shared read-only helper
 	// resolves the recorded project identity before the feature lists services.
-	if desc.ReadOnly {
+	if desc.ReadOnly && !desc.Targetless {
 		warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
 		if identErr != nil {
 			report.Outcome = OutcomeCanceled
@@ -832,6 +879,7 @@ func (e *Engine) Inputs(ctx context.Context, req Request, sink Sink) (report Inp
 		Reporter:    rec,
 		Clock:       clock,
 		State:       e.State,
+		Catalog:     e.catalog(),
 	}
 
 	fields, inputErr := RunStageValue(rec, "inputs", msgStageInputs, func() ([]InputField, error) {

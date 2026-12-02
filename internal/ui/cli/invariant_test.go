@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/view"
 )
 
@@ -69,7 +70,7 @@ func TestJSONSchemaVersionAndRequiredKeysAreUnchanged(t *testing.T) {
 		t.Fatalf("stdout is not one pure JSON object: %v\n%s", err, h.stdout.String())
 	}
 	for _, key := range []string{
-		"schema_version", "operation_id", "action", "outcome",
+		"schema_version", "locale", "operation_id", "action", "outcome",
 		"target", "tools", "started_at", "finished_at", "stages", "diagnostics", "data",
 	} {
 		if _, ok := raw[key]; !ok {
@@ -88,7 +89,7 @@ func TestJSONSchemaVersionAndRequiredKeysAreUnchanged(t *testing.T) {
 	}
 	// An unknown key would be an accidental contract addition.
 	allowed := map[string]bool{
-		"schema_version": true, "operation_id": true, "action": true, "outcome": true,
+		"schema_version": true, "locale": true, "operation_id": true, "action": true, "outcome": true,
 		"required_approval": true, "target": true, "tools": true, "started_at": true,
 		"finished_at": true, "stages": true, "diagnostics": true, "data": true,
 	}
@@ -247,7 +248,7 @@ func TestApprovalMachineValuesAreUnchanged(t *testing.T) {
 	}
 	for kind, value := range want {
 		if string(kind) != value {
-			t.Fatalf("approval %q = %q, want %q", core.DefaultCatalog().Text(kind.MsgID()), string(kind), value)
+			t.Fatalf("approval %q = %q, want %q", i18n.MustNew().Text(kind.MsgID()), string(kind), value)
 		}
 	}
 	if core.ApprovalNone != "" {

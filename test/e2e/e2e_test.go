@@ -366,6 +366,11 @@ func (f *fakeDocker) calls(t *testing.T) []string {
 	return lines
 }
 
+// koreanLocale pins the suite language. The existing assertions are Korean, so
+// inheriting the machine locale would make them pass on a Korean laptop and fail
+// on CI (docs/i18n.md §9.4).
+const koreanLocale = "ko_KR.UTF-8"
+
 func buildEnv(overrides map[string]string) []string {
 	// dcraft requires a private state root. Go's t.TempDir is not 0700 on
 	// every platform, so make the test root private at the environment seam.
@@ -381,7 +386,16 @@ func buildEnv(overrides map[string]string) []string {
 		if key == "DOCKER_HOST" || key == "DOCKER_CONTEXT" || key == "TERM" {
 			continue
 		}
+		// The locale and the ambient language are pinned, never inherited: an
+		// English case sets DCRAFT_LANG itself.
+		switch key {
+		case "LANG", "LC_ALL", "LC_CTYPE", "DCRAFT_LANG":
+			continue
+		}
 		out = append(out, kv)
+	}
+	if _, overridden := overrides["LANG"]; !overridden {
+		out = append(out, "LANG="+koreanLocale)
 	}
 	for k, v := range overrides {
 		out = append(out, k+"="+v)
