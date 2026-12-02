@@ -5,7 +5,124 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
+
+// A section names its heading with a message ID; the caller resolves it through
+// the active catalog, so the heading follows the reader's language.
+func TestSectionMsgIDResolvesThroughTheCatalog(t *testing.T) {
+	want := map[core.Section]string{
+		core.SectionInspect: "조회",
+		core.SectionOperate: "운영",
+		core.SectionData:    "데이터",
+		core.SectionConfig:  "설정",
+	}
+	cat := catalog(t)
+	for section, label := range want {
+		id := section.MsgID()
+		if id == "" {
+			t.Fatalf("%q has no message ID", section)
+		}
+		if got := cat.Text(id); got != label {
+			t.Fatalf("%q label = %q, want %q", section, got, label)
+		}
+	}
+}
+
+// The empty section has no heading, so a descriptor that forgot to declare one
+// cannot render as a valid group.
+func TestEmptySectionHasNoMessageID(t *testing.T) {
+	if got := core.Section("").MsgID(); got != "" {
+		t.Fatalf("empty section message ID = %q", got)
+	}
+}
+
+// The nav heading is language-dependent, which is the point of returning an ID:
+// the same value resolves differently once the catalog switches.
+func TestSectionMsgIDFollowsTheActiveLanguage(t *testing.T) {
+	cat := catalog(t)
+	if got := cat.Text(core.SectionInspect.MsgID()); got != "조회" {
+		t.Fatalf("Korean heading = %q", got)
+	}
+	cat.SetLocale(i18n.LocaleEN)
+	if got := cat.Text(core.SectionInspect.MsgID()); got != "Inspect" {
+		t.Fatalf("English heading = %q", got)
+	}
+}
+
+// The approval labels are the five independent approvals plus the generic extra.
+// Every one of them must resolve, because the approval list and the "needs
+// approval" diagnostic draw them.
+func TestApprovalKindMsgIDResolvesThroughTheCatalog(t *testing.T) {
+	want := map[core.ApprovalKind]string{
+		core.ApprovalInstall:       "설치",
+		core.ApprovalScriptTrust:   "스크립트 신뢰",
+		core.ApprovalPreviousGood:  "이전 버전 복원",
+		core.ApprovalDataRestore:   "데이터 복원",
+		core.ApprovalFileOverwrite: "파일 덮어쓰기",
+		core.ApprovalNone:          "추가",
+	}
+	cat := catalog(t)
+	seen := map[i18n.MsgID]bool{}
+	for kind, label := range want {
+		id := kind.MsgID()
+		if id == "" {
+			t.Fatalf("%q has no message ID", kind)
+		}
+		if seen[id] {
+			t.Fatalf("%q shares a message ID with another kind", kind)
+		}
+		seen[id] = true
+		if got := cat.Text(id); got != label {
+			t.Fatalf("%q label = %q, want %q", kind, got, label)
+		}
+	}
+}
+
+// Machine values are the JSON contract and never move with the language.
+func TestApprovalMachineValuesAreNotTranslated(t *testing.T) {
+	for kind, want := range map[core.ApprovalKind]string{
+		core.ApprovalInstall:       "install",
+		core.ApprovalScriptTrust:   "script_trust",
+		core.ApprovalPreviousGood:  "previous_version",
+		core.ApprovalDataRestore:   "data_restore",
+		core.ApprovalFileOverwrite: "file_overwrite",
+	} {
+		if string(kind) != want {
+			t.Fatalf("%q machine value = %q, want %q", kind.MsgID(), string(kind), want)
+		}
+	}
+}
+
+// The approval-required diagnostic composes the sentence with the approval's own
+// label. It is the one place the two catalog entries meet, so both must follow
+// the active language together.
+func TestApprovalRequiredDiagnosticResolvesThroughTheCatalog(t *testing.T) {
+	cat := catalog(t)
+	desc := mutatingDescriptor("install-compose")
+	desc.Approval = core.ApprovalInstall
+	h := newHarness(t, &testFeature{desc: desc})
+	h.engine.Catalog = cat
+	out := h.run(t, core.Request{Feature: "install-compose"})
+	if out.Outcome != core.OutcomeFailure {
+		t.Fatalf("outcome = %q, want failure", out.Outcome)
+	}
+	if len(out.Diagnostics) == 0 {
+		t.Fatal("no diagnostic for a missing approval")
+	}
+	if got, want := out.Diagnostics[0].Message, "Compose 설치에는 별도 승인이 필요. 승인 없이는 내려받거나 파일을 만들지 않음."; got != want {
+		t.Fatalf("Korean message = %q, want %q", got, want)
+	}
+
+	cat.SetLocale(i18n.LocaleEN)
+	out = h.run(t, core.Request{Feature: "install-compose"})
+	if len(out.Diagnostics) == 0 {
+		t.Fatal("no diagnostic in English")
+	}
+	if strings.Contains(out.Diagnostics[0].Message, "승인") {
+		t.Fatalf("English run kept Korean text: %q", out.Diagnostics[0].Message)
+	}
+}
 
 // A descriptor without a section cannot be placed in the TUI navigation, so
 // registration must reject it instead of silently defaulting.
@@ -24,23 +141,6 @@ func TestRegistryRejectsUnknownSection(t *testing.T) {
 	err := register(t, core.NewRegistry(), d)
 	if err == nil || !strings.Contains(err.Error(), `unknown section "settings"`) {
 		t.Fatalf("error = %v", err)
-	}
-}
-
-func TestSectionKoreanLabels(t *testing.T) {
-	want := map[core.Section]string{
-		core.SectionInspect: "조회",
-		core.SectionOperate: "운영",
-		core.SectionData:    "데이터",
-		core.SectionConfig:  "설정",
-	}
-	for section, label := range want {
-		if got := section.KoreanLabel(); got != label {
-			t.Fatalf("%q label = %q, want %q", section, got, label)
-		}
-	}
-	if got := core.Section("").KoreanLabel(); got != "" {
-		t.Fatalf("empty section label = %q", got)
 	}
 }
 

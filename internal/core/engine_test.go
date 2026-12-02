@@ -87,9 +87,9 @@ func readOnlyDescriptor(name string) core.Descriptor {
 	return core.Descriptor{
 		Name:     name,
 		Section:  core.SectionInspect,
-		Title:    "스택 상태",
-		Summary:  "현재 스택 상태 확인.",
-		Usage:    "dcraft " + name,
+		Title:    text("스택 상태"),
+		Summary:  text("현재 스택 상태 확인."),
+		Usage:    usage("dcraft " + name),
 		ReadOnly: true,
 	}
 }
@@ -222,7 +222,7 @@ func TestEnginePassesSelectionAndFeatureOptions(t *testing.T) {
 	var got core.Invocation
 	feature := &testFeature{
 		desc: core.Descriptor{
-			Name: "logs", Title: "로그", Summary: "로그를 봅니다.", Usage: "dcraft logs",
+			Name: "logs", Title: text("로그"), Summary: text("로그를 봅니다."), Usage: usage("dcraft logs"),
 			Section:  core.SectionInspect,
 			ReadOnly: true, SupportsServices: true, AcceptsArgs: true,
 		},
@@ -340,7 +340,7 @@ func TestEngineRequiresExplicitApprovalEvenWhenInteractive(t *testing.T) {
 	ran := false
 	feature := &testFeature{
 		desc: core.Descriptor{
-			Name: "install", Title: "설치", Summary: "Compose를 설치.", Usage: "dcraft install",
+			Name: "install", Title: text("설치"), Summary: text("Compose를 설치."), Usage: usage("dcraft install"),
 			Section:  core.SectionConfig,
 			Approval: core.ApprovalInstall,
 		},
@@ -421,7 +421,7 @@ func TestEngineRawFeatureErrorBecomesInternalDiagnostic(t *testing.T) {
 func TestEngineVerifierRunsBeforeSuccessAndHistory(t *testing.T) {
 	feature := &verifyingFeature{
 		testFeature: &testFeature{desc: core.Descriptor{
-			Name: "update", Title: "갱신", Summary: "갱신.", Usage: "dcraft update", RecordsHistory: true,
+			Name: "update", Title: text("갱신"), Summary: text("갱신."), Usage: usage("dcraft update"), RecordsHistory: true,
 			Section: core.SectionOperate,
 		}},
 		verify: func(ctx context.Context, in core.Invocation, payload any) error { return nil },
@@ -446,7 +446,7 @@ func TestEngineVerifierRunsBeforeSuccessAndHistory(t *testing.T) {
 func TestEngineVerificationFailureMarksFailureAndSkipsHistory(t *testing.T) {
 	feature := &verifyingFeature{
 		testFeature: &testFeature{desc: core.Descriptor{
-			Name: "update", Title: "갱신", Summary: "갱신.", Usage: "dcraft update", RecordsHistory: true,
+			Name: "update", Title: text("갱신"), Summary: text("갱신."), Usage: usage("dcraft update"), RecordsHistory: true,
 			Section: core.SectionOperate,
 		}},
 		verify: func(ctx context.Context, in core.Invocation, payload any) error {
@@ -479,7 +479,7 @@ func TestEngineSkipsHistoryForReadOnlyFeatures(t *testing.T) {
 
 func TestEngineHistoryFailureIsWarningNotFalseFailure(t *testing.T) {
 	feature := &testFeature{desc: core.Descriptor{
-		Name: "update", Title: "갱신", Summary: "갱신.", Usage: "dcraft update", RecordsHistory: true,
+		Name: "update", Title: text("갱신"), Summary: text("갱신."), Usage: usage("dcraft update"), RecordsHistory: true,
 		Section: core.SectionOperate,
 	}}
 	h := newHarness(t, feature)
@@ -499,7 +499,7 @@ func TestEngineHistoryFailureIsWarningNotFalseFailure(t *testing.T) {
 func TestEngineCancellationReportsCanceledStageAndEffects(t *testing.T) {
 	started := make(chan struct{})
 	feature := &testFeature{
-		desc: core.Descriptor{Name: "update", Title: "갱신", Summary: "갱신.", Usage: "dcraft update", Section: core.SectionOperate},
+		desc: core.Descriptor{Name: "update", Title: text("갱신"), Summary: text("갱신."), Usage: usage("dcraft update"), Section: core.SectionOperate},
 		run: func(ctx context.Context, in core.Invocation) (any, error) {
 			close(started)
 			<-ctx.Done()
@@ -671,7 +671,7 @@ func TestReadOnlyFeaturesReceiveTheResolvedProjectIdentity(t *testing.T) {
 
 func TestMutatingFeaturesResolveIdentityThemselves(t *testing.T) {
 	feature := &testFeature{desc: core.Descriptor{
-		Name: "up", Title: "시작", Summary: "시작.", Usage: "dcraft up",
+		Name: "up", Title: text("시작"), Summary: text("시작."), Usage: usage("dcraft up"),
 		Section: core.SectionOperate,
 	}}
 	h := newHarness(t, feature)

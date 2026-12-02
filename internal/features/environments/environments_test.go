@@ -198,11 +198,11 @@ func TestWizardCollectsAndPreviewsCreation(t *testing.T) {
 	}
 	spec := payload.(core.WizardSpec)
 	for _, step := range spec.Steps {
-		if !strings.Contains(step.CustomHint, "예: ") || !strings.Contains(step.CustomHint, " · ") {
-			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint)
+		if !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), "예: ") || !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), " · ") {
+			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint.String(core.DefaultCatalog()))
 		}
-		if step.Name != "name" && !strings.Contains(step.CustomHint, "한 줄에 하나") {
-			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint)
+		if step.Name != "name" && !strings.Contains(step.CustomHint.String(core.DefaultCatalog()), "한 줄에 하나") {
+			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint.String(core.DefaultCatalog()))
 		}
 	}
 	names := make([]string, 0, len(spec.Steps))

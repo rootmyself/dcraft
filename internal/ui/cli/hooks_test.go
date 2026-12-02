@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/cli"
 )
 
@@ -33,7 +34,7 @@ func (s *cliHookService) Execute(context.Context, core.HookRequest) (core.HookEx
 func hookUpFeature(ran *bool) *stubFeature {
 	return &stubFeature{
 		desc: core.Descriptor{
-			Name: "up", Title: "시작", Summary: "스택 시작.", Usage: "dcraft up",
+			Name: "up", Title: i18n.Raw("시작"), Summary: i18n.Raw("스택 시작."), Usage: usage("dcraft up"),
 			Section:        core.SectionOperate,
 			RecordsHistory: true, Hooks: core.HookUpUpdate,
 		},

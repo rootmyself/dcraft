@@ -1,28 +1,54 @@
 package hooks
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing text for the hooks command. Command names and machine
 // values stay English.
-const (
-	msgTitle   = "호스트 스크립트"
-	msgSummary = "up/update 전후에 실행할 로컬 스크립트를 명시적으로 등록."
+// Descriptor and wizard text is owned by the catalog; the Korean values are
+// byte-identical to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.hooks.title")
+	msgSummary = i18n.Msg("feature.hooks.summary")
 	// Menu labels. The group heading owns the generated-script features that
 	// declare it as Parent; this feature's own entry is the "custom" child that
 	// registers a script the project already has.
-	msgMenuGroup         = "스크립트"
-	msgMenuGroupSummary  = "up/update 전후에 실행할 스크립트."
-	msgMenuCustom        = "커스텀"
-	msgMenuCustomSummary = "이미 있는 스크립트를 경로로 등록."
-	msgUsage             = "dcraft hooks [--list|--add|--remove] [--stage pre|post] [--script 경로]\n\n" +
-		"등록한 스크립트만 up/update 전후에 실행. 파일명만으로는 실행하지 않음.\n" +
-		"처음 실행하거나 내용이 바뀌면 별도의 스크립트 신뢰 승인이 필요.\n" +
-		"스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+	msgMenuGroup         = i18n.Msg("feature.hooks.menu.group.label")
+	msgMenuGroupSummary  = i18n.Msg("feature.hooks.menu.group.summary")
+	msgMenuCustom        = i18n.Msg("feature.hooks.menu.run.label")
+	msgMenuCustomSummary = i18n.Msg("feature.hooks.menu.run.summary")
+	msgUsage             = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft hooks [--list|--add|--remove] [--stage pre|post] [--script "},
+			{Arg: core.UsageArgPath},
+			{Literal: "]\n\n"},
+		},
+		Note: i18n.Msg("feature.hooks.usage.note"),
+	}
 
-	msgFlagList   = "등록된 스크립트와 신뢰 상태를 표시 (기본)."
-	msgFlagAdd    = "스크립트 등록."
-	msgFlagRemove = "등록된 스크립트 제거."
-	msgFlagStage  = "실행 시점: pre 또는 post (up/update 전후)"
-	msgFlagScript = "프로젝트 기준 상대 경로 또는 절대 로컬 경로"
+	msgFlagList   = i18n.Msg("feature.hooks.flag.list.usage")
+	msgFlagAdd    = i18n.Msg("feature.hooks.flag.add.usage")
+	msgFlagRemove = i18n.Msg("feature.hooks.flag.remove.usage")
+	msgFlagStage  = i18n.Msg("feature.hooks.flag.stage.usage")
+	msgFlagScript = i18n.Msg("feature.hooks.flag.script.usage")
 
+	msgWizardTitle        = i18n.Msg("feature.hooks.wizard.title")
+	msgWizardActionTitle  = i18n.Msg("feature.hooks.wizard.action.title")
+	msgWizardActionPrompt = i18n.Msg("feature.hooks.wizard.action.prompt")
+	msgWizardAddLabel     = i18n.Msg("feature.hooks.wizard.action.add")
+	msgWizardRemoveLabel  = i18n.Msg("feature.hooks.wizard.action.remove")
+	msgWizardStageTitle   = i18n.Msg("feature.hooks.wizard.stage.title")
+	msgWizardStagePrompt  = i18n.Msg("feature.hooks.wizard.stage.prompt")
+	msgWizardPreLabel     = i18n.Msg("feature.hooks.wizard.stage.pre")
+	msgWizardPostLabel    = i18n.Msg("feature.hooks.wizard.stage.post")
+	msgWizardScriptTitle  = i18n.Msg("feature.hooks.wizard.script.title")
+	msgWizardScriptPrompt = i18n.Msg("feature.hooks.wizard.script.prompt")
+	msgWizardScriptHint   = i18n.Msg("feature.hooks.wizard.script.hint")
+)
+
+const (
 	msgStageRegister = "등록 저장"
 	msgStageRemove   = "등록 제거"
 	msgStageList     = "등록 확인"
@@ -41,18 +67,6 @@ const (
 	msgTrustPending = "아직 승인되지 않았거나 내용이 바뀐 스크립트가 있음. up/update 전에 별도 스크립트 신뢰 승인이 필요."
 	msgDisclosure   = "호스트 스크립트는 up/update에서만 실행됨. 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
 
-	msgWizardTitle        = "호스트 스크립트 등록"
-	msgWizardActionTitle  = "동작 선택"
-	msgWizardActionPrompt = "등록할지 제거할지 선택."
-	msgWizardAddLabel     = "스크립트 등록"
-	msgWizardRemoveLabel  = "등록 제거"
-	msgWizardStageTitle   = "실행 시점 선택"
-	msgWizardStagePrompt  = "up/update의 어느 시점에 실행할지 선택."
-	msgWizardPreLabel     = "사전 (본 작업 전)"
-	msgWizardPostLabel    = "사후 (본 작업 완료 후)"
-	msgWizardScriptTitle  = "스크립트 경로 입력"
-	msgWizardScriptPrompt = "프로젝트 기준 상대 경로 또는 절대 로컬 경로 입력."
-	msgWizardScriptHint   = "한 줄에 하나 · 예: scripts/pre-deploy.sh · hooks/migrate.sh · ./scripts/check-db.sh"
 	msgWizardPreviewTitle = "등록 적용 확인"
 
 	msgWizardWorkdirPrefix = "실행 위치: "

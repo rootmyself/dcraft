@@ -1,36 +1,98 @@
 package secrets
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing text owned by the secrets feature. Command names, flags,
 // phase/delivery/source machine values and JSON keys stay English.
+// Descriptor and wizard text is owned by the catalog; the Korean values are
+// byte-identical to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.secrets.title")
+	msgSummary = i18n.Msg("feature.secrets.summary")
+	msgUsage   = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft secrets [--add | --remove | --list] [--json]\n  dcraft secrets --add -s <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> --phase runtime --delivery environment|file --source env|file --ref <"},
+			{Arg: core.UsageArgSecretRef},
+			{Literal: "> [--target <"},
+			{Arg: core.UsageArgName},
+			{Literal: ">]\n  dcraft secrets --add -s <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> --phase build --source env|file --ref <"},
+			{Arg: core.UsageArgSecretRef},
+			{Literal: "> [--target <"},
+			{Arg: core.UsageArgBuildkitID},
+			{Literal: ">]\n  dcraft secrets --add -s <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> --phase runtime|build --source aws --ref <"},
+			{Arg: core.UsageArgSecret},
+			{Literal: "> --target <"},
+			{Arg: core.UsageArgName},
+			{Literal: "> [--field <"},
+			{Arg: core.UsageArgFieldPath},
+			{Literal: ">] [--region <"},
+			{Arg: core.UsageArgRegion},
+			{Literal: ">] [--aws-profile <"},
+			{Arg: core.UsageArgProfile},
+			{Literal: ">]\n  dcraft secrets --remove -s <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> --delivery environment|file --target <"},
+			{Arg: core.UsageArgName},
+			{Literal: ">\n  dcraft secrets\n\n"},
+		},
+		Note: i18n.Msg("feature.secrets.usage.note"),
+	}
+
+	msgFlagAdd        = i18n.Msg("feature.secrets.flag.add.usage")
+	msgFlagRemove     = i18n.Msg("feature.secrets.flag.remove.usage")
+	msgFlagList       = i18n.Msg("feature.secrets.flag.list.usage")
+	msgFlagPhase      = i18n.Msg("feature.secrets.flag.phase.usage")
+	msgFlagDelivery   = i18n.Msg("feature.secrets.flag.delivery.usage")
+	msgFlagSource     = i18n.Msg("feature.secrets.flag.source.usage")
+	msgFlagRef        = i18n.Msg("feature.secrets.flag.ref.usage")
+	msgFlagTarget     = i18n.Msg("feature.secrets.flag.target.usage")
+	msgFlagField      = i18n.Msg("feature.secrets.flag.field.usage")
+	msgFlagRegion     = i18n.Msg("feature.secrets.flag.region.usage")
+	msgFlagAWSProfile = i18n.Msg("feature.secrets.flag.aws_profile.usage")
+
+	msgWizardTitle          = i18n.Msg("feature.secrets.wizard.title")
+	msgWizardServiceTitle   = i18n.Msg("feature.secrets.wizard.service.title")
+	msgWizardServicePrompt  = i18n.Msg("feature.secrets.wizard.service.prompt")
+	msgWizardPhaseTitle     = i18n.Msg("feature.secrets.wizard.phase.title")
+	msgWizardPhasePrompt    = i18n.Msg("feature.secrets.wizard.phase.prompt")
+	msgWizardPhaseRuntime   = i18n.Msg("feature.secrets.wizard.phase.runtime")
+	msgWizardPhaseBuild     = i18n.Msg("feature.secrets.wizard.phase.build")
+	msgWizardDeliveryTitle  = i18n.Msg("feature.secrets.wizard.delivery.title")
+	msgWizardDeliveryPrompt = i18n.Msg("feature.secrets.wizard.delivery.prompt")
+	msgWizardDeliveryEnv    = i18n.Msg("feature.secrets.wizard.delivery.environment")
+	msgWizardDeliveryFile   = i18n.Msg("feature.secrets.wizard.delivery.file")
+	msgWizardSourceTitle    = i18n.Msg("feature.secrets.wizard.source.title")
+	msgWizardSourcePrompt   = i18n.Msg("feature.secrets.wizard.source.prompt")
+	msgWizardSourceEnv      = i18n.Msg("feature.secrets.wizard.source.env")
+	msgWizardSourceFile     = i18n.Msg("feature.secrets.wizard.source.file")
+	msgWizardSourceAWS      = i18n.Msg("feature.secrets.wizard.source.aws")
+	msgWizardRefTitle       = i18n.Msg("feature.secrets.wizard.ref.title")
+	msgWizardRefPrompt      = i18n.Msg("feature.secrets.wizard.ref.prompt")
+	msgWizardRefHint        = i18n.Msg("feature.secrets.wizard.ref.hint")
+	msgWizardTargetTitle    = i18n.Msg("feature.secrets.wizard.target.title")
+	msgWizardTargetPrompt   = i18n.Msg("feature.secrets.wizard.target.prompt")
+	msgWizardTargetHint     = i18n.Msg("feature.secrets.wizard.target.hint")
+	msgWizardFieldTitle     = i18n.Msg("feature.secrets.wizard.field.title")
+	msgWizardFieldPrompt    = i18n.Msg("feature.secrets.wizard.field.prompt")
+	msgWizardFieldHint      = i18n.Msg("feature.secrets.wizard.field.hint")
+	msgWizardRegionTitle    = i18n.Msg("feature.secrets.wizard.region.title")
+	msgWizardRegionPrompt   = i18n.Msg("feature.secrets.wizard.region.prompt")
+	msgWizardRegionHint     = i18n.Msg("feature.secrets.wizard.region.hint")
+	msgWizardProfileTitle   = i18n.Msg("feature.secrets.wizard.profile.title")
+	msgWizardProfilePrompt  = i18n.Msg("feature.secrets.wizard.profile.prompt")
+	msgWizardProfileHint    = i18n.Msg("feature.secrets.wizard.profile.hint")
+)
+
 const (
-	msgTitle   = "비밀값 설정"
-	msgSummary = "비밀값 원본 참조를 저장·조회·제거."
-	msgUsage   = `dcraft secrets [--add | --remove | --list] [--json]
-  dcraft secrets --add -s <서비스> --phase runtime --delivery environment|file --source env|file --ref <참조> [--target <이름>]
-  dcraft secrets --add -s <서비스> --phase build --source env|file --ref <참조> [--target <BuildKit id>]
-  dcraft secrets --add -s <서비스> --phase runtime|build --source aws --ref <secret 이름|ARN> --target <이름> [--field <JSON 경로>] [--region <리전>] [--aws-profile <프로필>]
-  dcraft secrets --remove -s <서비스> --delivery environment|file --target <이름>
-  dcraft secrets
-
-저장되는 것은 원본 위치와 전달 방식뿐이며 해석된 비밀값은 저장하지 않음.
-실행 시점 환경변수 전달 값은 Docker 조회 권한이 있는 사용자가 컨테이너 환경에서 읽을 수 있음.
-실행 시점 파일 전달은 앱이 /run/secrets/<target> 경로를 직접 읽어야 동작.
-빌드 시점은 항상 BuildKit secret mount로 전달하며 Dockerfile의 RUN --mount=type=secret,id=<target>가 값을 소비해야 함. dcraft는 Dockerfile을 자동 수정하지 않음.
-AWS Secrets Manager 원본은 설치된 AWS CLI의 기존 자격 증명 사용. dcraft는 자격 증명을 저장하지 않으며 필요한 참조만 조회.
-대화형 화면에서는 서비스 → 시점 → 전달 방식 → 원본 참조 순서로 선택. AWS를 고르면 field·region·profile을 선택적으로 입력.`
-
-	msgFlagAdd        = "비밀값 참조 추가."
-	msgFlagRemove     = "비밀값 참조 제거."
-	msgFlagList       = "비밀값 참조를 조회 (기본 동작)."
-	msgFlagPhase      = "전달 시점 (runtime 또는 build)"
-	msgFlagDelivery   = "전달 방식 (runtime: environment|file, build: BuildKit mount로 고정)"
-	msgFlagSource     = "원본 종류 (env, file, aws)"
-	msgFlagRef        = "환경변수 이름, 프로젝트 기준 로컬 파일 경로 또는 AWS secret 이름/ARN"
-	msgFlagTarget     = "전달 대상 이름 (환경변수 이름, /run/secrets 파일 이름 또는 BuildKit secret id)"
-	msgFlagField      = "AWS SecretString에서 선택할 JSON dot 경로 (예: database.password)"
-	msgFlagRegion     = "AWS 리전 (생략하면 AWS CLI 설정을 사용)"
-	msgFlagAWSProfile = "AWS CLI profile (--profile은 Compose profile 전용이라 --aws-profile을 사용)"
-
 	msgNoCompose        = "Compose 서비스를 확인할 수 없어 비밀값 참조를 저장하지 않았음."
 	msgNoComposeAction  = "Compose 설정과 Docker 상태를 확인한 뒤 다시 실행."
 	msgNoServices       = "Compose 설정에 서비스가 없음."
@@ -55,38 +117,6 @@ AWS Secrets Manager 원본은 설치된 AWS CLI의 기존 자격 증명 사용. 
 
 	msgInputActionOne = "dcraft secrets --add -s <서비스> --delivery environment|file --source env|file --ref <참조>"
 	msgInputActionTwo = "dcraft secrets로 현재 참조 목록 확인."
-
-	msgWizardTitle          = "비밀값 연결 설정"
-	msgWizardServiceTitle   = "서비스 선택"
-	msgWizardServicePrompt  = "비밀값을 전달할 Compose 서비스 선택."
-	msgWizardPhaseTitle     = "전달 시점 선택"
-	msgWizardPhasePrompt    = "값이 필요한 시점 선택. 실행 시점은 컨테이너 실행, 빌드 시점은 이미지 빌드에서 사용."
-	msgWizardPhaseRuntime   = "실행 시점 (runtime)"
-	msgWizardPhaseBuild     = "빌드 시점 (build, BuildKit secret mount)"
-	msgWizardDeliveryTitle  = "전달 방식 선택"
-	msgWizardDeliveryPrompt = "실행 시점의 전달 방식 선택. 빌드 시점을 선택했다면 전달 방식은 항상 BuildKit secret mount로 고정되며 이 선택은 사용하지 않음."
-	msgWizardDeliveryEnv    = "환경변수 (environment)"
-	msgWizardDeliveryFile   = "서비스 파일 /run/secrets (file)"
-	msgWizardSourceTitle    = "원본 종류 선택"
-	msgWizardSourcePrompt   = "값을 읽어올 원본 선택. AWS를 고르면 기존 AWS CLI 인증 사용."
-	msgWizardSourceEnv      = "환경변수 (env)"
-	msgWizardSourceFile     = "로컬 파일 (file)"
-	msgWizardSourceAWS      = "AWS Secrets Manager (aws)"
-	msgWizardRefTitle       = "원본 참조 입력"
-	msgWizardRefPrompt      = "원본 참조 입력."
-	msgWizardRefHint        = "환경변수 이름, 프로젝트 기준 파일 경로 또는 AWS secret 이름/ARN · 예: DB_PASSWORD · secrets/token.txt · prod/db"
-	msgWizardTargetTitle    = "전달 대상 이름 입력"
-	msgWizardTargetPrompt   = "AWS 원본은 전달 대상 이름을 직접 지정 필요. 컨테이너 환경변수 이름 또는 /run/secrets 파일 이름 입력."
-	msgWizardTargetHint     = "예: DB_PASSWORD · API_TOKEN · worker_token (secret 이름/ARN에서 자동 생성하지 않음)"
-	msgWizardFieldTitle     = "AWS field 선택"
-	msgWizardFieldPrompt    = "구조화된 SecretString에서 전달할 값 선택. 텍스트 전체를 쓸 때는 비워 두고 Enter를 누르기."
-	msgWizardFieldHint      = "JSON dot 경로 · 예: database.password · api.token · credentials.username (키에 '.'이 있으면 지원하지 않음)"
-	msgWizardRegionTitle    = "AWS 리전 선택"
-	msgWizardRegionPrompt   = "AWS 리전 입력. AWS CLI 설정을 그대로 쓸 때는 비워 두고 Enter를 누르기."
-	msgWizardRegionHint     = "예: ap-northeast-2 · us-east-1 · eu-west-1 (비우면 AWS CLI 기본 리전)"
-	msgWizardProfileTitle   = "AWS profile 선택"
-	msgWizardProfilePrompt  = "AWS CLI profile을 입력. 기본 자격 증명 체인을 쓸 때는 비워 두고 Enter를 누르기."
-	msgWizardProfileHint    = "예: ops-admin · staging · production (자격 증명은 저장하지 않음)"
 
 	msgPreviewTitle           = "저장할 비밀값 설정"
 	msgPreviewService         = "서비스"

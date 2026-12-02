@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/selector"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -30,11 +31,11 @@ const (
 // then the row that asks for a typed command.
 func commandChoices(history History) []core.InputOption {
 	options := []core.InputOption{
-		{Value: shellBash, Label: shellBash + msgShellDefault},
-		{Value: shellSh, Label: shellSh + msgShellFallback},
+		{Value: shellBash, Label: i18n.Msg(msgShellDefault, shellBash)},
+		{Value: shellSh, Label: i18n.Msg(msgShellFallback, shellSh)},
 	}
 	for _, command := range history.Commands {
-		options = append(options, core.InputOption{Value: command, Label: msgRecentPrefix + command})
+		options = append(options, core.InputOption{Value: command, Label: i18n.Msg(msgRecentPrefix, command)})
 	}
 	options = append(options, core.InputOption{Value: commandNew, Label: msgNewCommand})
 	return options
@@ -81,7 +82,7 @@ func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputF
 			}
 			options = append(options, core.InputOption{
 				Value: fmt.Sprintf("%s|%d", svc.Name, inst.Index),
-				Label: fmt.Sprintf("%s · %s (실행 중)", svc.Name, inst.Name),
+				Label: i18n.Msg("feature.exec.input.instance.option", svc.Name, inst.Name),
 			})
 		}
 	}
@@ -96,7 +97,7 @@ func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputF
 	history, historyErr := commandHistory(in.Target.ProjectDir)
 	commandHelp := msgFieldCommandHelp
 	if historyErr != "" {
-		commandHelp += "\n" + msgHistoryUnreadable
+		commandHelp = msgFieldCommandHelpHistory
 	}
 	fields := []core.InputField{
 		{

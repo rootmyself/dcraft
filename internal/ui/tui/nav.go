@@ -41,8 +41,9 @@ func (m *Model) navFilterMatches(entry core.MenuEntry) bool {
 }
 
 func menuEntryContains(entry core.MenuEntry, needle string) bool {
-	return strings.Contains(strings.ToLower(entry.Label), needle) ||
-		strings.Contains(strings.ToLower(entry.Summary), needle)
+	cat := core.DefaultCatalog()
+	return strings.Contains(strings.ToLower(entry.Label.String(cat)), needle) ||
+		strings.Contains(strings.ToLower(entry.Summary.String(cat)), needle)
 }
 
 // navMenu is the resolved navigation list: the flattened rows the renderer
@@ -136,9 +137,10 @@ func (m *Model) nav() navMenu {
 			if len(kept) == 0 {
 				continue
 			}
+			cat := core.DefaultCatalog()
 			rows = append(rows, tuiMenuRow{group: &tuiMenuGroup{
-				label:   entry.Entry.Label,
-				summary: entry.Entry.Summary,
+				label:   entry.Entry.Label.String(cat),
+				summary: entry.Entry.Summary.String(cat),
 			}})
 			for _, child := range kept {
 				out.appendEntry(&rows, child, entry.Entry.Feature)
@@ -192,16 +194,17 @@ func (m *Model) visualNav(nav navMenu, selected int) visual.Nav {
 			}
 			entry := nav.entries[row.entryIndex]
 			d := entry.menu.Feature.Descriptor()
+			cat := core.DefaultCatalog()
 			items = append(items, visual.NavItem{
 				Name:     d.Name,
-				Title:    entry.menu.Entry.Label,
-				Summary:  entry.menu.Entry.Summary,
+				Title:    entry.menu.Entry.Label.String(cat),
+				Summary:  entry.menu.Entry.Summary.String(cat),
 				Danger:   d.Destructive,
 				Selected: entry.index == selected,
 				Child:    entry.parent != "",
 			})
 		}
-		out.Sections = append(out.Sections, visual.NavSection{Title: section.section.KoreanLabel(), Items: items})
+		out.Sections = append(out.Sections, visual.NavSection{Title: core.DefaultCatalog().Text(section.section.MsgID()), Items: items})
 	}
 	return out
 }

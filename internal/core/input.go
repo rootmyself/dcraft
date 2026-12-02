@@ -1,6 +1,10 @@
 package core
 
-import "context"
+import (
+	"context"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
 
 // InputKind is the shape of one value the TUI collects before running a
 // feature. It is presentation metadata; the feature still validates every
@@ -14,8 +18,8 @@ const (
 
 // InputOption is one selectable value.
 type InputOption struct {
-	Value string `json:"value"`
-	Label string `json:"label"`
+	Value string    `json:"value"`
+	Label i18n.Text `json:"label"`
 }
 
 // InputField is one value a feature needs from an interactive interface. The
@@ -23,8 +27,8 @@ type InputOption struct {
 // Korean guidance when it is missing.
 type InputField struct {
 	Key      string        `json:"key"`
-	Label    string        `json:"label"`
-	Help     string        `json:"help,omitempty"`
+	Label    i18n.Text     `json:"label"`
+	Help     i18n.Text     `json:"help,omitempty"`
 	Kind     InputKind     `json:"kind"`
 	Options  []InputOption `json:"options,omitempty"`
 	Required bool          `json:"required"`

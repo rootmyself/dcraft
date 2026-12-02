@@ -1,5 +1,7 @@
 package core
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Section groups features in the TUI navigation. It is declared by the feature
 // itself so the TUI never hard-codes feature names.
 type Section string
@@ -27,18 +29,20 @@ func Sections() []Section {
 	return out
 }
 
-// KoreanLabel returns the nav heading text. The empty section has no heading,
-// so a descriptor that forgot to declare one cannot render as a valid group.
-func (s Section) KoreanLabel() string {
+// MsgID is the message that renders this section's nav heading. The caller
+// resolves it through the active catalog, so the heading follows the reader's
+// language instead of holding one. The empty section has no heading, so a
+// descriptor that forgot to declare one cannot render as a valid group.
+func (s Section) MsgID() i18n.MsgID {
 	switch s {
 	case SectionInspect:
-		return "조회"
+		return msgSectionInspect
 	case SectionOperate:
-		return "운영"
+		return msgSectionOperate
 	case SectionData:
-		return "데이터"
+		return msgSectionData
 	case SectionConfig:
-		return "설정"
+		return msgSectionConfig
 	default:
 		return ""
 	}

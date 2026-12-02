@@ -9,6 +9,7 @@ import (
 
 	backupimpl "github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is the registered backup command.
@@ -33,25 +34,25 @@ func (f *Feature) Descriptor() core.Descriptor {
 				Shorthand: "o",
 				Kind:      core.FlagString,
 				Required:  true,
-				Usage:     "백업을 저장할 폴더 (필수, 예: ./dcraft-backups). 상대 경로는 현재 작업 폴더 기준이며 dcraft는 숨은 기본 위치를 선택하지 않음.",
+				Usage:     i18n.Msg("feature.backup.flag.output.usage"),
 			},
 			{
 				Name:     "volume",
 				Kind:     core.FlagList,
 				Required: false,
-				Usage:    "백업할 이름 있는 데이터 볼륨 키 (반복 지정 가능, 예: --volume data). --bind와 함께 사용 가능.",
+				Usage:    i18n.Msg("feature.backup.flag.volume.usage"),
 			},
 			{
 				Name:     "bind",
 				Kind:     core.FlagList,
 				Required: false,
-				Usage:    "백업할 호스트 연결 폴더 (반복 지정 가능, 예: --bind /srv/app/data). 현재 스택의 Compose 파일이 선언한 폴더만 지정 가능.",
+				Usage:    i18n.Msg("feature.backup.flag.bind.usage"),
 			},
 			{
 				Name:     "image",
 				Kind:     core.FlagList,
 				Required: false,
-				Usage:    "백업할 서비스 이미지 (반복 지정 가능, 예: --image app). --volume·--bind와 함께 사용 가능하며 이미지만 선택해도 됨. docker save는 읽기 전용이라 서비스를 중지하지 않음.",
+				Usage:    i18n.Msg("feature.backup.flag.image.usage"),
 			},
 		},
 	}

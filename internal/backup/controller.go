@@ -13,6 +13,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -542,7 +543,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	b.WriteString(msgPlanSensitive)
 	b.WriteString("\n")
 	b.WriteString(msgPlanNoAutoDelete)
-	return core.Plan{Text: b.String()}, nil
+	return core.Plan{Text: i18n.Raw(b.String())}, nil
 }
 
 // totalArtifactBytes is the backup's on-disk size: every payload plus its
@@ -1508,12 +1509,12 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 				label += " · 다른 스택 공유 없음"
 			}
 		}
-		options = append(options, core.WizardOption{Value: value, Label: label})
+		options = append(options, core.WizardOption{Value: value, Label: i18n.Raw(label)})
 	}
 	for _, src := range images {
 		options = append(options, core.WizardOption{
 			Value: "image:" + src.Key,
-			Label: imageOptionLabel(src),
+			Label: i18n.Raw(imageOptionLabel(src)),
 		})
 	}
 	c.cacheWizardPreview(discovery, shared)

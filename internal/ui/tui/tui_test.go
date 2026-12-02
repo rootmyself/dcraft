@@ -58,9 +58,9 @@ func (f *stubFeature) Present(res core.Result, width int) string { return f.body
 
 func descriptor(name string, primary bool) core.Descriptor {
 	return core.Descriptor{
-		Name: name, Title: "제목 " + name, Summary: "요약 " + name,
+		Name: name, Title: text("제목 " + name), Summary: text("요약 " + name),
 		Section: core.SectionInspect,
-		Usage:   "dcraft " + name, ReadOnly: true, Primary: primary,
+		Usage:   usage("dcraft " + name), ReadOnly: true, Primary: primary,
 	}
 }
 
@@ -354,8 +354,8 @@ func envResolver() *stubEnvResolver {
 // they do not need a wizard or a config file.
 func envMenuEntries(name string) []core.MenuEntry {
 	return []core.MenuEntry{
-		{Kind: core.MenuRun, Feature: name, Label: "실행환경 생성", Summary: "별칭을 만들거나 제거."},
-		{Kind: core.MenuSwitchEnvironment, Feature: name, Label: "실행환경 전환", Summary: "작업할 실행환경으로 전환.", Order: 1},
+		{Kind: core.MenuRun, Feature: name, Label: text("실행환경 생성"), Summary: text("별칭을 만들거나 제거.")},
+		{Kind: core.MenuSwitchEnvironment, Feature: name, Label: text("실행환경 전환"), Summary: text("작업할 실행환경으로 전환."), Order: 1},
 	}
 }
 
@@ -464,9 +464,9 @@ func TestEnvironmentIssuanceSelectsNewAlias(t *testing.T) {
 	adminDesc.Wizard = true
 	adminDesc.Menu = envMenuEntries("aliases")
 	admin := &wizardStub{desc: adminDesc, steps: core.WizardSpec{
-		Title:             "별칭 발급",
+		Title:             text("별칭 발급"),
 		EnvironmentAnswer: "name",
-		Steps:             []core.WizardStep{{Name: "name", Title: "이름", AllowCustom: true}},
+		Steps:             []core.WizardStep{{Name: "name", Title: text("이름"), AllowCustom: true}},
 	}}
 	resolver := envResolver()
 	reg := core.NewRegistry()
@@ -514,9 +514,9 @@ func TestEnvironmentIssuanceSelectsDeclaredAnswerStep(t *testing.T) {
 	adminDesc.Wizard = true
 	adminDesc.Menu = envMenuEntries("aliases")
 	admin := &wizardStub{desc: adminDesc, steps: core.WizardSpec{
-		Title:             "별칭 발급",
+		Title:             text("별칭 발급"),
 		EnvironmentAnswer: "alias",
-		Steps:             []core.WizardStep{{Name: "alias", Title: "별칭", AllowCustom: true}},
+		Steps:             []core.WizardStep{{Name: "alias", Title: text("별칭"), AllowCustom: true}},
 	}}
 	resolver := envResolver()
 	reg := core.NewRegistry()

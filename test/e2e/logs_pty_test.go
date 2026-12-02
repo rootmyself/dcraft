@@ -251,10 +251,10 @@ func menuLabel(t *testing.T, name string) string {
 		if f.Descriptor().Name == name {
 			for _, entry := range f.Descriptor().Menu {
 				if entry.Kind != core.MenuGroup {
-					return entry.Label
+					return entry.Label.String(core.DefaultCatalog())
 				}
 			}
-			return f.Descriptor().Title
+			return f.Descriptor().Title.String(core.DefaultCatalog())
 		}
 	}
 	t.Fatalf("feature %q is not in the menu", name)

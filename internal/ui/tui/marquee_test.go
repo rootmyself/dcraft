@@ -22,7 +22,7 @@ type marqueeHarness struct {
 func newMarqueeHarness(t *testing.T, summary string) *marqueeHarness {
 	t.Helper()
 	m, primary := navModel(t)
-	primary.desc.Summary = summary
+	primary.desc.Summary = text(summary)
 	m.marqueeTick = func(_ time.Duration, tick func(time.Time) tea.Msg) tea.Cmd {
 		return func() tea.Msg { return tick(time.Time{}) }
 	}
@@ -67,7 +67,7 @@ func (h *marqueeHarness) shows(t *testing.T, offset int) bool {
 
 func TestSidebarLongSummaryStartsWithoutEllipsis(t *testing.T) {
 	m, primary := navModel(t)
-	primary.desc.Summary = "가나다라마바사아자차카타파하 긴 설명의 마지막"
+	primary.desc.Summary = text("가나다라마바사아자차카타파하 긴 설명의 마지막")
 	resize(t, m, 100, 34)
 	view := m.View()
 	for _, line := range strings.Split(view, "\n") {
@@ -200,7 +200,7 @@ func TestSidebarMarqueeDoesNotSplitKoreanCharacters(t *testing.T) {
 
 func TestSidebarShortSummaryDoesNotScheduleAnimation(t *testing.T) {
 	m, primary := navModel(t)
-	primary.desc.Summary = "짧음"
+	primary.desc.Summary = text("짧음")
 	_, cmd := m.Update(tea.WindowSizeMsg{Width: 100, Height: 34})
 	if cmd != nil {
 		t.Fatal("short summary scheduled animation")

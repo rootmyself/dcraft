@@ -183,7 +183,7 @@ func TestFooterFollowsThePhase(t *testing.T) {
 	// Form phase.
 	primary := &stubFeature{desc: descriptor("status", true), body: "상태"}
 	input := &fakeInputFeature{fakeLiveFeature: &fakeLiveFeature{desc: inputDescriptor("attach"), mode: core.LiveAttach},
-		fields: []core.InputField{{Key: "command", Label: "명령", Kind: core.InputText, Required: true}}}
+		fields: []core.InputField{{Key: "command", Label: text("명령"), Kind: core.InputText, Required: true}}}
 	m3 := newTestModel(t, primary, input)
 	m3.theme = *plainTheme()
 	initModel(t, m3)

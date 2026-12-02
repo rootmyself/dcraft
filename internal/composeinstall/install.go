@@ -16,6 +16,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/artifacts"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/execx"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 const (
@@ -125,7 +126,7 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 		if err != nil {
 			return core.Plan{}, err
 		}
-		return core.Plan{Text: p.text}, nil
+		return core.Plan{Text: i18n.Raw(p.text)}, nil
 	})
 }
 

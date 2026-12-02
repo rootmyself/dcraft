@@ -379,8 +379,8 @@ func TestWizardFeatureSkipsTheScopeTable(t *testing.T) {
 	d := serviceDescriptor("guided")
 	d.Wizard = true
 	guided := &wizardStub{desc: d, steps: core.WizardSpec{
-		Title: "안내 설정",
-		Steps: []core.WizardStep{{Name: "service", Title: "서비스", Prompt: "서비스 선택."}},
+		Title: text("안내 설정"),
+		Steps: []core.WizardStep{{Name: "service", Title: text("서비스"), Prompt: text("서비스 선택.")}},
 	}}
 	reg := core.NewRegistry()
 	if err := reg.Register(catalog); err != nil {

@@ -31,16 +31,16 @@ func (f *conditionalFeature) Run(ctx context.Context, in core.Invocation) (any, 
 
 func (f *conditionalFeature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
 	f.planned = true
-	return core.Plan{Text: f.plan}, nil
+	return core.Plan{Text: text(f.plan)}, nil
 }
 
 func mutatingDescriptor(name string) core.Descriptor {
 	return core.Descriptor{
 		Name:    name,
 		Section: core.SectionInspect,
-		Title:   "최초 구성",
-		Summary: "Compose 파일 생성.",
-		Usage:   "dcraft " + name,
+		Title:   text("최초 구성"),
+		Summary: text("Compose 파일 생성."),
+		Usage:   usage("dcraft " + name),
 	}
 }
 
@@ -84,7 +84,7 @@ func TestEngineEnforcesConditionalApprovalOnlyWhenTheFeatureNeedsIt(t *testing.T
 func TestEngineStillRunsAWizardStepsPreviewWithoutTheConditionalApproval(t *testing.T) {
 	feature := &conditionalFeature{
 		testFeature: &testFeature{desc: core.Descriptor{
-			Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Wizard: true,
+			Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Wizard: true,
 			Section: core.SectionConfig,
 		}},
 		kind: core.ApprovalFileOverwrite,
@@ -131,9 +131,9 @@ func TestEngineRequiresDescriptorAndConditionalApprovalsIndependently(t *testing
 		testFeature: &testFeature{desc: core.Descriptor{
 			Name:     "init",
 			Section:  core.SectionConfig,
-			Title:    "최초 구성",
-			Summary:  "설정",
-			Usage:    "dcraft init",
+			Title:    text("최초 구성"),
+			Summary:  text("설정"),
+			Usage:    usage("dcraft init"),
 			Approval: core.ApprovalInstall,
 		}},
 		kind: core.ApprovalFileOverwrite,

@@ -17,16 +17,16 @@ func menuLabels(t *testing.T) []string {
 	Register(reg, &deps.Deps{Getenv: func(string) string { return "" }})
 	var out []string
 	for _, section := range reg.MenuBySection(nil).Sections {
-		out = append(out, "## "+section.Section.KoreanLabel())
+		out = append(out, "## "+core.DefaultCatalog().Text(section.Section.MsgID()))
 		for _, entry := range section.Entries {
 			if entry.Group {
-				out = append(out, "["+entry.Entry.Label+"]")
+				out = append(out, "["+entry.Entry.Label.String(core.DefaultCatalog())+"]")
 				for _, child := range entry.Children {
-					out = append(out, "  - "+child.Entry.Label)
+					out = append(out, "  - "+child.Entry.Label.String(core.DefaultCatalog()))
 				}
 				continue
 			}
-			out = append(out, "- "+entry.Entry.Label)
+			out = append(out, "- "+entry.Entry.Label.String(core.DefaultCatalog()))
 		}
 	}
 	return out
@@ -100,9 +100,9 @@ func TestEnvironmentSwitchRowNeedsTheWriteCapability(t *testing.T) {
 	var labels []string
 	for _, section := range reg.MenuBySection(include).Sections {
 		for _, entry := range section.Entries {
-			labels = append(labels, entry.Entry.Label)
+			labels = append(labels, entry.Entry.Label.String(core.DefaultCatalog()))
 			for _, child := range entry.Children {
-				labels = append(labels, child.Entry.Label)
+				labels = append(labels, child.Entry.Label.String(core.DefaultCatalog()))
 			}
 		}
 	}

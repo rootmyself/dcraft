@@ -127,7 +127,7 @@ func TestDescriptorPublishesStatusAsPrimaryReadOnlyFeature(t *testing.T) {
 	if d.RecordsHistory {
 		t.Fatal("status must not record history")
 	}
-	for _, text := range []string{d.Title, d.Summary, d.Usage} {
+	for _, text := range []string{d.Title.String(core.DefaultCatalog()), d.Summary.String(core.DefaultCatalog()), d.Usage.String(core.DefaultCatalog())} {
 		if strings.TrimSpace(text) == "" {
 			t.Fatalf("descriptor text missing: %+v", d)
 		}

@@ -1,33 +1,73 @@
 package initconfig
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing text owned by the first-run configuration feature.
 // Title, Summary and Usage are the Korean registration text consumed by the
 // thin feature package.
-func Title() string   { return msgTitle }
-func Summary() string { return msgSummary }
-func Usage() string   { return msgUsage }
+func Title() i18n.Text   { return msgTitle }
+func Summary() i18n.Text { return msgSummary }
+func Usage() core.Usage  { return msgUsage }
+
+// Descriptor text is owned by the catalog; the Korean values are byte-identical
+// to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.init.title")
+	msgSummary = i18n.Msg("feature.init.summary")
+	msgUsage   = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft init --from dockerfile|image ["},
+			{Arg: core.UsageArgOption},
+			{Literal: "]\n\n"},
+		},
+		Note: i18n.Msg("feature.init.usage.note"),
+	}
+)
+
+// Wizard text is owned by the catalog too. The machine option values stay as
+// they are; only the labels move.
+var (
+	msgWizardTitle         = i18n.Msg("feature.init.wizard.title")
+	msgWizardModeTitle     = i18n.Msg("feature.init.wizard.mode.title")
+	msgWizardModePrompt    = i18n.Msg("feature.init.wizard.mode.prompt")
+	msgWizardModeDocker    = i18n.Msg("feature.init.wizard.mode.dockerfile")
+	msgWizardModeImage     = i18n.Msg("feature.init.wizard.mode.image")
+	msgWizardServiceTitle  = i18n.Msg("feature.init.wizard.service.title")
+	msgWizardServicePrompt = i18n.Msg("feature.init.wizard.service.prompt")
+	msgWizardServiceHint   = i18n.Msg("feature.init.wizard.service.hint")
+	msgWizardContextTitle  = i18n.Msg("feature.init.wizard.context.title")
+	msgWizardContextPrompt = i18n.Msg("feature.init.wizard.context.prompt")
+	msgWizardContextHint   = i18n.Msg("feature.init.wizard.context.hint")
+	msgWizardDockerTitle   = i18n.Msg("feature.init.wizard.dockerfile.title")
+	msgWizardDockerPrompt  = i18n.Msg("feature.init.wizard.dockerfile.prompt")
+	msgWizardDockerHint    = i18n.Msg("feature.init.wizard.dockerfile.hint")
+	msgWizardImageTitle    = i18n.Msg("feature.init.wizard.image.title")
+	msgWizardImagePrompt   = i18n.Msg("feature.init.wizard.image.prompt")
+	msgWizardImageHint     = i18n.Msg("feature.init.wizard.image.hint")
+	msgWizardOutputTitle   = i18n.Msg("feature.init.wizard.output.title")
+	msgWizardOutputPrompt  = i18n.Msg("feature.init.wizard.output.prompt")
+	msgWizardOutputHint    = i18n.Msg("feature.init.wizard.output.hint")
+	msgWizardPortTitle     = i18n.Msg("feature.init.wizard.port.title")
+	msgWizardPortPrompt    = i18n.Msg("feature.init.wizard.port.prompt")
+	msgWizardPortHint      = i18n.Msg("feature.init.wizard.port.hint")
+	msgWizardVolumeTitle   = i18n.Msg("feature.init.wizard.volume.title")
+	msgWizardVolumePrompt  = i18n.Msg("feature.init.wizard.volume.prompt")
+	msgWizardVolumeHint    = i18n.Msg("feature.init.wizard.volume.hint")
+	msgWizardEnvTitle      = i18n.Msg("feature.init.wizard.env.title")
+	msgWizardEnvPrompt     = i18n.Msg("feature.init.wizard.env.prompt")
+	msgWizardEnvHint       = i18n.Msg("feature.init.wizard.env.hint")
+	msgWizardCommandTitle  = i18n.Msg("feature.init.wizard.command.title")
+	msgWizardCommandPrompt = i18n.Msg("feature.init.wizard.command.prompt")
+	msgWizardCommandHint   = i18n.Msg("feature.init.wizard.command.hint")
+	msgWizardRestartTitle  = i18n.Msg("feature.init.wizard.restart.title")
+	msgWizardRestartPrompt = i18n.Msg("feature.init.wizard.restart.prompt")
+	msgWizardRestartNone   = i18n.Msg("feature.init.wizard.restart.none")
+)
 
 const (
-	msgTitle   = "최초 구성"
-	msgSummary = "Dockerfile 또는 직접 입력한 이미지로 일반 Compose 파일을 만듦."
-	msgUsage   = `dcraft init --from dockerfile|image [옵션]
-
-현재 폴더에 Compose 설정이 없을 때 필요한 값만 받아 compose.yaml을 만듦.
-생성 내용과 저장 경로를 먼저 보여 주고, 저장은 별도 확인 뒤에만 실행.
-저장 후 dcraft가 자동으로 실행하지 않으며 다음 명령을 안내.
-
-Dockerfile 방식:
-  dcraft init --from dockerfile --service-name app --context . --dockerfile Dockerfile \
-    --port 8080:80 --volume ./data:/data --restart unless-stopped
-
-이미지 방식:
-  dcraft init --from image --service-name web --image nginx:1.27-alpine --port 8080:80
-
-기존 Compose 파일이 있으면 덮어쓰지 않음. 파일을 직접 확인하거나
---output <기존 파일> --approve file_overwrite를 함께 지정 필요.
-Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직접 입력한
-값만 기록하며 이미지/Dockerfile에서 포트나 데이터 경로를 추측하지 않음.`
-
 	msgStageCollect  = "입력 확인"
 	msgStagePreview  = "생성 미리보기"
 	msgStageValidate = "Compose 검증"
@@ -109,43 +149,8 @@ Dockerfile의 EXPOSE/CMD는 자동으로 읽지 않음. 포트와 명령은 직�
 	msgPreviewNoSave     = "아직 저장하지 않았음. 저장 여부 확인."
 	msgPreviewInDir      = "프로젝트 폴더에서 실행."
 
-	msgWizardTitle          = "최초 Compose 설정"
 	msgWizardExistingNotice = "이미 Compose 설정이 있음: %s. 최초 구성은 기존 파일을 덮어쓰지 않으므로 저장 직전에 거부됨."
 	msgWizardRunningNotice  = "이 프로젝트의 스택이 이미 실행 중임."
-	msgWizardModeTitle      = "구성 방식"
-	msgWizardModePrompt     = "Dockerfile을 빌드할지, 직접 입력한 이미지를 실행할지 선택. 포트와 데이터 경로는 자동으로 추측하지 않음."
-	msgWizardModeDocker     = "Dockerfile로 빌드"
-	msgWizardModeImage      = "이미지 직접 입력"
-	msgWizardServiceTitle   = "서비스 이름"
-	msgWizardServicePrompt  = "Compose 서비스 이름 입력. 기본값 app은 제안일 뿐이며 미리보기에서 확인."
-	msgWizardServiceHint    = "예: nginx · node-api · postgres"
-	msgWizardContextTitle   = "빌드 컨텍스트"
-	msgWizardContextPrompt  = "Dockerfile 빌드에 보낼 폴더. 상대 경로는 프로젝트 폴더 기준이며 새 폴더를 만들지 않음."
-	msgWizardContextHint    = "예: . · ./api · ./services/web"
-	msgWizardDockerTitle    = "Dockerfile 경로"
-	msgWizardDockerPrompt   = "빌드 컨텍스트 기준 Dockerfile 경로. 파일이 실제로 있어야 함."
-	msgWizardDockerHint     = "예: Dockerfile · docker/Dockerfile · Dockerfile.production"
-	msgWizardImageTitle     = "이미지 참조"
-	msgWizardImagePrompt    = "실행할 이미지 참조 입력. 태그나 digest 포함 가능."
-	msgWizardImageHint      = "예: nginx:1.27-alpine · postgres:16 · redis@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-	msgWizardOutputTitle    = "저장 경로"
-	msgWizardOutputPrompt   = "파일을 저장할 경로. 상대 경로는 프로젝트 폴더 기준이며 폴더는 새로 만들지 않음."
-	msgWizardOutputHint     = "예: compose.yaml · compose.prod.yaml · deploy/compose.yaml"
-	msgWizardPortTitle      = "포트"
-	msgWizardPortPrompt     = "공개할 포트 입력. 비우면 포트를 추가하지 않음."
-	msgWizardPortHint       = "한 줄에 하나 · 예: 8080:80 · 127.0.0.1:5432:5432 · 8000-8002:8000-8002"
-	msgWizardVolumeTitle    = "볼륨"
-	msgWizardVolumePrompt   = "마운트 입력. 비우면 볼륨을 추가하지 않음."
-	msgWizardVolumeHint     = "한 줄에 하나 · 예: ./html:/usr/share/nginx/html:ro · pgdata:/var/lib/postgresql/data · ./cache:/cache:ro,Z"
-	msgWizardEnvTitle       = "환경변수"
-	msgWizardEnvPrompt      = "KEY=VALUE를 입력. 값은 compose.yaml에 평문으로 저장되며 비밀값은 입력 금지."
-	msgWizardEnvHint        = "한 줄에 하나 · 예: NODE_ENV=production · POSTGRES_DB=app · ALLOWED_HOSTS=web,api"
-	msgWizardCommandTitle   = "명령"
-	msgWizardCommandPrompt  = "이미지의 기본 CMD를 덮어쓸 명령. 비우면 이미지 기본값 사용."
-	msgWizardCommandHint    = "한 줄에 하나 · 예: nginx -g 'daemon off;' · node server.js · postgres -c log_statement=all"
-	msgWizardRestartTitle   = "재시작 정책"
-	msgWizardRestartPrompt  = "컨테이너 재시작 정책 선택. 지정하지 않으면 Compose 기본값 사용."
-	msgWizardRestartNone    = "지정 안 함 (Compose 기본값)"
 	msgWizardRestartNo      = "no"
 	msgWizardRestartAlways  = "always"
 	msgWizardRestartUnless  = "unless-stopped"

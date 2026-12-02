@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type approvalWizardStub struct {
@@ -22,21 +23,21 @@ func (f *approvalWizardStub) Plan(_ context.Context, in core.Invocation) (core.P
 		answers[k] = v
 	}
 	f.plans = append(f.plans, answers)
-	return core.Plan{Text: f.planText}, nil
+	return core.Plan{Text: i18n.Raw(f.planText)}, nil
 }
 
 func TestApprovalWizardUsesTheGenericPlanAndDataRestoreApproval(t *testing.T) {
 	stub := &wizardStub{
 		desc: core.Descriptor{
-			Name: "restore", Title: "데이터 복원", Summary: "요약", Usage: "dcraft restore",
+			Name: "restore", Title: text("데이터 복원"), Summary: text("요약"), Usage: usage("dcraft restore"),
 			Section: core.SectionData,
 			Wizard:  true, Approval: core.ApprovalDataRestore,
 		},
 		steps: core.WizardSpec{
-			Title: "데이터 복원 설정",
+			Title: text("데이터 복원 설정"),
 			Steps: []core.WizardStep{{
-				Name: "volume", Title: "복원 대상 볼륨 선택", Prompt: "볼륨",
-				Options: []core.WizardOption{{Value: "data", Label: "data → proj_data"}},
+				Name: "volume", Title: text("복원 대상 볼륨 선택"), Prompt: text("볼륨"),
+				Options: []core.WizardOption{{Value: "data", Label: text("data → proj_data")}},
 			}},
 		},
 		preview: "복원 계획\n대상: data → proj_data",

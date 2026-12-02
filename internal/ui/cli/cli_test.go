@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/cli"
 )
 
@@ -73,11 +74,17 @@ func (f *stubFeature) Present(res core.Result, width int) string {
 	return f.present(res, width)
 }
 
+func text(value string) i18n.Text { return i18n.Raw(value) }
+
+func usage(value string) core.Usage {
+	return core.Usage{Segments: []core.UsageSegment{{Literal: value}}}
+}
+
 func descriptor(name string) core.Descriptor {
 	return core.Descriptor{
-		Name: name, Title: "제목 " + name, Summary: "요약 " + name,
+		Name: name, Title: text("제목 " + name), Summary: text("요약 " + name),
 		Section: core.SectionInspect,
-		Usage:   "dcraft " + name, ReadOnly: true,
+		Usage:   usage("dcraft " + name), ReadOnly: true,
 	}
 }
 
@@ -259,12 +266,12 @@ func TestEnvironmentFlagIsDocumentedInKorean(t *testing.T) {
 func TestFeatureFlagsArgsAndServicesReachFeature(t *testing.T) {
 	var got core.Invocation
 	logs := &stubFeature{desc: core.Descriptor{
-		Name: "logs", Title: "로그", Summary: "로그를 봅니다.", Usage: "dcraft logs",
+		Name: "logs", Title: text("로그"), Summary: text("로그를 봅니다."), Usage: usage("dcraft logs"),
 		Section:  core.SectionInspect,
 		ReadOnly: true, AcceptsArgs: true, SupportsServices: true,
 		Flags: []core.Flag{
-			{Name: "follow", Shorthand: "l", Kind: core.FlagBool, Usage: "계속 출력"},
-			{Name: "tail", Kind: core.FlagString, Default: "all", Usage: "마지막 줄 수"},
+			{Name: "follow", Shorthand: "l", Kind: core.FlagBool, Usage: text("계속 출력")},
+			{Name: "tail", Kind: core.FlagString, Default: "all", Usage: text("마지막 줄 수")},
 		},
 	}, run: func(ctx context.Context, in core.Invocation) (any, error) {
 		got = in
@@ -288,11 +295,11 @@ func TestFeatureFlagsArgsAndServicesReachFeature(t *testing.T) {
 func TestRepeatableStringFlagReachesFeatureAsList(t *testing.T) {
 	var got core.Invocation
 	backup := &stubFeature{desc: core.Descriptor{
-		Name: "backup", Title: "백업", Summary: "데이터 백업.", Usage: "dcraft backup",
+		Name: "backup", Title: text("백업"), Summary: text("데이터 백업."), Usage: usage("dcraft backup"),
 		Section: core.SectionData,
 		Flags: []core.Flag{
-			{Name: "output", Shorthand: "o", Kind: core.FlagString, Usage: "출력 폴더"},
-			{Name: "volume", Kind: core.FlagList, Usage: "볼륨 키"},
+			{Name: "output", Shorthand: "o", Kind: core.FlagString, Usage: text("출력 폴더")},
+			{Name: "volume", Kind: core.FlagList, Usage: text("볼륨 키")},
 		},
 	}, run: func(ctx context.Context, in core.Invocation) (any, error) {
 		got = in
@@ -312,7 +319,7 @@ func TestRepeatableStringFlagReachesFeatureAsList(t *testing.T) {
 
 func TestApprovalIsEnforcedByEngineAndExitCode(t *testing.T) {
 	install := &stubFeature{desc: core.Descriptor{
-		Name: "install", Title: "설치", Summary: "설치.", Usage: "dcraft install",
+		Name: "install", Title: text("설치"), Summary: text("설치."), Usage: usage("dcraft install"),
 		Section:  core.SectionConfig,
 		Approval: core.ApprovalInstall,
 	}}
@@ -344,7 +351,7 @@ func TestApprovalIsEnforcedByEngineAndExitCode(t *testing.T) {
 
 func TestUnknownApprovalIsUsageError(t *testing.T) {
 	install := &stubFeature{desc: core.Descriptor{
-		Name: "install", Title: "설치", Summary: "설치.", Usage: "dcraft install",
+		Name: "install", Title: text("설치"), Summary: text("설치."), Usage: usage("dcraft install"),
 		Section:  core.SectionConfig,
 		Approval: core.ApprovalInstall,
 	}}
@@ -402,7 +409,7 @@ func (f *panicVerifyFeature) Verify(context.Context, core.Invocation, any) error
 func TestVerifierPanicExitsOneWithAResult(t *testing.T) {
 	feature := &panicVerifyFeature{stubFeature: &stubFeature{
 		desc: core.Descriptor{
-			Name: "update", Title: "갱신", Summary: "갱신.", Usage: "dcraft update",
+			Name: "update", Title: text("갱신"), Summary: text("갱신."), Usage: usage("dcraft update"),
 			Section: core.SectionOperate,
 		},
 	}}

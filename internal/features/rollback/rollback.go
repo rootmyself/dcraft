@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	behavior "github.com/rootmyself/dcraft/internal/rollback"
 )
 
@@ -64,7 +65,7 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 	if err != nil {
 		return core.Plan{}, err
 	}
-	return core.Plan{Text: plan.Text}, nil
+	return core.Plan{Text: i18n.Raw(plan.Text)}, nil
 }
 
 func (f *Feature) Present(res core.Result, width int) string {

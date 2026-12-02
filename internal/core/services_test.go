@@ -24,9 +24,9 @@ func (f *catalogFeature) Services(ctx context.Context, in core.Invocation) ([]co
 
 func serviceTargetFeature() *testFeature {
 	return &testFeature{desc: core.Descriptor{
-		Name: "stop", Title: "스택 중지", Summary: "스택 중지.",
+		Name: "stop", Title: text("스택 중지"), Summary: text("스택 중지."),
 		Section: core.SectionOperate,
-		Usage:   "dcraft stop", RecordsHistory: true, SupportsServices: true,
+		Usage:   usage("dcraft stop"), RecordsHistory: true, SupportsServices: true,
 	}}
 }
 

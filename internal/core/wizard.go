@@ -1,5 +1,7 @@
 package core
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Wizard capability lets a feature offer a guided, keyboard-driven setup flow
 // in the TUI without moving business rules into the UI. The feature still
 // validates and saves through the same Run path as the CLI; the wizard only
@@ -19,8 +21,8 @@ type Wizard interface {
 
 // WizardSpec is the payload of a wizard "steps" run.
 type WizardSpec struct {
-	// Title is Korean guidance for the whole flow.
-	Title string `json:"title"`
+	// Title is guidance for the whole flow.
+	Title i18n.Text `json:"title"`
 	// Steps are answered in order. A step may be conditional on an earlier
 	// answer.
 	Steps []WizardStep `json:"steps"`
@@ -48,9 +50,9 @@ type WizardSpec struct {
 // WizardStep is one question. Options are rendered as a keyboard-selectable
 // list. A step with AllowCustom also accepts typed input.
 type WizardStep struct {
-	Name   string `json:"name"`
-	Title  string `json:"title"`
-	Prompt string `json:"prompt"`
+	Name   string    `json:"name"`
+	Title  i18n.Text `json:"title"`
+	Prompt i18n.Text `json:"prompt"`
 	// Options are precomputed for the current target (for example Compose
 	// service names).
 	Options []WizardOption `json:"options,omitempty"`
@@ -64,7 +66,7 @@ type WizardStep struct {
 	// List collects ordered, newline-separated free-form items.
 	List bool `json:"list,omitempty"`
 	// CustomHint describes the expected free-form value.
-	CustomHint string `json:"custom_hint,omitempty"`
+	CustomHint i18n.Text `json:"custom_hint,omitempty"`
 	// Default is preselected for a choice step or prefilled for an input step.
 	Default string `json:"default,omitempty"`
 	// Optional allows an empty custom answer. The answer is stored as an
@@ -78,9 +80,9 @@ type WizardStep struct {
 	DependsValue string `json:"depends_value,omitempty"`
 }
 
-// WizardOption is one selectable value. Value is machine data; Label is Korean
+// WizardOption is one selectable value. Value is machine data; Label is
 // user-facing text.
 type WizardOption struct {
-	Value string `json:"value"`
-	Label string `json:"label"`
+	Value string    `json:"value"`
+	Label i18n.Text `json:"label"`
 }

@@ -132,7 +132,7 @@ func TestLogsDescriptorIsReadOnlyLiveStreamingWithServiceSelection(t *testing.T)
 	if d.Name != "logs" || !d.ReadOnly || !d.SupportsServices {
 		t.Fatalf("descriptor = %+v", d)
 	}
-	if d.Title == "" || d.Summary == "" || d.Usage == "" {
+	if d.Title.String(core.DefaultCatalog()) == "" || d.Summary.String(core.DefaultCatalog()) == "" || d.Usage.String(core.DefaultCatalog()) == "" {
 		t.Fatalf("missing Korean text: %+v", d)
 	}
 	if mode := f.LiveMode(); mode != core.LiveStream {

@@ -1,11 +1,25 @@
 package status
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
+// Descriptor text is owned by the catalog: the Korean values are byte-identical
+// to the literals they replaced. Other copy in this file stays put until the
+// feature-copy ticket.
+var (
+	msgTitle   = i18n.Msg("feature.status.title")
+	msgSummary = i18n.Msg("feature.status.summary")
+	msgUsage   = core.Usage{Segments: []core.UsageSegment{
+		{Literal: "dcraft status [--path <"},
+		{Arg: core.UsageArgFolder},
+		{Literal: ">] [--json]"},
+	}}
+)
+
 // Korean user-facing text owned by the status feature.
 const (
-	msgTitle   = "서비스 상태"
-	msgSummary = "현재 폴더 서비스의 상태와 연결 정보 확인."
-	msgUsage   = "dcraft status [--path <폴더>] [--json]"
-
 	msgStageInspect    = "스택 조회"
 	msgNoBackend       = "스택 조회 연결이 준비되지 않았음."
 	msgNoBackendAction = "dcraft를 다시 설치하거나 빌드한 뒤 실행."

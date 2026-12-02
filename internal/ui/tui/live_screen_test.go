@@ -23,7 +23,7 @@ import (
 func streamingLogs(t *testing.T, script func(ctx context.Context, in core.Invocation) (any, error)) *fakeLiveFeature {
 	t.Helper()
 	d := descriptor("logs", true)
-	d.Title = "로그 보기"
+	d.Title = text("로그 보기")
 	return &fakeLiveFeature{desc: d, mode: core.LiveStream, run: script}
 }
 
@@ -265,7 +265,7 @@ func (f *recordingAttach) received() []byte {
 // service and leaves the last output readable.
 func TestLiveAttachForwardsKeysAndCtrlBracketDetaches(t *testing.T) {
 	desc := descriptor("attach", true)
-	desc.Title = "서비스 접속"
+	desc.Title = text("서비스 접속")
 	desc.AcceptsArgs = true
 	f := &recordingAttach{fakeLiveFeature: &fakeLiveFeature{desc: desc, mode: core.LiveAttach}}
 	m := newTestModel(t, f)
@@ -640,7 +640,7 @@ func TestLiveScreenFitsEveryApprovedBreakpoint(t *testing.T) {
 // pressing PgUp there expects the remote process to see it.
 func TestLiveAttachPositionRowDoesNotAdvertiseScrollKeys(t *testing.T) {
 	desc := descriptor("attach", true)
-	desc.Title = "서비스 접속"
+	desc.Title = text("서비스 접속")
 	desc.AcceptsArgs = true
 	f := &recordingAttach{fakeLiveFeature: &fakeLiveFeature{desc: desc, mode: core.LiveAttach}}
 	m := newTestModel(t, f)

@@ -23,10 +23,10 @@ func openExecForm(t *testing.T) execFormModel {
 		desc: inputDescriptor("attach"),
 		mode: core.LiveAttach,
 	}, fields: []core.InputField{
-		{Key: "instance", Label: "서비스 인스턴스", Help: "실행 중인 인스턴스를 고르.",
+		{Key: "instance", Label: text("서비스 인스턴스"), Help: text("실행 중인 인스턴스를 고르."),
 			Kind: core.InputChoice, Required: true,
-			Options: []core.InputOption{{Value: "web|1", Label: "web · proj-web-2"}}},
-		{Key: "command", Label: "명령", Help: "이미지 안에서 실행할 명령.",
+			Options: []core.InputOption{{Value: "web|1", Label: text("web · proj-web-2")}}},
+		{Key: "command", Label: text("명령"), Help: text("이미지 안에서 실행할 명령."),
 			Kind: core.InputText, Required: true},
 	}}
 	m := newTestModel(t, primary, input)

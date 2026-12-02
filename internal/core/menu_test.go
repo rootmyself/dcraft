@@ -18,17 +18,17 @@ func (f *menuFeature) Run(_ context.Context, _ Invocation) (any, error) {
 
 func menuDescriptor(name string, section Section, entries ...MenuEntry) Descriptor {
 	return Descriptor{
-		Name: name, Title: name, Summary: name + " 요약", Usage: "dcraft " + name,
+		Name: name, Title: text(name), Summary: text(name + " 요약"), Usage: usage("dcraft " + name),
 		Section: section, ReadOnly: true, Menu: entries,
 	}
 }
 
 func menuRun(feature, label string, order int, parent string) MenuEntry {
-	return MenuEntry{Kind: MenuRun, Feature: feature, Label: label, Summary: label + " 요약", Parent: parent, Order: order}
+	return MenuEntry{Kind: MenuRun, Feature: feature, Label: text(label), Summary: text(label + " 요약"), Parent: parent, Order: order}
 }
 
 func menuGroup(feature, label string) MenuEntry {
-	return MenuEntry{Kind: MenuGroup, Feature: feature, Label: label, Summary: label + " 요약"}
+	return MenuEntry{Kind: MenuGroup, Feature: feature, Label: text(label), Summary: text(label + " 요약")}
 }
 
 func registerMenu(t *testing.T, descriptors ...Descriptor) *Registry {
@@ -47,15 +47,15 @@ func registerMenu(t *testing.T, descriptors ...Descriptor) *Registry {
 // is additive, so every pre-existing feature keeps its row.
 func TestUndeclaredMenuBecomesOneRunEntry(t *testing.T) {
 	d := menuDescriptor("status", SectionInspect)
-	d.Title = "스택 상태"
-	d.Summary = "상태 확인."
+	d.Title = text("스택 상태")
+	d.Summary = text("상태 확인.")
 	reg := registerMenu(t, d)
 	tree := reg.MenuBySection(nil)
 	if got := tree.Count(); got != 1 {
 		t.Fatalf("count = %d, want 1", got)
 	}
 	entry := tree.Sections[0].Entries[0]
-	if entry.Entry.Kind != MenuRun || entry.Entry.Label != "스택 상태" || entry.Entry.Summary != "상태 확인." {
+	if entry.Entry.Kind != MenuRun || plain(t, entry.Entry.Label) != "스택 상태" || plain(t, entry.Entry.Summary) != "상태 확인." {
 		t.Fatalf("implicit entry = %+v", entry.Entry)
 	}
 }
@@ -78,7 +78,7 @@ func TestMenuGroupsChildrenUnderTheirParent(t *testing.T) {
 		t.Fatalf("top-level entries = %d, want the group and secrets", len(entries))
 	}
 	group := entries[0]
-	if !group.Group || group.Entry.Label != "호스트 스크립트" {
+	if !group.Group || plain(t, group.Entry.Label) != "호스트 스크립트" {
 		t.Fatalf("first entry is not the heading: %+v", group.Entry)
 	}
 	if len(group.Children) != 3 {
@@ -86,7 +86,7 @@ func TestMenuGroupsChildrenUnderTheirParent(t *testing.T) {
 	}
 	var labels []string
 	for _, child := range group.Children {
-		labels = append(labels, child.Entry.Label)
+		labels = append(labels, plain(t, child.Entry.Label))
 	}
 	if strings.Join(labels, "|") != "커스텀|Git|S3" {
 		t.Fatalf("child order = %v", labels)
@@ -124,36 +124,36 @@ func TestMenuDropsAGroupWithNoVisibleChildren(t *testing.T) {
 func TestMenuValidationRejectsBrokenDeclarations(t *testing.T) {
 	cases := map[string]Descriptor{
 		"unknown kind": {
-			Name: "status", Title: "상태", Summary: "요약", Usage: "dcraft status",
+			Name: "status", Title: text("상태"), Summary: text("요약"), Usage: usage("dcraft status"),
 			Section: SectionInspect,
-			Menu:    []MenuEntry{{Kind: "bogus", Feature: "status", Label: "라벨", Summary: "요약"}},
+			Menu:    []MenuEntry{{Kind: "bogus", Feature: "status", Label: text("라벨"), Summary: text("요약")}},
 		},
 		"empty label": {
-			Name: "status", Title: "상태", Summary: "요약", Usage: "dcraft status",
+			Name: "status", Title: text("상태"), Summary: text("요약"), Usage: usage("dcraft status"),
 			Section: SectionInspect,
-			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "status", Summary: "요약"}},
+			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "status", Summary: text("요약")}},
 		},
 		"other feature": {
-			Name: "status", Title: "상태", Summary: "요약", Usage: "dcraft status",
+			Name: "status", Title: text("상태"), Summary: text("요약"), Usage: usage("dcraft status"),
 			Section: SectionInspect,
-			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "logs", Label: "라벨", Summary: "요약"}},
+			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "logs", Label: text("라벨"), Summary: text("요약")}},
 		},
 		"group with parent": {
-			Name: "hooks", Title: "훅", Summary: "요약", Usage: "dcraft hooks",
+			Name: "hooks", Title: text("훅"), Summary: text("요약"), Usage: usage("dcraft hooks"),
 			Section: SectionConfig,
-			Menu:    []MenuEntry{{Kind: MenuGroup, Feature: "hooks", Label: "그룹", Summary: "요약", Parent: "hooks"}},
+			Menu:    []MenuEntry{{Kind: MenuGroup, Feature: "hooks", Label: text("그룹"), Summary: text("요약"), Parent: "hooks"}},
 		},
 		"empty summary": {
-			Name: "status", Title: "상태", Summary: "요약", Usage: "dcraft status",
+			Name: "status", Title: text("상태"), Summary: text("요약"), Usage: usage("dcraft status"),
 			Section: SectionInspect,
-			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "status", Label: "라벨"}},
+			Menu:    []MenuEntry{{Kind: MenuRun, Feature: "status", Label: text("라벨")}},
 		},
 		"duplicate entry": {
-			Name: "status", Title: "상태", Summary: "요약", Usage: "dcraft status",
+			Name: "status", Title: text("상태"), Summary: text("요약"), Usage: usage("dcraft status"),
 			Section: SectionInspect,
 			Menu: []MenuEntry{
-				{Kind: MenuRun, Feature: "status", Label: "라벨", Summary: "요약"},
-				{Kind: MenuRun, Feature: "status", Label: "다른 라벨", Summary: "요약"},
+				{Kind: MenuRun, Feature: "status", Label: text("라벨"), Summary: text("요약")},
+				{Kind: MenuRun, Feature: "status", Label: text("다른 라벨"), Summary: text("요약")},
 			},
 		},
 	}
@@ -204,7 +204,7 @@ func TestMenuOrderTiesBreakByRegistration(t *testing.T) {
 	}
 	var labels []string
 	for _, child := range entries[0].Children {
-		labels = append(labels, child.Entry.Label)
+		labels = append(labels, plain(t, child.Entry.Label))
 	}
 	// Order 0 first, then the two Order 1 entries in registration order.
 	if strings.Join(labels, "|") != "첫째|둘째|셋째" {

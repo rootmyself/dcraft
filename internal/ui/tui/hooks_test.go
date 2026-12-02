@@ -33,7 +33,7 @@ func (s *stubHooks) Execute(context.Context, core.HookRequest) (core.HookExecuti
 
 func hookUpDescriptor() core.Descriptor {
 	return core.Descriptor{
-		Name: "up", Title: "시작", Summary: "스택 시작.", Usage: "dcraft up",
+		Name: "up", Title: text("시작"), Summary: text("스택 시작."), Usage: usage("dcraft up"),
 		Section:        core.SectionOperate,
 		RecordsHistory: true, Hooks: core.HookUpUpdate,
 	}

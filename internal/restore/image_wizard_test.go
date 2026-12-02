@@ -86,7 +86,7 @@ func TestWizardOffersImageArtifactsInTheArtifactList(t *testing.T) {
 	var imageLabel string
 	for _, option := range artifact.Options {
 		if option.Value == movedImage {
-			imageLabel = option.Label
+			imageLabel = option.Label.String(core.DefaultCatalog())
 		}
 	}
 	if !strings.Contains(imageLabel, "이미지") {
