@@ -161,7 +161,7 @@ Sett│  Approvals needed                                                    │
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Install Compose · 19 items                                   tab expand
+Menu · ▸ Install Compose · Items: 19                                  tab expand
 Install Compose
 
 Tasks

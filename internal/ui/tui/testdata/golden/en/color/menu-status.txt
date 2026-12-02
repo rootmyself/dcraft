@@ -109,7 +109,7 @@ Settings
 
 === 80x18 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status                                                               1-3/8
 
 8 services   ✓ 5 running   7 instances   ▲ 1 unhealthy   ◐ 1 unverified
@@ -129,7 +129,7 @@ web            ✓ running          1 ◐        nginx:1.27-alpine    3000→80
 
 === 80x30 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status
 
 8 services   ✓ 5 running   7 instances   ▲ 1 unhealthy   ◐ 1 unverified
@@ -161,7 +161,7 @@ Operate
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status
 
 8 services   ✓ 5 running   7 instances   ▲ 1 unhealthy   ◐ 1 unverified

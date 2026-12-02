@@ -109,7 +109,7 @@ Settings
 
 === 80x18 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Start stack                                                              1-12/19
 
 Task failed: up
@@ -129,7 +129,7 @@ Stage
 
 === 80x30 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Start stack
 
 Task failed: up
@@ -161,7 +161,7 @@ Inspect
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Start stack
 
 Task failed: up

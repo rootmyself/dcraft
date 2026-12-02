@@ -3275,7 +3275,7 @@ messages:
     ko: "복원 결과 표시 불가."
   - id: domain.restore.diagnostic.doc_warning_count
     args: [arg1:int]
-    ko: "경고 %d개"
+    one: "경고 %d개"
   - id: domain.restore.diagnostic.t_u_i_replace
     ko: "대상 데이터를 백업 내용으로 교체. 이전 파일을 남기는 병합이 아님."
   - id: domain.restore.diagnostic.t_u_i_safety
@@ -4434,7 +4434,7 @@ messages:
     ko: "  강제 재생성: %s\n"
   - id: domain.update.inline.timeoutseconds
     args: [arg1:int]
-    ko: "%d초"
+    one: "%d초"
   - id: domain.update.inline.yes
     ko: "예"
   - id: domain.update.inline.no
@@ -4616,13 +4616,13 @@ messages:
     ko: "기존 Compose/.env의 민감값은 자동 제거되지 않음. dcraft secrets로 참조 등록."
   - id: feature.status.diagnostic.badge_services
     args: [arg1:int]
-    ko: "서비스 %d"
+    one: "서비스 %d"
   - id: feature.status.diagnostic.badge_running
     args: [arg1:int]
     ko: "실행 중 %d"
   - id: feature.status.diagnostic.badge_instances
     args: [arg1:int]
-    ko: "인스턴스 %d"
+    one: "인스턴스 %d"
   - id: feature.status.diagnostic.badge_unhealthy
     args: [arg1:int]
     ko: "비정상 %d"
@@ -5214,13 +5214,13 @@ messages:
     ko: "실행환경: %s\n"
   - id: domain.status.inline.stateservicecount
     args: [arg1:int]
-    ko: "서비스 %d개"
+    one: "서비스 %d개"
   - id: domain.status.inline.staterunningcount
     args: [arg1:int]
     ko: "실행 중 %d개"
   - id: domain.status.inline.stateinstancecount
     args: [arg1:int]
-    ko: "인스턴스 %d개"
+    one: "인스턴스 %d개"
   - id: domain.status.inline.statehealthycount
     args: [arg1:int]
     ko: "healthy %d개"

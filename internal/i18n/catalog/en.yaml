@@ -1062,7 +1062,7 @@ messages:
   - id: ui.visual.nav.menu_label
     en: "Menu"
   - id: ui.visual.nav.feature_count
-    en: "%d items"
+    en: "Items: %d"
   - id: ui.visual.nav.section_count
     en: "%s %d"
   - id: ui.visual.nav.danger_badge
@@ -3100,7 +3100,8 @@ messages:
   - id: domain.restore.diagnostic.doc_no_payload
     en: "Restore result unavailable."
   - id: domain.restore.diagnostic.doc_warning_count
-    en: "%d warnings"
+    one: "%d warning"
+    other: "%d warnings"
   - id: domain.restore.diagnostic.t_u_i_replace
     en: "Replaces the target data with the backup content. This is not a merge that keeps old files."
   - id: domain.restore.diagnostic.t_u_i_safety
@@ -4158,7 +4159,8 @@ messages:
   - id: domain.update.inline.planforce
     en: "  Force recreate: %s\n"
   - id: domain.update.inline.timeoutseconds
-    en: "%d seconds"
+    one: "%d second"
+    other: "%d seconds"
   - id: domain.update.inline.yes
     en: "yes"
   - id: domain.update.inline.no
@@ -4328,11 +4330,13 @@ messages:
   - id: feature.status.diagnostic.guide_secrets
     en: "Sensitive values already in Compose or .env are not removed automatically. Register references with dcraft secrets."
   - id: feature.status.diagnostic.badge_services
-    en: "%d services"
+    one: "%d service"
+    other: "%d services"
   - id: feature.status.diagnostic.badge_running
     en: "%d running"
   - id: feature.status.diagnostic.badge_instances
-    en: "%d instances"
+    one: "%d instance"
+    other: "%d instances"
   - id: feature.status.diagnostic.badge_unhealthy
     en: "%d unhealthy"
   - id: feature.status.diagnostic.badge_unverified
@@ -4890,11 +4894,13 @@ messages:
   - id: domain.status.inline.headerenvironment
     en: "Environment: %s\n"
   - id: domain.status.inline.stateservicecount
-    en: "%d services"
+    one: "%d service"
+    other: "%d services"
   - id: domain.status.inline.staterunningcount
     en: "%d running"
   - id: domain.status.inline.stateinstancecount
-    en: "%d instances"
+    one: "%d instance"
+    other: "%d instances"
   - id: domain.status.inline.statehealthycount
     en: "%d healthy"
   - id: domain.status.inline.stateunverifiedcount

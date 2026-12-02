@@ -109,7 +109,7 @@ Settings
 
 === 80x18 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status
 
 ○ No services
@@ -129,7 +129,7 @@ Inspect
 
 === 80x30 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status
 
 ○ No services
@@ -161,7 +161,7 @@ Data
 
 === 80x50 ===
  dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
-Menu · ▸ Stack status · 19 items                                      tab expand
+Menu · ▸ Stack status · Items: 19                                     tab expand
 Stack status
 
 ○ No services
