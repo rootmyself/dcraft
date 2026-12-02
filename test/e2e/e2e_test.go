@@ -435,6 +435,7 @@ func runProcess(t *testing.T, dir string, env []string, stdin io.Reader, args ..
 
 type statusJSON struct {
 	SchemaVersion int               `json:"schema_version"`
+	Locale        string            `json:"locale"`
 	OperationID   string            `json:"operation_id"`
 	Action        string            `json:"action"`
 	Outcome       core.Outcome      `json:"outcome"`

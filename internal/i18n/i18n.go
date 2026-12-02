@@ -48,4 +48,4 @@ const (
 // reviewed and approved by the maintainer before the gate opens. Callers thread
 // the value as an argument instead of reading it late, so a test passes true
 // explicitly rather than mutating a process-global.
-var EnglishReady = false
+var EnglishReady = true
