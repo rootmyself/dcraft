@@ -254,7 +254,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 				plan := opts.Engine.Plan(cmd.Context(), req, nil)
 				if plan.Failed() {
 					res := plan.Result()
-					if err := renderResult(opts.Stdout, opts.Stderr, feature, res, false); err != nil {
+					if err := renderResult(opts.Stdout, opts.Stderr, feature, res, false, opts.Catalog); err != nil {
 						return &ExitError{Code: 1}
 					}
 					return &ExitError{Code: res.ExitCode()}
@@ -273,7 +273,7 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 			}
 		}
 		res := opts.Engine.Run(cmd.Context(), req, nil)
-		if err := renderResult(opts.Stdout, opts.Stderr, feature, res, tf.json); err != nil {
+		if err := renderResult(opts.Stdout, opts.Stderr, feature, res, tf.json, opts.Catalog); err != nil {
 			return &ExitError{Code: 1}
 		}
 		if code := res.ExitCode(); code != 0 {
@@ -378,7 +378,7 @@ func parseApprovals(values []string) ([]core.ApprovalKind, error) {
 	return out, nil
 }
 
-func renderResult(stdout, stderr io.Writer, feature core.Feature, res core.Result, jsonMode bool) error {
+func renderResult(stdout, stderr io.Writer, feature core.Feature, res core.Result, jsonMode bool, cat *i18n.Catalog) error {
 	if jsonMode {
 		// Marshal before writing so a feature payload that cannot be encoded
 		// never leaves partial JSON on stdout.
@@ -398,14 +398,14 @@ func renderResult(stdout, stderr io.Writer, feature core.Feature, res core.Resul
 		if presenter, ok := feature.(core.Presenter); ok {
 			fmt.Fprintln(stdout, presenter.Present(res, 0))
 		} else {
-			fmt.Fprintln(stdout, view.SuccessFallback(res))
+			fmt.Fprintln(stdout, view.SuccessFallback(res, cat))
 		}
 		if warnings := view.Warnings(res.Diagnostics); len(warnings) > 0 {
 			fmt.Fprintln(stderr)
-			fmt.Fprintln(stderr, view.Diagnostics(warnings))
+			fmt.Fprintln(stderr, view.Diagnostics(warnings, cat))
 		}
 		return nil
 	}
-	fmt.Fprintln(stderr, view.Failure(res))
+	fmt.Fprintln(stderr, view.Failure(res, cat))
 	return nil
 }

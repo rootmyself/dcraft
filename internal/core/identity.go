@@ -35,9 +35,9 @@ func (e *Engine) resolveReadOnlyIdentity(ctx context.Context, target *Target) (*
 		warning := Diagnostic{
 			Category:    CategoryIdentityUnreadable,
 			Severity:    SeverityWarning,
-			Message:     msgIdentityUnreadable,
+			Message:     msgText(e.catalog(), msgIdentityUnreadable),
 			Detail:      errDetail(err),
-			NextActions: []string{msgIdentityUnreadableActionOne, msgIdentityUnreadableActionTwo},
+			NextActions: []string{msgText(e.catalog(), msgIdentityUnreadableActionOne), msgText(e.catalog(), msgIdentityUnreadableActionTwo)},
 		}
 		return &warning, nil
 	}

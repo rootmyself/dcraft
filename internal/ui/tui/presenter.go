@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/view"
 )
 
@@ -47,7 +48,7 @@ func (m *Model) resolveResult(res core.Result) (core.Document, resolutionKind) {
 			return stringDocument(p.Present(res, m.bodyWidth())), resolvedString
 		}
 	}
-	return stringDocument(view.SuccessFallback(res)), resolvedFallback
+	return stringDocument(view.SuccessFallback(res, m.catalog)), resolvedFallback
 }
 
 // stringDocument wraps a plain presenter string so both paths render through one
@@ -59,6 +60,22 @@ func stringDocument(text string) core.Document {
 		return core.Document{}
 	}
 	return core.Document{Blocks: []core.Block{{Kind: core.BlockParagraph, Text: text}}}
+}
+
+// resultCatalog is the catalog a finished result renders through. The result
+// recorded the language it was produced in, so a later switch does not
+// retranslate text that is already on screen (§6.2). An unset locale is a
+// directly assembled result: the active catalog is the only language it has.
+func (m *Model) resultCatalog() *i18n.Catalog {
+	if m.result == nil || m.result.Locale == "" {
+		return m.catalog
+	}
+	if m.resultCat != nil && m.resultLocale == m.result.Locale {
+		return m.resultCat
+	}
+	m.resultCat = i18n.NewIn(i18n.Locale(m.result.Locale))
+	m.resultLocale = m.result.Locale
+	return m.resultCat
 }
 
 // resultDocument is the document for the current successful result.

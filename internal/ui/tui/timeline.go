@@ -229,7 +229,7 @@ func (m *Model) timelineRowLine(row timelineRow) string {
 	}
 	label := msgStagePending
 	if row.stage.Status != "" {
-		label = view.StageStatusLabel(row.stage.Status)
+		label = view.StageStatusLabel(row.stage.Status, m.catalog)
 	}
 	glyph, tok := m.timelineGlyph(row)
 	return "  " + m.theme.Paint(tok, glyph) + " " + title + " " + m.hintText("("+label+")")

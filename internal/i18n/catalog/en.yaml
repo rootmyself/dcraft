@@ -764,3 +764,211 @@ messages:
     en: "The language setting is not available."
   - id: feature.language.next_action.report
     en: "Run dcraft language to see the current value."
+  - id: core.stage.resolve_target
+    en: "대상 확인"
+  - id: core.stage.preflight
+    en: "환경 확인"
+  - id: core.stage.execute
+    en: "작업 실행"
+  - id: core.stage.verify
+    en: "결과 확인"
+  - id: core.stage.history
+    en: "이력 기록"
+  - id: core.stage.plan
+    en: "작업 계획"
+  - id: core.stage.hooks_pre
+    en: "사전 스크립트"
+  - id: core.stage.revalidate_input
+    en: "입력 재확인"
+  - id: core.stage.hooks_post
+    en: "사후 스크립트"
+  - id: core.stage.inputs
+    en: "입력 확인"
+  - id: core.stage.service_catalog
+    en: "서비스 목록 확인"
+  - id: core.diagnostic.working_dir_unknown
+    en: "현재 작업 폴더 확인 불가."
+  - id: core.diagnostic.working_dir_next
+    en: "터미널을 다시 열거나 --path로 대상 폴더 지정."
+  - id: core.approval.required.help_action_one
+    en: "대화형 화면에서 승인하거나 자동화에서는 해당 승인 옵션을 명시."
+  - id: core.approval.required.help_action_two
+    en: "승인 없이는 작업을 실행하지 않음."
+  - id: core.approval.install.help_effect
+    en: "변경 내용: 공식 Compose 배포물 1개를 현재 사용자의 Docker CLI 플러그인 경로에 추가. Docker CLI·Engine·Desktop은 변경하지 않으며 관리자 권한을 요청하지 않음."
+  - id: core.approval.install.help_automation
+    en: "자동화에서 설치하려면 --approve install을 명시. 실행 직후 출처·버전·설치 경로를 먼저 표시."
+  - id: core.approval.install.help_interactive
+    en: "대화형 화면에서는 설치 계획을 확인한 뒤 승인 가능."
+  - id: core.approval.file_overwrite.help_action_one
+    en: "기존 파일을 덮어쓰려면 --output <기존 파일>과 --approve file_overwrite를 함께 지정."
+  - id: core.approval.file_overwrite.help_action_two
+    en: "미리보기 후 대상 파일이 생기거나 바뀌었다면 다시 미리보기. 승인 없이는 덮어쓰지 않음."
+  - id: core.approval.file_overwrite.help_action_three
+    en: "기존 파일은 변경하지 않았음."
+  - id: core.diagnostic.preflight_failed
+    en: "환경 확인 완료 실패."
+  - id: core.diagnostic.preflight_failed_next
+    en: "dcraft status로 Docker와 Compose 상태 확인."
+  - id: core.diagnostic.verification_failed
+    en: "작업 결과 확인 실패."
+  - id: core.diagnostic.verification_failed_next_one
+    en: "healthcheck 결과와 컨테이너 상태 확인."
+  - id: core.diagnostic.verification_failed_next_two
+    en: "dcraft status로 현재 상태 확인."
+  - id: core.diagnostic.history_failed
+    en: "작업 이력 기록 실패."
+  - id: core.diagnostic.history_failed_next
+    en: "상태 폴더(DCRAFT_STATE_DIR)의 쓰기 권한과 여유 공간 확인."
+  - id: core.diagnostic.identity_unreadable
+    en: "저장된 프로젝트 이름을 확인하지 못해 Compose 기본 이름으로 계속."
+  - id: core.diagnostic.identity_unreadable_next_one
+    en: "상태 폴더(DCRAFT_STATE_DIR)의 names.json 권한과 JSON 내용 확인."
+  - id: core.diagnostic.identity_unreadable_next_two
+    en: "dcraft는 읽기만 시도했으며 이 작업에서 상태를 쓰지 않았음."
+  - id: core.diagnostic.canceled
+    en: "작업이 중단되었음. 이미 완료된 단계의 효과는 남아 있을 수 있음."
+  - id: core.diagnostic.canceled_next_one
+    en: "dcraft status로 현재 상태 확인."
+  - id: core.diagnostic.canceled_next_two
+    en: "중단된 작업을 성공으로 간주 금지."
+  - id: core.diagnostic.internal_error
+    en: "예상하지 못한 오류가 발생."
+  - id: core.diagnostic.internal_error_next
+    en: "dcraft status로 다시 확인하고 같은 문제가 반복되면 출력 내용을 보관."
+  - id: core.diagnostic.plan_unsupported
+    en: "이 작업은 실행 전에 확인할 계획을 제공하지 않음."
+  - id: core.diagnostic.plan_unsupported_next
+    en: "대화형 화면 없이 승인 옵션을 명시해 실행하거나 dcraft --help로 사용법 확인."
+  - id: core.diagnostic.plan_stale
+    en: "승인한 계획과 현재 대상이 달라 실행하지 않았음."
+  - id: core.diagnostic.plan_stale_detail
+    en: "계획을 표시한 뒤 Compose 파일, 환경 파일, .dcraft.yaml, 프로젝트 이름 또는 이름 장부가 바뀌었음."
+  - id: core.diagnostic.plan_stale_next_one
+    en: "명령을 다시 실행해 최신 미리보기를 확인한 뒤 승인."
+  - id: core.diagnostic.plan_stale_next_two
+    en: "변경 중인 파일이 있다면 먼저 저장한 뒤 다시 미리보기."
+  - id: core.diagnostic.inputs_unsupported
+    en: "이 작업은 대화형 입력을 제공하지 않음."
+  - id: core.diagnostic.inputs_unsupported_next
+    en: "명령과 옵션을 지정해 실행하거나 dcraft --help로 사용법 확인."
+  - id: core.diagnostic.services_unsupported
+    en: "이 작업은 서비스 선택을 지원하지 않음."
+  - id: core.diagnostic.services_unsupported_next
+    en: "dcraft --help로 사용법 확인."
+  - id: core.diagnostic.service_catalog_unavailable
+    en: "현재 스택의 서비스 조회 불가. 아무것도 실행하지 않았음."
+  - id: core.diagnostic.service_catalog_unavailable_next
+    en: "dcraft status로 스택 상태를 확인한 뒤 다시 시도."
+  - id: core.diagnostic.unknown_feature
+    en: "등록되지 않은 작업: %s"
+  - id: core.diagnostic.unknown_feature_next
+    en: "dcraft --help로 사용 가능한 명령 확인."
+  - id: core.diagnostic.hooks_not_configured
+    en: "호스트 스크립트 연결이 준비되지 않았음."
+  - id: core.diagnostic.hooks_not_configured_next
+    en: "dcraft를 다시 빌드하거나 설치한 뒤 실행."
+  - id: core.diagnostic.hook_content_changed
+    en: "승인 화면에서 확인한 뒤 스크립트 내용이 바뀌었음: %s (%s). 이전 승인을 재사용하지 않음."
+  - id: core.diagnostic.hook_content_changed_next_check
+    en: "스크립트 내용을 다시 확인한 뒤 새로 승인."
+  - id: core.diagnostic.hook_content_changed_next_no_run
+    en: "dcraft는 이 스크립트를 실행하지 않았고 본 작업도 시작하지 않았음."
+  - id: core.diagnostic.hook_post_changed
+    en: "사전 스크립트가 승인 이후 후처리 스크립트를 바꿨음: %s (%s). 이전 승인을 재사용하지 않음."
+  - id: core.diagnostic.hook_post_changed_next_register
+    en: "스크립트 내용과 등록을 확인한 뒤 다시 실행해 스크립트 신뢰를 승인."
+  - id: core.diagnostic.hook_post_changed_next_no_start
+    en: "승인 없이는 본 작업도 시작하지 않았음."
+  - id: core.diagnostic.hook_post_canceled
+    en: "본 작업은 완료되었지만 사후 스크립트가 중단되었음. 일부 외부 변경이 남아 있을 수 있음."
+  - id: core.diagnostic.hook_post_canceled_next_status
+    en: "dcraft status로 스택 상태 확인."
+  - id: core.diagnostic.hook_post_canceled_next_rerun
+    en: "사후 스크립트를 다시 실행하려면 작업을 다시 실행해야 하며 배포를 자동으로 되돌리지 않음."
+  - id: core.diagnostic.hook_exec_failed
+    en: "스크립트 실행 실패: %s (%s)"
+  - id: core.diagnostic.hook_exec_failed_next_check
+    en: "스크립트 파일의 실행 권한과 첫 줄(셔뱅)을 확인."
+  - id: core.diagnostic.hook_exec_failed_next_no_interpreter
+    en: "dcraft는 인터프리터를 추측하지 않음."
+  - id: core.diagnostic.hook_failed
+    en: "%s 스크립트가 실패: %s (종료 코드 %d)"
+  - id: core.diagnostic.hook_failed_next_fix
+    en: "스크립트를 수정하거나 등록을 제거한 뒤 다시 실행."
+  - id: core.diagnostic.hook_failed_next_blocked
+    en: "이 단계에서 실패하면 본 작업은 시작되지 않음."
+  - id: core.diagnostic.hook_failed_next_no_revert
+    en: "스크립트의 외부 변경은 dcraft가 자동으로 되돌리지 않음."
+  - id: core.diagnostic.hook_output
+    en: "스크립트 출력: %s (%s)"
+  - id: core.diagnostic.hook_trust
+    en: "등록된 호스트 스크립트에 별도의 스크립트 신뢰 승인이 필요. 승인 없이는 실행하지 않음."
+  - id: core.diagnostic.hook_trust_next_check
+    en: "경로·실행 시점·내용 식별자를 확인한 뒤 자동화에서는 --approve script_trust를 명시."
+  - id: core.diagnostic.hook_trust_next_interactive
+    en: "대화형 화면에서는 같은 계획을 확인한 뒤 승인 가능."
+  - id: core.diagnostic.hook_trust_next_sandbox
+    en: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+  - id: core.hooks.state.new
+    en: "새 스크립트"
+  - id: core.hooks.state.changed
+    en: "내용 변경됨"
+  - id: core.hooks.state.approved
+    en: "승인됨"
+  - id: core.hooks.state.changed_again
+    en: "내용 변경됨 — 새 승인 필요"
+  - id: core.hooks.state.new_again
+    en: "새 승인 필요"
+  - id: core.hooks.plan.title
+    en: "호스트 스크립트 훅 (up/update 전후)"
+  - id: core.hooks.plan.help_entry
+    en: "  - %s: %s\n    내용 식별자: sha256:%s\n    상태: %s\n"
+  - id: core.hooks.plan.help_runner
+    en: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행됨."
+  - id: core.hooks.plan.help_no_revert
+    en: "일부 외부 변경이 남을 수 있고 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+  - id: core.hooks.plan.approval
+    en: "승인: 스크립트 신뢰 (script_trust) 필요"
+  - id: core.hooks.stage.pre
+    en: "사전"
+  - id: core.hooks.stage.post
+    en: "사후"
+  - id: ui.view.diagnostic.problem
+    en: "문제"
+  - id: ui.view.diagnostic.warning
+    en: "주의"
+  - id: ui.view.diagnostic.info
+    en: "안내"
+  - id: ui.view.diagnostic.line
+    en: "%s: %s"
+  - id: ui.view.diagnostic.next_actions
+    en: "다음 행동:"
+  - id: ui.view.failure.title
+    en: "작업 실패"
+  - id: ui.view.canceled.title
+    en: "작업 중단"
+  - id: ui.view.outcome.line
+    en: "%s: %s"
+  - id: ui.view.unknown_action
+    en: "(알 수 없음)"
+  - id: ui.view.target
+    en: "대상: %s"
+  - id: ui.view.operation_id
+    en: "작업 ID: %s"
+  - id: ui.view.stages
+    en: "단계:"
+  - id: ui.view.success
+    en: "작업 완료: %s"
+  - id: ui.view.default_action
+    en: "작업"
+  - id: ui.view.stage.done
+    en: "완료"
+  - id: ui.view.stage.failed
+    en: "실패"
+  - id: ui.view.stage.canceled
+    en: "중단"
+  - id: ui.view.stage.running
+    en: "진행 중"
+  - id: ui.view.stage.skipped
+    en: "건너뜀"

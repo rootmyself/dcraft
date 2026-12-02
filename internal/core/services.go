@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"fmt"
 )
 
 // ServiceStatus is one read-only fact about a Compose service in the current
@@ -116,7 +115,7 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 	rec := &recorder{stages: &report.Stages, clock: clock, sink: sink}
 	if ctx.Err() != nil {
 		report.Outcome = OutcomeCanceled
-		addCanceledDiagnosticTo(&report.Diagnostics)
+		addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 		return report
 	}
 
@@ -125,8 +124,8 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		report.Diagnostics = append(report.Diagnostics, Diagnostic{
 			Category:    CategoryInternal,
 			Severity:    SeverityError,
-			Message:     fmt.Sprintf("등록되지 않은 작업: %s", req.Feature),
-			NextActions: []string{"dcraft --help로 사용 가능한 명령 확인."},
+			Message:     msgText(e.catalog(), msgUnknownFeature, req.Feature),
+			NextActions: []string{msgText(e.catalog(), msgUnknownFeatureNext)},
 		})
 		return report
 	}
@@ -135,8 +134,8 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		report.Diagnostics = append(report.Diagnostics, Diagnostic{
 			Category:    CategoryInternal,
 			Severity:    SeverityError,
-			Message:     msgServicesUnsupported,
-			NextActions: []string{msgServicesUnsupportedAction},
+			Message:     msgText(e.catalog(), msgServicesUnsupported),
+			NextActions: []string{msgText(e.catalog(), msgServicesUnsupportedAction)},
 		})
 		return report
 	}
@@ -145,8 +144,8 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		report.Diagnostics = append(report.Diagnostics, Diagnostic{
 			Category:    CategoryInternal,
 			Severity:    SeverityError,
-			Message:     msgServiceCatalogUnavailable,
-			NextActions: []string{msgServiceCatalogUnavailableAction},
+			Message:     msgText(e.catalog(), msgServiceCatalogUnavailable),
+			NextActions: []string{msgText(e.catalog(), msgServiceCatalogUnavailableAction)},
 		})
 		return report
 	}
@@ -162,10 +161,10 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		if resolveErr != nil {
 			if isCanceled(ctx, resolveErr) {
 				report.Outcome = OutcomeCanceled
-				addCanceledDiagnosticTo(&report.Diagnostics)
+				addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 				return report
 			}
-			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr)...)
+			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(resolveErr, e.catalog())...)
 			return report
 		}
 	}
@@ -177,7 +176,7 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		if preflightErr != nil {
 			if isCanceled(ctx, preflightErr) {
 				report.Outcome = OutcomeCanceled
-				addCanceledDiagnosticTo(&report.Diagnostics)
+				addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 				return report
 			}
 			report.Diagnostics = append(report.Diagnostics, pf.Diagnostics...)
@@ -185,9 +184,9 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 				report.Diagnostics = append(report.Diagnostics, Diagnostic{
 					Category:    CategoryInternal,
 					Severity:    SeverityError,
-					Message:     msgPreflightFailed,
+					Message:     msgText(e.catalog(), msgPreflightFailed),
 					Detail:      errDetail(preflightErr),
-					NextActions: []string{msgPreflightFailedAction},
+					NextActions: []string{msgText(e.catalog(), msgPreflightFailedAction)},
 				})
 			}
 			return report
@@ -201,7 +200,7 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		warning, identErr := e.resolveReadOnlyIdentity(ctx, &target)
 		if identErr != nil {
 			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+			addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 			return report
 		}
 		if warning != nil {
@@ -220,21 +219,21 @@ func (e *Engine) Services(ctx context.Context, req Request, sink Sink) (report S
 		State:       e.State,
 		Catalog:     e.catalog(),
 	}
-	services, catalogErr := RunStageValue(rec, "service_catalog", msgStageServiceCatalog, func() ([]ServiceStatus, error) {
+	services, catalogErr := RunStageValue(rec, "service_catalog", msgText(e.catalog(), msgStageServiceCatalog), func() ([]ServiceStatus, error) {
 		return callServiceCatalog(ctx, catalog, inv)
 	})
 	if catalogErr != nil {
 		if isCanceled(ctx, catalogErr) {
 			report.Outcome = OutcomeCanceled
-			addCanceledDiagnosticTo(&report.Diagnostics)
+			addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 			return report
 		}
-		report.Diagnostics = append(report.Diagnostics, failureDiagnostics(catalogErr)...)
+		report.Diagnostics = append(report.Diagnostics, failureDiagnostics(catalogErr, e.catalog())...)
 		return report
 	}
 	if ctx.Err() != nil {
 		report.Outcome = OutcomeCanceled
-		addCanceledDiagnosticTo(&report.Diagnostics)
+		addCanceledDiagnosticTo(&report.Diagnostics, e.catalog())
 		return report
 	}
 	if services == nil {

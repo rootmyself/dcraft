@@ -101,6 +101,11 @@ type Model struct {
 	// catalog is the one mutable catalog the process resolved; every label the
 	// model renders is resolved through it in the active language.
 	catalog *i18n.Catalog
+	// resultCat caches the catalog of a finished result's own language. A
+	// displayed result must not be retranslated by a later language switch, so
+	// the render resolves through Result.Locale instead of the active catalog.
+	resultCat    *i18n.Catalog
+	resultLocale string
 
 	features []core.Feature
 	primary  core.Feature
@@ -438,7 +443,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.active != nil {
-			m.setPlan(runPending(core.PlannedStages(m.active), msg.report))
+			m.setPlan(runPending(core.PlannedStages(m.active, m.catalog), msg.report))
 		}
 		m.observeTarget(msg.report.Target)
 		m.observeTools(msg.report.Tools)
@@ -1393,11 +1398,11 @@ func (m *Model) begin(f core.Feature) tea.Cmd {
 	m.setupLive(f)
 	if plansBeforeRun(f) {
 		m.phase = phasePlanning
-		m.setPlan(core.PlannedPlanStages(f))
+		m.setPlan(core.PlannedPlanStages(f, m.catalog))
 		m.stages = nil
 		return tea.Batch(m.planCmd(f, m.events), waitStageCmd(m.events), m.spinnerCmd())
 	}
-	m.setPlan(core.PlannedStages(f))
+	m.setPlan(core.PlannedStages(f, m.catalog))
 	m.stages = nil
 	return m.launchRun(f, nil, nil)
 }
@@ -1511,7 +1516,7 @@ func (m *Model) launchRun(f core.Feature, approvals []core.ApprovalKind, options
 	m.active = f
 	m.phase = phaseLoading
 	if len(m.planStages) == 0 {
-		m.setPlan(core.PlannedStages(f))
+		m.setPlan(core.PlannedStages(f, m.catalog))
 	}
 	m.runCtx, m.runCancel = context.WithCancel(m.ctx)
 	if f != nil && f.Descriptor().StreamsProgress {
