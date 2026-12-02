@@ -14,6 +14,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	envconfig "github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is the registered environments command.
@@ -22,6 +23,9 @@ type Feature struct {
 	// WizardPreview can resolve relative paths. The wizard interface only
 	// receives answers.
 	projectDir string
+	// catalog is the language the run started in; the wizard preview resolves
+	// its copy in it, because the preview interface receives only answers.
+	catalog *i18n.Catalog
 }
 
 // New builds the registered command.
@@ -85,6 +89,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // add/list/remove. Nothing is inferred or selected implicitly.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.projectDir = in.Target.ProjectDir
+	f.catalog = in.Catalog
 	switch in.Option("wizard") {
 	case "steps":
 		return f.wizardSteps(in), nil
@@ -141,9 +146,9 @@ func (f *Feature) change(in core.Invocation, action string, env core.Environment
 	cat, err := core.RunStageValue(in.Reporter, action, stage, func() (envconfig.Catalog, error) {
 		switch action {
 		case "add":
-			return envconfig.Add(in.Target.ProjectDir, env)
+			return envconfig.Add(in.Target.ProjectDir, env, in.Catalog)
 		case "remove":
-			return envconfig.Remove(in.Target.ProjectDir, env.Name)
+			return envconfig.Remove(in.Target.ProjectDir, env.Name, in.Catalog)
 		default:
 			return envconfig.Catalog{}, inputError(msgActionConflict, action)
 		}
@@ -156,7 +161,7 @@ func (f *Feature) change(in core.Invocation, action string, env core.Environment
 
 func (f *Feature) list(in core.Invocation) (Payload, error) {
 	cat, err := core.RunStageValue(in.Reporter, "list", msgStageList, func() (envconfig.Catalog, error) {
-		return envconfig.Load(in.Target.ProjectDir)
+		return envconfig.Load(in.Target.ProjectDir, in.Catalog)
 	})
 	if err != nil {
 		return Payload{}, mapError(err)
@@ -224,7 +229,7 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	section, err := envconfig.RenderAdd(f.projectDir, env)
+	section, err := envconfig.RenderAdd(f.projectDir, env, f.catalog)
 	if err != nil {
 		return "", mapError(err)
 	}

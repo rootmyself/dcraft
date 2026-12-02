@@ -69,7 +69,7 @@ func (r *Resolver) Environments(ctx context.Context, req core.TargetRequest, cwd
 	if err != nil {
 		return nil, nil, err
 	}
-	catalog, err := environments.Load(projectDir)
+	catalog, err := environments.Load(projectDir, r.catalog)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -88,7 +88,7 @@ func (r *Resolver) ActiveEnvironment(ctx context.Context, req core.TargetRequest
 	if err != nil {
 		return core.EnvironmentActive{}, err
 	}
-	catalog, err := environments.Load(projectDir)
+	catalog, err := environments.Load(projectDir, r.catalog)
 	if err != nil {
 		return core.EnvironmentActive{}, err
 	}
@@ -106,7 +106,7 @@ func (r *Resolver) SetActiveEnvironment(ctx context.Context, req core.TargetRequ
 	if err != nil {
 		return err
 	}
-	return environments.SetActive(projectDir, name)
+	return environments.SetActive(projectDir, name, r.catalog)
 }
 
 // projectDir resolves the project folder the way every target does, so the
@@ -177,7 +177,7 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 		return r.resolvePlain(req, tgt, cwd)
 	}
 
-	catalog, err := environments.Load(projectDir)
+	catalog, err := environments.Load(projectDir, r.catalog)
 	if err != nil {
 		return tgt, nil, err
 	}
@@ -190,7 +190,7 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 		if len(req.Files) > 0 || len(req.EnvFiles) > 0 || len(req.Profiles) > 0 {
 			return tgt, nil, r.environmentInputConflict()
 		}
-		env, err := catalog.Expand(req.Environment)
+		env, err := catalog.Expand(req.Environment, r.catalog)
 		if err != nil {
 			return tgt, nil, err
 		}

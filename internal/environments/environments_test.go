@@ -42,7 +42,7 @@ func failure(t *testing.T, err error) *core.Error {
 
 func TestLoadMissingConfigMeansNoAliases(t *testing.T) {
 	dir := t.TempDir()
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -76,7 +76,7 @@ environments:
       - dev
       - tools
 `)
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -106,12 +106,12 @@ func TestLoadEmptyConfigMeansNoAliases(t *testing.T) {
 	for _, body := range []string{"", "environments:\n", "environments: {}\n", "# only a comment\n"} {
 		dir := t.TempDir()
 		writeConfig(t, dir, body)
-		cat, err := environments.Load(dir)
+		cat, err := environments.Load(dir, nil)
 		if err != nil {
-			t.Fatalf("Load(%q): %v", body, err)
+			t.Fatalf("Load(%q, nil): %v", body, err)
 		}
 		if len(cat.Environments) != 0 {
-			t.Fatalf("Load(%q) environments = %+v, want none", body, cat.Environments)
+			t.Fatalf("Load(%q, nil) environments = %+v, want none", body, cat.Environments)
 		}
 	}
 }
@@ -126,7 +126,7 @@ environments:
     profiles:
       - tools
 `)
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -146,14 +146,14 @@ environments:
   broken:
     compose_files: [compose.yaml, missing.yaml]
 `)
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if _, err := cat.Expand("dev"); err != nil {
+	if _, err := cat.Expand("dev", nil); err != nil {
 		t.Fatalf("Expand dev: %v", err)
 	}
-	_, err = cat.Expand("broken")
+	_, err = cat.Expand("broken", nil)
 	if err == nil {
 		t.Fatal("Expand broken succeeded")
 	}
@@ -195,9 +195,9 @@ func TestLoadRejectsInvalidConfigs(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			writeConfig(t, dir, tc.body)
-			_, err := environments.Load(dir)
+			_, err := environments.Load(dir, nil)
 			if err == nil {
-				t.Fatalf("Load(%q) succeeded, want error", tc.body)
+				t.Fatalf("Load(%q, nil) succeeded, want error", tc.body)
 			}
 			ce := failure(t, err)
 			d := ce.Diagnostics[0]
@@ -224,7 +224,7 @@ environments:
 future_section:
   whatever: true
 `)
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -240,11 +240,11 @@ environments:
   dev: {profiles: [dev]}
   prod: {profiles: [prod]}
 `)
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	_, err = cat.Expand("staging")
+	_, err = cat.Expand("staging", nil)
 	if err == nil {
 		t.Fatal("Expand staging succeeded")
 	}

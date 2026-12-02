@@ -67,7 +67,7 @@ func TestMixedConcurrentAddsDoNotLoseUpdates(t *testing.T) {
 			_, err := environments.Add(dir, core.Environment{
 				Name:  fmt.Sprintf("env%d", i),
 				Files: []string{compose},
-			})
+			}, nil)
 			errs <- err
 		}()
 	}
@@ -94,7 +94,7 @@ func TestMixedConcurrentAddsDoNotLoseUpdates(t *testing.T) {
 	if len(hookCat.Registrations) != perKind {
 		t.Fatalf("hooks = %d, want %d: %+v", len(hookCat.Registrations), perKind, hookCat.Registrations)
 	}
-	envCat, err := environments.Load(dir)
+	envCat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

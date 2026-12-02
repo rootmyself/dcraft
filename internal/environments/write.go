@@ -3,7 +3,6 @@ package environments
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -13,6 +12,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/projectconfig"
 )
 
@@ -41,26 +41,27 @@ var processConfigMu sync.Mutex
 // keys, the secrets/hooks sections and attached comments survive. The write is
 // serialized with the project config lock and replaced atomically, preserving
 // the file mode.
-func Add(projectDir string, env core.Environment) (Catalog, error) {
-	prepared, err := prepareEnvironment(projectDir, env)
+func Add(projectDir string, env core.Environment, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
+	prepared, err := prepareEnvironment(projectDir, env, words)
 	if err != nil {
 		return Catalog{}, err
 	}
-	cat, err := Load(projectDir)
+	cat, err := Load(projectDir, words)
 	if err != nil {
 		return cat, err
 	}
 	if _, exists := cat.Find(prepared.Name); exists {
-		return cat, &InputError{Message: fmt.Sprintf(msgWriteDuplicateAlias, prepared.Name)}
+		return cat, &InputError{Message: text(words, msgWriteDuplicateAlias, prepared.Name)}
 	}
 	err = projectconfig.Update(projectDir, func(root *yaml.Node) error {
-		current, err := parseCatalogRoot(projectDir, root)
+		current, err := parseCatalogRoot(projectDir, root, words)
 		if err != nil {
 			return err
 		}
 		cat = current
 		if _, exists := current.Find(prepared.Name); exists {
-			return &InputError{Message: fmt.Sprintf(msgWriteDuplicateAlias, prepared.Name)}
+			return &InputError{Message: text(words, msgWriteDuplicateAlias, prepared.Name)}
 		}
 		node := projectconfig.MappingValue(root, "environments")
 		if node == nil || node.Tag == "!!null" {
@@ -81,40 +82,41 @@ func Add(projectDir string, env core.Environment) (Catalog, error) {
 			node = value
 		}
 		if node.Kind != yaml.MappingNode {
-			return invalidConfig(msgConfigEnvironments, projectconfig.LineOf(FileName, node))
+			return invalidConfig(msgConfigEnvironments, projectconfig.LineOf(FileName, node), words)
 		}
 		node.Content = append(node.Content, scalarNode(prepared.Name), sectionNode(prepared))
 		return nil
 	})
 	if err != nil {
-		return cat, configWriteError(err)
+		return cat, configWriteError(err, words)
 	}
-	return Load(projectDir)
+	return Load(projectDir, words)
 }
 
 // Remove deletes one alias. A missing alias is environment_unknown (exit 2).
 // Other sections, comments and unknown keys are preserved.
-func Remove(projectDir, name string) (Catalog, error) {
+func Remove(projectDir, name string, words *i18n.Catalog) (Catalog, error) {
+	words = i18n.OrKorean(words)
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return Catalog{}, &InputError{Message: msgWriteNameMissing}
+		return Catalog{}, &InputError{Message: text(words, msgWriteNameMissing)}
 	}
-	cat, err := Load(projectDir)
+	cat, err := Load(projectDir, words)
 	if err != nil {
 		return cat, err
 	}
 	if _, ok := cat.Find(name); !ok {
-		return cat, unknownEnvironment(name, cat.Names())
+		return cat, unknownEnvironment(name, cat.Names(), words)
 	}
 	err = projectconfig.Update(projectDir, func(root *yaml.Node) error {
-		current, err := parseCatalogRoot(projectDir, root)
+		current, err := parseCatalogRoot(projectDir, root, words)
 		if err != nil {
 			return err
 		}
 		cat = current
 		node := projectconfig.MappingValue(root, "environments")
 		if node == nil || node.Kind != yaml.MappingNode {
-			return unknownEnvironment(name, current.Names())
+			return unknownEnvironment(name, current.Names(), words)
 		}
 		for i := 0; i+1 < len(node.Content); i += 2 {
 			if node.Content[i].Value == name {
@@ -122,12 +124,12 @@ func Remove(projectDir, name string) (Catalog, error) {
 				return nil
 			}
 		}
-		return unknownEnvironment(name, current.Names())
+		return unknownEnvironment(name, current.Names(), words)
 	})
 	if err != nil {
-		return cat, configWriteError(err)
+		return cat, configWriteError(err, words)
 	}
-	return Load(projectDir)
+	return Load(projectDir, words)
 }
 
 // SetActive records which alias the TUI should open on next time. An empty name
@@ -137,7 +139,8 @@ func Remove(projectDir, name string) (Catalog, error) {
 // The value is not validated against the alias list here: the reader may record
 // an alias this same session is about to create, and a stale value is reported at
 // read time as invalid instead of blocking the write.
-func SetActive(projectDir, name string) error {
+func SetActive(projectDir, name string, words *i18n.Catalog) error {
+	words = i18n.OrKorean(words)
 	name = strings.TrimSpace(name)
 	err := projectconfig.Update(projectDir, func(root *yaml.Node) error {
 		if name == "" {
@@ -146,7 +149,7 @@ func SetActive(projectDir, name string) error {
 		return setMappingKey(root, ActiveEnvironmentKey, scalarNode(name))
 	})
 	if err != nil {
-		return configWriteError(err)
+		return configWriteError(err, words)
 	}
 	return nil
 }
@@ -178,17 +181,18 @@ func removeMappingKey(root *yaml.Node, key string) error {
 
 // RenderAdd validates one alias and returns the exact YAML section Add would
 // write, without touching the filesystem. It never reads env-file values.
-func RenderAdd(projectDir string, env core.Environment) (string, error) {
-	prepared, err := prepareEnvironment(projectDir, env)
+func RenderAdd(projectDir string, env core.Environment, words *i18n.Catalog) (string, error) {
+	words = i18n.OrKorean(words)
+	prepared, err := prepareEnvironment(projectDir, env, words)
 	if err != nil {
 		return "", err
 	}
-	cat, err := Load(projectDir)
+	cat, err := Load(projectDir, words)
 	if err != nil {
 		return "", err
 	}
 	if _, exists := cat.Find(prepared.Name); exists {
-		return "", &InputError{Message: fmt.Sprintf(msgWriteDuplicateAlias, prepared.Name)}
+		return "", &InputError{Message: text(words, msgWriteDuplicateAlias, prepared.Name)}
 	}
 	root := &yaml.Node{
 		Kind: yaml.MappingNode, Tag: "!!map",
@@ -205,50 +209,50 @@ func RenderAdd(projectDir string, env core.Environment) (string, error) {
 	enc := yaml.NewEncoder(&buf)
 	enc.SetIndent(2)
 	if err := enc.Encode(doc); err != nil {
-		return "", invalidConfig(msgConfigEncode, err.Error())
+		return "", invalidConfig(msgConfigEncode, err.Error(), words)
 	}
 	if err := enc.Close(); err != nil {
-		return "", invalidConfig(msgConfigEncode, err.Error())
+		return "", invalidConfig(msgConfigEncode, err.Error(), words)
 	}
 	return buf.String(), nil
 }
 
-func prepareEnvironment(projectDir string, env core.Environment) (core.Environment, error) {
+func prepareEnvironment(projectDir string, env core.Environment, words *i18n.Catalog) (core.Environment, error) {
 	name := strings.TrimSpace(env.Name)
 	if name == "" {
-		return core.Environment{}, &InputError{Message: msgWriteNameMissing}
+		return core.Environment{}, &InputError{Message: text(words, msgWriteNameMissing)}
 	}
 	if err := validateAlias(name); err != nil {
 		return core.Environment{}, &InputError{
-			Message: fmt.Sprintf(msgWriteAliasInvalid, name),
+			Message: text(words, msgWriteAliasInvalid, name),
 			Detail:  err.Error(),
 		}
 	}
-	files, err := normalizeFiles(projectDir, env.Files, msgWriteComposeLabel)
+	files, err := normalizeFiles(projectDir, env.Files, msgWriteComposeLabel, words)
 	if err != nil {
 		return core.Environment{}, err
 	}
-	envFiles, err := normalizeFiles(projectDir, env.EnvFiles, msgWriteEnvFileLabel)
+	envFiles, err := normalizeFiles(projectDir, env.EnvFiles, msgWriteEnvFileLabel, words)
 	if err != nil {
 		return core.Environment{}, err
 	}
-	profiles, err := normalizeProfiles(env.Profiles)
+	profiles, err := normalizeProfiles(env.Profiles, words)
 	if err != nil {
 		return core.Environment{}, err
 	}
 	if len(files) == 0 && len(envFiles) == 0 && len(profiles) == 0 {
-		return core.Environment{}, &InputError{Message: fmt.Sprintf(msgWriteNoInputs, name)}
+		return core.Environment{}, &InputError{Message: text(words, msgWriteNoInputs, name)}
 	}
 	return core.Environment{Name: name, Files: files, EnvFiles: envFiles, Profiles: profiles}, nil
 }
 
-func normalizeFiles(projectDir string, values []string, label string) ([]string, error) {
+func normalizeFiles(projectDir string, values []string, label i18n.MsgID, words *i18n.Catalog) ([]string, error) {
 	stored := make([]string, 0, len(values))
 	seen := map[string]bool{}
 	for _, raw := range values {
 		value := strings.TrimSpace(raw)
 		if value == "" {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteListEmpty, label)}
+			return nil, &InputError{Message: text(words, msgWriteListEmpty, text(words, label))}
 		}
 		path := value
 		if !filepath.IsAbs(path) {
@@ -256,37 +260,37 @@ func normalizeFiles(projectDir string, values []string, label string) ([]string,
 		}
 		path = filepath.Clean(path)
 		if seen[path] {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteListDuplicate, label, value)}
+			return nil, &InputError{Message: text(words, msgWriteListDuplicate, text(words, label), value)}
 		}
 		seen[path] = true
 		info, err := os.Stat(path)
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
-				return nil, &InputError{Message: fmt.Sprintf(msgWriteFileMissing, label, value), Detail: path}
+				return nil, &InputError{Message: text(words, msgWriteFileMissing, text(words, label), value), Detail: path}
 			}
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteFileUnreadable, label, value), Detail: err.Error()}
+			return nil, &InputError{Message: text(words, msgWriteFileUnreadable, text(words, label), value), Detail: err.Error()}
 		}
 		if !info.Mode().IsRegular() {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteFileNotRegular, label, value), Detail: path}
+			return nil, &InputError{Message: text(words, msgWriteFileNotRegular, text(words, label), value), Detail: path}
 		}
 		stored = append(stored, storedPath(projectDir, path))
 	}
 	return stored, nil
 }
 
-func normalizeProfiles(values []string) ([]string, error) {
+func normalizeProfiles(values []string, words *i18n.Catalog) ([]string, error) {
 	profiles := make([]string, 0, len(values))
 	seen := map[string]bool{}
 	for _, raw := range values {
 		profile := strings.TrimSpace(raw)
 		if profile == "" {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteListEmpty, msgWriteProfileLabel)}
+			return nil, &InputError{Message: text(words, msgWriteListEmpty, text(words, msgWriteProfileLabel))}
 		}
 		if strings.ContainsAny(profile, " \t") {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteProfileSpace, profile)}
+			return nil, &InputError{Message: text(words, msgWriteProfileSpace, profile)}
 		}
 		if seen[profile] {
-			return nil, &InputError{Message: fmt.Sprintf(msgWriteListDuplicate, msgWriteProfileLabel, profile)}
+			return nil, &InputError{Message: text(words, msgWriteListDuplicate, text(words, msgWriteProfileLabel), profile)}
 		}
 		seen[profile] = true
 		profiles = append(profiles, profile)
@@ -334,7 +338,7 @@ func stringSeq(values []string) *yaml.Node {
 
 // configWriteError keeps the feature's diagnostic category while mapping the
 // shared writer's failure kinds onto the existing messages.
-func configWriteError(err error) error {
+func configWriteError(err error, words *i18n.Catalog) error {
 	if err == nil {
 		return nil
 	}
@@ -350,49 +354,49 @@ func configWriteError(err error) error {
 	if errors.As(err, &pe) {
 		switch pe.Kind {
 		case projectconfig.KindUnreadable:
-			return invalidConfig(msgConfigUnreadable, pe.Detail)
+			return invalidConfig(msgConfigUnreadable, pe.Detail, words)
 		case projectconfig.KindMalformed:
-			return invalidConfig(msgConfigMalformed, pe.Detail)
+			return invalidConfig(msgConfigMalformed, pe.Detail, words)
 		case projectconfig.KindRoot:
-			return invalidConfig(msgConfigRoot, pe.Detail)
+			return invalidConfig(msgConfigRoot, pe.Detail, words)
 		case projectconfig.KindEncode:
-			return invalidConfig(msgConfigEncode, pe.Detail)
+			return invalidConfig(msgConfigEncode, pe.Detail, words)
 		case projectconfig.KindLockBusy:
-			return configLockBusy(pe.Detail)
+			return configLockBusy(pe.Detail, words)
 		case projectconfig.KindLockFailed, projectconfig.KindUnsupported:
-			return configLockError(pe)
+			return configLockError(pe, words)
 		}
-		return invalidConfig(msgWriteFailed, pe.Detail)
+		return invalidConfig(msgWriteFailed, pe.Detail, words)
 	}
-	return invalidConfig(msgWriteFailed, err.Error())
+	return invalidConfig(msgWriteFailed, err.Error(), words)
 }
 
-func unknownEnvironment(name string, available []string) *core.Error {
+func unknownEnvironment(name string, available []string, words *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryEnvironmentUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgWriteRemoveUnknown, name),
+		Message:     text(words, msgWriteRemoveUnknown, name),
 		Detail:      strings.Join(available, ", "),
-		NextActions: []string{msgWriteRemoveActionOne, msgWriteRemoveActionTwo},
+		NextActions: []string{text(words, msgWriteRemoveActionOne), text(words, msgWriteRemoveActionTwo)},
 	})
 }
 
-func configLockError(err error) *core.Error {
+func configLockError(err error, words *i18n.Catalog) *core.Error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryEnvironmentInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgWriteLockFailed,
+		Message:     text(words, msgWriteLockFailed),
 		Detail:      err.Error(),
-		NextActions: []string{msgWriteLockActionOne, msgWriteLockActionTwo},
+		NextActions: []string{text(words, msgWriteLockActionOne), text(words, msgWriteLockActionTwo)},
 	})
 }
 
-func configLockBusy(path string) *core.Error {
+func configLockBusy(path string, words *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryEnvironmentInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgWriteLocked,
+		Message:     text(words, msgWriteLocked),
 		Detail:      path,
-		NextActions: []string{msgWriteLockActionOne, msgWriteLockActionTwo},
+		NextActions: []string{text(words, msgWriteLockActionOne), text(words, msgWriteLockActionTwo)},
 	})
 }

@@ -1768,3 +1768,97 @@ messages:
     en: "dcraft logs -s <service> -i <index>"
   - id: domain.selector.next_action.index_needs_one_status
     en: "Run dcraft status to check the service and instance list."
+  - id: domain.environments.diagnostic.config_unreadable
+    en: "The environment config file cannot be read."
+  - id: domain.environments.diagnostic.config_malformed
+    en: "The environment config file has an invalid format."
+  - id: domain.environments.diagnostic.config_root
+    en: "The environment config file top level must be a mapping."
+  - id: domain.environments.diagnostic.config_environments
+    en: "The environments key must be a mapping of aliases."
+  - id: domain.environments.diagnostic.config_alias_key
+    en: "An environment alias must be a string."
+  - id: domain.environments.diagnostic.config_alias_invalid
+    en: "The environment alias is invalid: %s"
+  - id: domain.environments.diagnostic.config_alias_duplicate
+    en: "The environment alias is duplicated: %s"
+  - id: domain.environments.diagnostic.environment_not_mapping
+    en: "The definition of environment '%s' must be a mapping."
+  - id: domain.environments.diagnostic.environment_empty
+    en: "Environment '%s' has no Compose file, env file or profile."
+  - id: domain.environments.diagnostic.environment_unknown_field
+    en: "Environment '%s' has an unknown key: %s"
+  - id: domain.environments.diagnostic.environment_duplicate_field
+    en: "Environment '%s' repeats a key: %s"
+  - id: domain.environments.diagnostic.environment_not_list
+    en: "Environment '%s': %s must be a list."
+  - id: domain.environments.diagnostic.environment_list_item
+    en: "Environment '%s': %s accepts only strings."
+  - id: domain.environments.diagnostic.environment_list_empty
+    en: "Environment '%s': %s has an empty value."
+  - id: domain.environments.diagnostic.environment_list_duplicate
+    en: "Environment '%s': %s repeats a value: %s"
+  - id: domain.environments.diagnostic.environment_profile_invalid
+    en: "Environment '%s' has an invalid profile name: %s"
+  - id: domain.environments.diagnostic.environment_compose_file_missing
+    en: "Environment '%s' references a Compose file that was not found."
+  - id: domain.environments.diagnostic.environment_env_file_missing
+    en: "Environment '%s' references an env file that was not found."
+  - id: domain.environments.diagnostic.unknown_environment
+    en: "Unregistered environment: %s. Available: %s"
+  - id: domain.environments.diagnostic.unknown_environment_none
+    en: "This folder has no named environment: %s"
+  - id: domain.environments.next_action.config_check
+    en: "Check the environments key in .dcraft.yaml."
+  - id: domain.environments.next_action.config_alias_format
+    en: "An environment alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.environments.next_action.env_file_check
+    en: "Check that each path in the config is a real file relative to the project folder."
+  - id: domain.environments.next_action.environment_name
+    en: "Name an available environment alias with --env."
+  - id: domain.environments.next_action.environment_add
+    en: "Run dcraft environments --add --name <alias> to register an environment."
+  - id: domain.environments.diagnostic.write_name_missing
+    en: "An environment alias is required."
+  - id: domain.environments.diagnostic.write_alias_invalid
+    en: "The environment alias is invalid: %s"
+  - id: domain.environments.diagnostic.write_duplicate_alias
+    en: "Environment alias already registered: %s"
+  - id: domain.environments.diagnostic.write_file_missing
+    en: "%s not found: %s"
+  - id: domain.environments.diagnostic.write_file_unreadable
+    en: "%s cannot be read: %s"
+  - id: domain.environments.diagnostic.write_file_not_regular
+    en: "%s path is not a regular file: %s"
+  - id: domain.environments.diagnostic.write_list_empty
+    en: "The %s list has an empty value."
+  - id: domain.environments.diagnostic.write_list_duplicate
+    en: "The %s list repeats a value: %s"
+  - id: domain.environments.diagnostic.write_profile_space
+    en: "A profile name cannot contain spaces: %s"
+  - id: domain.environments.diagnostic.write_no_inputs
+    en: "Environment '%s' has no Compose file, env file or profile."
+  - id: domain.environments.diagnostic.write_remove_unknown
+    en: "Unregistered environment: %s"
+  - id: domain.environments.diagnostic.write_failed
+    en: "Saving the environment config file failed."
+  - id: domain.environments.diagnostic.config_encode
+    en: "The environment config could not be encoded as YAML."
+  - id: domain.environments.diagnostic.write_lock_failed
+    en: "Locking the environment config failed."
+  - id: domain.environments.diagnostic.write_locked
+    en: "Another dcraft command is changing the environment config."
+  - id: domain.environments.label.compose_file
+    en: "Compose file"
+  - id: domain.environments.label.env_file
+    en: "env file"
+  - id: domain.environments.label.profile
+    en: "profile"
+  - id: domain.environments.next_action.remove_check
+    en: "Run dcraft environments --list to check the registered aliases."
+  - id: domain.environments.next_action.remove_alias_format
+    en: "An alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.environments.next_action.lock_wait
+    en: "Run it again after the other dcraft command finishes."
+  - id: domain.environments.next_action.lock_permissions
+    en: "Check the permissions of .dcraft.lock in the project folder."
