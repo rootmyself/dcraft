@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
 
@@ -68,7 +69,8 @@ func instancesOf(svc stack.Service) []Instance {
 
 // Select validates explicit service names and returns them in the requested
 // order. An empty request means every configured service (logs default).
-func Select(snap stack.Snapshot, requested []string) ([]Service, error) {
+func Select(snap stack.Snapshot, requested []string, cat *i18n.Catalog) ([]Service, error) {
+	cat = i18n.OrKorean(cat)
 	available := Services(snap)
 	byName := make(map[string]Service, len(available))
 	for _, svc := range available {
@@ -95,11 +97,14 @@ func Select(snap stack.Snapshot, requested []string) ([]Service, error) {
 	}
 	if len(unknown) > 0 {
 		return nil, core.Fail(core.Diagnostic{
-			Category:    core.CategoryServiceUnknown,
-			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgUnknownService, strings.Join(unknown, ", ")),
-			Detail:      msgAvailableServices + serviceNames(available),
-			NextActions: []string{msgUnknownServiceActionOne, msgUnknownServiceActionTwo},
+			Category: core.CategoryServiceUnknown,
+			Severity: core.SeverityError,
+			Message:  i18n.Msg(msgUnknownService, strings.Join(unknown, ", ")).String(cat),
+			Detail:   i18n.Msg(msgAvailableServices, serviceNames(available)).String(cat),
+			NextActions: []string{
+				i18n.Msg(msgUnknownServiceActionOne).String(cat),
+				i18n.Msg(msgUnknownServiceActionTwo).String(cat),
+			},
 		})
 	}
 	return out, nil
@@ -108,7 +113,8 @@ func Select(snap stack.Snapshot, requested []string) ([]Service, error) {
 // ChooseInstance narrows one selected service to a zero-based instance index.
 // A negative index keeps the whole service. A stopped instance remains
 // loggable: its previous output is still user data worth reading.
-func ChooseInstance(svc Service, index int) (Selection, error) {
+func ChooseInstance(svc Service, index int, cat *i18n.Catalog) (Selection, error) {
+	cat = i18n.OrKorean(cat)
 	sel := Selection{Service: svc, Instances: svc.Instances}
 	if index < 0 {
 		return sel, nil
@@ -117,9 +123,9 @@ func ChooseInstance(svc Service, index int) (Selection, error) {
 		return Selection{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInstanceUnknown,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgInstanceOutOfRange, index),
-			Detail:      instanceList(svc),
-			NextActions: []string{msgInstanceActionOne, msgInstanceActionTwo},
+			Message:     i18n.Msg(msgInstanceOutOfRange, index).String(cat),
+			Detail:      instanceList(svc, cat),
+			NextActions: []string{i18n.Msg(msgInstanceActionOne).String(cat), i18n.Msg(msgInstanceActionTwo).String(cat)},
 		})
 	}
 	chosen := svc.Instances[index]
@@ -131,34 +137,41 @@ func ChooseInstance(svc Service, index int) (Selection, error) {
 // It never picks the first instance of a scaled service: without an explicit
 // index the caller receives the instance list and a usage failure (exit 2)
 // instead of an implicit choice.
-func OneRunning(snap stack.Snapshot, requested []string, index int) (Selection, error) {
+func OneRunning(snap stack.Snapshot, requested []string, index int, cat *i18n.Catalog) (Selection, error) {
+	cat = i18n.OrKorean(cat)
 	available := Services(snap)
-	services, err := Select(snap, requested)
+	services, err := Select(snap, requested, cat)
 	if err != nil {
 		return Selection{}, err
 	}
 	switch {
 	case len(requested) == 0:
 		return Selection{}, core.Fail(core.Diagnostic{
-			Category:    core.CategorySelectionRequired,
-			Severity:    core.SeverityError,
-			Message:     msgServiceRequired,
-			Detail:      msgAvailableServices + serviceNames(available),
-			NextActions: []string{msgServiceRequiredActionOne, msgServiceRequiredActionTwo},
+			Category: core.CategorySelectionRequired,
+			Severity: core.SeverityError,
+			Message:  i18n.Msg(msgServiceRequired).String(cat),
+			Detail:   i18n.Msg(msgAvailableServices, serviceNames(available)).String(cat),
+			NextActions: []string{
+				i18n.Msg(msgServiceRequiredActionOne).String(cat),
+				i18n.Msg(msgServiceRequiredActionTwo).String(cat),
+			},
 		})
 	case len(services) > 1:
 		return Selection{}, core.Fail(core.Diagnostic{
-			Category:    core.CategorySelectionRequired,
-			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgMultipleServices, serviceNames(services)),
-			Detail:      msgAvailableServices + serviceNames(available),
-			NextActions: []string{msgServiceRequiredActionOne, msgServiceRequiredActionTwo},
+			Category: core.CategorySelectionRequired,
+			Severity: core.SeverityError,
+			Message:  i18n.Msg(msgMultipleServices, serviceNames(services)).String(cat),
+			Detail:   i18n.Msg(msgAvailableServices, serviceNames(available)).String(cat),
+			NextActions: []string{
+				i18n.Msg(msgServiceRequiredActionOne).String(cat),
+				i18n.Msg(msgServiceRequiredActionTwo).String(cat),
+			},
 		})
 	}
 
 	svc := services[0]
 	if index >= 0 {
-		sel, err := ChooseInstance(svc, index)
+		sel, err := ChooseInstance(svc, index, cat)
 		if err != nil {
 			return Selection{}, err
 		}
@@ -166,9 +179,9 @@ func OneRunning(snap stack.Snapshot, requested []string, index int) (Selection, 
 			return Selection{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryInstanceStopped,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgChosenInstanceStopped, sel.Chosen.Name, sel.Chosen.State),
-				Detail:      instanceList(svc),
-				NextActions: []string{msgStoppedActionOne, msgStoppedActionTwo},
+				Message:     i18n.Msg(msgChosenInstanceStopped, sel.Chosen.Name, sel.Chosen.State).String(cat),
+				Detail:      instanceList(svc, cat),
+				NextActions: []string{i18n.Msg(msgStoppedActionOne).String(cat), i18n.Msg(msgStoppedActionTwo).String(cat)},
 			})
 		}
 		return sel, nil
@@ -185,17 +198,17 @@ func OneRunning(snap stack.Snapshot, requested []string, index int) (Selection, 
 		return Selection{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInstanceStopped,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgServiceNotRunning, svc.Name),
-			Detail:      instanceList(svc),
-			NextActions: []string{msgStoppedActionOne, msgStoppedActionTwo},
+			Message:     i18n.Msg(msgServiceNotRunning, svc.Name).String(cat),
+			Detail:      instanceList(svc, cat),
+			NextActions: []string{i18n.Msg(msgStoppedActionOne).String(cat), i18n.Msg(msgStoppedActionTwo).String(cat)},
 		})
 	case len(running) > 1:
 		return Selection{}, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgInstanceAmbiguous, svc.Name),
-			Detail:      instanceList(svc),
-			NextActions: []string{msgExitAmbiguousActionOne, msgInstanceActionTwo},
+			Message:     i18n.Msg(msgInstanceAmbiguous, svc.Name).String(cat),
+			Detail:      instanceList(svc, cat),
+			NextActions: []string{i18n.Msg(msgExitAmbiguousActionOne).String(cat), i18n.Msg(msgInstanceActionTwo).String(cat)},
 		})
 	default:
 		chosen := running[0]
@@ -207,8 +220,9 @@ func OneRunning(snap stack.Snapshot, requested []string, index int) (Selection, 
 // requested, exactly one service must be named explicitly: silently applying
 // an index to every service or to a single implicit service would hide which
 // container the user is reading.
-func LogTargets(snap stack.Snapshot, requested []string, index int) (LogTargetsResult, error) {
-	services, err := Select(snap, requested)
+func LogTargets(snap stack.Snapshot, requested []string, index int, cat *i18n.Catalog) (LogTargetsResult, error) {
+	cat = i18n.OrKorean(cat)
+	services, err := Select(snap, requested, cat)
 	if err != nil {
 		return LogTargetsResult{}, err
 	}
@@ -218,14 +232,17 @@ func LogTargets(snap stack.Snapshot, requested []string, index int) (LogTargetsR
 	}
 	if len(requested) == 0 || len(services) != 1 {
 		return LogTargetsResult{}, core.Fail(core.Diagnostic{
-			Category:    core.CategorySelectionRequired,
-			Severity:    core.SeverityError,
-			Message:     msgIndexNeedsOneService,
-			Detail:      msgAvailableServices + serviceNames(services),
-			NextActions: []string{msgIndexNeedsOneServiceActionOne, msgIndexNeedsOneServiceActionTwo},
+			Category: core.CategorySelectionRequired,
+			Severity: core.SeverityError,
+			Message:  i18n.Msg(msgIndexNeedsOneService).String(cat),
+			Detail:   i18n.Msg(msgAvailableServices, serviceNames(services)).String(cat),
+			NextActions: []string{
+				i18n.Msg(msgIndexNeedsOneServiceActionOne).String(cat),
+				i18n.Msg(msgIndexNeedsOneServiceActionTwo).String(cat),
+			},
 		})
 	}
-	sel, err := ChooseInstance(services[0], index)
+	sel, err := ChooseInstance(services[0], index, cat)
 	if err != nil {
 		return LogTargetsResult{}, err
 	}
@@ -250,12 +267,13 @@ func serviceNames(services []Service) string {
 
 // instanceList is the human list used in diagnostics and guidance. The index
 // is zero-based because that is what -i/--index accepts.
-func instanceList(svc Service) string {
+func instanceList(svc Service, cat *i18n.Catalog) string {
+	cat = i18n.OrKorean(cat)
 	if len(svc.Instances) == 0 {
-		return fmt.Sprintf(msgNoInstances, svc.Name)
+		return i18n.Msg(msgNoInstances, svc.Name).String(cat)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, msgInstanceListHeader, svc.Name)
+	fmt.Fprintf(&b, "%s", i18n.Msg(msgInstanceListHeader, svc.Name).String(cat))
 	for _, in := range svc.Instances {
 		fmt.Fprintf(&b, "\n#%d %s (%s)", in.Index, in.Name, in.State)
 	}

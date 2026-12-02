@@ -127,7 +127,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		if inspectErr != nil {
 			return selector.LogTargetsResult{}, inspectErr
 		}
-		return selector.LogTargets(snap, in.Services, index)
+		return selector.LogTargets(snap, in.Services, index, in.Catalog)
 	})
 	if err != nil {
 		return nil, err

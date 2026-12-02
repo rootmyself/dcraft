@@ -1724,3 +1724,47 @@ messages:
     en: "A fixed host port can serve only one stack at a time."
   - id: domain.target.next_action.overlap_host_resources
     en: "dcraft does not isolate external volumes, bind mounts or networks. Check whether the sharing is intended."
+  - id: domain.selector.diagnostic.service_unknown
+    en: "Service not found: %s"
+  - id: domain.selector.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.selector.next_action.unknown_service_status
+    en: "Run dcraft status to check the current service list and state."
+  - id: domain.selector.next_action.unknown_service_name
+    en: "Name a service from the current Compose configuration with -s/--service."
+  - id: domain.selector.diagnostic.instance_out_of_range
+    en: "Instance number is out of range: %d"
+  - id: domain.selector.next_action.instance_zero_based
+    en: "Instance numbers start at 0. Use the #number from the list."
+  - id: domain.selector.next_action.instance_status
+    en: "Run dcraft status to check the current instance list."
+  - id: domain.selector.instance_list_header
+    en: "%s instances (zero-based):"
+  - id: domain.selector.no_instances
+    en: "The %s service has no container instances."
+  - id: domain.selector.diagnostic.service_required
+    en: "Name one service to run."
+  - id: domain.selector.diagnostic.multiple_services
+    en: "Only one service can be reached at a time: %s"
+  - id: domain.selector.next_action.service_required_exec
+    en: "dcraft exec -s <service> -i <index> -- <command> [args...]"
+  - id: domain.selector.next_action.service_required_logs
+    en: "Run dcraft logs -s <service> to check the logs first."
+  - id: domain.selector.diagnostic.service_not_running
+    en: "The service is not running: %s"
+  - id: domain.selector.diagnostic.instance_stopped
+    en: "The chosen instance is not running: %s (%s)"
+  - id: domain.selector.next_action.stopped_start
+    en: "Start the stack with dcraft up, then try again."
+  - id: domain.selector.next_action.stopped_status
+    en: "Run dcraft status to check the current service state."
+  - id: domain.selector.diagnostic.instance_ambiguous
+    en: "The service has several running instances. Name an instance: %s"
+  - id: domain.selector.next_action.instance_ambiguous_exec
+    en: "dcraft exec -s <service> -i <index> -- <command>"
+  - id: domain.selector.diagnostic.index_needs_one_service
+    en: "Naming an instance needs exactly one log target service."
+  - id: domain.selector.next_action.index_needs_one_logs
+    en: "dcraft logs -s <service> -i <index>"
+  - id: domain.selector.next_action.index_needs_one_status
+    en: "Run dcraft status to check the service and instance list."

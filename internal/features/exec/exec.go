@@ -122,7 +122,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		if inspectErr != nil {
 			return selector.Selection{}, inspectErr
 		}
-		return selector.OneRunning(snap, in.Services, index)
+		return selector.OneRunning(snap, in.Services, index, in.Catalog)
 	})
 	if err != nil {
 		return nil, err
