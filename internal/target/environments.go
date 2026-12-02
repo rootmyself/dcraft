@@ -1,60 +1,76 @@
 package target
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // environmentRequired rejects an operation when aliases are registered and the
 // caller did not select one. It never picks the first, prod or a remembered
 // alias, and the common engine turns the category into exit code 2.
-func environmentRequired(names []string) error {
+func (r *Resolver) environmentRequired(names []string) error {
+	cat := i18n.OrKorean(r.catalog)
+	joined := strings.Join(names, ", ")
 	return core.Fail(core.Diagnostic{
-		Category:    core.CategoryEnvironmentRequired,
-		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgEnvironmentRequired, strings.Join(names, ", ")),
-		Detail:      strings.Join(names, ", "),
-		NextActions: []string{msgEnvironmentRequiredActionOne, msgEnvironmentRequiredActionTwo, msgEnvironmentRequiredActionThree},
+		Category: core.CategoryEnvironmentRequired,
+		Severity: core.SeverityError,
+		Message:  i18n.Msg(msgEnvironmentRequired, joined).String(cat),
+		Detail:   joined,
+		NextActions: []string{
+			i18n.Msg(msgEnvironmentRequiredActionOne).String(cat),
+			i18n.Msg(msgEnvironmentRequiredActionTwo).String(cat),
+			i18n.Msg(msgEnvironmentRequiredActionThree).String(cat),
+		},
 	})
 }
 
-func environmentInputConflict() error {
+func (r *Resolver) environmentInputConflict() error {
+	cat := i18n.OrKorean(r.catalog)
 	return core.Fail(core.Diagnostic{
-		Category:    core.CategoryEnvironmentConflict,
-		Severity:    core.SeverityError,
-		Message:     msgEnvironmentInputConflict,
-		NextActions: []string{msgEnvironmentInputConflictActionOne, msgEnvironmentInputConflictActionTwo},
+		Category: core.CategoryEnvironmentConflict,
+		Severity: core.SeverityError,
+		Message:  i18n.Msg(msgEnvironmentInputConflict).String(cat),
+		NextActions: []string{
+			i18n.Msg(msgEnvironmentInputConflictActionOne).String(cat),
+			i18n.Msg(msgEnvironmentInputConflictActionTwo).String(cat),
+		},
 	})
 }
 
-func environmentUnknownWithoutAliases(name string) error {
+func (r *Resolver) environmentUnknownWithoutAliases(name string) error {
+	cat := i18n.OrKorean(r.catalog)
 	return core.Fail(core.Diagnostic{
-		Category:    core.CategoryEnvironmentUnknown,
-		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgEnvironmentUnknownNone, name),
-		Detail:      name,
-		NextActions: []string{msgEnvironmentUnknownNoneActionOne, msgEnvironmentUnknownNoneActionTwo},
+		Category: core.CategoryEnvironmentUnknown,
+		Severity: core.SeverityError,
+		Message:  i18n.Msg(msgEnvironmentUnknownNone, name).String(cat),
+		Detail:   name,
+		NextActions: []string{
+			i18n.Msg(msgEnvironmentUnknownNoneActionOne).String(cat),
+			i18n.Msg(msgEnvironmentUnknownNoneActionTwo).String(cat),
+		},
 	})
 }
 
 // environmentLimitsDiagnostic is always shown for a selected alias so the user
 // never reads "environment" as complete isolation of host resources.
-func environmentLimitsDiagnostic() core.Diagnostic {
+func (r *Resolver) environmentLimitsDiagnostic() core.Diagnostic {
+	cat := i18n.OrKorean(r.catalog)
 	return core.Diagnostic{
 		Category:    core.CategoryEnvironmentLimits,
 		Severity:    core.SeverityInfo,
-		Message:     msgEnvironmentLimits,
-		NextActions: []string{msgEnvironmentLimitsAction},
+		Message:     i18n.Msg(msgEnvironmentLimits).String(cat),
+		NextActions: []string{i18n.Msg(msgEnvironmentLimitsAction).String(cat)},
 	}
 }
 
 // environmentWarnings detects visible explicit-project-name sharing and static
 // host-resource overlaps across the aliases of this folder. It never changes
 // the target and never claims complete isolation.
-func environmentWarnings(catalog environments.Catalog, selected core.Environment, tgt core.Target, explicitProjectName string) []core.Diagnostic {
+func (r *Resolver) environmentWarnings(catalog environments.Catalog, selected core.Environment, tgt core.Target, explicitProjectName string) []core.Diagnostic {
+	cat := i18n.OrKorean(r.catalog)
 	var warnings []core.Diagnostic
 	selectedDecls, selectedErr := environments.ReadDeclarations(tgt.Files)
 
@@ -72,7 +88,7 @@ func environmentWarnings(catalog environments.Catalog, selected core.Environment
 				shared = append(shared, other.Name)
 				continue
 			}
-			otherFiles := filesForAlias(other, tgt.ProjectDir)
+			otherFiles := r.filesForAlias(other, tgt.ProjectDir)
 			decls, err := environments.ReadDeclarations(otherFiles)
 			if err != nil || decls.ProjectName == "" || decls.ProjectName != projectName {
 				continue
@@ -81,11 +97,14 @@ func environmentWarnings(catalog environments.Catalog, selected core.Environment
 		}
 		if len(shared) > 1 {
 			warnings = append(warnings, core.Diagnostic{
-				Category:    core.CategoryProjectNameShared,
-				Severity:    core.SeverityWarning,
-				Message:     fmt.Sprintf(msgProjectNameShared, quoteNames(shared), projectName),
-				Detail:      projectName + ": " + strings.Join(shared, ", "),
-				NextActions: []string{msgProjectNameSharedActionOne, msgProjectNameSharedActionTwo},
+				Category: core.CategoryProjectNameShared,
+				Severity: core.SeverityWarning,
+				Message:  i18n.Msg(msgProjectNameShared, quoteNames(shared), projectName).String(cat),
+				Detail:   projectName + ": " + strings.Join(shared, ", "),
+				NextActions: []string{
+					i18n.Msg(msgProjectNameSharedActionOne).String(cat),
+					i18n.Msg(msgProjectNameSharedActionTwo).String(cat),
+				},
 			})
 		}
 	}
@@ -97,7 +116,7 @@ func environmentWarnings(catalog environments.Catalog, selected core.Environment
 		if other.Name == selected.Name {
 			continue
 		}
-		otherFiles := filesForAlias(other, tgt.ProjectDir)
+		otherFiles := r.filesForAlias(other, tgt.ProjectDir)
 		otherDecls, err := environments.ReadDeclarations(otherFiles)
 		if err != nil {
 			continue
@@ -115,11 +134,14 @@ func environmentWarnings(catalog environments.Catalog, selected core.Environment
 			lines = append(lines, line)
 		}
 		warnings = append(warnings, core.Diagnostic{
-			Category:    core.CategoryEnvironmentOverlap,
-			Severity:    core.SeverityWarning,
-			Message:     fmt.Sprintf(msgEnvironmentOverlap, selected.Name, other.Name),
-			Detail:      strings.Join(lines, "\n"),
-			NextActions: []string{msgEnvironmentOverlapActionOne, msgEnvironmentOverlapActionTwo},
+			Category: core.CategoryEnvironmentOverlap,
+			Severity: core.SeverityWarning,
+			Message:  i18n.Msg(msgEnvironmentOverlap, selected.Name, other.Name).String(cat),
+			Detail:   strings.Join(lines, "\n"),
+			NextActions: []string{
+				i18n.Msg(msgEnvironmentOverlapActionOne).String(cat),
+				i18n.Msg(msgEnvironmentOverlapActionTwo).String(cat),
+			},
 		})
 	}
 	return warnings
@@ -136,11 +158,11 @@ func quoteNames(names []string) string {
 // filesForAlias returns the alias Compose files, falling back to the same
 // standard discovery the alias itself would use. It only feeds warnings; the
 // real selection path validates files before this point.
-func filesForAlias(env core.Environment, projectDir string) []string {
+func (r *Resolver) filesForAlias(env core.Environment, projectDir string) []string {
 	if len(env.Files) > 0 {
 		return env.Files
 	}
-	files, _, err := discoverIn(projectDir, false)
+	files, _, err := r.discoverIn(projectDir, false)
 	if err != nil {
 		return nil
 	}

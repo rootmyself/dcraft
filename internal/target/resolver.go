@@ -13,12 +13,28 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Resolver implements core.Resolver.
-type Resolver struct{}
+type Resolver struct {
+	// catalog is the language the process resolved. The resolver runs before an
+	// Invocation exists, so it cannot read the catalog from there; app wiring
+	// calls SetCatalog once. A nil catalog (a directly constructed resolver in a
+	// test) resolves in Korean.
+	catalog *i18n.Catalog
+}
 
 func New() *Resolver { return &Resolver{} }
+
+// SetCatalog supplies the catalog the resolver renders its diagnostics in.
+func (r *Resolver) SetCatalog(c *i18n.Catalog) { r.catalog = c }
+
+// text resolves one target message. It is the only catalog lookup in this
+// package, so every diagnostic follows the same rule.
+func (r *Resolver) text(id i18n.MsgID, args ...any) string {
+	return i18n.Msg(id, args...).String(i18n.OrKorean(r.catalog))
+}
 
 // defaultBaseFiles is Compose's documented preference order. Compose warns and
 // uses the first match when several exist; dcraft does the same and surfaces a
@@ -44,12 +60,12 @@ func (r *Resolver) Environments(ctx context.Context, req core.TargetRequest, cwd
 			return nil, nil, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryTargetInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgWorkingDirUnknown,
-				NextActions: []string{msgWorkingDirAction},
+				Message:     r.text(msgWorkingDirUnknown),
+				NextActions: []string{r.text(msgWorkingDirAction)},
 			})
 		}
 	}
-	projectDir, err := resolveProjectDir(req.Path, cwd)
+	projectDir, err := resolveProjectDir(req.Path, cwd, r.catalog)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -103,12 +119,12 @@ func (r *Resolver) projectDir(req core.TargetRequest, cwd string) (string, error
 			return "", core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryTargetInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgWorkingDirUnknown,
-				NextActions: []string{msgWorkingDirAction},
+				Message:     r.text(msgWorkingDirUnknown),
+				NextActions: []string{r.text(msgWorkingDirAction)},
 			})
 		}
 	}
-	return resolveProjectDir(req.Path, cwd)
+	return resolveProjectDir(req.Path, cwd, r.catalog)
 }
 
 // Resolve implements core.Resolver.
@@ -123,13 +139,13 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 			return core.Target{}, nil, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryTargetInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgWorkingDirUnknown,
-				NextActions: []string{msgWorkingDirAction},
+				Message:     r.text(msgWorkingDirUnknown),
+				NextActions: []string{r.text(msgWorkingDirAction)},
 			})
 		}
 	}
 
-	projectDir, err := resolveProjectDir(req.Path, cwd)
+	projectDir, err := resolveProjectDir(req.Path, cwd, r.catalog)
 	if err != nil {
 		return core.Target{ProjectDir: projectDir, Environment: req.Environment}, nil, err
 	}
@@ -156,9 +172,9 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 		// alias and letting an alias-management command create an ambiguous
 		// alias from the other flags.
 		if req.Environment != "" && (len(req.Files) > 0 || len(req.EnvFiles) > 0 || len(req.Profiles) > 0) {
-			return tgt, nil, environmentInputConflict()
+			return tgt, nil, r.environmentInputConflict()
 		}
-		return resolvePlain(req, tgt, cwd)
+		return r.resolvePlain(req, tgt, cwd)
 	}
 
 	catalog, err := environments.Load(projectDir)
@@ -169,10 +185,10 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 	var warnings []core.Diagnostic
 	if len(catalog.Environments) > 0 {
 		if req.Environment == "" {
-			return tgt, nil, environmentRequired(catalog.Names())
+			return tgt, nil, r.environmentRequired(catalog.Names())
 		}
 		if len(req.Files) > 0 || len(req.EnvFiles) > 0 || len(req.Profiles) > 0 {
-			return tgt, nil, environmentInputConflict()
+			return tgt, nil, r.environmentInputConflict()
 		}
 		env, err := catalog.Expand(req.Environment)
 		if err != nil {
@@ -183,7 +199,7 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 		tgt.EnvFiles = env.EnvFiles
 		tgt.Profiles = env.Profiles
 		if len(tgt.Files) == 0 {
-			files, discoveredWarnings, err := discoverIn(projectDir, req.AllowMissingConfiguration)
+			files, discoveredWarnings, err := r.discoverIn(projectDir, req.AllowMissingConfiguration)
 			if err != nil {
 				return tgt, nil, err
 			}
@@ -196,31 +212,31 @@ func (r *Resolver) Resolve(ctx context.Context, req core.TargetRequest, cwd stri
 				tgt.DefaultEnvFile = candidate
 			}
 		}
-		warnings = append(warnings, environmentWarnings(catalog, env, tgt, req.ProjectName)...)
-		warnings = append(warnings, environmentLimitsDiagnostic())
+		warnings = append(warnings, r.environmentWarnings(catalog, env, tgt, req.ProjectName)...)
+		warnings = append(warnings, r.environmentLimitsDiagnostic())
 		return tgt, warnings, nil
 	}
 
 	if req.Environment != "" {
-		return tgt, nil, environmentUnknownWithoutAliases(req.Environment)
+		return tgt, nil, r.environmentUnknownWithoutAliases(req.Environment)
 	}
 
-	return resolvePlain(req, tgt, cwd)
+	return r.resolvePlain(req, tgt, cwd)
 }
 
 // resolvePlain applies standard Compose discovery and explicit inputs without
 // consulting the environment catalog. It is the no-alias path and the whole
 // path for target-optional features.
-func resolvePlain(req core.TargetRequest, tgt core.Target, cwd string) (core.Target, []core.Diagnostic, error) {
+func (r *Resolver) resolvePlain(req core.TargetRequest, tgt core.Target, cwd string) (core.Target, []core.Diagnostic, error) {
 	var warnings []core.Diagnostic
 	if len(req.Files) > 0 {
-		files, err := resolveExplicitFiles(req.Files, cwd, core.CategoryTargetInvalid, msgComposeFileMissing, msgComposeFileActions)
+		files, err := r.resolveExplicitFiles(req.Files, cwd, core.CategoryTargetInvalid, msgComposeFileMissing, msgComposeFileAction)
 		if err != nil {
 			return tgt, warnings, err
 		}
 		tgt.Files = files
 	} else {
-		files, discoveredWarnings, err := discoverIn(tgt.ProjectDir, req.AllowMissingConfiguration)
+		files, discoveredWarnings, err := r.discoverIn(tgt.ProjectDir, req.AllowMissingConfiguration)
 		if err != nil {
 			return tgt, warnings, err
 		}
@@ -229,7 +245,7 @@ func resolvePlain(req core.TargetRequest, tgt core.Target, cwd string) (core.Tar
 	}
 
 	if len(req.EnvFiles) > 0 {
-		envFiles, err := resolveExplicitFiles(req.EnvFiles, cwd, core.CategoryTargetInvalid, msgEnvFileMissing, msgEnvFileActions)
+		envFiles, err := r.resolveExplicitFiles(req.EnvFiles, cwd, core.CategoryTargetInvalid, msgEnvFileMissing, msgEnvFileAction)
 		if err != nil {
 			return tgt, warnings, err
 		}
@@ -246,7 +262,7 @@ func resolvePlain(req core.TargetRequest, tgt core.Target, cwd string) (core.Tar
 	return tgt, warnings, nil
 }
 
-func resolveProjectDir(path, cwd string) (string, error) {
+func resolveProjectDir(path, cwd string, cat *i18n.Catalog) (string, error) {
 	dir := path
 	if dir == "" {
 		dir = cwd
@@ -262,32 +278,34 @@ func resolveProjectDir(path, cwd string) (string, error) {
 			return dir, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryTargetInvalid,
 				Severity:    core.SeverityError,
-				Message:     msgTargetMissing,
+				Message:     i18n.Msg(msgTargetMissing).String(i18n.OrKorean(cat)),
 				Detail:      dir,
-				NextActions: []string{msgTargetMissingAction},
+				NextActions: []string{i18n.Msg(msgTargetMissingAction).String(i18n.OrKorean(cat))},
 			})
 		}
 		return dir, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryTargetInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgTargetUnreadable,
+			Message:     i18n.Msg(msgTargetUnreadable).String(i18n.OrKorean(cat)),
 			Detail:      err.Error(),
-			NextActions: []string{msgTargetUnreadableAction},
+			NextActions: []string{i18n.Msg(msgTargetUnreadableAction).String(i18n.OrKorean(cat))},
 		})
 	}
 	if !info.IsDir() {
 		return dir, core.Fail(core.Diagnostic{
 			Category:    core.CategoryTargetInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgTargetNotDirectory,
+			Message:     i18n.Msg(msgTargetNotDirectory).String(i18n.OrKorean(cat)),
 			Detail:      dir,
-			NextActions: []string{msgTargetNotDirectoryAction},
+			NextActions: []string{i18n.Msg(msgTargetNotDirectoryAction).String(i18n.OrKorean(cat))},
 		})
 	}
 	return dir, nil
 }
 
-func resolveExplicitFiles(paths []string, cwd string, category core.Category, missingMsg string, actions []string) ([]string, error) {
+func (r *Resolver) resolveExplicitFiles(paths []string, cwd string, category core.Category, missingMsg, action i18n.MsgID) ([]string, error) {
+	cat := i18n.OrKorean(r.catalog)
+	actions := []string{i18n.Msg(action).String(cat)}
 	resolved := make([]string, 0, len(paths))
 	for _, raw := range paths {
 		p := raw
@@ -301,7 +319,7 @@ func resolveExplicitFiles(paths []string, cwd string, category core.Category, mi
 				return nil, core.FailCause(err, core.Diagnostic{
 					Category:    category,
 					Severity:    core.SeverityError,
-					Message:     missingMsg,
+					Message:     i18n.Msg(missingMsg).String(cat),
 					Detail:      fmt.Sprintf("%s (%s)", raw, p),
 					NextActions: append([]string{}, actions...),
 				})
@@ -309,7 +327,7 @@ func resolveExplicitFiles(paths []string, cwd string, category core.Category, mi
 			return nil, core.FailCause(err, core.Diagnostic{
 				Category:    category,
 				Severity:    core.SeverityError,
-				Message:     msgExplicitUnreadable,
+				Message:     i18n.Msg(msgExplicitUnreadable).String(cat),
 				Detail:      err.Error(),
 				NextActions: append([]string{}, actions...),
 			})
@@ -318,7 +336,7 @@ func resolveExplicitFiles(paths []string, cwd string, category core.Category, mi
 			return nil, core.Fail(core.Diagnostic{
 				Category:    category,
 				Severity:    core.SeverityError,
-				Message:     msgExplicitNotFile,
+				Message:     i18n.Msg(msgExplicitNotFile).String(cat),
 				Detail:      p,
 				NextActions: append([]string{}, actions...),
 			})
@@ -332,7 +350,8 @@ func resolveExplicitFiles(paths []string, cwd string, category core.Category, mi
 // override, in Compose order. When allowMissing is set (a feature that does not
 // operate on a Compose project), a folder without Compose files is a valid
 // empty selection instead of a no_configuration failure.
-func discoverIn(dir string, allowMissing bool) ([]string, []core.Diagnostic, error) {
+func (r *Resolver) discoverIn(dir string, allowMissing bool) ([]string, []core.Diagnostic, error) {
+	cat := i18n.OrKorean(r.catalog)
 	var present []string
 	for _, name := range defaultBaseFiles {
 		p := filepath.Join(dir, name)
@@ -346,11 +365,15 @@ func discoverIn(dir string, allowMissing bool) ([]string, []core.Diagnostic, err
 			return []string{}, nil, nil
 		}
 		return nil, nil, core.Fail(core.Diagnostic{
-			Category:    core.CategoryNoConfiguration,
-			Severity:    core.SeverityError,
-			Message:     msgNoConfiguration,
-			Detail:      dir,
-			NextActions: []string{msgNoConfigurationActionOne, msgNoConfigurationActionTwo, msgNoConfigurationActionThree},
+			Category: core.CategoryNoConfiguration,
+			Severity: core.SeverityError,
+			Message:  i18n.Msg(msgNoConfiguration).String(cat),
+			Detail:   dir,
+			NextActions: []string{
+				i18n.Msg(msgNoConfigurationActionOne).String(cat),
+				i18n.Msg(msgNoConfigurationActionTwo).String(cat),
+				i18n.Msg(msgNoConfigurationActionThree).String(cat),
+			},
 		})
 	}
 
@@ -367,10 +390,10 @@ func discoverIn(dir string, allowMissing bool) ([]string, []core.Diagnostic, err
 		warnings = append(warnings, core.Diagnostic{
 			Category: core.CategoryMultipleConfigFiles,
 			Severity: core.SeverityWarning,
-			Message:  msgMultipleConfigFiles,
+			Message:  i18n.Msg(msgMultipleConfigFiles).String(cat),
 			Detail:   "using " + base + "; also found " + strings.Join(present[1:], ", "),
 			NextActions: []string{
-				msgMultipleConfigFilesAction,
+				i18n.Msg(msgMultipleConfigFilesAction).String(cat),
 			},
 		})
 	}

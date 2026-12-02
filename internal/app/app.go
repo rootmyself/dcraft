@@ -128,7 +128,9 @@ func New(opts Options) (*App, error) {
 	// The engine exists before the features are registered so the language
 	// feature receives the finished engine as its deps seam; the registry is a
 	// pointer, so registering afterwards is the normal assembly order.
-	engine := core.NewEngine(registry, target.New(), composeAdapter, store, opts.Clock)
+	targetResolver := target.New()
+	targetResolver.SetCatalog(catalog)
+	engine := core.NewEngine(registry, targetResolver, composeAdapter, store, opts.Clock)
 	engine.Identity = identityReader
 	engine.Hooks = hookService
 	engine.CWD = opts.Getwd

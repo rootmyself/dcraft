@@ -1648,3 +1648,79 @@ messages:
     en: "The stack restart wiring is not ready."
   - id: feature.restart.diagnostic.not_wired_next
     en: "Reinstall or rebuild dcraft, then run it again."
+  - id: domain.target.diagnostic.working_dir_unknown
+    en: "Cannot read the current folder."
+  - id: domain.target.diagnostic.working_dir_next
+    en: "Reopen the terminal or name the target folder with --path."
+  - id: domain.target.diagnostic.target_missing
+    en: "The target folder was not found."
+  - id: domain.target.diagnostic.target_missing_next
+    en: "Check that the --path value is an existing folder."
+  - id: domain.target.diagnostic.target_unreadable
+    en: "The target folder cannot be read."
+  - id: domain.target.diagnostic.target_unreadable_next
+    en: "Check the folder permissions."
+  - id: domain.target.diagnostic.target_not_directory
+    en: "The target path is not a folder."
+  - id: domain.target.diagnostic.target_not_directory_next
+    en: "Name a folder that holds the Compose file with --path."
+  - id: domain.target.diagnostic.no_configuration
+    en: "No Compose configuration was found in the target folder."
+  - id: domain.target.diagnostic.no_configuration_next_init
+    en: "Run dcraft init, or add compose.yaml or docker-compose.yml to the target folder."
+  - id: domain.target.diagnostic.no_configuration_next_path
+    en: "Use --path to name another folder."
+  - id: domain.target.diagnostic.no_configuration_next_no_parent_search
+    en: "dcraft does not search parent folders."
+  - id: domain.target.diagnostic.compose_file_missing
+    en: "The named Compose file was not found."
+  - id: domain.target.diagnostic.env_file_missing
+    en: "The named env file was not found."
+  - id: domain.target.diagnostic.explicit_file_unreadable
+    en: "The named file cannot be read."
+  - id: domain.target.diagnostic.explicit_path_not_file
+    en: "The named path is not a regular file."
+  - id: domain.target.diagnostic.multiple_config_files
+    en: "The target folder has several Compose files; the first one is used."
+  - id: domain.target.diagnostic.multiple_config_files_next
+    en: "Name the file with -f to choose it explicitly."
+  - id: domain.target.diagnostic.environment_required
+    en: "Select an environment. Available environments: %s"
+  - id: domain.target.diagnostic.environment_input_conflict
+    en: "Using an environment forbids -f, --env-file and --profile together."
+  - id: domain.target.diagnostic.environment_unknown
+    en: "This folder has no named environment: %s"
+  - id: domain.target.diagnostic.environment_limits
+    en: "Environments separate Compose inputs and dcraft state, not host resources such as volumes, networks or fixed ports."
+  - id: domain.target.diagnostic.project_name_shared
+    en: "Environments %s use the same Compose project name '%s'."
+  - id: domain.target.diagnostic.environment_overlap
+    en: "Environments '%s' and '%s' use the same host resources."
+  - id: domain.target.diagnostic.compose_file_next
+    en: "Check the path named with -f. A relative path is resolved from the current folder."
+  - id: domain.target.diagnostic.env_file_next
+    en: "Check the path named with --env-file. A relative path is resolved from the current folder."
+  - id: domain.target.next_action.environment_select
+    en: "Select the environment explicitly with --env <alias>."
+  - id: domain.target.next_action.environment_interactive
+    en: "The interactive screen asks you to select an environment; it never picks the first item or prod automatically."
+  - id: domain.target.next_action.environment_list
+    en: "The environment list is in .dcraft.yaml in the project folder."
+  - id: domain.target.next_action.environment_edit
+    en: "Edit the selected environment's Compose file, env file and profiles in .dcraft.yaml."
+  - id: domain.target.next_action.environment_remove_flag
+    en: "Remove --env to name files directly."
+  - id: domain.target.next_action.environment_register
+    en: "Remove --env, or register the environment in .dcraft.yaml in the project folder."
+  - id: domain.target.next_action.environment_alias_format
+    en: "An environment alias uses lowercase letters, digits, hyphens and underscores, up to 32 characters."
+  - id: domain.target.next_action.environment_limits_check
+    en: "Check the Compose declarations for shared fixed host ports, external volumes and absolute bind-mount paths."
+  - id: domain.target.next_action.project_name_per_environment
+    en: "To give each environment its own project name, drop -p and set the Compose project name per environment."
+  - id: domain.target.next_action.project_name_not_rewritten
+    en: "dcraft never rewrites an explicit project name. The same name shares the real containers and network."
+  - id: domain.target.next_action.overlap_ports
+    en: "A fixed host port can serve only one stack at a time."
+  - id: domain.target.next_action.overlap_host_resources
+    en: "dcraft does not isolate external volumes, bind mounts or networks. Check whether the sharing is intended."
