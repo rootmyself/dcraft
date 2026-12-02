@@ -12,7 +12,7 @@ import (
 func testLayout(t *testing.T) generators.Layout {
 	t.Helper()
 	project := t.TempDir()
-	layout, err := generators.ResolveLayout(project, "src", "scripts/git-sync.sh")
+	layout, err := generators.ResolveLayout(project, "src", "scripts/git-sync.sh", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

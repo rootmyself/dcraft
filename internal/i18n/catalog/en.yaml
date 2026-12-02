@@ -1,5 +1,9 @@
 # English catalog. Keys mirror ko.yaml; the argument contract is declared once
 # there. Shape and rules: docs/i18n.md §4.4.
+#
+# During the ticket-6 migration a key whose English copy is not written yet
+# holds TODO. The English release ticket replaces every TODO with approved copy
+# before EnglishReady flips; the gate is closed, so TODO never reaches a user.
 version: 1
 messages:
   - id: feature.status.title
@@ -2410,3 +2414,339 @@ messages:
     en: "Check that DOCKER_CONFIG and the cli-plugins path agree."
   - id: feature.install_compose.next_action.recheck_path
     en: "The plugin file may already be installed. Check the path and version before deleting anything."
+  - id: script.layout.diagnostic.project
+    en: "Cannot determine the project folder."
+  - id: script.layout.diagnostic.dest_missing
+    en: "Name the destination folder."
+  - id: script.layout.diagnostic.output_missing
+    en: "Name the script file path."
+  - id: script.layout.diagnostic.dest_control
+    en: "The destination path has a control character."
+  - id: script.layout.diagnostic.output_control
+    en: "The script path has a control character."
+  - id: script.layout.diagnostic.dest_git
+    en: "The destination cannot be inside .git."
+  - id: script.layout.diagnostic.output_git
+    en: "The script cannot be created inside .git."
+  - id: script.layout.diagnostic.dest_resolve
+    en: "Checking the destination path failed."
+  - id: script.layout.diagnostic.output_resolve
+    en: "Checking the script path failed."
+  - id: script.layout.diagnostic.dest_outside
+    en: "The destination must be inside the project folder."
+  - id: script.layout.diagnostic.output_outside
+    en: "The script path must be inside the project folder."
+  - id: script.layout.diagnostic.dest_project
+    en: "The project folder itself cannot be the destination."
+  - id: script.layout.diagnostic.output_in_dest
+    en: "The script cannot be inside the destination; a checkout could overwrite it."
+  - id: script.layout.diagnostic.dest_script_dir
+    en: "The destination is the script folder. Use two different folders."
+  - id: script.layout.diagnostic.output_symlink
+    en: "The script path is an existing symlink. dcraft never overwrites it."
+  - id: script.layout.diagnostic.output_dir
+    en: "The script path is a folder."
+  - id: script.layout.diagnostic.output_special
+    en: "The script path is not a regular file."
+  - id: script.layout.diagnostic.dest_not_dir
+    en: "The destination path holds a non-directory file."
+  - id: script.layout.diagnostic.output_rel
+    en: "Cannot compute the path from the script to the project folder."
+  - id: script.git.help_header
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.git.diagnostic.die_1
+    en: "git CLI not found. Install Git and check PATH. (This script never installs tools.)"
+  - id: script.git.diagnostic.die_2
+    en: "REPO is empty. Check REPO in this file."
+  - id: script.git.diagnostic.die_3
+    en: "REPO cannot start with -: $REPO"
+  - id: script.git.diagnostic.die_4
+    en: "REPO carries credentials. Use a credential helper or SSH agent and remove them from the URL."
+  - id: script.git.diagnostic.die_5
+    en: "REPO carries a password. Use an existing credential method and remove it from the URL."
+  - id: script.git.diagnostic.die_6
+    en: "ref is empty or starts with -: $name"
+  - id: script.git.diagnostic.die_7
+    en: "ref contains a space: $name"
+  - id: script.git.diagnostic.die_8
+    en: "invalid tag name: $name"
+  - id: script.git.diagnostic.die_9
+    en: "invalid branch name: $name"
+  - id: script.git.diagnostic.die_10
+    en: "REF_KIND='commit' needs a full 40- or 64-character SHA. Short SHAs are not supported: $REF"
+  - id: script.git.diagnostic.die_11
+    en: "a branch needs refs/heads/... or a short name: $REF"
+  - id: script.git.diagnostic.die_12
+    en: "a tag needs refs/tags/... or a short name: $REF"
+  - id: script.git.diagnostic.die_13
+    en: "unsupported full ref. Use refs/heads/... or refs/tags/...: $REF"
+  - id: script.git.diagnostic.die_14
+    en: "short SHAs are not supported. Use a full 40- or 64-character SHA: $REF"
+  - id: script.git.diagnostic.die_15
+    en: "remote branch check failed (exit $status). Check the URL, credentials and network."
+  - id: script.git.diagnostic.die_16
+    en: "remote tag check failed (exit $status). Check the URL, credentials and network."
+  - id: script.git.diagnostic.die_17
+    en: "a branch and a tag share this name: $REF. Name refs/heads/$REF or refs/tags/${REF} exactly."
+  - id: script.git.diagnostic.die_18
+    en: "ref not found on the remote: $REF (no branch and no tag). Check the ref name and the repository."
+  - id: script.git.diagnostic.die_19
+    en: "REF_KIND is invalid: $REF_KIND (auto, branch, tag, commit)"
+  - id: script.git.diagnostic.die_20
+    en: "project folder not found: $PROJECT_DIR"
+  - id: script.git.diagnostic.die_21
+    en: "cannot create the destination parent folder: $DEST_PARENT"
+  - id: script.git.diagnostic.die_22
+    en: "the destination path holds a non-directory file. Not overwritten: $DEST"
+  - id: script.git.diagnostic.die_23
+    en: "the destination is the project folder itself. Use a separate folder inside the project."
+  - id: script.git.diagnostic.die_24
+    en: "the destination contains the script folder. Stopped: a checkout could overwrite the script."
+  - id: script.git.diagnostic.die_25
+    en: "the destination is non-empty inside another Git repository. The existing repository is untouched: $DEST"
+  - id: script.git.diagnostic.die_26
+    en: "the destination is non-empty and not a Git repository. Existing files are kept: $DEST"
+  - id: script.git.diagnostic.die_27
+    en: "the destination has no origin. dcraft does not set one: $DEST"
+  - id: script.git.diagnostic.die_28
+    en: "the destination origin differs from the generated repository. Not changed automatically. origin=$origin"
+  - id: script.git.diagnostic.die_29
+    en: "cannot read the destination Git state: $DEST"
+  - id: script.git.diagnostic.die_30
+    en: "the working tree has uncommitted changes. Stopped to keep them. Commit, stash or clean up, then run again: $DEST"
+  - id: script.git.diagnostic.die_31
+    en: "cannot resolve the .git path of the destination: $DEST"
+  - id: script.git.diagnostic.die_32
+    en: "cannot read the last sync commit record: $MARKER"
+  - id: script.git.diagnostic.die_33
+    en: "HEAD differs from the commit dcraft last fetched; stopped to keep a local commit. HEAD=$CURRENT_HEAD last=$LAST_SYNC"
+  - id: script.git.diagnostic.die_34
+    en: "clone failed. Check the URL, credentials, network and folder permission: $DEST"
+  - id: script.git.diagnostic.die_35
+    en: "cannot resolve the .git path of the cloned folder: $DEST"
+  - id: script.git.diagnostic.die_36
+    en: "internal error: unknown ref kind $KIND"
+  - id: script.git.diagnostic.die_37
+    en: "fetch failed ($REFSPEC). Check credentials, network and the server ref policy. Short SHAs cannot be used."
+  - id: script.git.diagnostic.die_38
+    en: "cannot resolve a commit from the fetched ref. For an annotated tag, check that the server serves the tag: $REF"
+  - id: script.git.diagnostic.die_39
+    en: "checkout failed. Existing files may remain. Check for conflicting untracked files: $DEST"
+  - id: script.git.report.say_1
+    en: "Warning: could not keep the previous HEAD in refs/dcraft/previous: $OLD_HEAD"
+  - id: script.git.report.say_2
+    en: "Warning: could not save the last sync commit record: $MARKER"
+  - id: script.git.report.say_3
+    en: "Done: $DEST"
+  - id: script.git.report.say_4
+    en: "Commit: $HEAD_SHA"
+  - id: script.git.report.say_5
+    en: "ref: $REF ($KIND)"
+  - id: script.s3.help_header
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.s3.help_header_tar
+    en: "# TODO: the English generated-script header ships with the English release."
+  - id: script.s3.diagnostic.die_1
+    en: "aws CLI not found. Install the AWS CLI and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_2
+    en: "SRC is empty. Check SRC in this file."
+  - id: script.s3.diagnostic.die_3
+    en: "SRC must be s3://bucket/... . Check SRC in this file."
+  - id: script.s3.diagnostic.die_4
+    en: "SRC cannot carry a query string or presigned URL. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.die_5
+    en: "SRC has an invalid bucket or credential form. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.die_6
+    en: "This script is the sync variant. Generate a .tar.gz object with the tar variant."
+  - id: script.s3.diagnostic.die_7
+    en: "Cannot check symlinks inside the destination. Check permission: $DEST"
+  - id: script.s3.diagnostic.die_8
+    en: "The destination contains a symlink. dcraft never writes through it: $DEST"
+  - id: script.s3.diagnostic.die_9
+    en: "project folder not found: $PROJECT_DIR"
+  - id: script.s3.diagnostic.die_10
+    en: "The destination is a symlink. dcraft never writes through it: $DEST"
+  - id: script.s3.diagnostic.die_11
+    en: "The destination path holds a non-directory file. Not overwritten: $DEST"
+  - id: script.s3.diagnostic.die_12
+    en: "The destination path contains a symlink. dcraft never writes through it: $cur"
+  - id: script.s3.diagnostic.die_13
+    en: "cannot create the destination folder: $DEST"
+  - id: script.s3.diagnostic.die_14
+    en: "cannot resolve the real destination path: $DEST"
+  - id: script.s3.diagnostic.die_15
+    en: "the destination is the project folder itself. Use a separate folder inside the project."
+  - id: script.s3.diagnostic.die_16
+    en: "the destination points outside the project folder. Check the symlink: $DEST"
+  - id: script.s3.diagnostic.die_17
+    en: "the destination contains the script folder. Stopped: the download could overwrite the script."
+  - id: script.s3.diagnostic.die_18
+    en: "sync failed. Some files may remain in the destination. The AWS CLI error is the user's own AWS CLI output."
+  - id: script.s3.diagnostic.die_25
+    en: "cannot create a temporary folder. Check TMPDIR and free space."
+  - id: script.s3.diagnostic.die_26
+    en: "cannot create an empty temporary folder: $STAGE"
+  - id: script.s3.diagnostic.die_27
+    en: "download failed. The destination is unchanged and temporary files are removed. The error is the AWS CLI's own output."
+  - id: script.s3.diagnostic.die_29
+    en: "the downloaded file is empty. The destination was not changed."
+  - id: script.s3.diagnostic.die_30
+    en: "gzip integrity check failed (the file may be truncated). The destination was not changed."
+  - id: script.s3.diagnostic.die_31
+    en: "cannot read the tar entry list. Check the archive format. The destination was not changed."
+  - id: script.s3.diagnostic.die_32
+    en: "the archive has no entries. The destination was not changed."
+  - id: script.s3.diagnostic.die_33
+    en: "the archive has an absolute-path entry. Refused."
+  - id: script.s3.diagnostic.die_34
+    en: "the archive has an empty-path entry. Refused."
+  - id: script.s3.diagnostic.die_35
+    en: "an archive entry has an empty path component. Refused."
+  - id: script.s3.diagnostic.die_36
+    en: "an archive entry contains .. . Refused."
+  - id: script.s3.diagnostic.die_37
+    en: "cannot read tar entry details. The destination was not changed."
+  - id: script.s3.diagnostic.die_38
+    en: "the archive has a hard-link entry. Hard links are refused to block links that escape the folder."
+  - id: script.s3.diagnostic.die_39
+    en: "the archive has an unsupported file type (device, FIFO, socket). Refused."
+  - id: script.s3.diagnostic.die_41
+    en: "extraction failed. The destination was not changed and the temporary folder is removed."
+  - id: script.s3.diagnostic.die_42
+    en: "cannot verify the extraction result. The destination was not changed."
+  - id: script.s3.diagnostic.die_43
+    en: "an archive entry name contains a newline or CR. Refused."
+  - id: script.s3.diagnostic.die_44
+    en: "cannot read a symlink target. The destination was not changed."
+  - id: script.s3.diagnostic.die_45
+    en: "the archive has a symlink to an absolute path. Refused."
+  - id: script.s3.diagnostic.die_46
+    en: "the archive has a symlink pointing outside the temporary folder. Refused: $path -> $target"
+  - id: script.s3.diagnostic.die_47
+    en: "the archive has an unsupported file type. Refused: $path"
+  - id: script.s3.diagnostic.die_48
+    en: "copying verified files into the destination failed. Some files may remain; dcraft never restores them."
+  - id: script.s3.diagnostic.die_tar_tar_missing
+    en: "tar not found. Install tar and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_tar_gzip_missing
+    en: "gzip not found. Install gzip and check PATH. (This script never installs tools.)"
+  - id: script.s3.diagnostic.die_tar_needs_targz
+    en: "This script is the tar variant and needs a .tar.gz object path. Check SRC in this file."
+  - id: script.s3.diagnostic.die_tar_dest_outside
+    en: "The destination must be inside the project folder. Check DEST in this file."
+  - id: script.s3.diagnostic.die_tar_dest_parent
+    en: "The destination path cannot contain .. . Check DEST in this file."
+  - id: script.s3.report.say_1
+    en: "S3 source: $SRC"
+  - id: script.s3.report.say_2
+    en: "Destination: $DEST"
+  - id: script.s3.report.say_3
+    en: "dcraft never deletes existing files that are absent from the source"
+  - id: script.s3.report.say_4
+    en: "AWS CLI profile: $PROFILE (existing AWS CLI configuration)"
+  - id: script.s3.report.say_5
+    en: "Done: $DEST"
+  - id: script.s3.report.say_6
+    en: "Existing files that only the destination has were not deleted"
+  - id: script.s3.report.say_tar_existing
+    en: "Existing destination files absent from the source were not deleted"
+  - id: script.s3.report.say_tar_cleanup
+    en: "Temporary files and folders are removed when this script exits"
+  - id: script.s3.report.say_tar_verify
+    en: "Downloads to a temporary file, verifies integrity and paths, then copies"
+  - id: script.git.diagnostic.ref_missing
+    en: "Name a ref (branch, tag or full SHA)."
+  - id: script.git.diagnostic.ref_control
+    en: "The ref has a control character."
+  - id: script.git.diagnostic.ref_dash
+    en: "The ref cannot start with -."
+  - id: script.git.diagnostic.ref_head
+    en: "Name a branch, tag or full SHA instead of HEAD."
+  - id: script.git.diagnostic.ref_full_form
+    en: "Unsupported full ref form. Use refs/heads/... or refs/tags/..."
+  - id: script.git.diagnostic.ref_short_sha
+    en: "Short SHAs are not supported. Use a full 40- or 64-character SHA."
+  - id: script.git.diagnostic.ref_name_empty
+    en: "The ref name is empty."
+  - id: script.git.diagnostic.ref_name_slash
+    en: "The ref name has a misplaced slash."
+  - id: script.git.diagnostic.ref_name_dot
+    en: "The ref name cannot end with a dot."
+  - id: script.git.diagnostic.ref_name_dotdot
+    en: "The ref name cannot contain .. ."
+  - id: script.git.diagnostic.ref_name_chars
+    en: "The ref name has a character Git does not allow."
+  - id: script.git.diagnostic.ref_name_component
+    en: "A path component of the ref name is invalid."
+  - id: script.git.diagnostic.repo_missing
+    en: "Name the repository URL or path."
+  - id: script.git.diagnostic.repo_control
+    en: "The repository value has a control character."
+  - id: script.git.diagnostic.repo_dash
+    en: "The repository value cannot start with -."
+  - id: script.git.diagnostic.stage_invalid
+    en: "The stage must be pre or post."
+  - id: script.git.diagnostic.layout_all_missing
+    en: "The project, destination and script paths are all required."
+  - id: script.git.diagnostic.output_not_regular
+    en: "The script path is not a regular file. dcraft never overwrites it."
+  - id: script.git.label.stage_pre
+    en: "pre - runs before up/update"
+  - id: script.git.label.stage_post
+    en: "post - runs after up/update"
+  - id: script.git.label.kind_auto
+    en: "detected automatically (branch/tag)"
+  - id: script.git.label.kind_tag
+    en: "tag (an annotated tag is peeled to a commit)"
+  - id: script.git.label.kind_commit
+    en: "full SHA (commit)"
+  - id: script.git.label.kind_branch
+    en: "branch"
+  - id: script.s3.diagnostic.layout_all_missing
+    en: "The project, destination and script paths are all required."
+  - id: script.s3.diagnostic.output_not_regular
+    en: "The script path is not a regular file. dcraft never overwrites it."
+  - id: script.s3.diagnostic.source_missing
+    en: "Name the S3 source."
+  - id: script.s3.diagnostic.mode_invalid
+    en: "The mode must be sync or tar."
+  - id: script.s3.diagnostic.source_control
+    en: "The S3 source cannot contain spaces or control characters."
+  - id: script.s3.diagnostic.source_scheme
+    en: "The S3 source must be s3://bucket/prefix."
+  - id: script.s3.diagnostic.source_bucket
+    en: "The S3 source has no bucket name."
+  - id: script.s3.diagnostic.source_credentials
+    en: "An S3 address cannot carry credentials. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.source_bucket_form
+    en: "The S3 bucket name is invalid."
+  - id: script.s3.diagnostic.source_query
+    en: "Query strings and presigned URLs are not supported. Use existing AWS CLI credentials."
+  - id: script.s3.diagnostic.source_chars
+    en: "The S3 path cannot contain \\ or *."
+  - id: script.s3.diagnostic.source_empty_part
+    en: "The S3 path cannot have an empty component. Use one / after the bucket."
+  - id: script.s3.diagnostic.source_tar_single
+    en: "The tar mode needs a single .tar.gz object path."
+  - id: script.s3.diagnostic.source_component
+    en: "An S3 path component is invalid. Empty, . and .. are not allowed."
+  - id: script.s3.diagnostic.source_sync_tar
+    en: "The sync mode cannot take a .tar.gz object. Use the tar mode."
+  - id: script.s3.diagnostic.source_tar_needed
+    en: "The tar mode needs a .tar.gz object path."
+  - id: script.s3.diagnostic.source_tar_file
+    en: "The tar mode needs a .tar.gz object with a file name."
+  - id: script.s3.diagnostic.profile_invalid
+    en: "The AWS profile name may use letters, digits and . _ @ + - only."
+  - id: script.s3.label.mode_sync
+    en: "directory sync (sync)"
+  - id: script.s3.label.mode_tar
+    en: "single tar.gz download, verify and extract (tar)"
+  - id: script.s3.label.profile_none
+    en: "AWS profile: not set (the AWS CLI default credential order applies)"
+  - id: script.s3.label.profile_named
+    en: "AWS profile: %s (an existing AWS CLI profile name, not a secret)"
+  - id: script.git.help_die_prefix
+    en: "Error:"
+  - id: script.s3.help_die_prefix
+    en: "Error:"

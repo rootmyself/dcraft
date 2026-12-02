@@ -2574,3 +2574,340 @@ messages:
     ko: "DOCKER_CONFIG와 cli-plugins 경로가 일치하는지 확인."
   - id: feature.install_compose.next_action.recheck_path
     ko: "플러그인 파일은 설치되어 있을 수 있음. 임의로 삭제하기 전에 경로와 버전 확인."
+  - id: script.layout.diagnostic.project
+    ko: "프로젝트 폴더 확인 실패."
+  - id: script.layout.diagnostic.dest_missing
+    ko: "받을 폴더 입력."
+  - id: script.layout.diagnostic.output_missing
+    ko: "스크립트 파일 경로 입력."
+  - id: script.layout.diagnostic.dest_control
+    ko: "받을 폴더 경로에 허용되지 않는 제어 문자가 있음."
+  - id: script.layout.diagnostic.output_control
+    ko: "스크립트 경로에 허용되지 않는 제어 문자가 있음."
+  - id: script.layout.diagnostic.dest_git
+    ko: "받을 폴더를 .git 내부로 지정 불가."
+  - id: script.layout.diagnostic.output_git
+    ko: "스크립트를 .git 내부에 만들 수 없음."
+  - id: script.layout.diagnostic.dest_resolve
+    ko: "받을 폴더 경로 확인 실패."
+  - id: script.layout.diagnostic.output_resolve
+    ko: "스크립트 경로 확인 실패."
+  - id: script.layout.diagnostic.dest_outside
+    ko: "받을 폴더는 프로젝트 폴더 안이어야 함."
+  - id: script.layout.diagnostic.output_outside
+    ko: "스크립트 경로는 프로젝트 폴더 안이어야 함."
+  - id: script.layout.diagnostic.dest_project
+    ko: "프로젝트 폴더 자체를 받을 폴더로 사용 불가."
+  - id: script.layout.diagnostic.output_in_dest
+    ko: "스크립트를 받을 폴더 안에 만들 수 없음. checkout이 스크립트를 덮을 수 있음."
+  - id: script.layout.diagnostic.dest_script_dir
+    ko: "받을 폴더가 스크립트 폴더와 같음. 서로 다른 폴더 사용."
+  - id: script.layout.diagnostic.output_symlink
+    ko: "기존 스크립트 경로가 심볼릭 링크. 안전을 위해 덮어쓰지 않음."
+  - id: script.layout.diagnostic.output_dir
+    ko: "스크립트 경로가 폴더."
+  - id: script.layout.diagnostic.output_special
+    ko: "스크립트 경로가 일반 파일이 아님."
+  - id: script.layout.diagnostic.dest_not_dir
+    ko: "받을 폴더 경로에 폴더가 아닌 파일이 있음."
+  - id: script.layout.diagnostic.output_rel
+    ko: "스크립트 위치에서 프로젝트 폴더까지의 경로 계산 실패."
+  - id: script.git.help_header
+    ko: "# =============================================================================\n# dcraft Git 호스트 스크립트 (dcraft generate-git-hook로 생성)\n#\n# 입력\n#   - 저장소: {{REPO}}\n#   - ref: {{REF}} (종류: {{KIND_LABEL}})\n#   - 받을 폴더: {{DEST}}\n#   - 실행 시점: {{STAGE_LABEL}}\n#\n# 실행 위치\n#   - dcraft 훅으로 등록하면 프로젝트 폴더에서 실행됩니다.\n#   - 직접 실행해도 이 스크립트는 자기 위치에서 프로젝트 폴더를 계산합니다.\n#     프로젝트 폴더: {{PROJECT_DIR}}\n#     출력 스크립트가 프로젝트 안에 있으면 프로젝트를 옮겨도 상대 위치가 같을 때\n#     그대로 동작합니다. 출력 스크립트가 프로젝트 밖이면 위 경로가 파일에 고정됩니다.\n#\n# 하는 일\n#   1) 받을 폴더가 아직 Git 저장소가 아니면 clone합니다.\n#   2) 이미 같은 origin의 저장소면 fetch 후 요청한 ref를 checkout합니다.\n#   3) 작업 트리에 커밋되지 않은 변경(추적/미추적)이 있으면 아무것도 바꾸지 않고 실패합니다.\n#      dcraft가 마지막으로 받은 commit과 현재 HEAD가 다르면(로컬 commit/checkout)도 실패합니다.\n#   4) 짧은 ref 이름은 실행할 때 원격에서 branch/tag를 확인합니다. 같은 이름이 둘 다\n#      있으면 추측하지 않고 실패합니다. 전체 SHA는 그대로 fetch하며 짧은 SHA는 지원하지\n#      않습니다. annotated tag는 commit으로 peel합니다.\n#   5) git reset --hard, 강제 checkout, 폴더 삭제, 임의 경로 덮어쓰기, 도구 설치는 하지 않습니다.\n#      checkout 전에 이전 HEAD를 refs/dcraft/previous에 보관해 커밋을 찾을 수 있게 합니다.\n#\n# 전제 조건\n#   - git CLI가 PATH에 있어야 합니다. 이 스크립트는 Git을 자동 설치하지 않습니다.\n#   - 인증은 기존 credential helper 또는 SSH agent를 사용합니다.\n#     저장소 URL에 사용자 이름/비밀번호/토큰을 넣지 마세요. 이 파일에는 인증 정보가 없습니다.\n#   - 전체 SHA fetch는 서버가 해당 커밋 fetch를 허용해야 합니다(예: GitHub).\n#     서버가 거부하면 branch 또는 tag ref를 사용하세요.\n#   - submodule은 자동으로 갱신하지 않습니다.\n#   - AI 호출이나 별도 서비스 계정이 필요하지 않습니다. 저장소 접근은 사용자의 기존 Git 인증을 따릅니다.\n#\n# 실패 시\n#   - 메시지를 출력하고 0이 아닌 코드로 종료합니다. 사전(pre) 훅이면 dcraft가\n#     본 작업(up/update)을 시작하지 않습니다. 사후(post) 훅이면 본 작업은 이미\n#     완료되었고 실패는 경고로 보고됩니다.\n#   - 이미 받은 파일은 남아 있을 수 있으며 dcraft가 자동으로 되돌리지 않습니다.\n#\n# 수정 방법\n#   - REPO, REF, REF_KIND, DEST 값을 직접 고치거나 dcraft generate-git-hook로 다시 생성하세요.\n#   - 이 파일의 내용이 바뀌면 dcraft의 스크립트 신뢰(script_trust) 승인을 다시 받아야 합니다.\n#\n# 다음 단계 (자동 등록·자동 실행 아님)\n#   dcraft hooks --add --stage {{STAGE}} --script {{SCRIPT_ARG}}\n#   dcraft up --approve script_trust   (또는 대화형 화면에서 신뢰 승인)\n# ============================================================================="
+  - id: script.git.diagnostic.die_1
+    ko: "git CLI 찾지 못함. Git을 설치한 뒤 PATH를 확인. (이 스크립트는 도구를 자동 설치하지 않음.)"
+  - id: script.git.diagnostic.die_2
+    ko: "저장소 값이 비어 있음. 이 파일의 REPO를 확인."
+  - id: script.git.diagnostic.die_3
+    ko: "저장소 값은 -로 시작 불가: $REPO"
+  - id: script.git.diagnostic.die_4
+    ko: "저장소 URL에 인증 정보가 들어 있음. 기존 credential helper 또는 SSH agent를 사용하고 URL에서는 인증 정보를 빼."
+  - id: script.git.diagnostic.die_5
+    ko: "저장소 URL에 비밀번호가 들어 있음. 기존 인증 수단을 사용하고 URL에서는 인증 정보를 빼."
+  - id: script.git.diagnostic.die_6
+    ko: "ref 이름이 비어 있거나 -로 시작: $name"
+  - id: script.git.diagnostic.die_7
+    ko: "ref 이름에 공백이 있음: $name"
+  - id: script.git.diagnostic.die_8
+    ko: "유효하지 않은 tag 이름: $name"
+  - id: script.git.diagnostic.die_9
+    ko: "유효하지 않은 branch 이름: $name"
+  - id: script.git.diagnostic.die_10
+    ko: "REF_KIND='commit'에는 40자(또는 64자) 전체 SHA가 필요. 짧은 SHA는 지원하지 않음: $REF"
+  - id: script.git.diagnostic.die_11
+    ko: "branch에는 refs/heads/... 또는 짧은 이름 사용: $REF"
+  - id: script.git.diagnostic.die_12
+    ko: "tag에는 refs/tags/... 또는 짧은 이름 사용: $REF"
+  - id: script.git.diagnostic.die_13
+    ko: "지원하지 않는 전체 ref. refs/heads/... 또는 refs/tags/...를 사용: $REF"
+  - id: script.git.diagnostic.die_14
+    ko: "짧은 SHA는 지원하지 않음. 40자(또는 64자) 전체 SHA를 사용: $REF"
+  - id: script.git.diagnostic.die_15
+    ko: "원격 branch 확인에 실패(exit $status). 저장소 URL·인증·네트워크 확인."
+  - id: script.git.diagnostic.die_16
+    ko: "원격 tag 확인에 실패(exit $status). 저장소 URL·인증·네트워크 확인."
+  - id: script.git.diagnostic.die_17
+    ko: "같은 이름의 branch와 tag가 모두 있음: $REF. refs/heads/$REF 또는 refs/tags/${REF}로 정확히 지정."
+  - id: script.git.diagnostic.die_18
+    ko: "원격에서 ref 찾지 못함: $REF (branch와 tag 모두 없음). ref 이름과 저장소 확인."
+  - id: script.git.diagnostic.die_19
+    ko: "REF_KIND 값이 올바르지 않음: $REF_KIND (auto, branch, tag, commit)"
+  - id: script.git.diagnostic.die_20
+    ko: "프로젝트 폴더 찾지 못함: $PROJECT_DIR"
+  - id: script.git.diagnostic.die_21
+    ko: "받을 폴더의 상위 폴더 만들지 못함: $DEST_PARENT"
+  - id: script.git.diagnostic.die_22
+    ko: "받을 폴더 경로에 폴더가 아닌 파일이 있음. 덮어쓰지 않음: $DEST"
+  - id: script.git.diagnostic.die_23
+    ko: "받을 폴더가 프로젝트 폴더 자체. 프로젝트 안의 별도 폴더 사용."
+  - id: script.git.diagnostic.die_24
+    ko: "받을 폴더가 스크립트 폴더를 포함. checkout이 스크립트를 덮을 수 있어 중단."
+  - id: script.git.diagnostic.die_25
+    ko: "받을 폴더가 다른 Git 저장소 내부에 있고 비어 있지 않음. 기존 저장소를 건드리지 않음: $DEST"
+  - id: script.git.diagnostic.die_26
+    ko: "받을 폴더가 비어 있지 않고 Git 저장소도 아님. 기존 파일을 지우지 않음: $DEST"
+  - id: script.git.diagnostic.die_27
+    ko: "받을 폴더에 origin이 없음. 자동으로 지정하지 않음: $DEST"
+  - id: script.git.diagnostic.die_28
+    ko: "받을 폴더의 origin이 생성 시 저장소와 다름. 자동으로 바꾸지 않음. origin=$origin"
+  - id: script.git.diagnostic.die_29
+    ko: "받을 폴더의 Git 상태 확인 실패: $DEST"
+  - id: script.git.diagnostic.die_30
+    ko: "작업 트리에 커밋되지 않은 변경이 있음. 보존을 위해 아무것도 바꾸지 않고 중단. 변경을 commit/stash/직접 정리한 뒤 다시 실행: $DEST"
+  - id: script.git.diagnostic.die_31
+    ko: "받을 폴더의 .git 경로 확인 실패: $DEST"
+  - id: script.git.diagnostic.die_32
+    ko: "마지막 동기화 커밋 기록 읽지 못함: $MARKER"
+  - id: script.git.diagnostic.die_33
+    ko: "현재 HEAD가 dcraft가 마지막으로 받은 커밋과 다름. 로컬 commit/checkout을 보존하기 위해 중단. HEAD=$CURRENT_HEAD 마지막=$LAST_SYNC"
+  - id: script.git.diagnostic.die_34
+    ko: "clone에 실패. 저장소 URL·인증·네트워크·폴더 권한 확인: $DEST"
+  - id: script.git.diagnostic.die_35
+    ko: "clone한 폴더의 .git 경로 확인 실패: $DEST"
+  - id: script.git.diagnostic.die_36
+    ko: "내부 오류: 알 수 없는 ref 종류 $KIND"
+  - id: script.git.diagnostic.die_37
+    ko: "fetch에 실패($REFSPEC). 인증·네트워크·서버의 ref 공개 정책 확인. 짧은 SHA는 사용 불가."
+  - id: script.git.diagnostic.die_38
+    ko: "받은 ref에서 commit 확인 실패. annotated tag라면 서버가 tag를 제공하는지 확인: $REF"
+  - id: script.git.diagnostic.die_39
+    ko: "checkout에 실패. 기존 파일은 그대로 남아 있을 수 있음. 충돌하는 미추적 파일 확인: $DEST"
+  - id: script.git.report.say_1
+    ko: "경고: 이전 HEAD를 refs/dcraft/previous에 보관 실패: $OLD_HEAD"
+  - id: script.git.report.say_2
+    ko: "경고: 마지막 동기화 커밋 기록 저장 실패: $MARKER"
+  - id: script.git.report.say_3
+    ko: "완료: $DEST"
+  - id: script.git.report.say_4
+    ko: "커밋: $HEAD_SHA"
+  - id: script.git.report.say_5
+    ko: "ref: $REF ($KIND)"
+  - id: script.s3.help_header
+    ko: "# =============================================================================\n# dcraft S3 호스트 스크립트 (dcraft generate-s3-hook로 생성)\n#\n# 입력\n#   - S3 원본: {{SOURCE}}\n#   - 방식: {{MODE_LABEL}}\n#   - 받을 폴더: {{DEST}}\n#   - {{PROFILE_NOTE}}\n#\n# 실행 위치\n#   - dcraft 훅으로 등록하면 프로젝트 폴더에서 실행됩니다.\n#   - 직접 실행해도 이 스크립트는 자기 위치에서 프로젝트 폴더를 계산합니다.\n#     프로젝트 폴더: {{PROJECT_DIR}}\n#     출력 스크립트가 프로젝트 안에 있으면 프로젝트를 옮겨도 상대 위치가 같을 때\n#     그대로 동작합니다.\n#\n# 하는 일\n#   1) aws CLI가 PATH에 있는지 확인합니다. 없으면 설치 안내를 출력하고 종료합니다.\n#   2) 받을 폴더가 프로젝트 안에 있고 심볼릭 링크가 아닌지 확인합니다.\n#   3) 기존 AWS CLI 구성의 자격 증명으로 다음 명령을 실행합니다.\n#        aws s3 sync <원본> <받을 폴더> --only-show-errors --no-progress\n#      (AWS 프로필을 지정했다면 --profile <이름>이 추가됩니다.)\n#   4) 원본에 없는 받을 폴더의 기존 파일을 삭제하는 삭제 동기화는 하지 않습니다.\n#      파일을 내려받는 것 외에 원격 S3를 변경하지 않습니다.\n#\n# 변경되는 파일\n#   - 받을 폴더의 파일만 추가하거나 같은 이름으로 갱신합니다.\n#   - 원본에 없는 받을 폴더의 기존 파일은 삭제하지 않습니다.\n#   - S3 원격과 이 스크립트 파일은 실행 중 변경하지 않습니다.\n#\n# 전제 조건\n#   - 실행 시 aws CLI가 PATH에 있어야 합니다. 이 스크립트는 도구를 자동 설치하지 않습니다.\n#   - 기존 AWS CLI 구성(환경 변수, ~/.aws/config·credentials, SSO, 역할 등)을 그대로 사용합니다.\n#     aws configure를 실행하거나 자격 증명을 저장·출력하지 않습니다.\n#   - S3 원본에는 사용자 이름/비밀번호/토큰/미리 서명된 쿼리를 넣을 수 없습니다.\n#   - AWS CLI가 출력하는 오류 메시지는 사용자의 AWS CLI 출력이며 dcraft가 제어하지 않습니다.\n#\n# 실패 시\n#   - 메시지를 출력하고 0이 아닌 코드로 종료합니다. 사전(pre) 훅이면 dcraft가\n#     본 작업(up/update)을 시작하지 않습니다.\n#   - 동기화 도중 실패하면 받을 폴더에 일부 파일이 남아 있을 수 있습니다.\n#     dcraft는 자동으로 되돌리지 않습니다.\n#\n# 수정 방법\n#   - SRC, DEST, PROFILE 값을 직접 고치거나 dcraft generate-s3-hook로 다시 생성하세요.\n#   - 이 파일의 내용이 바뀌면 dcraft의 스크립트 신뢰(script_trust) 승인을 다시 받아야 합니다.\n#\n# 다음 단계 (자동 등록·자동 실행 아님)\n#   dcraft hooks --add --stage pre --script {{SCRIPT_ARG}}\n#   dcraft up --approve script_trust   (또는 대화형 화면에서 신뢰 승인)\n# ============================================================================="
+  - id: script.s3.help_header_tar
+    ko: "# =============================================================================\n# dcraft S3 호스트 스크립트 (dcraft generate-s3-hook로 생성)\n#\n# 입력\n#   - S3 원본: {{SOURCE}}\n#   - 방식: {{MODE_LABEL}}\n#   - 받을 폴더: {{DEST}}\n#   - {{PROFILE_NOTE}}\n#\n# 실행 위치\n#   - dcraft 훅으로 등록하면 프로젝트 폴더에서 실행됩니다.\n#   - 직접 실행해도 이 스크립트는 자기 위치에서 프로젝트 폴더를 계산합니다.\n#     프로젝트 폴더: {{PROJECT_DIR}}\n#     출력 스크립트가 프로젝트 안에 있으면 프로젝트를 옮겨도 상대 위치가 같을 때\n#     그대로 동작합니다.\n#\n# 하는 일\n#   1) aws, tar, gzip이 PATH에 있는지 확인합니다. 없으면 설치 안내를 출력하고 종료합니다.\n#   2) 받을 폴더가 프로젝트 안에 있고 심볼릭 링크가 아닌지 확인합니다.\n#   3) aws s3 cp로 .tar.gz를 임시 파일로 내려받고 gzip -t로 무결성을 확인합니다.\n#   4) tar -tzf와 tar -tvzf로 항목을 나열해 절대 경로, .. 경로, 밖을 가리키는\n#      링크(심볼릭·하드 링크), 지원하지 않는 파일 형식을 거부합니다.\n#   5) 빈 임시 폴더에만 압축을 풀고, 추출된 심볼릭 링크가 임시 폴더 밖을\n#      가리키지 않는지 다시 확인합니다.\n#   6) 받을 폴더에 심볼릭 링크가 있으면 중단하고, 검증된 파일만 복사합니다.\n#   7) 원본에 없는 받을 폴더의 기존 파일은 삭제하지 않습니다.\n#   8) 임시 파일과 임시 폴더는 종료 시 정리합니다. S3 원격은 변경하지 않습니다.\n#\n# 변경되는 파일\n#   - 검증을 통과한 파일만 받을 폴더에 추가하거나 같은 이름으로 갱신합니다.\n#   - 원본에 없는 받을 폴더의 기존 파일은 삭제하지 않습니다.\n#   - 임시 파일/임시 폴더는 스크립트 종료 시 삭제합니다.\n#   - S3 원격과 이 스크립트 파일은 실행 중 변경하지 않습니다.\n#\n# 전제 조건\n#   - 실행 시 aws CLI와 tar, gzip이 PATH에 있어야 합니다.\n#     이 스크립트는 도구를 자동 설치하지 않습니다.\n#   - 기존 AWS CLI 구성(환경 변수, ~/.aws/config·credentials, SSO, 역할 등)을 그대로 사용합니다.\n#     aws configure를 실행하거나 자격 증명을 저장·출력하지 않습니다.\n#   - S3 원본에는 사용자 이름/비밀번호/토큰/미리 서명된 쿼리를 넣을 수 없습니다.\n#   - AWS CLI가 출력하는 오류 메시지는 사용자의 AWS CLI 출력이며 dcraft가 제어하지 않습니다.\n#   - tar.gz의 파일 이름에 \" -> \"가 들어 있으면 하드 링크로 보고 거부합니다.\n#\n# 실패 시\n#   - 메시지를 출력하고 0이 아닌 코드로 종료합니다. 사전(pre) 훅이면 dcraft가\n#     본 작업(up/update)을 시작하지 않습니다.\n#   - 다운로드·무결성·경로·링크 검증 실패 시 받을 폴더는 변경되지 않고\n#     임시 파일/폴더는 정리됩니다.\n#   - 복사 도중 실패하면 받을 폴더에 일부 파일이 남아 있을 수 있습니다.\n#     dcraft는 자동으로 되돌리지 않습니다.\n#\n# 수정 방법\n#   - SRC, DEST, PROFILE 값을 직접 고치거나 dcraft generate-s3-hook로 다시 생성하세요.\n#   - 이 파일의 내용이 바뀌면 dcraft의 스크립트 신뢰(script_trust) 승인을 다시 받아야 합니다.\n#\n# 다음 단계 (자동 등록·자동 실행 아님)\n#   dcraft hooks --add --stage pre --script {{SCRIPT_ARG}}\n#   dcraft up --approve script_trust   (또는 대화형 화면에서 신뢰 승인)\n# ============================================================================="
+  - id: script.s3.diagnostic.die_1
+    ko: "aws CLI 찾지 못함. AWS CLI를 설치한 뒤 PATH를 확인. (이 스크립트는 도구를 자동 설치하지 않음.)"
+  - id: script.s3.diagnostic.die_2
+    ko: "S3 원본 값이 비어 있음. 이 파일의 SRC를 확인."
+  - id: script.s3.diagnostic.die_3
+    ko: "S3 원본은 s3://bucket/... 형식이어야 함. 이 파일의 SRC를 확인."
+  - id: script.s3.diagnostic.die_4
+    ko: "S3 원본에 쿼리 문자열이나 미리 서명된 URL 사용 불가. 기존 AWS CLI 자격 증명 사용."
+  - id: script.s3.diagnostic.die_5
+    ko: "S3 원본의 버킷/인증 정보 형식이 올바르지 않음. 기존 AWS CLI 자격 증명 사용."
+  - id: script.s3.diagnostic.die_6
+    ko: "이 스크립트는 sync 방식. .tar.gz 객체는 tar 방식으로 생성."
+  - id: script.s3.diagnostic.die_7
+    ko: "받을 폴더 안의 심볼릭 링크 확인 실패. 권한 확인: $DEST"
+  - id: script.s3.diagnostic.die_8
+    ko: "받을 폴더 안에 심볼릭 링크가 있음. 심볼릭 링크 너머로 쓰지 않음: $DEST"
+  - id: script.s3.diagnostic.die_9
+    ko: "프로젝트 폴더 찾지 못함: $PROJECT_DIR"
+  - id: script.s3.diagnostic.die_10
+    ko: "받을 폴더가 심볼릭 링크. 심볼릭 링크 너머로 쓰지 않음: $DEST"
+  - id: script.s3.diagnostic.die_11
+    ko: "받을 폴더 경로에 폴더가 아닌 파일이 있음. 덮어쓰지 않음: $DEST"
+  - id: script.s3.diagnostic.die_12
+    ko: "받을 폴더 경로에 심볼릭 링크가 있음. 심볼릭 링크 너머로 쓰지 않음: $cur"
+  - id: script.s3.diagnostic.die_13
+    ko: "받을 폴더 만들지 못함: $DEST"
+  - id: script.s3.diagnostic.die_14
+    ko: "받을 폴더의 실제 경로 확인 실패: $DEST"
+  - id: script.s3.diagnostic.die_15
+    ko: "받을 폴더가 프로젝트 폴더 자체. 프로젝트 안의 별도 폴더 사용."
+  - id: script.s3.diagnostic.die_16
+    ko: "받을 폴더가 프로젝트 폴더 밖을 가리킴. 심볼릭 링크 확인: $DEST"
+  - id: script.s3.diagnostic.die_17
+    ko: "받을 폴더가 스크립트 폴더를 포함. 배포 파일이 스크립트를 덮을 수 있어 중단."
+  - id: script.s3.diagnostic.die_18
+    ko: "동기화에 실패. 받을 폴더에 일부 파일이 남아 있을 수 있음. AWS CLI 오류는 사용자의 AWS CLI 출력."
+  - id: script.s3.diagnostic.die_25
+    ko: "임시 폴더 만들지 못함. TMPDIR과 남은 공간 확인."
+  - id: script.s3.diagnostic.die_26
+    ko: "빈 임시 폴더 만들지 못함: $STAGE"
+  - id: script.s3.diagnostic.die_27
+    ko: "다운로드에 실패. 받을 폴더는 변경하지 않았음. 임시 파일은 정리. AWS CLI 오류는 사용자의 AWS CLI 출력."
+  - id: script.s3.diagnostic.die_29
+    ko: "내려받은 파일이 비어 있음. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_30
+    ko: "gzip 무결성 검사에 실패(잘린 파일일 수 있음). 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_31
+    ko: "tar 항목 목록 읽지 못함. 아카이브 형식 확인. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_32
+    ko: "아카이브에 항목이 없음. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_33
+    ko: "아카이브에 절대 경로 항목이 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_34
+    ko: "아카이브에 빈 경로 항목이 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_35
+    ko: "아카이브 항목에 빈 경로 구성 요소가 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_36
+    ko: "아카이브 항목에 .. 경로가 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_37
+    ko: "tar 항목 정보 읽지 못함. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_38
+    ko: "아카이브에 하드 링크 항목이 있음. 밖을 가리키는 링크를 막기 위해 하드 링크는 받지 않음."
+  - id: script.s3.diagnostic.die_39
+    ko: "아카이브에 지원하지 않는 파일 형식(장치·FIFO·소켓 등)이 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_41
+    ko: "압축 해제에 실패. 받을 폴더는 변경하지 않았음. 임시 폴더는 정리."
+  - id: script.s3.diagnostic.die_42
+    ko: "압축 해제 결과 확인 실패. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_43
+    ko: "아카이브 항목 이름에 줄바꿈/CR 문자가 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_44
+    ko: "심볼릭 링크 대상 읽지 못함. 받을 폴더는 변경하지 않았음."
+  - id: script.s3.diagnostic.die_45
+    ko: "절대 경로를 가리키는 심볼릭 링크가 있음. 받지 않음."
+  - id: script.s3.diagnostic.die_46
+    ko: "임시 폴더 밖을 가리키는 심볼릭 링크가 있음. 받지 않음: $path -> $target"
+  - id: script.s3.diagnostic.die_47
+    ko: "지원하지 않는 파일 형식이 있음. 받지 않음: $path"
+  - id: script.s3.diagnostic.die_48
+    ko: "검증된 파일을 받을 폴더로 복사 실패. 일부 파일이 남아 있을 수 있음. dcraft는 자동으로 되돌리지 않음."
+  - id: script.s3.diagnostic.die_tar_tar_missing
+    ko: "tar 찾지 못함. tar를 설치한 뒤 PATH를 확인. (이 스크립트는 도구를 자동 설치하지 않음.)"
+  - id: script.s3.diagnostic.die_tar_gzip_missing
+    ko: "gzip 찾지 못함. gzip을 설치한 뒤 PATH를 확인. (이 스크립트는 도구를 자동 설치하지 않음.)"
+  - id: script.s3.diagnostic.die_tar_needs_targz
+    ko: "이 스크립트는 tar 방식. .tar.gz 객체 경로가 필요. 이 파일의 SRC를 확인."
+  - id: script.s3.diagnostic.die_tar_dest_outside
+    ko: "받을 폴더는 프로젝트 폴더 안이어야 함. 이 파일의 DEST를 확인."
+  - id: script.s3.diagnostic.die_tar_dest_parent
+    ko: "받을 폴더 경로에 .. 사용 불가. 이 파일의 DEST를 확인."
+  - id: script.s3.report.say_1
+    ko: "S3 원본: $SRC"
+  - id: script.s3.report.say_2
+    ko: "받을 폴더: $DEST"
+  - id: script.s3.report.say_3
+    ko: "원본에 없는 기존 파일을 삭제하는 삭제 동기화는 사용하지 않음."
+  - id: script.s3.report.say_4
+    ko: "AWS CLI 프로필: $PROFILE (기존 AWS CLI 구성)"
+  - id: script.s3.report.say_5
+    ko: "완료: $DEST"
+  - id: script.s3.report.say_6
+    ko: "받을 폴더에만 있는 기존 파일은 삭제하지 않았음."
+  - id: script.s3.report.say_tar_existing
+    ko: "원본에 없는 받을 폴더의 기존 파일은 삭제하지 않았음."
+  - id: script.s3.report.say_tar_cleanup
+    ko: "임시 파일과 임시 폴더는 이 스크립트 종료 시 정리됨."
+  - id: script.s3.report.say_tar_verify
+    ko: "임시 파일로 내려받아 무결성과 경로를 검증한 뒤 복사."
+  - id: script.git.diagnostic.ref_missing
+    ko: "ref(브랜치·태그·전체 SHA)를 입력."
+  - id: script.git.diagnostic.ref_control
+    ko: "ref에 허용되지 않는 제어 문자가 있음."
+  - id: script.git.diagnostic.ref_dash
+    ko: "ref는 -로 시작 불가."
+  - id: script.git.diagnostic.ref_head
+    ko: "HEAD 대신 branch, tag 또는 전체 SHA를 지정."
+  - id: script.git.diagnostic.ref_full_form
+    ko: "지원하지 않는 전체 ref 형식. refs/heads/... 또는 refs/tags/...를 사용."
+  - id: script.git.diagnostic.ref_short_sha
+    ko: "짧은 SHA는 지원하지 않음. 40자(또는 64자) 전체 SHA를 입력."
+  - id: script.git.diagnostic.ref_name_empty
+    ko: "ref 이름이 비어 있음."
+  - id: script.git.diagnostic.ref_name_slash
+    ko: "ref 이름의 / 위치가 올바르지 않음."
+  - id: script.git.diagnostic.ref_name_dot
+    ko: "ref 이름은 .로 끝날 수 없음."
+  - id: script.git.diagnostic.ref_name_dotdot
+    ko: "ref 이름에 .. 사용 불가."
+  - id: script.git.diagnostic.ref_name_chars
+    ko: "ref 이름에 Git이 허용하지 않는 문자가 있음."
+  - id: script.git.diagnostic.ref_name_component
+    ko: "ref 이름의 경로 구성 요소가 올바르지 않음."
+  - id: script.git.diagnostic.repo_missing
+    ko: "저장소 URL 또는 경로 입력."
+  - id: script.git.diagnostic.repo_control
+    ko: "저장소 값에 허용되지 않는 제어 문자가 있음."
+  - id: script.git.diagnostic.repo_dash
+    ko: "저장소 값은 -로 시작 불가."
+  - id: script.git.diagnostic.stage_invalid
+    ko: "실행 시점은 pre 또는 post여야 함."
+  - id: script.git.diagnostic.layout_all_missing
+    ko: "프로젝트·받을 폴더·스크립트 경로가 모두 필요."
+  - id: script.git.diagnostic.output_not_regular
+    ko: "스크립트 경로가 일반 파일이 아님. 안전을 위해 덮어쓰지 않음."
+  - id: script.git.label.stage_pre
+    ko: "사전(pre) — up/update 전에 실행"
+  - id: script.git.label.stage_post
+    ko: "사후(post) — up/update 완료 후 실행"
+  - id: script.git.label.kind_auto
+    ko: "자동 판별(branch/tag)"
+  - id: script.git.label.kind_tag
+    ko: "tag (태그, annotated tag는 commit으로 peel)"
+  - id: script.git.label.kind_commit
+    ko: "전체 SHA(commit)"
+  - id: script.git.label.kind_branch
+    ko: "branch"
+  - id: script.s3.diagnostic.layout_all_missing
+    ko: "프로젝트·받을 폴더·스크립트 경로가 모두 필요."
+  - id: script.s3.diagnostic.output_not_regular
+    ko: "스크립트 경로가 일반 파일이 아님. 안전을 위해 덮어쓰지 않음."
+  - id: script.s3.diagnostic.source_missing
+    ko: "S3 원본 주소 입력."
+  - id: script.s3.diagnostic.mode_invalid
+    ko: "방식은 sync 또는 tar여야 함."
+  - id: script.s3.diagnostic.source_control
+    ko: "S3 원본에 공백·제어 문자 사용 불가."
+  - id: script.s3.diagnostic.source_scheme
+    ko: "S3 원본은 s3://bucket/prefix 형식이어야 함."
+  - id: script.s3.diagnostic.source_bucket
+    ko: "S3 원본에 버킷 이름이 없음."
+  - id: script.s3.diagnostic.source_credentials
+    ko: "S3 주소에는 인증 정보를 넣을 수 없음. 기존 AWS CLI 자격 증명 사용."
+  - id: script.s3.diagnostic.source_bucket_form
+    ko: "S3 버킷 이름 형식이 올바르지 않음."
+  - id: script.s3.diagnostic.source_query
+    ko: "쿼리 문자열·미리 서명된 URL은 지원하지 않음. 기존 AWS CLI 자격 증명 사용."
+  - id: script.s3.diagnostic.source_chars
+    ko: "S3 경로에 \\ 또는 * 문자 사용 불가."
+  - id: script.s3.diagnostic.source_empty_part
+    ko: "S3 경로에 빈 구성 요소 사용 불가. 버킷 뒤에는 하나의 /만 사용."
+  - id: script.s3.diagnostic.source_tar_single
+    ko: "tar 방식에는 단일 .tar.gz 객체 경로가 필요."
+  - id: script.s3.diagnostic.source_component
+    ko: "S3 경로의 구성 요소가 올바르지 않음. 빈 경로·.·..는 사용 불가."
+  - id: script.s3.diagnostic.source_sync_tar
+    ko: "sync 방식에는 .tar.gz 객체 지정 불가. tar 방식 사용."
+  - id: script.s3.diagnostic.source_tar_needed
+    ko: "tar 방식에는 .tar.gz 객체 경로가 필요."
+  - id: script.s3.diagnostic.source_tar_file
+    ko: "tar 방식에는 파일 이름이 있는 .tar.gz 객체가 필요."
+  - id: script.s3.diagnostic.profile_invalid
+    ko: "AWS 프로필 이름은 영문·숫자와 . _ @ + - 만 사용 가능."
+  - id: script.s3.label.mode_sync
+    ko: "디렉터리 동기화(sync)"
+  - id: script.s3.label.mode_tar
+    ko: "단일 tar.gz 다운로드·검증·해제(tar)"
+  - id: script.s3.label.profile_none
+    ko: "AWS 프로필: 지정하지 않음 (AWS CLI의 기본 자격 증명 확인 순서 사용)"
+  - id: script.s3.label.profile_named
+    args: [profile:string]
+    ko: "AWS 프로필: %s (기존 AWS CLI 구성의 프로필 이름, 비밀값 아님)"
+  - id: script.git.help_die_prefix
+    ko: "오류:"
+  - id: script.s3.help_die_prefix
+    ko: "오류:"

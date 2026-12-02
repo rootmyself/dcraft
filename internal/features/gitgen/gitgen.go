@@ -23,6 +23,9 @@ type Feature struct {
 	// projectDir is captured by the wizard "steps" run so WizardPreview can
 	// resolve relative paths; the wizard interface only receives answers.
 	projectDir string
+	// catalog is the language the run started in; the wizard preview and the
+	// generated script resolve their text in it.
+	catalog *i18n.Catalog
 }
 
 func New() *Feature { return &Feature{} }
@@ -91,6 +94,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // flow; "apply" saves the collected answers through the same path as CLI flags.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.projectDir = in.Target.ProjectDir
+	f.catalog = in.Catalog
 	switch in.Option("wizard") {
 	case "steps":
 		return f.wizardSteps(), nil
@@ -105,6 +109,7 @@ func (f *Feature) build(in core.Invocation) (gitgen.Generated, error) {
 		in.Target.ProjectDir,
 		in.Option("dest"),
 		in.Option("output"),
+		in.Catalog,
 	)
 	if err != nil {
 		return gitgen.Generated{}, inputError(err)
@@ -114,6 +119,7 @@ func (f *Feature) build(in core.Invocation) (gitgen.Generated, error) {
 		Repository: in.Option("repo"),
 		Ref:        in.Option("ref"),
 		Stage:      in.Option("stage"),
+		Catalog:    in.Catalog,
 	})
 	if err != nil {
 		return gitgen.Generated{}, inputError(err)
@@ -217,7 +223,7 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 		}
 		project = cwd
 	}
-	layout, err := generators.ResolveLayout(project, answers["dest"], answers["output"])
+	layout, err := generators.ResolveLayout(project, answers["dest"], answers["output"], f.catalog)
 	if err != nil {
 		return "", inputError(err)
 	}

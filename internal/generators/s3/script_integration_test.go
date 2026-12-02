@@ -71,7 +71,7 @@ esac
 
 func (s *awsShim) script(t *testing.T, source string, mode Mode, dest, output string) string {
 	t.Helper()
-	layout, err := generators.ResolveLayout(s.proj, dest, output)
+	layout, err := generators.ResolveLayout(s.proj, dest, output, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,7 +189,7 @@ func TestSyncScriptRefusesAnOutsideDestinationEvenIfTheScriptWasEdited(t *testin
 		t.Fatal(err)
 	}
 	shim.env = append(shim.env, "AWS_SHIM_SYNC_FIXTURE="+fixture)
-	layout, err := generators.ResolveLayout(shim.proj, "deploy", "scripts/s3-sync.sh")
+	layout, err := generators.ResolveLayout(shim.proj, "deploy", "scripts/s3-sync.sh", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
