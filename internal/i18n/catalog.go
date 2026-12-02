@@ -143,6 +143,24 @@ func (c *Catalog) Text(id MsgID, args ...any) string {
 	return msg.render(args)
 }
 
+// Template returns the active language's text without applying arguments. A
+// caller that stores a format string and formats it per draw (a hint whose
+// counts change every frame) needs the template, not a rendering with no
+// arguments, which would leave %!d(MISSING) in the text.
+func (c *Catalog) Template(id MsgID) string {
+	if c == nil {
+		return string(id)
+	}
+	msg, ok := c.messages[c.Active()][id]
+	if !ok {
+		return string(id)
+	}
+	if msg.single != "" {
+		return msg.single
+	}
+	return msg.one
+}
+
 // render formats the message, choosing the English plural form from the first
 // int argument. A plural key declares that argument at load time.
 func (m message) render(args []any) string {

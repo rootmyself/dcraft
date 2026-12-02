@@ -23,7 +23,7 @@ func sampleNav() Nav {
 
 func TestSidebarOccupiesExactlyTheGivenBox(t *testing.T) {
 	th := Plain()
-	lines := Sidebar(th, 26, 20, sampleNav())
+	lines := Sidebar(th, testWords(), 26, 20, sampleNav())
 	if len(lines) != 20 {
 		t.Fatalf("rows = %d, want 20", len(lines))
 	}
@@ -42,7 +42,7 @@ func TestSidebarOccupiesExactlyTheGivenBox(t *testing.T) {
 
 // Sections render in the order they are given; the renderer never sorts them.
 func TestSidebarKeepsSectionAndItemOrder(t *testing.T) {
-	joined := strings.Join(Sidebar(Plain(), 30, 24, sampleNav()), "\n")
+	joined := strings.Join(Sidebar(Plain(), testWords(), 30, 24, sampleNav()), "\n")
 	if strings.Index(joined, "조회") > strings.Index(joined, "운영") {
 		t.Fatalf("sections reordered:\n%s", joined)
 	}
@@ -55,7 +55,7 @@ func TestSidebarKeepsSectionAndItemOrder(t *testing.T) {
 // cannot hide the risk. A safe entry never shows the word.
 func TestSidebarDangerBadgeCarriesTheKoreanLabel(t *testing.T) {
 	th := Plain()
-	lines := Sidebar(th, 34, 24, sampleNav())
+	lines := Sidebar(th, testWords(), 34, 24, sampleNav())
 	joined := strings.Join(lines, "\n")
 
 	dangerLine := ""
@@ -79,7 +79,7 @@ func TestSidebarDangerBadgeCarriesTheKoreanLabel(t *testing.T) {
 
 func TestSidebarMarksTheSelectedItem(t *testing.T) {
 	th := Plain()
-	lines := Sidebar(th, 30, 24, sampleNav())
+	lines := Sidebar(th, testWords(), 30, 24, sampleNav())
 	selected := ""
 	for _, line := range lines {
 		if strings.Contains(line, "스택 상태") {
@@ -95,7 +95,7 @@ func TestSidebarMarksTheSelectedItem(t *testing.T) {
 func TestSidebarShowsTheFocusedSummaryBand(t *testing.T) {
 	nav := sampleNav()
 	nav.Sections[0].Items[0].Selected = true
-	joined := strings.Join(Sidebar(Plain(), 30, 26, nav), "\n")
+	joined := strings.Join(Sidebar(Plain(), testWords(), 30, 26, nav), "\n")
 	if !strings.Contains(joined, "서비스 상태 확인.") {
 		t.Fatalf("summary band missing:\n%s", joined)
 	}
@@ -104,7 +104,7 @@ func TestSidebarShowsTheFocusedSummaryBand(t *testing.T) {
 // A short sidebar drops the description band before it drops an entry.
 func TestSidebarDropsTheBandBeforeEntries(t *testing.T) {
 	th := Plain()
-	short := Sidebar(th, 30, 18, sampleNav())
+	short := Sidebar(th, testWords(), 30, 18, sampleNav())
 	joined := strings.Join(short, "\n")
 	if strings.Contains(joined, "서비스 상태 확인.") {
 		t.Fatalf("short sidebar kept the band:\n%s", joined)
@@ -121,7 +121,7 @@ func TestSidebarDropsTheBandBeforeEntries(t *testing.T) {
 // mid-word as if it were an identifier.
 func TestSidebarStatesAnEmptyFilter(t *testing.T) {
 	nav := Nav{Title: "기능 · 0", Empty: "조건에 맞는 기능이 없음."}
-	joined := strings.Join(Sidebar(Plain(), 34, 20, nav), "\n")
+	joined := strings.Join(Sidebar(Plain(), testWords(), 34, 20, nav), "\n")
 	if !strings.Contains(joined, "조건에 맞는 기능이 없음.") {
 		t.Fatalf("empty state missing:\n%s", joined)
 	}
@@ -145,7 +145,7 @@ func TestNavRowCollapsedAndExpandedAreOneRow(t *testing.T) {
 			want:   []string{"메뉴", "스택 상태", "조회 2", "운영 2", "tab 접기"},
 			absent: []string{"tab 펼치기"}},
 	} {
-		row := NavRow(Plain(), 80, nav, tc.expanded)
+		row := NavRow(Plain(), testWords(), 80, nav, tc.expanded)
 		if strings.Contains(row, "\n") {
 			t.Fatalf("%s row wrapped: %q", tc.name, row)
 		}
@@ -170,7 +170,7 @@ func TestNavRowCollapsedAndExpandedAreOneRow(t *testing.T) {
 func TestNavRowFitsItsWidth(t *testing.T) {
 	nav := sampleNav()
 	for _, width := range []int{60, 64, 72, 99} {
-		row := NavRow(Plain(), width, nav, false)
+		row := NavRow(Plain(), testWords(), width, nav, false)
 		if got := Width(row); got != width {
 			t.Fatalf("width %d: row is %d cells: %q", width, got, row)
 		}
@@ -186,7 +186,7 @@ func TestNavRowLabelsADangerousSelection(t *testing.T) {
 	nav := sampleNav()
 	nav.Sections[0].Items[0].Selected = false
 	nav.Sections[1].Items[1].Selected = true
-	row := NavRow(Plain(), 80, nav, false)
+	row := NavRow(Plain(), testWords(), 80, nav, false)
 	if !strings.Contains(row, "스택 제거") || !strings.Contains(row, "위험") {
 		t.Fatalf("dangerous selection unlabelled: %q", row)
 	}
@@ -198,14 +198,14 @@ func TestSidebarAndNavRowShowTheActiveFilter(t *testing.T) {
 	nav.Filter = "로그"
 	nav.Sections = []NavSection{{Title: "조회", Items: []NavItem{{Title: "로그 보기", Selected: true}}}}
 	nav.Title = "기능 · 1"
-	sidebar := strings.Join(Sidebar(Plain(), 30, 24, nav), "\n")
+	sidebar := strings.Join(Sidebar(Plain(), testWords(), 30, 24, nav), "\n")
 	if !strings.Contains(sidebar, "/로그") {
 		t.Fatalf("sidebar does not state the filter:\n%s", sidebar)
 	}
 	if strings.Contains(sidebar, "스택 제거") {
 		t.Fatalf("sidebar kept a filtered-out row:\n%s", sidebar)
 	}
-	row := NavRow(Plain(), 80, nav, false)
+	row := NavRow(Plain(), testWords(), 80, nav, false)
 	if !strings.Contains(row, "/로그") {
 		t.Fatalf("nav row does not state the filter: %q", row)
 	}
@@ -218,7 +218,7 @@ func TestNavASCIISafeGlyphs(t *testing.T) {
 	nav := sampleNav()
 	nav.Filter = "로"
 	nav.FilterActive = true
-	joined := strings.Join(Sidebar(ascii, 30, 26, nav), "\n")
+	joined := strings.Join(Sidebar(ascii, testWords(), 30, 26, nav), "\n")
 	for _, banned := range []string{"▸", "…", "▲", "─", "│", "▏"} {
 		if strings.Contains(joined, banned) {
 			t.Fatalf("ASCII sidebar contains %q:\n%s", banned, joined)
@@ -242,7 +242,7 @@ func TestWindowNeverEndsOnAHeading(t *testing.T) {
 		})
 	}
 	for height := 4; height <= 20; height++ {
-		lines := Sidebar(Plain(), 30, height, nav)
+		lines := Sidebar(Plain(), testWords(), 30, height, nav)
 		last := ""
 		for _, line := range lines {
 			if strings.TrimSpace(line) != "" {
@@ -263,7 +263,7 @@ func TestSidebarNeverCutsTheRiskBadge(t *testing.T) {
 		{Title: "안전한 작업"},
 	}}}}
 	for width := 12; width <= 40; width++ {
-		joined := strings.Join(Sidebar(Plain(), width, 20, nav), "\n")
+		joined := strings.Join(Sidebar(Plain(), testWords(), width, 20, nav), "\n")
 		if !strings.Contains(joined, "위험") {
 			t.Fatalf("width %d dropped the risk label:\n%s", width, joined)
 		}
@@ -278,7 +278,7 @@ func TestBodyMenuNeverCutsTheRiskBadge(t *testing.T) {
 		{Name: "backup", Title: "데이터 백업", Summary: "백업."},
 	}}}}
 	for width := 20; width <= 90; width++ {
-		joined := strings.Join(MenuLines(Plain(), width, nav, 10, true), "\n")
+		joined := strings.Join(MenuLines(Plain(), testWords(), width, nav, 10, true), "\n")
 		if !strings.Contains(joined, "위험") {
 			t.Fatalf("width %d dropped the risk label:\n%s", width, joined)
 		}

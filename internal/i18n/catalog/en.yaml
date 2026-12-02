@@ -764,3 +764,649 @@ messages:
     en: "The language setting is not available."
   - id: feature.language.next_action.report
     en: "Run dcraft language to see the current value."
+  - id: core.stage.resolve_target
+    en: "대상 확인"
+  - id: core.stage.preflight
+    en: "환경 확인"
+  - id: core.stage.execute
+    en: "작업 실행"
+  - id: core.stage.verify
+    en: "결과 확인"
+  - id: core.stage.history
+    en: "이력 기록"
+  - id: core.stage.plan
+    en: "작업 계획"
+  - id: core.stage.hooks_pre
+    en: "사전 스크립트"
+  - id: core.stage.revalidate_input
+    en: "입력 재확인"
+  - id: core.stage.hooks_post
+    en: "사후 스크립트"
+  - id: core.stage.inputs
+    en: "입력 확인"
+  - id: core.stage.service_catalog
+    en: "서비스 목록 확인"
+  - id: core.diagnostic.working_dir_unknown
+    en: "현재 작업 폴더 확인 불가."
+  - id: core.diagnostic.working_dir_next
+    en: "터미널을 다시 열거나 --path로 대상 폴더 지정."
+  - id: core.approval.required.help_action_one
+    en: "대화형 화면에서 승인하거나 자동화에서는 해당 승인 옵션을 명시."
+  - id: core.approval.required.help_action_two
+    en: "승인 없이는 작업을 실행하지 않음."
+  - id: core.approval.install.help_effect
+    en: "변경 내용: 공식 Compose 배포물 1개를 현재 사용자의 Docker CLI 플러그인 경로에 추가. Docker CLI·Engine·Desktop은 변경하지 않으며 관리자 권한을 요청하지 않음."
+  - id: core.approval.install.help_automation
+    en: "자동화에서 설치하려면 --approve install을 명시. 실행 직후 출처·버전·설치 경로를 먼저 표시."
+  - id: core.approval.install.help_interactive
+    en: "대화형 화면에서는 설치 계획을 확인한 뒤 승인 가능."
+  - id: core.approval.file_overwrite.help_action_one
+    en: "기존 파일을 덮어쓰려면 --output <기존 파일>과 --approve file_overwrite를 함께 지정."
+  - id: core.approval.file_overwrite.help_action_two
+    en: "미리보기 후 대상 파일이 생기거나 바뀌었다면 다시 미리보기. 승인 없이는 덮어쓰지 않음."
+  - id: core.approval.file_overwrite.help_action_three
+    en: "기존 파일은 변경하지 않았음."
+  - id: core.diagnostic.preflight_failed
+    en: "환경 확인 완료 실패."
+  - id: core.diagnostic.preflight_failed_next
+    en: "dcraft status로 Docker와 Compose 상태 확인."
+  - id: core.diagnostic.verification_failed
+    en: "작업 결과 확인 실패."
+  - id: core.diagnostic.verification_failed_next_one
+    en: "healthcheck 결과와 컨테이너 상태 확인."
+  - id: core.diagnostic.verification_failed_next_two
+    en: "dcraft status로 현재 상태 확인."
+  - id: core.diagnostic.history_failed
+    en: "작업 이력 기록 실패."
+  - id: core.diagnostic.history_failed_next
+    en: "상태 폴더(DCRAFT_STATE_DIR)의 쓰기 권한과 여유 공간 확인."
+  - id: core.diagnostic.identity_unreadable
+    en: "저장된 프로젝트 이름을 확인하지 못해 Compose 기본 이름으로 계속."
+  - id: core.diagnostic.identity_unreadable_next_one
+    en: "상태 폴더(DCRAFT_STATE_DIR)의 names.json 권한과 JSON 내용 확인."
+  - id: core.diagnostic.identity_unreadable_next_two
+    en: "dcraft는 읽기만 시도했으며 이 작업에서 상태를 쓰지 않았음."
+  - id: core.diagnostic.canceled
+    en: "작업이 중단되었음. 이미 완료된 단계의 효과는 남아 있을 수 있음."
+  - id: core.diagnostic.canceled_next_one
+    en: "dcraft status로 현재 상태 확인."
+  - id: core.diagnostic.canceled_next_two
+    en: "중단된 작업을 성공으로 간주 금지."
+  - id: core.diagnostic.internal_error
+    en: "예상하지 못한 오류가 발생."
+  - id: core.diagnostic.internal_error_next
+    en: "dcraft status로 다시 확인하고 같은 문제가 반복되면 출력 내용을 보관."
+  - id: core.diagnostic.plan_unsupported
+    en: "이 작업은 실행 전에 확인할 계획을 제공하지 않음."
+  - id: core.diagnostic.plan_unsupported_next
+    en: "대화형 화면 없이 승인 옵션을 명시해 실행하거나 dcraft --help로 사용법 확인."
+  - id: core.diagnostic.plan_stale
+    en: "승인한 계획과 현재 대상이 달라 실행하지 않았음."
+  - id: core.diagnostic.plan_stale_detail
+    en: "계획을 표시한 뒤 Compose 파일, 환경 파일, .dcraft.yaml, 프로젝트 이름 또는 이름 장부가 바뀌었음."
+  - id: core.diagnostic.plan_stale_next_one
+    en: "명령을 다시 실행해 최신 미리보기를 확인한 뒤 승인."
+  - id: core.diagnostic.plan_stale_next_two
+    en: "변경 중인 파일이 있다면 먼저 저장한 뒤 다시 미리보기."
+  - id: core.diagnostic.inputs_unsupported
+    en: "이 작업은 대화형 입력을 제공하지 않음."
+  - id: core.diagnostic.inputs_unsupported_next
+    en: "명령과 옵션을 지정해 실행하거나 dcraft --help로 사용법 확인."
+  - id: core.diagnostic.services_unsupported
+    en: "이 작업은 서비스 선택을 지원하지 않음."
+  - id: core.diagnostic.services_unsupported_next
+    en: "dcraft --help로 사용법 확인."
+  - id: core.diagnostic.service_catalog_unavailable
+    en: "현재 스택의 서비스 조회 불가. 아무것도 실행하지 않았음."
+  - id: core.diagnostic.service_catalog_unavailable_next
+    en: "dcraft status로 스택 상태를 확인한 뒤 다시 시도."
+  - id: core.diagnostic.unknown_feature
+    en: "등록되지 않은 작업: %s"
+  - id: core.diagnostic.unknown_feature_next
+    en: "dcraft --help로 사용 가능한 명령 확인."
+  - id: core.diagnostic.hooks_not_configured
+    en: "호스트 스크립트 연결이 준비되지 않았음."
+  - id: core.diagnostic.hooks_not_configured_next
+    en: "dcraft를 다시 빌드하거나 설치한 뒤 실행."
+  - id: core.diagnostic.hook_content_changed
+    en: "승인 화면에서 확인한 뒤 스크립트 내용이 바뀌었음: %s (%s). 이전 승인을 재사용하지 않음."
+  - id: core.diagnostic.hook_content_changed_next_check
+    en: "스크립트 내용을 다시 확인한 뒤 새로 승인."
+  - id: core.diagnostic.hook_content_changed_next_no_run
+    en: "dcraft는 이 스크립트를 실행하지 않았고 본 작업도 시작하지 않았음."
+  - id: core.diagnostic.hook_post_changed
+    en: "사전 스크립트가 승인 이후 후처리 스크립트를 바꿨음: %s (%s). 이전 승인을 재사용하지 않음."
+  - id: core.diagnostic.hook_post_changed_next_register
+    en: "스크립트 내용과 등록을 확인한 뒤 다시 실행해 스크립트 신뢰를 승인."
+  - id: core.diagnostic.hook_post_changed_next_no_start
+    en: "승인 없이는 본 작업도 시작하지 않았음."
+  - id: core.diagnostic.hook_post_canceled
+    en: "본 작업은 완료되었지만 사후 스크립트가 중단되었음. 일부 외부 변경이 남아 있을 수 있음."
+  - id: core.diagnostic.hook_post_canceled_next_status
+    en: "dcraft status로 스택 상태 확인."
+  - id: core.diagnostic.hook_post_canceled_next_rerun
+    en: "사후 스크립트를 다시 실행하려면 작업을 다시 실행해야 하며 배포를 자동으로 되돌리지 않음."
+  - id: core.diagnostic.hook_exec_failed
+    en: "스크립트 실행 실패: %s (%s)"
+  - id: core.diagnostic.hook_exec_failed_next_check
+    en: "스크립트 파일의 실행 권한과 첫 줄(셔뱅)을 확인."
+  - id: core.diagnostic.hook_exec_failed_next_no_interpreter
+    en: "dcraft는 인터프리터를 추측하지 않음."
+  - id: core.diagnostic.hook_failed
+    en: "%s 스크립트가 실패: %s (종료 코드 %d)"
+  - id: core.diagnostic.hook_failed_next_fix
+    en: "스크립트를 수정하거나 등록을 제거한 뒤 다시 실행."
+  - id: core.diagnostic.hook_failed_next_blocked
+    en: "이 단계에서 실패하면 본 작업은 시작되지 않음."
+  - id: core.diagnostic.hook_failed_next_no_revert
+    en: "스크립트의 외부 변경은 dcraft가 자동으로 되돌리지 않음."
+  - id: core.diagnostic.hook_output
+    en: "스크립트 출력: %s (%s)"
+  - id: core.diagnostic.hook_trust
+    en: "등록된 호스트 스크립트에 별도의 스크립트 신뢰 승인이 필요. 승인 없이는 실행하지 않음."
+  - id: core.diagnostic.hook_trust_next_check
+    en: "경로·실행 시점·내용 식별자를 확인한 뒤 자동화에서는 --approve script_trust를 명시."
+  - id: core.diagnostic.hook_trust_next_interactive
+    en: "대화형 화면에서는 같은 계획을 확인한 뒤 승인 가능."
+  - id: core.diagnostic.hook_trust_next_sandbox
+    en: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행되며 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+  - id: core.approval.script_trust.state.new
+    en: "새 스크립트"
+  - id: core.approval.script_trust.state.changed
+    en: "내용 변경됨"
+  - id: core.approval.script_trust.state.approved
+    en: "승인됨"
+  - id: core.approval.script_trust.state.changed_again
+    en: "내용 변경됨 — 새 승인 필요"
+  - id: core.approval.script_trust.state.new_again
+    en: "새 승인 필요"
+  - id: core.approval.script_trust.plan.title
+    en: "호스트 스크립트 훅 (up/update 전후)"
+  - id: core.approval.script_trust.plan.help_entry
+    en: "  - %s: %s\n    내용 식별자: sha256:%s\n    상태: %s\n"
+  - id: core.approval.script_trust.plan.help_runner
+    en: "스크립트는 사용자 권한으로 프로젝트 폴더에서 실행됨."
+  - id: core.approval.script_trust.plan.help_no_revert
+    en: "일부 외부 변경이 남을 수 있고 dcraft는 샌드박싱하거나 자동으로 되돌리지 않음."
+  - id: core.approval.script_trust.plan.approval
+    en: "승인: 스크립트 신뢰 (script_trust) 필요"
+  - id: core.approval.script_trust.stage.pre
+    en: "사전"
+  - id: core.approval.script_trust.stage.post
+    en: "사후"
+  - id: ui.view.diagnostic.problem
+    en: "문제"
+  - id: ui.view.diagnostic.warning
+    en: "주의"
+  - id: ui.view.diagnostic.info
+    en: "안내"
+  - id: ui.view.diagnostic.line
+    en: "%s: %s"
+  - id: ui.view.diagnostic.next_actions
+    en: "다음 행동:"
+  - id: ui.view.failure.title
+    en: "작업 실패"
+  - id: ui.view.canceled.title
+    en: "작업 중단"
+  - id: ui.view.outcome.line
+    en: "%s: %s"
+  - id: ui.view.unknown_action
+    en: "(알 수 없음)"
+  - id: ui.view.target
+    en: "대상: %s"
+  - id: ui.view.operation_id
+    en: "작업 ID: %s"
+  - id: ui.view.stages
+    en: "단계:"
+  - id: ui.view.success
+    en: "작업 완료: %s"
+  - id: ui.view.default_action
+    en: "작업"
+  - id: ui.view.stage.done
+    en: "완료"
+  - id: ui.view.stage.failed
+    en: "실패"
+  - id: ui.view.stage.canceled
+    en: "중단"
+  - id: ui.view.stage.running
+    en: "진행 중"
+  - id: ui.view.stage.skipped
+    en: "건너뜀"
+  - id: ui.cli.root.help_short
+    en: "현재 폴더의 Docker Compose 스택을 돕는 도구"
+  - id: ui.cli.root.help_long
+    en: "dcraft는 현재 폴더의 Docker Compose 스택을 조회하고 실행·중지·제거·재시작.\n명령 없이 실행하면 대화형 화면을 열고, 명령을 지정하면 결과만 출력."
+  - id: ui.cli.flag.help.usage
+    en: "도움말 표시."
+  - id: ui.cli.flag.json.usage
+    en: "기계 판독 가능한 JSON 결과 출력."
+  - id: ui.cli.flag.path.usage
+    en: "대상 프로젝트 폴더 (기본: 현재 폴더)"
+  - id: ui.cli.flag.file.usage
+    en: "사용할 Compose 파일 (순서대로, 반복 가능)"
+  - id: ui.cli.flag.env_file.usage
+    en: "Compose 환경 파일 (반복 가능)"
+  - id: ui.cli.flag.profile.usage
+    en: "활성화할 Compose 프로필 (반복 가능)"
+  - id: ui.cli.flag.project_name.usage
+    en: "Compose 프로젝트 이름"
+  - id: ui.cli.flag.environment.usage
+    en: "실행환경 별칭 (.dcraft.yaml에 등록된 경우 필수)"
+  - id: ui.cli.flag.approve.usage
+    en: "명시적 승인 (install, script_trust, previous_version, data_restore, file_overwrite)"
+  - id: ui.cli.flag.service.usage
+    en: "대상 Compose 서비스 (반복 가능)"
+  - id: ui.cli.flag.lang.usage
+    en: "인터페이스 언어: auto, ko, en (기본: auto)"
+  - id: ui.cli.help_short
+    en: "명령 도움말 표시."
+  - id: ui.cli.help.use_arg
+    en: "명령"
+  - id: ui.cli.error.lang_invalid
+    en: "--lang %s: 알 수 없는 값. auto, ko, en 중 하나 사용"
+  - id: ui.cli.error.lang_not_ready
+    en: "--lang en: 영어 지원 준비 중. --lang ko 또는 --lang auto 사용"
+  - id: ui.cli.error.lang_missing_value
+    en: "--lang 값이 없음. auto, ko, en 중 하나 사용"
+  - id: ui.cli.error.line
+    en: "오류: %s\n"
+  - id: ui.cli.error.usage
+    en: "오류: %v\n도움말: dcraft --help\n"
+  - id: ui.cli.error.init
+    en: "오류: dcraft 초기화 실패: %v\n"
+  - id: ui.cli.error.unknown_command
+    en: "오류: 알 수 없는 명령: %s\n"
+  - id: ui.cli.error.engine_unavailable
+    en: "오류: 작업 엔진이 준비되지 않았음.\n"
+  - id: ui.cli.error.json_encode
+    en: "오류: 결과를 JSON으로 출력 실패: %v\n"
+  - id: ui.cli.error.write
+    en: "오류: 결과 출력 실패: %v\n"
+  - id: ui.cli.error.unknown_approval
+    en: "알 수 없는 승인 종류: %s (install, script_trust, previous_version, data_restore, file_overwrite)"
+  - id: ui.cli.help_non_interactive
+    en: "dcraft: 대화형 터미널이 아니어서 화면을 열지 않았음.\n다음처럼 명령을 지정해 실행:\n"
+  - id: ui.cli.non_interactive.help_json
+    en: "기계 판독 결과가 필요하면 --json을 추가.\n"
+  - id: ui.cli.help_hint
+    en: "도움말: dcraft --help\n"
+  - id: ui.cli.error.json_needs_command
+    en: "오류: --json을 사용할 때는 명령 지정 필요. 예: dcraft status --json\n도움말: dcraft --help\n"
+  - id: ui.cli.error.help_json_live_unsupported
+    en: "오류: 실시간 로그는 하나의 JSON 결과로 표현할 수 없어 --json과 함께 실행 불가.\n --json 없이 실행하고 로그를 멈추려면 ctrl+c를 누르기. 서비스는 중지되지 않음.\n 도움말: dcraft logs --help\n"
+  - id: ui.visual.nav.close
+    en: "esc 닫기"
+  - id: ui.visual.nav.expand
+    en: "tab 펼치기"
+  - id: ui.visual.nav.collapse
+    en: "tab 접기"
+  - id: ui.visual.nav.menu_label
+    en: "메뉴"
+  - id: ui.visual.nav.feature_count
+    en: "%d개 항목"
+  - id: ui.visual.nav.section_count
+    en: "%s %d"
+  - id: ui.visual.nav.danger_badge
+    en: " 위험"
+  - id: ui.visual.document.help_empty
+    en: "표시할 항목이 없음."
+  - id: ui.visual.badge.not_created
+    en: " 미생성"
+  - id: ui.visual.badge.running
+    en: " 실행"
+  - id: ui.visual.badge.stopped
+    en: " 중지"
+  - id: ui.visual.badge.unhealthy
+    en: " 비정상"
+  - id: ui.visual.badge.starting
+    en: " 확인"
+  - id: ui.visual.badge.risk
+    en: " 위험"
+  - id: ui.visual.callout.warn
+    en: "주의"
+  - id: ui.visual.callout.danger
+    en: "위험"
+  - id: ui.visual.callout.note
+    en: "참고"
+  - id: ui.visual.callout.info
+    en: "안내"
+  - id: ui.visual.risk_continuation
+    en: "위험 · 이어서"
+  - id: ui.visual.hint_both
+    en: "↑ %d개 · ↓ %d개 더 있음 · PgUp/PgDn"
+  - id: ui.visual.hint_above
+    en: "↑ %d개 더 있음 · PgUp/PgDn"
+  - id: ui.visual.key.run
+    en: "실행"
+  - id: ui.visual.key.cancel
+    en: "취소"
+  - id: ui.visual.key.item
+    en: "항목"
+  - id: ui.visual.key.button
+    en: "버튼"
+  - id: ui.visual.key.help
+    en: "도움말"
+  - id: ui.visual.key.submit
+    en: "제출"
+  - id: ui.visual.key.next_field
+    en: "다음 항목"
+  - id: ui.visual.key.prev
+    en: "이전"
+  - id: ui.visual.key.close_screen
+    en: "화면 닫기"
+  - id: ui.visual.key.stop
+    en: "중단"
+  - id: ui.visual.key.detach
+    en: "접속 종료"
+  - id: ui.visual.key.safe_cancel
+    en: "안전 취소"
+  - id: ui.visual.key.quit_blocked
+    en: "종료 불가"
+  - id: ui.visual.key.move
+    en: "이동"
+  - id: ui.visual.key.quit
+    en: "종료"
+  - id: ui.visual.key.find
+    en: "찾기"
+  - id: ui.visual.key.menu
+    en: "메뉴"
+  - id: ui.visual.key.refresh
+    en: "새로고침"
+  - id: ui.cli.help.usage
+    en: "사용법"
+  - id: ui.cli.help.commands
+    en: "사용 가능한 명령"
+  - id: ui.cli.help.flags
+    en: "플래그"
+  - id: ui.cli.help.global_flags
+    en: "공통 플래그"
+  - id: ui.cli.help.template_hint
+    en: "도움말: dcraft --help"
+  - id: ui.tui.environment.reload_failed
+    en: "실행환경 목록 불러오기 실패: %s"
+  - id: ui.tui.warning.env_switch_failed
+    en: "전환할 실행환경 불러오기 실패."
+  - id: ui.tui.environment.switch_empty
+    en: "전환할 실행환경 없음 · 실행환경 생성에서 별칭 추가"
+  - id: ui.tui.environment.switched
+    en: "실행환경 전환 완료: %s"
+  - id: ui.tui.environment.already_current
+    en: "이미 현재 실행환경: %s"
+  - id: ui.tui.warning.env_active_save_failed
+    en: "활성 실행환경 저장 실패. 다음 시작에 다시 선택 필요."
+  - id: ui.tui.environment.active_invalid
+    en: "저장된 활성 실행환경을 쓸 수 없음: %s · 다시 선택"
+  - id: ui.tui.environment.created_notice
+    en: "실행환경 생성 완료: %s"
+  - id: ui.tui.environment.removed_notice
+    en: "실행환경 제거 완료: %s"
+  - id: ui.tui.list.editing
+    en: " (수정 중)"
+  - id: ui.tui.list.hint
+    en: "%d개 · ↑↓ 선택 · enter 추가/수정/완료 · d 삭제 · esc 수정 취소/마법사 취소"
+  - id: ui.tui.list.cancel
+    en: "마법사 취소"
+  - id: ui.tui.list.cancel_edit
+    en: "수정 취소"
+  - id: ui.tui.list.select
+    en: "선택"
+  - id: ui.tui.list.enter
+    en: "추가/완료"
+  - id: ui.tui.progress.working
+    en: "작업을 실행하는 중…"
+  - id: ui.tui.progress.planning
+    en: "작업 계획을 확인하는 중…"
+  - id: ui.tui.modal.approval_title
+    en: "승인 확인"
+  - id: ui.tui.menu.title
+    en: "작업"
+  - id: ui.tui.key.menu
+    en: "메뉴"
+  - id: ui.tui.diagnostic.no_primary
+    en: "대화형 화면 열기 실패: 등록된 기본 화면 없음."
+  - id: ui.tui.diagnostic.no_engine
+    en: "작업을 실행할 준비가 되지 않았음."
+  - id: ui.tui.diagnostic.no_engine_next
+    en: "dcraft를 다시 빌드하거나 설치한 뒤 실행."
+  - id: ui.tui.menu.more_above
+    en: "  %s 위에 더 있음"
+  - id: ui.tui.menu.more_below
+    en: "  %s 아래에 더 있음"
+  - id: ui.tui.result.detail_title
+    en: "전체 값"
+  - id: ui.tui.nav.title
+    en: "메뉴 · %d"
+  - id: ui.tui.menu.help_filter_empty
+    en: "조건에 맞는 기능 없음. /로 다른 낱말 검색 · esc로 해제."
+  - id: ui.tui.timeline.stage
+    en: "단계"
+  - id: ui.tui.timeline.pending
+    en: "예정"
+  - id: ui.tui.diagnostic.approval_declined
+    en: "승인하지 않아 아무것도 실행하지 않았음. 변경 내용 없음."
+  - id: ui.tui.diagnostic.approval_declined_next
+    en: "필요할 때 다시 실행해 계획을 확인하고 승인."
+  - id: ui.tui.environment.checking
+    en: "실행환경을 확인하는 중…"
+  - id: ui.tui.environment.select_title
+    en: "실행환경 선택"
+  - id: ui.tui.environment.help_select_intro
+    en: "이 폴더에 이름 붙인 실행환경 있음. 작업할 실행환경 선택."
+  - id: ui.tui.environment.switch_title
+    en: "실행환경 전환"
+  - id: ui.tui.environment.help_switch_intro
+    en: "작업할 실행환경으로 대상 전환. 스택은 중지하지 않음."
+  - id: ui.tui.environment.current
+    en: " (현재)"
+  - id: ui.tui.warning.env_isolation_note
+    en: "실행환경은 Compose 입력과 dcraft 상태·이력만 구분. 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 공유 가능."
+  - id: ui.tui.environment.default_files
+    en: "기본 Compose 파일"
+  - id: ui.tui.environment.compose_files
+    en: "Compose 파일"
+  - id: ui.tui.environment.env_files
+    en: "환경 파일"
+  - id: ui.tui.environment.profiles
+    en: "프로필"
+  - id: ui.tui.confirm.title
+    en: "작업 실행 확인"
+  - id: ui.tui.confirm.action_label
+    en: "작업"
+  - id: ui.tui.confirm.target_label
+    en: "대상"
+  - id: ui.tui.confirm.target_now
+    en: "현재 폴더"
+  - id: ui.tui.confirm.environment
+    en: "실행환경"
+  - id: ui.tui.confirm.file_label
+    en: "Compose 파일"
+  - id: ui.tui.confirm.profile
+    en: "프로필"
+  - id: ui.tui.confirm.project
+    en: "프로젝트 이름"
+  - id: ui.tui.confirm.project_auto
+    en: "실행 후 표시 (자동 배정 또는 Compose 설정 이름)"
+  - id: ui.tui.confirm.scope_label
+    en: "범위"
+  - id: ui.tui.confirm.scope
+    en: "스택 전체"
+  - id: ui.tui.confirm.effect_label
+    en: "효과"
+  - id: ui.tui.warning.confirm_risk
+    en: "스택을 변경하는 작업. 중단하면 일부 변경이 남을 수 있음."
+  - id: ui.tui.confirm.risk_label
+    en: "위험"
+  - id: ui.tui.confirm.approvals_section
+    en: "필요한 승인"
+  - id: ui.tui.modal.approve
+    en: "승인"
+  - id: ui.tui.modal.cancel
+    en: "취소"
+  - id: ui.tui.help.title
+    en: "도움말"
+  - id: ui.tui.help.close
+    en: "닫기"
+  - id: ui.tui.warning.busy_quit
+    en: "작업 진행 중. 지금 화면을 닫으면 일부 변경이 남을 수 있음. 완료된 뒤 종료하거나 중단하려면 ctrl+c."
+  - id: ui.tui.warning.nav_blocked
+    en: "작업 진행 중. 완료된 뒤 메뉴로 이동 가능."
+  - id: ui.tui.discard.title
+    en: "입력 버리고 이동"
+  - id: ui.tui.warning.discard_risk
+    en: "이 화면에서 작성 중인 값이 있음. 이동하면 값이 사라짐."
+  - id: ui.tui.discard.help_detail
+    en: "esc는 이 화면에 머무름. 작성한 값은 그대로 남음."
+  - id: ui.tui.warning.canceling
+    en: "중단 요청됨. 진행 중인 작업이 안전하게 끝날 때까지 대기. 일부 변경이 남을 수 있음."
+  - id: ui.tui.form.loading
+    en: "실행에 필요한 입력을 확인하는 중…"
+  - id: ui.tui.form.title
+    en: "실행 전 확인"
+  - id: ui.tui.form.action
+    en: "작업"
+  - id: ui.tui.form.run_title
+    en: "실행 내용"
+  - id: ui.tui.form.empty
+    en: "(아직 입력 없음)"
+  - id: ui.tui.diagnostic.form_required
+    en: "%s 항목 입력."
+  - id: ui.tui.diagnostic.form_canceled
+    en: "입력 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.diagnostic.form_unsupported
+    en: "이 작업은 대화형 입력을 지원하지 않음."
+  - id: ui.tui.service.loading
+    en: "서비스 목록을 확인하는 중…"
+  - id: ui.tui.service.select_title
+    en: "서비스 선택"
+  - id: ui.tui.service.help_select_intro
+    en: "적용 범위 선택. 전체 선택 시 스택 전체에 적용."
+  - id: ui.tui.service.whole
+    en: "전체 (스택 전체)"
+  - id: ui.tui.diagnostic.service_canceled
+    en: "서비스 선택 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.service.not_configured
+    en: "현재 설정에 없음"
+  - id: ui.tui.service.help_empty
+    en: "서비스가 없음. Compose 파일에 services 항목이 있는지 확인."
+  - id: ui.tui.diagnostic.service_required
+    en: "서비스를 하나 이상 선택."
+  - id: ui.tui.diagnostic.service_cap
+    en: "최대 %d개까지 선택 가능."
+  - id: ui.tui.service.intro_logs
+    en: "로그를 볼 서비스 선택 · 최대 4개"
+  - id: ui.tui.progress.done_suffix
+    en: " 완료 · enter 계속"
+  - id: ui.tui.service.column.select
+    en: "선택"
+  - id: ui.tui.service.column.service
+    en: "서비스"
+  - id: ui.tui.service.column.state
+    en: "상태"
+  - id: ui.tui.service.column.instances
+    en: "인스턴스"
+  - id: ui.tui.service.column.image
+    en: "이미지"
+  - id: ui.tui.service.column.port
+    en: "포트"
+  - id: ui.tui.live.streaming
+    en: "실시간 로그 (서비스는 계속 실행 중)"
+  - id: ui.tui.live.help_attached
+    en: "서비스 접속."
+  - id: ui.tui.live.service
+    en: "서비스"
+  - id: ui.tui.live.instance
+    en: "인스턴스"
+  - id: ui.tui.live.all_instances
+    en: "전체"
+  - id: ui.tui.live.command
+    en: "명령"
+  - id: ui.tui.warning.live_stopped
+    en: "실시간 화면 닫음. 서비스는 계속 실행 중."
+  - id: ui.tui.live.keeps_running
+    en: "서비스는 계속 실행 중"
+  - id: ui.tui.live.keeps_running_and_detach
+    en: "서비스는 계속 실행 중 · 종료: ctrl+]"
+  - id: ui.tui.live.tab_done
+    en: " · 종료"
+  - id: ui.tui.live.tab_failed
+    en: " · 실패"
+  - id: ui.tui.live.next_tab
+    en: "다음 서비스"
+  - id: ui.tui.live.prev_tab
+    en: "이전 서비스"
+  - id: ui.tui.live.last_output
+    en: "마지막 실시간 출력"
+  - id: ui.tui.live.last_output_omitted
+    en: "마지막 실시간 출력 (앞 %d줄 생략)"
+  - id: ui.tui.wizard.loading
+    en: "대화형 설정 단계를 준비하는 중…"
+  - id: ui.tui.wizard.progress
+    en: "단계"
+  - id: ui.tui.diagnostic.wizard_need_value
+    en: "값 입력 후 enter."
+  - id: ui.tui.diagnostic.wizard_need_choice
+    en: "↑/↓ 이동 · enter 선택 · space 다중 선택."
+  - id: ui.tui.diagnostic.wizard_preview_failed
+    en: "입력 저장 불가. 이전 단계로 돌아가 수정."
+  - id: ui.tui.diagnostic.wizard_payload
+    en: "대화형 설정 단계 표시 불가."
+  - id: ui.tui.diagnostic.wizard_payload_next
+    en: "dcraft --help로 명령과 옵션을 확인하거나 같은 작업을 CLI에서 다시 실행."
+  - id: ui.tui.diagnostic.wizard_unavailable
+    en: "이 기능은 대화형 설정을 지원하지 않음."
+  - id: ui.tui.diagnostic.wizard_canceled
+    en: "대화형 설정 취소. 저장된 내용 없음."
+  - id: ui.tui.wizard.optional_hint
+    en: "비우려면 enter"
+  - id: ui.tui.wizard.applied_title
+    en: "적용 내용"
+  - id: ui.tui.wizard.answer_empty
+    en: "(비움)"
+  - id: ui.tui.key.clear
+    en: "해제"
+  - id: ui.tui.key.commit
+    en: "확정"
+  - id: ui.tui.key.detach
+    en: "접속 종료"
+  - id: ui.tui.key.help
+    en: "도움말"
+  - id: ui.tui.key.close_screen
+    en: "화면 닫기"
+  - id: ui.tui.key.stop
+    en: "중단"
+  - id: ui.tui.key.scroll
+    en: "스크롤"
+  - id: ui.tui.key.ends
+    en: "처음/끝"
+  - id: ui.tui.key.quit
+    en: "종료"
+  - id: ui.tui.key.select
+    en: "선택"
+  - id: ui.tui.key.run
+    en: "실행"
+  - id: ui.tui.key.move
+    en: "이동"
+  - id: ui.tui.key.toggle
+    en: "선택/해제"
+  - id: ui.tui.key.cancel
+    en: "취소"
+  - id: ui.tui.key.save
+    en: "저장"
+  - id: ui.tui.key.prev
+    en: "이전"
+  - id: ui.tui.key.next
+    en: "다음"
+  - id: ui.tui.key.next_skip
+    en: "다음/건너뛰기"
+  - id: ui.tui.key.page
+    en: "페이지"
+  - id: ui.tui.key.close
+    en: "닫기"
+  - id: ui.tui.key.show_result
+    en: "결과 보기"
+  - id: ui.tui.key.detail
+    en: "상세"
+  - id: ui.tui.environment.count
+    en: "%s %d개"
+  - id: ui.tui.environment.local_endpoint
+    en: "로컬"

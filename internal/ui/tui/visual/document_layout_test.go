@@ -11,7 +11,7 @@ import (
 func TestDocumentWrapsLongPairWithoutLosingValue(t *testing.T) {
 	value := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	doc := core.Document{Blocks: []core.Block{{Kind: core.BlockKeyValues, Pairs: []core.Pair{{Key: "path", Value: value}}}}}
-	lines := RenderDocument(Plain(), doc, 40)
+	lines := RenderDocument(Plain(), testWords(), doc, 40)
 	if len(lines) < 2 {
 		t.Fatalf("expected wrapped value: %q", lines)
 	}
@@ -26,7 +26,7 @@ func TestDocumentWrapsLongPairWithoutLosingValue(t *testing.T) {
 func TestDocumentWrapsHeadingsAndANSISpans(t *testing.T) {
 	text := strings.Repeat("가", 30)
 	doc := core.Document{Title: text, Blocks: []core.Block{{Kind: core.BlockHeading, Text: text}}}
-	lines := RenderDocument(Plain(), doc, 40)
+	lines := RenderDocument(Plain(), testWords(), doc, 40)
 	if len(lines) != 4 {
 		t.Fatalf("heading rows = %q", lines)
 	}
@@ -55,7 +55,7 @@ func TestDocumentWrapsAtBodyWidths(t *testing.T) {
 			{Kind: core.BlockKeyValues, Pairs: []core.Pair{{Key: "path", Value: value}}},
 			{Kind: core.BlockCallout, Text: value},
 		}}
-		layout := RenderDocumentLayout(Plain(), doc, width)
+		layout := RenderDocumentLayout(Plain(), testWords(), doc, width)
 		for _, line := range layout.Lines {
 			if Width(line) > width || strings.Contains(line, "…") {
 				t.Fatalf("width %d: truncated or overflowing line %q", width, line)
@@ -71,7 +71,7 @@ func TestNarrowPairUsesHangingIndent(t *testing.T) {
 	doc := core.Document{Blocks: []core.Block{{
 		Kind: core.BlockKeyValues, Pairs: []core.Pair{{Key: "long label", Value: "abcdefghijklmnopqrst"}},
 	}}}
-	lines := RenderDocument(Plain(), doc, 15)
+	lines := RenderDocument(Plain(), testWords(), doc, 15)
 	if len(lines) < 3 || !strings.HasPrefix(lines[1], "  ") || !strings.HasPrefix(lines[2], "  ") {
 		t.Fatalf("narrow pair does not use two-cell indent: %q", lines)
 	}
@@ -86,7 +86,7 @@ func TestDocumentLayoutPinsTheTableHeader(t *testing.T) {
 		{Kind: core.BlockTable, Table: warningTable(25)},
 		{Kind: core.BlockCallout, Callout: core.CalloutInfo, Text: "다음 행동"},
 	}}
-	layout := RenderDocumentLayout(th, doc, 80)
+	layout := RenderDocumentLayout(th, testWords(), doc, 80)
 
 	fixed := layout.Fixed()
 	if len(fixed) == 0 || !strings.Contains(fixed[0], "실행 중 25") {
@@ -119,7 +119,7 @@ func TestDocumentLayoutWithoutTableScrollsEverything(t *testing.T) {
 		{Kind: core.BlockParagraph, Text: "가나다라마바사"},
 		{Kind: core.BlockParagraph, Text: "아자차카타파하"},
 	}}
-	layout := RenderDocumentLayout(th, doc, 80)
+	layout := RenderDocumentLayout(th, testWords(), doc, 80)
 	if layout.FixedEnd != 0 || layout.Pinned {
 		t.Fatalf("fixed = %d pinned = %v", layout.FixedEnd, layout.Pinned)
 	}
@@ -136,7 +136,7 @@ func TestDocumentLayoutOnlyBandsTheFirstTable(t *testing.T) {
 		{Kind: core.BlockTable, Table: warningTable(3)},
 		{Kind: core.BlockTable, Table: warningTable(2)},
 	}}
-	layout := RenderDocumentLayout(th, doc, 80)
+	layout := RenderDocumentLayout(th, testWords(), doc, 80)
 	if got := len(layout.Band()); got != 3 {
 		t.Fatalf("band rows = %d, want 3", got)
 	}
@@ -151,8 +151,8 @@ func TestDocumentLayoutOnlyBandsTheFirstTable(t *testing.T) {
 func TestDocumentLayoutMatchesRenderDocument(t *testing.T) {
 	th := Plain()
 	doc := allBlocksDocument()
-	flat := RenderDocument(th, doc, 80)
-	layout := RenderDocumentLayout(th, doc, 80)
+	flat := RenderDocument(th, testWords(), doc, 80)
+	layout := RenderDocumentLayout(th, testWords(), doc, 80)
 	if strings.Join(flat, "\n") != strings.Join(layout.Lines, "\n") {
 		t.Fatalf("layout differs from render:\n%v\nvs\n%v", flat, layout.Lines)
 	}
@@ -225,7 +225,7 @@ func TestDocumentCollapsesBlankRunsAtBlockBoundaries(t *testing.T) {
 		{Kind: core.BlockParagraph, Text: "\n주의:\n  - 하나"},
 		{Kind: core.BlockParagraph, Text: "\n\n참고:\n  - 둘"},
 	}}
-	lines := RenderDocument(Plain(), doc, 80)
+	lines := RenderDocument(Plain(), testWords(), doc, 80)
 	for i := 1; i < len(lines); i++ {
 		if strings.TrimSpace(lines[i]) == "" && strings.TrimSpace(lines[i-1]) == "" {
 			t.Fatalf("two blank rows at %d:\n%s", i, strings.Join(lines, "\n"))

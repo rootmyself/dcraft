@@ -72,7 +72,7 @@ func TestFormReviewShowsTheExactSubmittedValues(t *testing.T) {
 	lines := viewLines(t, m)
 	review := -1
 	for i, line := range lines {
-		if strings.Contains(line, msgFormRunTitle) {
+		if strings.Contains(line, copyOf(msgFormRunTitle)) {
 			review = i
 			break
 		}

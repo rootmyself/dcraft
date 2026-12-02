@@ -169,7 +169,7 @@ func TestSidebarClickDuringARunReportsInsteadOfNavigating(t *testing.T) {
 	if m.selected != before {
 		t.Fatalf("a blocked click moved the cursor: %d", m.selected)
 	}
-	if !strings.Contains(m.View(), msgNavBlocked) {
+	if !strings.Contains(m.View(), copyOf(msgNavBlocked)) {
 		t.Fatalf("a blocked click said nothing:\n%s", m.View())
 	}
 }

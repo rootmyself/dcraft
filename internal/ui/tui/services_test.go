@@ -187,7 +187,7 @@ func TestServiceSelectionTogglesAndRunsOnlySelectedServices(t *testing.T) {
 	view := m.View()
 	// The confirmation is now a panel; the scope row and the title are its
 	// fields, so the same facts are asserted on the panel.
-	for _, want := range []string{"범위:", "api, web", msgConfirmTitle} {
+	for _, want := range []string{"범위:", "api, web", copyOf(msgConfirmTitle)} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("confirmation missing %q:\n%s", want, view)
 		}

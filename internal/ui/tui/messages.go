@@ -1,206 +1,181 @@
 package tui
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
+// Message IDs owned by the TUI screens. Every screen resolves through the
+// model's catalog when it draws, so a language switch is visible on the next
+// frame and a finished result keeps its own language.
+
 const (
-	msgEnvReloadFailed     = "실행환경 목록 불러오기 실패: "
-	msgEnvSwitchFailed     = "전환할 실행환경 불러오기 실패."
-	msgEnvSwitchEmpty      = "전환할 실행환경 없음 · 실행환경 생성에서 별칭 추가"
-	msgEnvSwitched         = "실행환경 전환 완료: %s"
-	msgEnvAlreadyCurrent   = "이미 현재 실행환경: %s"
-	msgEnvActiveSaveFailed = "활성 실행환경 저장 실패. 다음 시작에 다시 선택 필요."
-	msgEnvActiveInvalid    = "저장된 활성 실행환경을 쓸 수 없음: %s · 다시 선택"
-	msgEnvCreatedNotice    = "실행환경 생성 완료: %s"
-	msgEnvRemovedNotice    = "실행환경 제거 완료: %s"
+	msgEnvReloadFailed     = i18n.MsgID("ui.tui.environment.reload_failed")
+	msgEnvSwitchFailed     = i18n.MsgID("ui.tui.warning.env_switch_failed")
+	msgEnvSwitchEmpty      = i18n.MsgID("ui.tui.environment.switch_empty")
+	msgEnvSwitched         = i18n.MsgID("ui.tui.environment.switched")
+	msgEnvAlreadyCurrent   = i18n.MsgID("ui.tui.environment.already_current")
+	msgEnvActiveSaveFailed = i18n.MsgID("ui.tui.warning.env_active_save_failed")
+	msgEnvActiveInvalid    = i18n.MsgID("ui.tui.environment.active_invalid")
+	msgEnvCreatedNotice    = i18n.MsgID("ui.tui.environment.created_notice")
+	msgEnvRemovedNotice    = i18n.MsgID("ui.tui.environment.removed_notice")
 )
 
-// Korean user-facing TUI text.
 const (
-	msgListEditing          = " (수정 중)"
-	msgListHint             = "%d개 · ↑↓ 선택 · enter 추가/수정/완료 · d 삭제 · esc 수정 취소/마법사 취소"
-	msgListCancel           = "마법사 취소"
-	msgListCancelEdit       = "수정 취소"
-	msgListSelect           = "선택"
-	msgListEnter            = "추가/완료"
-	msgWorking              = "작업을 실행하는 중…"
-	msgPlanning             = "작업 계획을 확인하는 중…"
-	msgApprovalConfirmTitle = "승인 확인"
-	msgMenu                 = "작업"
-	msgKeyMenu              = "메뉴"
-	msgNoPrimary            = "대화형 화면 열기 실패: 등록된 기본 화면 없음."
-	msgNoEngine             = "작업을 실행할 준비가 되지 않았음."
-	msgNoEngineAction       = "dcraft를 다시 빌드하거나 설치한 뒤 실행."
-	msgMenuMoreAbove        = "  %s 위에 더 있음"
-	msgMenuMoreBelow        = "  %s 아래에 더 있음"
-	msgDetailTitle          = "전체 값"
-	// Navigation. The section headings come from core.Section.KoreanLabel, so
-	// only the frame around them is text owned by the TUI.
-	msgNavTitle      = "메뉴 · %d"
-	msgNavEmpty      = "조건에 맞는 기능 없음. /로 다른 낱말 검색 · esc로 해제."
-	msgStageTimeline = "단계"
-	msgStagePending  = "예정"
+	msgListEditing          = i18n.MsgID("ui.tui.list.editing")
+	msgListHint             = i18n.MsgID("ui.tui.list.hint")
+	msgListCancel           = i18n.MsgID("ui.tui.list.cancel")
+	msgListCancelEdit       = i18n.MsgID("ui.tui.list.cancel_edit")
+	msgListSelect           = i18n.MsgID("ui.tui.list.select")
+	msgListEnter            = i18n.MsgID("ui.tui.list.enter")
+	msgWorking              = i18n.MsgID("ui.tui.progress.working")
+	msgPlanning             = i18n.MsgID("ui.tui.progress.planning")
+	msgApprovalConfirmTitle = i18n.MsgID("ui.tui.modal.approval_title")
+	msgMenu                 = i18n.MsgID("ui.tui.menu.title")
+	msgKeyMenu              = i18n.MsgID("ui.tui.key.menu")
+	msgNoPrimary            = i18n.MsgID("ui.tui.diagnostic.no_primary")
+	msgNoEngine             = i18n.MsgID("ui.tui.diagnostic.no_engine")
+	msgNoEngineAction       = i18n.MsgID("ui.tui.diagnostic.no_engine_next")
+	msgMenuMoreAbove        = i18n.MsgID("ui.tui.menu.more_above")
+	msgMenuMoreBelow        = i18n.MsgID("ui.tui.menu.more_below")
+	msgDetailTitle          = i18n.MsgID("ui.tui.result.detail_title")
+	msgNavTitle             = i18n.MsgID("ui.tui.nav.title")
+	msgNavEmpty             = i18n.MsgID("ui.tui.menu.help_filter_empty")
+	msgStageTimeline        = i18n.MsgID("ui.tui.timeline.stage")
+	msgStagePending         = i18n.MsgID("ui.tui.timeline.pending")
 
-	msgApprovalDeclined       = "승인하지 않아 아무것도 실행하지 않았음. 변경 내용 없음."
-	msgApprovalDeclinedAction = "필요할 때 다시 실행해 계획을 확인하고 승인."
+	msgApprovalDeclined       = i18n.MsgID("ui.tui.diagnostic.approval_declined")
+	msgApprovalDeclinedAction = i18n.MsgID("ui.tui.diagnostic.approval_declined_next")
 
-	msgEnvChecking      = "실행환경을 확인하는 중…"
-	msgEnvSelectTitle   = "실행환경 선택"
-	msgEnvSelectIntro   = "이 폴더에 이름 붙인 실행환경 있음. 작업할 실행환경 선택."
-	msgEnvSwitchTitle   = "실행환경 전환"
-	msgEnvSwitchIntro   = "작업할 실행환경으로 대상 전환. 스택은 중지하지 않음."
-	msgEnvCurrent       = " (현재)"
-	msgEnvIsolationNote = "실행환경은 Compose 입력과 dcraft 상태·이력만 구분. 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 공유 가능."
-	msgEnvDefaultFiles  = "기본 Compose 파일"
-	msgEnvComposeFiles  = "Compose 파일"
-	msgEnvEnvFiles      = "환경 파일"
-	msgEnvProfiles      = "프로필"
+	msgEnvChecking      = i18n.MsgID("ui.tui.environment.checking")
+	msgEnvSelectTitle   = i18n.MsgID("ui.tui.environment.select_title")
+	msgEnvSelectIntro   = i18n.MsgID("ui.tui.environment.help_select_intro")
+	msgEnvSwitchTitle   = i18n.MsgID("ui.tui.environment.switch_title")
+	msgEnvSwitchIntro   = i18n.MsgID("ui.tui.environment.help_switch_intro")
+	msgEnvCurrent       = i18n.MsgID("ui.tui.environment.current")
+	msgEnvIsolationNote = i18n.MsgID("ui.tui.warning.env_isolation_note")
+	msgEnvDefaultFiles  = i18n.MsgID("ui.tui.environment.default_files")
+	msgEnvComposeFiles  = i18n.MsgID("ui.tui.environment.compose_files")
+	msgEnvEnvFiles      = i18n.MsgID("ui.tui.environment.env_files")
+	msgEnvProfiles      = i18n.MsgID("ui.tui.environment.profiles")
 
-	// Mutating features ask once before changing the stack. This is not an
-	// approval framework: the engine still owns every safety rule.
-	msgConfirmTitle       = "작업 실행 확인"
-	msgConfirmActionLabel = "작업"
-	msgConfirmTargetLabel = "대상"
-	msgConfirmTargetNow   = "현재 폴더"
-	msgConfirmEnvironment = "실행환경"
-	msgConfirmFileLabel   = "Compose 파일"
-	msgConfirmProfile     = "프로필"
-	msgConfirmProject     = "프로젝트 이름"
-	msgConfirmProjectAuto = "실행 후 표시 (자동 배정 또는 Compose 설정 이름)"
-	msgConfirmScopeLabel  = "범위"
-	msgConfirmScope       = "스택 전체"
-	msgConfirmEffectLabel = "효과"
-	msgConfirmRisk        = "스택을 변경하는 작업. 중단하면 일부 변경이 남을 수 있음."
-	// The panel's non-color warning channel and the section heading for the
-	// independent approvals. Both are labels, not new instructions.
-	msgConfirmRiskLabel = "위험"
-	msgApprovalsSection = "필요한 승인"
-	// The confirmation panel's pinned button row. The brackets are drawn by
-	// the panel; these are the labels only.
-	msgModalApprove = "승인"
-	msgModalCancel  = "취소"
-	msgHelpTitle    = "도움말"
-	msgHelpClose    = "닫기"
-	msgBusyQuit     = "작업 진행 중. 지금 화면을 닫으면 일부 변경이 남을 수 있음. 완료된 뒤 종료하거나 중단하려면 ctrl+c."
-	// A sidebar click during a mutating run reports instead of navigating:
-	// dcraft has no daemon, so the progress on screen would be lost.
-	msgNavBlocked = "작업 진행 중. 완료된 뒤 메뉴로 이동 가능."
-	// The sidebar-click confirmation. Closing it keeps every answer.
-	msgDiscardTitle  = "입력 버리고 이동"
-	msgDiscardRisk   = "이 화면에서 작성 중인 값이 있음. 이동하면 값이 사라짐."
-	msgDiscardDetail = "esc는 이 화면에 머무름. 작성한 값은 그대로 남음."
-	msgCanceling     = "중단 요청됨. 진행 중인 작업이 안전하게 끝날 때까지 대기. 일부 변경이 남을 수 있음."
+	msgConfirmTitle       = i18n.MsgID("ui.tui.confirm.title")
+	msgConfirmActionLabel = i18n.MsgID("ui.tui.confirm.action_label")
+	msgConfirmTargetLabel = i18n.MsgID("ui.tui.confirm.target_label")
+	msgConfirmTargetNow   = i18n.MsgID("ui.tui.confirm.target_now")
+	msgConfirmEnvironment = i18n.MsgID("ui.tui.confirm.environment")
+	msgConfirmFileLabel   = i18n.MsgID("ui.tui.confirm.file_label")
+	msgConfirmProfile     = i18n.MsgID("ui.tui.confirm.profile")
+	msgConfirmProject     = i18n.MsgID("ui.tui.confirm.project")
+	msgConfirmProjectAuto = i18n.MsgID("ui.tui.confirm.project_auto")
+	msgConfirmScopeLabel  = i18n.MsgID("ui.tui.confirm.scope_label")
+	msgConfirmScope       = i18n.MsgID("ui.tui.confirm.scope")
+	msgConfirmEffectLabel = i18n.MsgID("ui.tui.confirm.effect_label")
+	msgConfirmRisk        = i18n.MsgID("ui.tui.warning.confirm_risk")
+	msgConfirmRiskLabel   = i18n.MsgID("ui.tui.confirm.risk_label")
+	msgApprovalsSection   = i18n.MsgID("ui.tui.confirm.approvals_section")
+	msgModalApprove       = i18n.MsgID("ui.tui.modal.approve")
+	msgModalCancel        = i18n.MsgID("ui.tui.modal.cancel")
+	msgHelpTitle          = i18n.MsgID("ui.tui.help.title")
+	msgHelpClose          = i18n.MsgID("ui.tui.help.close")
+	msgBusyQuit           = i18n.MsgID("ui.tui.warning.busy_quit")
+	msgNavBlocked         = i18n.MsgID("ui.tui.warning.nav_blocked")
+	msgDiscardTitle       = i18n.MsgID("ui.tui.discard.title")
+	msgDiscardRisk        = i18n.MsgID("ui.tui.warning.discard_risk")
+	msgDiscardDetail      = i18n.MsgID("ui.tui.discard.help_detail")
+	msgCanceling          = i18n.MsgID("ui.tui.warning.canceling")
 
-	// Interactive inputs are collected only where a feature declares them
-	// (exec). The TUI renders labels and choices; the feature owns validation.
-	msgLoadingInputs   = "실행에 필요한 입력을 확인하는 중…"
-	msgFormTitle       = "실행 전 확인"
-	msgFormAction      = "작업"
-	msgFormRunTitle    = "실행 내용"
-	msgFormEmpty       = "(아직 입력 없음)"
-	msgFormRequired    = "%s 항목 입력."
-	msgFormCanceled    = "입력 취소. 아무것도 실행하지 않았음."
-	msgFormUnsupported = "이 작업은 대화형 입력을 지원하지 않음."
+	msgLoadingInputs   = i18n.MsgID("ui.tui.form.loading")
+	msgFormTitle       = i18n.MsgID("ui.tui.form.title")
+	msgFormAction      = i18n.MsgID("ui.tui.form.action")
+	msgFormRunTitle    = i18n.MsgID("ui.tui.form.run_title")
+	msgFormEmpty       = i18n.MsgID("ui.tui.form.empty")
+	msgFormRequired    = i18n.MsgID("ui.tui.diagnostic.form_required")
+	msgFormCanceled    = i18n.MsgID("ui.tui.diagnostic.form_canceled")
+	msgFormUnsupported = i18n.MsgID("ui.tui.diagnostic.form_unsupported")
 
-	// Generic service scope selection. The table is read-only and comes from
-	// the same engine/status inspect path as the status screen. Its columns are
-	// the status table's, prefixed with the selection column, in the approved
-	// order.
-	msgServiceLoading       = "서비스 목록을 확인하는 중…"
-	msgServiceSelectTitle   = "서비스 선택"
-	msgServiceSelectIntro   = "적용 범위 선택. 전체 선택 시 스택 전체에 적용."
-	msgServiceWhole         = "전체 (스택 전체)"
-	msgServiceCanceled      = "서비스 선택 취소. 아무것도 실행하지 않았음."
-	msgServiceNotConfigured = "현재 설정에 없음"
-	msgServiceNoServices    = "서비스가 없음. Compose 파일에 services 항목이 있는지 확인."
-	msgServiceRequired      = "서비스를 하나 이상 선택."
-	msgServiceCap           = "최대 %d개까지 선택 가능."
-	msgServiceIntroLogs     = "로그를 볼 서비스 선택 · 최대 4개"
-	msgDoneSuffix           = " 완료 · enter 계속"
-	msgServiceNoPort        = "-"
-	// State and health wording comes from internal/stack/present; the service
-	// scope screen draws the same words as the status table.
-	// Table headers. The status document owns the same words on its own
-	// surface; the two screens must not drift.
-	msgServiceColumnSelect    = "선택"
-	msgServiceColumnService   = "서비스"
-	msgServiceColumnState     = "상태"
-	msgServiceColumnInstances = "인스턴스"
+	msgServiceLoading         = i18n.MsgID("ui.tui.service.loading")
+	msgServiceSelectTitle     = i18n.MsgID("ui.tui.service.select_title")
+	msgServiceSelectIntro     = i18n.MsgID("ui.tui.service.help_select_intro")
+	msgServiceWhole           = i18n.MsgID("ui.tui.service.whole")
+	msgServiceCanceled        = i18n.MsgID("ui.tui.diagnostic.service_canceled")
+	msgServiceNotConfigured   = i18n.MsgID("ui.tui.service.not_configured")
+	msgServiceNoServices      = i18n.MsgID("ui.tui.service.help_empty")
+	msgServiceRequired        = i18n.MsgID("ui.tui.diagnostic.service_required")
+	msgServiceCap             = i18n.MsgID("ui.tui.diagnostic.service_cap")
+	msgServiceIntroLogs       = i18n.MsgID("ui.tui.service.intro_logs")
+	msgDoneSuffix             = i18n.MsgID("ui.tui.progress.done_suffix")
+	msgServiceNoPort          = "-"
+	msgServiceColumnSelect    = i18n.MsgID("ui.tui.service.column.select")
+	msgServiceColumnService   = i18n.MsgID("ui.tui.service.column.service")
+	msgServiceColumnState     = i18n.MsgID("ui.tui.service.column.state")
+	msgServiceColumnInstances = i18n.MsgID("ui.tui.service.column.instances")
 	msgServiceColumnHealth    = "health"
-	msgServiceColumnImage     = "이미지"
-	msgServiceColumnPort      = "포트"
+	msgServiceColumnImage     = i18n.MsgID("ui.tui.service.column.image")
+	msgServiceColumnPort      = i18n.MsgID("ui.tui.service.column.port")
 
-	// Live screens. Closing a screen only detaches; it never stops services.
-	msgLiveStreaming    = "실시간 로그 (서비스는 계속 실행 중)"
-	msgLiveAttached     = "서비스 접속."
-	msgLiveService      = "서비스"
-	msgLiveInstance     = "인스턴스"
-	msgLiveAllInstances = "전체"
-	msgLiveCommand      = "명령"
-	msgLiveStopped      = "실시간 화면 닫음. 서비스는 계속 실행 중."
-	msgLiveKeepsRunning = "서비스는 계속 실행 중"
-	// msgLiveKeepsRunningAndDetach is the attach header's second line: the same
-	// promise plus the one key that leaves the shell. An attached shell owns
-	// every other key, so the keycap footer may be covered by a full-screen
-	// child while this line is not.
-	msgLiveKeepsRunningAndDetach = "서비스는 계속 실행 중 · 종료: ctrl+]"
+	msgLiveStreaming             = i18n.MsgID("ui.tui.live.streaming")
+	msgLiveAttached              = i18n.MsgID("ui.tui.live.help_attached")
+	msgLiveService               = i18n.MsgID("ui.tui.live.service")
+	msgLiveInstance              = i18n.MsgID("ui.tui.live.instance")
+	msgLiveAllInstances          = i18n.MsgID("ui.tui.live.all_instances")
+	msgLiveCommand               = i18n.MsgID("ui.tui.live.command")
+	msgLiveStopped               = i18n.MsgID("ui.tui.warning.live_stopped")
+	msgLiveKeepsRunning          = i18n.MsgID("ui.tui.live.keeps_running")
+	msgLiveKeepsRunningAndDetach = i18n.MsgID("ui.tui.live.keeps_running_and_detach")
 	msgLiveScrollKeys            = "PgUp/PgDn · g/G"
-	msgLiveTabDone               = " · 종료"
-	msgLiveTabFailed             = " · 실패"
-	msgLiveNextTab               = "다음 서비스"
-	msgLivePrevTab               = "이전 서비스"
-	msgLastOutput                = "마지막 실시간 출력"
-	msgLastOutputOmitted         = "마지막 실시간 출력 (앞 %d줄 생략)"
+	msgLiveTabDone               = i18n.MsgID("ui.tui.live.tab_done")
+	msgLiveTabFailed             = i18n.MsgID("ui.tui.live.tab_failed")
+	msgLiveNextTab               = i18n.MsgID("ui.tui.live.next_tab")
+	msgLivePrevTab               = i18n.MsgID("ui.tui.live.prev_tab")
+	msgLastOutput                = i18n.MsgID("ui.tui.live.last_output")
+	msgLastOutputOmitted         = i18n.MsgID("ui.tui.live.last_output_omitted")
 )
 
 const (
-	msgWizardLoading           = "대화형 설정 단계를 준비하는 중…"
-	msgWizardProgress          = "단계"
-	msgWizardInputLabel        = "> "
-	msgWizardNeedValue         = "값 입력 후 enter."
-	msgWizardNeedChoice        = "↑/↓ 이동 · enter 선택 · space 다중 선택."
-	msgWizardPreviewFailed     = "입력 저장 불가. 이전 단계로 돌아가 수정."
-	msgWizardPayload           = "대화형 설정 단계 표시 불가."
-	msgWizardPayloadAction     = "dcraft --help로 명령과 옵션을 확인하거나 같은 작업을 CLI에서 다시 실행."
-	msgWizardUnavailable       = "이 기능은 대화형 설정을 지원하지 않음."
-	msgWizardCanceled          = "대화형 설정 취소. 저장된 내용 없음."
-	msgWizardOptionalHint      = "비우려면 enter"
-	msgWizardRequiredApprovals = msgApprovalsSection
-	// The preview panel's own heading. It states the collected answers that
-	// the apply will send, so the effect description below it is never the
-	// only thing the reader has to trust.
-	msgWizardAppliedTitle = "적용 내용"
-	// An optional answer that was deliberately left empty is stated as such:
-	// leaving the row out would make the review look incomplete.
-	msgWizardAnswerEmpty = "(비움)"
+	msgWizardLoading       = i18n.MsgID("ui.tui.wizard.loading")
+	msgWizardProgress      = i18n.MsgID("ui.tui.wizard.progress")
+	msgWizardInputLabel    = "> "
+	msgWizardNeedValue     = i18n.MsgID("ui.tui.diagnostic.wizard_need_value")
+	msgWizardNeedChoice    = i18n.MsgID("ui.tui.diagnostic.wizard_need_choice")
+	msgWizardPreviewFailed = i18n.MsgID("ui.tui.diagnostic.wizard_preview_failed")
+	msgWizardPayload       = i18n.MsgID("ui.tui.diagnostic.wizard_payload")
+	msgWizardPayloadAction = i18n.MsgID("ui.tui.diagnostic.wizard_payload_next")
+	msgWizardUnavailable   = i18n.MsgID("ui.tui.diagnostic.wizard_unavailable")
+	msgWizardCanceled      = i18n.MsgID("ui.tui.diagnostic.wizard_canceled")
+	msgWizardOptionalHint  = i18n.MsgID("ui.tui.wizard.optional_hint")
+	msgWizardAppliedTitle  = i18n.MsgID("ui.tui.wizard.applied_title")
+	msgWizardAnswerEmpty   = i18n.MsgID("ui.tui.wizard.answer_empty")
 )
 
 // Keycap labels. The visual layer draws the keycap row; these are the words the
 // TUI's own screens put in it, so no screen writes a Korean label inline.
 const (
-	msgKeyClear       = "해제"
-	msgKeyCommit      = "확정"
-	msgKeyDetach      = "접속 종료"
-	msgKeyHelp        = "도움말"
-	msgKeyCloseScreen = "화면 닫기"
-	msgKeyStop        = "중단"
-	msgKeyScroll      = "스크롤"
-	msgKeyEnds        = "처음/끝"
-	msgKeyQuit        = "종료"
-	msgKeySelect      = "선택"
-	msgKeyRun         = "실행"
-	msgKeyMove        = "이동"
-	msgKeyToggle      = "선택/해제"
-	msgKeyCancel      = "취소"
-	msgKeySave        = "저장"
-	msgKeyPrev        = "이전"
-	msgKeyNext        = "다음"
-	msgKeyNextSkip    = "다음/건너뛰기"
-	msgKeyPage        = "페이지"
-	msgKeyClose       = "닫기"
-	msgKeyShowResult  = "결과 보기"
-	msgKeyDetail      = "상세"
+	msgKeyClear       = i18n.MsgID("ui.tui.key.clear")
+	msgKeyCommit      = i18n.MsgID("ui.tui.key.commit")
+	msgKeyDetach      = i18n.MsgID("ui.tui.key.detach")
+	msgKeyHelp        = i18n.MsgID("ui.tui.key.help")
+	msgKeyCloseScreen = i18n.MsgID("ui.tui.key.close_screen")
+	msgKeyStop        = i18n.MsgID("ui.tui.key.stop")
+	msgKeyScroll      = i18n.MsgID("ui.tui.key.scroll")
+	msgKeyEnds        = i18n.MsgID("ui.tui.key.ends")
+	msgKeyQuit        = i18n.MsgID("ui.tui.key.quit")
+	msgKeySelect      = i18n.MsgID("ui.tui.key.select")
+	msgKeyRun         = i18n.MsgID("ui.tui.key.run")
+	msgKeyMove        = i18n.MsgID("ui.tui.key.move")
+	msgKeyToggle      = i18n.MsgID("ui.tui.key.toggle")
+	msgKeyCancel      = i18n.MsgID("ui.tui.key.cancel")
+	msgKeySave        = i18n.MsgID("ui.tui.key.save")
+	msgKeyPrev        = i18n.MsgID("ui.tui.key.prev")
+	msgKeyNext        = i18n.MsgID("ui.tui.key.next")
+	msgKeyNextSkip    = i18n.MsgID("ui.tui.key.next_skip")
+	msgKeyPage        = i18n.MsgID("ui.tui.key.page")
+	msgKeyClose       = i18n.MsgID("ui.tui.key.close")
+	msgKeyShowResult  = i18n.MsgID("ui.tui.key.show_result")
+	msgKeyDetail      = i18n.MsgID("ui.tui.key.detail")
 
-	// The environment summary counts its files.
-	msgEnvCount = "%s %d개"
-
-	// The header names a verified local Docker endpoint.
-	msgLocalEndpoint = "로컬"
+	msgEnvCount      = i18n.MsgID("ui.tui.environment.count")
+	msgLocalEndpoint = i18n.MsgID("ui.tui.environment.local_endpoint")
 )
+
+// text resolves one TUI key through the model's catalog.
+func (m *Model) text(id i18n.MsgID, args ...any) string {
+	return m.catalog.Text(id, args...)
+}

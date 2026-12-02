@@ -6,6 +6,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/features/status"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
@@ -59,7 +60,7 @@ func statusResult(snap stack.Snapshot) core.Result {
 func renderStatus(t *testing.T, doc core.Document, width int) []string {
 	t.Helper()
 	th := visual.Plain()
-	lines := visual.RenderDocument(th, doc, width)
+	lines := visual.RenderDocument(th, visual.ResolveWords(i18n.MustNew()), doc, width)
 	if len(lines) == 0 {
 		t.Fatal("document rendered nothing")
 	}

@@ -204,7 +204,7 @@ func TestMouseServiceCheckboxTogglesOncePerDoubleClick(t *testing.T) {
 	if !m.serviceChecked[0] {
 		t.Fatal("second press of a double click toggled api back off")
 	}
-	clickRow(t, m, msgServiceWhole, now.Add(2*time.Second))
+	clickRow(t, m, copyOf(msgServiceWhole), now.Add(2*time.Second))
 	if !m.serviceWhole || anyChecked(m.serviceChecked) {
 		t.Fatalf("whole-stack row did not restore the scope: %v", m.serviceChecked)
 	}
@@ -376,12 +376,12 @@ func TestMouseConfirmModalButtonsDoubleClick(t *testing.T) {
 	openConfirm(t, m)
 	resize(t, m, 120, 36)
 	view := m.View()
-	for _, want := range []string{"[ " + msgModalApprove + " ]", "[ " + msgModalCancel + " ]"} {
+	for _, want := range []string{"[ " + copyOf(msgModalApprove) + " ]", "[ " + copyOf(msgModalCancel) + " ]"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("confirmation buttons missing %q:\n%s", want, view)
 		}
 	}
-	y, x := findRow(t, m, "[ "+msgModalCancel+" ]")
+	y, x := findRow(t, m, "[ "+copyOf(msgModalCancel)+" ]")
 	click(t, m, x+2, y, now)
 	if m.phase != phaseConfirm {
 		t.Fatal("single click dismissed the confirmation")
@@ -396,7 +396,7 @@ func TestMouseConfirmModalButtonsDoubleClick(t *testing.T) {
 	m.theme = *plainTheme()
 	openConfirm(t, m)
 	resize(t, m, 120, 36)
-	y, x = findRow(t, m, "[ "+msgModalApprove+" ]")
+	y, x = findRow(t, m, "[ "+copyOf(msgModalApprove)+" ]")
 	click(t, m, x+2, y, now)
 	cmd := click(t, m, x+2, y, now.Add(100*time.Millisecond))
 	feed(t, m, execute(t, cmd))
@@ -440,7 +440,7 @@ func TestMouseHelpHasNoButtonsAndFooterIsNotClickable(t *testing.T) {
 	if !m.helpOpen {
 		t.Fatal("help did not open")
 	}
-	if view := m.View(); strings.Contains(view, "[ "+msgModalApprove+" ]") {
+	if view := m.View(); strings.Contains(view, "[ "+copyOf(msgModalApprove)+" ]") {
 		t.Fatalf("help panel drew confirmation buttons:\n%s", view)
 	}
 	wheel(t, m, 10, 8, true)

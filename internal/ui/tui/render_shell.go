@@ -24,7 +24,7 @@ func (m *Model) composeFrame(body []string) []string {
 	if !ok {
 		return frame
 	}
-	return visual.ComposeModal(m.theme, m.width, m.height, frame, spec)
+	return visual.ComposeModal(m.theme, m.words, m.width, m.height, frame, spec)
 }
 
 // sidebar is the persistent navigation pane for the wide layout. It is empty
@@ -37,5 +37,5 @@ func (m *Model) sidebar() []string {
 	}
 	width := visual.SidebarWidth(m.width)
 	height := visual.BodyRows(m.height)
-	return visual.Sidebar(m.theme, width, height, m.navView())
+	return visual.Sidebar(m.theme, m.words, width, height, m.navView())
 }

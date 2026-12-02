@@ -12,7 +12,7 @@ import (
 // caller's Compact flag even on a wide table, and must not fold without it.
 func TestTableCompactOptionIsHonouredAtAnyWidth(t *testing.T) {
 	table := statusTable()
-	wide := visual.LayoutTableOptions(visual.Plain(), table, 160, visual.TableOptions{Compact: true})
+	wide := visual.LayoutTableOptions(visual.Plain(), visual.ResolveWords(testCopy), table, 160, visual.TableOptions{Compact: true})
 	if wide.Header == "" {
 		t.Fatal("compact table has no header")
 	}
@@ -21,7 +21,7 @@ func TestTableCompactOptionIsHonouredAtAnyWidth(t *testing.T) {
 			t.Fatalf("compact fold at width 160 kept %q: %q", gone, wide.Header)
 		}
 	}
-	decorated := visual.LayoutTableOptions(visual.Plain(), table, 160, visual.TableOptions{})
+	decorated := visual.LayoutTableOptions(visual.Plain(), visual.ResolveWords(testCopy), table, 160, visual.TableOptions{})
 	for _, want := range []string{"서비스", "상태", "인스턴스", "health", "이미지", "포트"} {
 		if !strings.Contains(decorated.Header, want) {
 			t.Fatalf("uncompacted table at width 160 lost %q: %q", want, decorated.Header)
@@ -35,7 +35,7 @@ func TestTableCompactOptionIsHonouredAtAnyWidth(t *testing.T) {
 func TestDocumentLayoutPassesCompactToTheTable(t *testing.T) {
 	tbl := statusTable()
 	doc := core.Document{Blocks: []core.Block{{Kind: core.BlockTable, Table: &tbl}}}
-	layout := visual.RenderDocumentLayoutOptions(visual.Plain(), doc, 160, visual.RenderOptions{Compact: true})
+	layout := visual.RenderDocumentLayoutOptions(visual.Plain(), visual.ResolveWords(testCopy), doc, 160, visual.RenderOptions{Compact: true})
 	header := layout.Fixed()
 	if len(header) == 0 {
 		t.Fatal("no fixed rows")

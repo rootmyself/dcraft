@@ -268,7 +268,7 @@ func TestMenuRowsFollowSectionOrderInTheBodyLayout(t *testing.T) {
 	lines := viewLines(t, m)
 	menuStart := -1
 	for i, line := range lines {
-		if strings.TrimSpace(line) == msgMenu {
+		if strings.TrimSpace(line) == copyOf(msgMenu) {
 			menuStart = i + 1
 			break
 		}

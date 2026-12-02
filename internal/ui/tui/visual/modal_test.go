@@ -22,7 +22,7 @@ func modalFrame(th Theme, w, h int) []string {
 	return Compose(th, w, h, Frame{
 		Header: Header(th, w, fullFacts()),
 		Body:   modalBody(h),
-		Footer: Footer(th, PhaseConfirm, w),
+		Footer: Footer(th, testWords(), PhaseConfirm, w),
 	})
 }
 
@@ -71,7 +71,7 @@ func TestModalIsCenteredAndFitsEveryWidth(t *testing.T) {
 		w, h := size[0], size[1]
 		frame := modalFrame(th, w, h)
 		spec := panelSpec(9, 1)
-		out := ComposeModal(th, w, h, frame, spec)
+		out := ComposeModal(th, testWords(), w, h, frame, spec)
 		if len(out) != h {
 			t.Fatalf("%dx%d: %d rows", w, h, len(out))
 		}
@@ -133,7 +133,7 @@ func TestModalPinsTheRiskBandAndKeepsTheRestReachable(t *testing.T) {
 		for i := 0; i < 9; i++ {
 			spec.Risk = append(spec.Risk, fmt.Sprintf("위험 문장 %d: 복원이 끝나면 되돌릴 수 없음 끝%d", i+1, i+1))
 		}
-		out := ComposeModal(th, tc.w, tc.h, frame, spec)
+		out := ComposeModal(th, testWords(), tc.w, tc.h, frame, spec)
 		_, bottom, _, _ := panelBounds(t, out, th)
 		// The pinned risk rows sit between the danger divider and the bottom
 		// border; the divider is the last full-width rule inside the panel.
@@ -163,7 +163,7 @@ func TestModalPinsTheRiskBandAndKeepsTheRestReachable(t *testing.T) {
 		reached := strings.Join(out, "\n")
 		for top := 0; top <= 400; top += 5 {
 			spec.ScrollTop = top
-			scrolled := ComposeModal(th, tc.w, tc.h, frame, spec)
+			scrolled := ComposeModal(th, testWords(), tc.w, tc.h, frame, spec)
 			reached += "\n" + strings.Join(scrolled, "\n")
 			for i, line := range scrolled {
 				if Width(line) > tc.w {
@@ -185,19 +185,19 @@ func TestModalPinsTheRiskBandAndKeepsTheRestReachable(t *testing.T) {
 func TestModalPositionRowOnlyWhenContentScrolls(t *testing.T) {
 	th := Plain()
 	frame := modalFrame(th, 120, 36)
-	short := ComposeModal(th, 120, 36, frame, panelSpec(3, 1))
+	short := ComposeModal(th, testWords(), 120, 36, frame, panelSpec(3, 1))
 	if strings.Contains(strings.Join(short, "\n"), "PgUp/PgDn") {
 		t.Fatalf("short panel advertised scrolling:\n%s", strings.Join(short, "\n"))
 	}
 
 	long := panelSpec(60, 1)
-	out := ComposeModal(th, 120, 36, frame, long)
+	out := ComposeModal(th, testWords(), 120, 36, frame, long)
 	joined := strings.Join(out, "\n")
 	if !strings.Contains(joined, "1/") || !strings.Contains(joined, "· PgUp/PgDn") {
 		t.Fatalf("position row missing:\n%s", joined)
 	}
 	long.ScrollTop = 10
-	out = ComposeModal(th, 120, 36, frame, long)
+	out = ComposeModal(th, testWords(), 120, 36, frame, long)
 	if !strings.Contains(strings.Join(out, "\n"), "11/") {
 		t.Fatalf("scrolled position not drawn:\n%s", strings.Join(out, "\n"))
 	}
@@ -212,8 +212,8 @@ func TestModalButtonRectsMatchTheDrawnButtons(t *testing.T) {
 		w, h := size[0], size[1]
 		spec := panelSpec(9, 1)
 		spec.Buttons = []string{"승인", "취소"}
-		out := ComposeModal(th, w, h, modalFrame(th, w, h), spec)
-		rects := ModalButtonRects(th, w, h, spec)
+		out := ComposeModal(th, testWords(), w, h, modalFrame(th, w, h), spec)
+		rects := ModalButtonRects(th, testWords(), w, h, spec)
 		if len(rects) != len(spec.Buttons) {
 			t.Fatalf("%dx%d: %d rects, want %d", w, h, len(rects), len(spec.Buttons))
 		}
@@ -249,7 +249,7 @@ func TestComposeModalDimsOnlyTheBody(t *testing.T) {
 	th := Resolve(Inputs{ThemeSetting: "dark", Profile: ProfileTrueColor, DarkBackground: true, UTF8: true})
 	frame := modalFrame(th, 120, 36)
 	spec := panelSpec(3, 1) // short panel: row 1 of the body stays outside it
-	out := ComposeModal(th, 120, 36, frame, spec)
+	out := ComposeModal(th, testWords(), 120, 36, frame, spec)
 
 	if out[0] != frame[0] {
 		t.Fatal("header lost its contrast")
@@ -292,9 +292,9 @@ func TestComposeModalDimsOnlyTheBody(t *testing.T) {
 // guessed.
 func TestComposeModalWithoutASizeKeepsTheContent(t *testing.T) {
 	th := Plain()
-	frame := []string{"dcraft", "body", Footer(th, PhaseConfirm, 0)}
+	frame := []string{"dcraft", "body", Footer(th, testWords(), PhaseConfirm, 0)}
 	spec := panelSpec(4, 1)
-	out := ComposeModal(th, 0, 0, frame, spec)
+	out := ComposeModal(th, testWords(), 0, 0, frame, spec)
 	joined := strings.Join(out, "\n")
 	for _, want := range []string{"dcraft", "라벨1:", "값 4", "위험 문장 1", "[esc] 취소"} {
 		if !strings.Contains(joined, want) {
@@ -323,9 +323,9 @@ func TestComposeModalGuttersNeverOverflowOnStraddlingWideGlyphs(t *testing.T) {
 			frame := Compose(th, w, h, Frame{
 				Header: Header(th, w, fullFacts()),
 				Body:   body,
-				Footer: Footer(th, PhaseConfirm, w),
+				Footer: Footer(th, testWords(), PhaseConfirm, w),
 			})
-			out := ComposeModal(th, w, h, frame, panelSpec(9, 1))
+			out := ComposeModal(th, testWords(), w, h, frame, panelSpec(9, 1))
 			if len(out) != h {
 				t.Fatalf("%d columns: %d rows", w, len(out))
 			}
@@ -349,7 +349,7 @@ func TestModalPanelUses16ColorCodesOnA16ColorTerminal(t *testing.T) {
 	w, h := 80, 24
 	spec := panelSpec(9, 1)
 	spec.Buttons = []string{"승인", "취소"}
-	out := ComposeModal(th, w, h, modalFrame(th, w, h), spec)
+	out := ComposeModal(th, testWords(), w, h, modalFrame(th, w, h), spec)
 	joined := strings.Join(out, "\n")
 	for _, leak := range []string{"38;2;", "48;2;"} {
 		if strings.Contains(joined, leak) {
@@ -362,7 +362,7 @@ func TestModalPanelUses16ColorCodesOnA16ColorTerminal(t *testing.T) {
 	}
 	// The panel really is painted: a 16-color SGR must be present, or the test
 	// would pass on a colorless frame.
-	buttons := ModalButtonRects(th, w, h, spec)
+	buttons := ModalButtonRects(th, testWords(), w, h, spec)
 	if len(buttons) == 0 {
 		t.Fatal("the panel has no buttons; the button row is not covered")
 	}

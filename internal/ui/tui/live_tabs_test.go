@@ -173,8 +173,8 @@ func TestLogsScopeScreenRequiresASelectionAndCapsIt(t *testing.T) {
 	if m.phase != phaseSelectingServices {
 		t.Fatalf("phase after an empty confirm = %v, want the scope screen", m.phase)
 	}
-	if m.notice != msgServiceRequired {
-		t.Fatalf("notice = %q, want %q", m.notice, msgServiceRequired)
+	if m.notice != copyOf(msgServiceRequired) {
+		t.Fatalf("notice = %q, want %q", m.notice, copyOf(msgServiceRequired))
 	}
 	// Choosing five services keeps the first four and states the cap.
 	for i := 0; i < 5; i++ {
@@ -184,7 +184,7 @@ func TestLogsScopeScreenRequiresASelectionAndCapsIt(t *testing.T) {
 	if got := countChecked(m.serviceChecked); got != 4 {
 		t.Fatalf("checked = %d, want the four chosen before the cap", got)
 	}
-	if m.notice != fmt.Sprintf(msgServiceCap, 4) {
+	if m.notice != copyOf(msgServiceCap, 4) {
 		t.Fatalf("notice after the fifth pick = %q, want the cap", m.notice)
 	}
 }

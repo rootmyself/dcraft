@@ -31,7 +31,7 @@ func coloredTheme() Theme {
 // position survives even when the row's own colors are hard to see.
 func TestLayoutTableOptionsBoldsTheCursorRow(t *testing.T) {
 	th := coloredTheme()
-	layout := LayoutTableOptions(th, selectionRows(), 40, TableOptions{
+	layout := LayoutTableOptions(th, testWords(), selectionRows(), 40, TableOptions{
 		Compact: true, CompactColumns: 2, CursorRow: 1,
 	})
 	if len(layout.Rows) != 2 {
@@ -56,7 +56,7 @@ func TestLayoutTableOptionsBoldsTheCursorRow(t *testing.T) {
 // greps the plain frame must not trip over a stray SGR.
 func TestLayoutTableOptionsPlainThemeEmitsNoEscapes(t *testing.T) {
 	th := Plain()
-	layout := LayoutTableOptions(th, selectionRows(), 40, TableOptions{
+	layout := LayoutTableOptions(th, testWords(), selectionRows(), 40, TableOptions{
 		Compact: true, CompactColumns: 2, CursorRow: 1,
 	})
 	for i, row := range layout.Rows {
@@ -70,7 +70,7 @@ func TestLayoutTableOptionsPlainThemeEmitsNoEscapes(t *testing.T) {
 // belongs to screens that own a selection, and zero means none.
 func TestLayoutTableOptionsZeroCursorLeavesRowsPlain(t *testing.T) {
 	th := coloredTheme()
-	layout := LayoutTableOptions(th, selectionRows(), 40, TableOptions{Compact: true, CompactColumns: 2})
+	layout := LayoutTableOptions(th, testWords(), selectionRows(), 40, TableOptions{Compact: true, CompactColumns: 2})
 	if strings.Contains(strings.Join(layout.Rows, "\n"), "\x1b[1m") {
 		t.Fatalf("rows were bolded without a cursor:\n%q", layout.Rows)
 	}

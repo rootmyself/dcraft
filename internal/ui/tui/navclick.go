@@ -92,7 +92,7 @@ func (f *formState) hasInput() bool {
 func (m *Model) activateNav(index int, double bool) tea.Cmd {
 	if m.navClickDecision() == navClickBlocked {
 		if double {
-			m.notice = msgNavBlocked
+			m.notice = m.text(msgNavBlocked)
 		}
 		return nil
 	}

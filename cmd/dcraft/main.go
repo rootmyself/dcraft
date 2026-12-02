@@ -33,6 +33,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 	// English readiness is read once here, at the release seam, and threaded
 	// through the graph. Nothing else reads the package variable.
 	englishReady := i18n.EnglishReady
+	// The process entry has no application graph yet, and a language failure
+	// must still be readable. The Korean catalog is the release fallback; the
+	// application swaps in the resolved one once it exists.
+	earlyCatalog := i18n.MustNew()
 
 	// --lang decides which language the command tree is built in, and Cobra
 	// fixes the help text when the tree is built. The flag is therefore read
@@ -40,7 +44,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 	// command's own --lang is left alone (decision D7).
 	langFlag, langSet, err := prescanLanguage(args)
 	if err != nil {
-		fmt.Fprintf(stderr, "오류: %v\n도움말: dcraft --help\n", err)
+		if errors.Is(err, errLangMissingValue) {
+			err = errors.New(cli.LanguageMissingText(earlyCatalog))
+		}
+		fmt.Fprint(stderr, cli.UsageError(earlyCatalog, err))
 		return 2
 	}
 	// An explicit --lang is validated even when its value is empty: the flag
@@ -48,7 +55,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 	if langSet {
 		request, err := locale.ParseFlag(langFlag, englishReady)
 		if err != nil {
-			fmt.Fprintln(stderr, "오류: "+cli.LanguageFlagError(langFlag, err))
+			fmt.Fprint(stderr, cli.LanguageFlagLine(earlyCatalog, langFlag, err))
 			return 2
 		}
 		langFlag = string(request)
@@ -64,7 +71,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 		EnglishReady: &englishReady,
 	})
 	if err != nil {
-		fmt.Fprintf(stderr, "오류: dcraft 초기화 실패: %v\n", err)
+		fmt.Fprint(stderr, cli.InitError(earlyCatalog, err))
 		return 1
 	}
 
@@ -97,11 +104,15 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 		if errors.As(err, &exitErr) {
 			return exitErr.Code
 		}
-		fmt.Fprintf(stderr, "오류: %v\n도움말: dcraft --help\n", err)
+		fmt.Fprint(stderr, cli.UsageError(application.Catalog, err))
 		return 2
 	}
 	return 0
 }
+
+// errLangMissingValue marks a --lang flag with no value. The message is
+// resolved from the catalog at the call site, so the entry holds no copy.
+var errLangMissingValue = errors.New("language flag needs a value")
 
 // prescanLanguage extracts the last --lang value before the `--` terminator. It
 // answers both `--lang v` and `--lang=v`, the same two shapes pflag accepts, so
@@ -117,7 +128,7 @@ func prescanLanguage(args []string) (value string, set bool, err error) {
 		switch {
 		case arg == "--lang":
 			if i+1 >= len(args) {
-				return "", false, errors.New("--lang 값이 없음. auto, ko, en 중 하나 사용")
+				return "", false, errLangMissingValue
 			}
 			i++
 			value, set = args[i], true

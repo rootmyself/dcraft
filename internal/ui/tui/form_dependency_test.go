@@ -234,7 +234,7 @@ func reviewSection(t *testing.T, m *Model) string {
 	t.Helper()
 	lines := viewLines(t, m)
 	for i, line := range lines {
-		if strings.Contains(line, msgFormRunTitle) {
+		if strings.Contains(line, copyOf(msgFormRunTitle)) {
 			return strings.Join(lines[i:], "\n")
 		}
 	}

@@ -199,7 +199,7 @@ func TestSharedFailureWordingIsPinned(t *testing.T) {
 			},
 		}},
 	}
-	out := view.Failure(res)
+	out := view.Failure(res, i18n.MustNew())
 	for _, want := range []string{
 		"작업 실패: up",
 		"대상: /work/acme-platform",

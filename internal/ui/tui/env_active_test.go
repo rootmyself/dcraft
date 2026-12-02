@@ -39,7 +39,7 @@ func activeEnvModel(t *testing.T, active core.EnvironmentActive, target core.Tar
 func TestRecordedActiveEnvironmentStartsWithoutTheSelectionScreen(t *testing.T) {
 	m, resolver := activeEnvModel(t, core.EnvironmentActive{Name: "dev"}, core.TargetRequest{})
 	initModel(t, m)
-	if strings.Contains(m.View(), msgEnvSelectTitle) {
+	if strings.Contains(m.View(), copyOf(msgEnvSelectTitle)) {
 		t.Fatalf("the selection screen appeared despite a recorded alias:\n%s", m.View())
 	}
 	if m.target.Environment != "dev" || m.facts.Environment != "dev" {
@@ -59,7 +59,7 @@ func TestInvalidRecordedEnvironmentIsStatedAndChosenAgain(t *testing.T) {
 		core.TargetRequest{})
 	initModel(t, m)
 	view := m.View()
-	if !strings.Contains(view, msgEnvSelectTitle) {
+	if !strings.Contains(view, copyOf(msgEnvSelectTitle)) {
 		t.Fatalf("the selection screen did not appear:\n%s", view)
 	}
 	if !strings.Contains(view, "저장된 활성 실행환경을 쓸 수 없음: gone") {
@@ -131,7 +131,7 @@ func TestSwitchWithNoAliasesStaysOnTheMenu(t *testing.T) {
 	if m.phase != phaseReady {
 		t.Fatalf("phase = %v, want the menu", m.phase)
 	}
-	if view := m.View(); !strings.Contains(view, msgEnvSwitchEmpty) {
+	if view := m.View(); !strings.Contains(view, copyOf(msgEnvSwitchEmpty)) {
 		t.Fatalf("the empty switch state is not stated:\n%s", view)
 	}
 }
@@ -154,7 +154,7 @@ func TestActiveSaveFailureKeepsTheSwitch(t *testing.T) {
 	if !strings.Contains(view, "실행환경 전환 완료: prod") {
 		t.Fatalf("the switch is not reported:\n%s", view)
 	}
-	if !strings.Contains(view, msgEnvActiveSaveFailed) {
+	if !strings.Contains(view, copyOf(msgEnvActiveSaveFailed)) {
 		t.Fatalf("the save failure is not stated:\n%s", view)
 	}
 }

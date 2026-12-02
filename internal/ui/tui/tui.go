@@ -101,6 +101,14 @@ type Model struct {
 	// catalog is the one mutable catalog the process resolved; every label the
 	// model renders is resolved through it in the active language.
 	catalog *i18n.Catalog
+	// words is the visual vocabulary resolved once per frame. The catalog can
+	// switch between frames, so it is rebuilt in View, never cached across one.
+	words visual.Words
+	// resultCat caches the catalog of a finished result's own language. A
+	// displayed result must not be retranslated by a later language switch, so
+	// the render resolves through Result.Locale instead of the active catalog.
+	resultCat    *i18n.Catalog
+	resultLocale string
 
 	features []core.Feature
 	primary  core.Feature
@@ -299,6 +307,7 @@ func NewModel(ctx context.Context, opts Options) *Model {
 	m := &Model{
 		ctx: ctx, engine: opts.Engine, registry: opts.Registry, target: opts.Target, envSelected: -1,
 		catalog: catalog,
+		words:   visual.ResolveWords(catalog),
 		theme:   resolveTheme(nil, opts.Theme),
 		facts:   initialFacts(opts.Target),
 	}
@@ -438,7 +447,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if m.active != nil {
-			m.setPlan(runPending(core.PlannedStages(m.active), msg.report))
+			m.setPlan(runPending(core.PlannedStages(m.active, m.catalog), msg.report))
 		}
 		m.observeTarget(msg.report.Target)
 		m.observeTools(msg.report.Tools)
@@ -472,7 +481,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if msg.err == nil {
 				m.envs = msg.envs
 			} else {
-				m.notice = msgEnvReloadFailed + msg.err.Error()
+				m.notice = m.text(msgEnvReloadFailed, msg.err.Error())
 			}
 			m.target.Environment = m.envCreated
 			m.facts.Environment = m.envCreated
@@ -491,13 +500,13 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// The value no longer names a usable alias. It is stated above the
 			// list and left in the file: this screen does not edit a value the
 			// reader has not chosen again.
-			m.envNotice = fmt.Sprintf(msgEnvActiveInvalid, msg.active.Name)
+			m.envNotice = m.text(msgEnvActiveInvalid, msg.active.Name)
 		}
 		if msg.err != nil {
 			m.envNotice = ""
 			if m.envScreen == envScreenSwitch {
 				m.phase = phaseReady
-				m.notice = msgEnvSwitchFailed
+				m.notice = m.text(msgEnvSwitchFailed)
 				return m, nil
 			}
 			return m, m.start(m.primary)
@@ -507,7 +516,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				// Nothing to switch to: the menu states the next action
 				// instead of opening an empty list.
 				m.phase = phaseReady
-				m.notice = msgEnvSwitchEmpty
+				m.notice = m.text(msgEnvSwitchEmpty)
 				return m, nil
 			}
 			m.envs = msg.envs
@@ -654,7 +663,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.resetScrollState()
 		if m.live != nil {
 			if res.Outcome == core.OutcomeCanceled {
-				m.notice = msgLiveStopped
+				m.notice = m.text(msgLiveStopped)
 			}
 			// A detach already kept the screen; a run that ended on its own
 			// keeps it here, before the view is released.
@@ -744,7 +753,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.phase == phaseLoading && m.active != nil && !m.active.Descriptor().ReadOnly {
 				// A mutating Compose process is still running. Quitting here
 				// would orphan a hidden change; say so instead of hiding it.
-				m.notice = msgBusyQuit
+				m.notice = m.text(msgBusyQuit)
 				return m, nil
 			}
 			return m, tea.Quit
@@ -757,7 +766,7 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.runCancel()
 					m.runCancel = nil
 				}
-				m.notice = msgCanceling
+				m.notice = m.text(msgCanceling)
 				return m, nil
 			}
 			return m, tea.Quit
@@ -934,7 +943,7 @@ func (m *Model) switchEnvironment(name string) tea.Cmd {
 	m.envNotice = ""
 	if name == m.target.Environment {
 		m.phase = phaseReady
-		m.notice = fmt.Sprintf(msgEnvAlreadyCurrent, name)
+		m.notice = m.text(msgEnvAlreadyCurrent, name)
 		return nil
 	}
 	m.target.Environment = name
@@ -942,9 +951,9 @@ func (m *Model) switchEnvironment(name string) tea.Cmd {
 	m.result = nil
 	m.resultDismissed = false
 	m.resetScrollState()
-	notices := []string{fmt.Sprintf(msgEnvSwitched, name)}
+	notices := []string{m.text(msgEnvSwitched, name)}
 	if err := m.saveActiveEnvironment(name); err != nil {
-		notices = append(notices, msgEnvActiveSaveFailed)
+		notices = append(notices, m.text(msgEnvActiveSaveFailed))
 	}
 	return m.finishEnvironmentChange(notices)
 }
@@ -959,9 +968,9 @@ func (m *Model) activateCreatedEnvironment(name string) tea.Cmd {
 	m.result = nil
 	m.resultDismissed = false
 	m.resetScrollState()
-	notices := []string{fmt.Sprintf(msgEnvCreatedNotice, name)}
+	notices := []string{m.text(msgEnvCreatedNotice, name)}
 	if err := m.saveActiveEnvironment(name); err != nil {
-		notices = append(notices, msgEnvActiveSaveFailed)
+		notices = append(notices, m.text(msgEnvActiveSaveFailed))
 	}
 	return m.finishEnvironmentChange(notices)
 }
@@ -970,13 +979,13 @@ func (m *Model) activateCreatedEnvironment(name string) tea.Cmd {
 // one clears the record and returns the project to the standard Compose inputs,
 // because a target naming a removed alias would fail on the next run.
 func (m *Model) clearRemovedEnvironment(name string) tea.Cmd {
-	notices := []string{fmt.Sprintf(msgEnvRemovedNotice, name)}
+	notices := []string{m.text(msgEnvRemovedNotice, name)}
 	if m.target.Environment == name {
 		m.target.Environment = ""
 		m.facts.Environment = ""
 	}
 	if err := m.saveActiveEnvironment(m.target.Environment); err != nil {
-		notices = append(notices, msgEnvActiveSaveFailed)
+		notices = append(notices, m.text(msgEnvActiveSaveFailed))
 	}
 	m.result = nil
 	m.resultDismissed = false
@@ -1003,7 +1012,7 @@ func (m *Model) startWithEnvironment(name string) tea.Cmd {
 	m.target.Environment = name
 	m.facts.Environment = name
 	if err := m.saveActiveEnvironment(name); err != nil {
-		m.notice = msgEnvActiveSaveFailed
+		m.notice = m.text(msgEnvActiveSaveFailed)
 	} else {
 		m.envNotice = ""
 	}
@@ -1289,7 +1298,7 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		// A cap keeps the selection readable: the earliest choices stay, and
 		// the screen says why the extra one was refused.
 		if !m.serviceChecked[index] && m.serviceCap > 0 && countChecked(m.serviceChecked) >= m.serviceCap {
-			m.notice = fmt.Sprintf(msgServiceCap, m.serviceCap)
+			m.notice = m.text(msgServiceCap, m.serviceCap)
 			return m, nil
 		}
 		m.notice = ""
@@ -1317,7 +1326,7 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			// Nothing selected: the screen says what is missing and stays open.
 			// A required-scope screen never runs against every service, because
 			// that is exactly the whole-stack case it removed.
-			m.notice = msgServiceRequired
+			m.notice = m.text(msgServiceRequired)
 			return m, nil
 		}
 		m.resetServiceSelection()
@@ -1328,7 +1337,7 @@ func (m *Model) updateServiceKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "esc":
 		m.resetServiceSelection()
 		m.phase = phaseReady
-		m.notice = msgServiceCanceled
+		m.notice = m.text(msgServiceCanceled)
 		return m, nil
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -1393,11 +1402,11 @@ func (m *Model) begin(f core.Feature) tea.Cmd {
 	m.setupLive(f)
 	if plansBeforeRun(f) {
 		m.phase = phasePlanning
-		m.setPlan(core.PlannedPlanStages(f))
+		m.setPlan(core.PlannedPlanStages(f, m.catalog))
 		m.stages = nil
 		return tea.Batch(m.planCmd(f, m.events), waitStageCmd(m.events), m.spinnerCmd())
 	}
-	m.setPlan(core.PlannedStages(f))
+	m.setPlan(core.PlannedStages(f, m.catalog))
 	m.stages = nil
 	return m.launchRun(f, nil, nil)
 }
@@ -1511,7 +1520,7 @@ func (m *Model) launchRun(f core.Feature, approvals []core.ApprovalKind, options
 	m.active = f
 	m.phase = phaseLoading
 	if len(m.planStages) == 0 {
-		m.setPlan(core.PlannedStages(f))
+		m.setPlan(core.PlannedStages(f, m.catalog))
 	}
 	m.runCtx, m.runCancel = context.WithCancel(m.ctx)
 	if f != nil && f.Descriptor().StreamsProgress {
@@ -1544,8 +1553,8 @@ func (m *Model) declineApproval() {
 		Diagnostics: []core.Diagnostic{{
 			Category:    core.CategoryCanceled,
 			Severity:    core.SeverityWarning,
-			Message:     msgApprovalDeclined,
-			NextActions: []string{msgApprovalDeclinedAction},
+			Message:     m.text(msgApprovalDeclined),
+			NextActions: []string{m.text(msgApprovalDeclinedAction)},
 		}},
 	}
 	res.Target.Normalize()
@@ -1649,8 +1658,8 @@ func (m *Model) runCmd(f core.Feature, approvals []core.ApprovalKind, options ma
 				Diagnostics: []core.Diagnostic{{
 					Category:    core.CategoryInternal,
 					Severity:    core.SeverityError,
-					Message:     msgNoEngine,
-					NextActions: []string{msgNoEngineAction},
+					Message:     m.text(msgNoEngine),
+					NextActions: []string{m.text(msgNoEngineAction)},
 				}},
 			}}
 		}
@@ -1687,8 +1696,8 @@ func (m *Model) planCmd(f core.Feature, events chan core.Stage) tea.Cmd {
 				Diagnostics: []core.Diagnostic{{
 					Category:    core.CategoryInternal,
 					Severity:    core.SeverityError,
-					Message:     msgNoEngine,
-					NextActions: []string{msgNoEngineAction},
+					Message:     m.text(msgNoEngine),
+					NextActions: []string{m.text(msgNoEngineAction)},
 				}},
 			}}
 		}
@@ -1718,6 +1727,7 @@ func waitStageCmd(events chan core.Stage) tea.Cmd {
 // keycap footer. Every line fits the terminal width exactly, so a resize
 // reflows immediately and never leaves the frame ragged.
 func (m *Model) View() string {
+	m.words = visual.ResolveWords(m.catalog)
 	body := m.renderBody()
 	if m.overlayOpen() {
 		// The panel covers the body; what shows through is the screen the
@@ -1756,7 +1766,7 @@ func (m *Model) menuLines(budget int) ([]string, []visual.NavHit) {
 	if budget <= 0 {
 		budget = menuWindow
 	}
-	return visual.MenuLinesWithHits(m.theme, m.bodyWidth(), m.navView(), budget, !m.compact())
+	return visual.MenuLinesWithHits(m.theme, m.words, m.bodyWidth(), m.navView(), budget, !m.compact())
 }
 
 // compactByHeight reports a terminal too short for the decorated layout. The
@@ -1783,7 +1793,7 @@ func (m *Model) navLine() string {
 	if !m.navMenuVisible() {
 		return ""
 	}
-	return visual.NavRow(m.theme, m.bodyWidth(), m.navView(), m.navExpanded)
+	return visual.NavRow(m.theme, m.words, m.bodyWidth(), m.navView(), m.navExpanded)
 }
 
 // serviceSelectCellWidth is the exact width of the selection column. It is
@@ -1794,15 +1804,15 @@ const serviceSelectCellWidth = 4
 // serviceScopeColumns is the approved column contract for the scope table: the
 // status table's columns with the selection column first, in the amended order
 // 서비스 · 상태 · 인스턴스 · health · 이미지 · 포트.
-func serviceScopeColumns() []core.Column {
+func (m *Model) serviceScopeColumns() []core.Column {
 	return []core.Column{
-		{Header: msgServiceColumnSelect, Fixed: serviceSelectCellWidth},
-		{Header: msgServiceColumnService, Weight: 30, Min: 12, Max: 24},
-		{Header: msgServiceColumnState, Fixed: 11},
-		{Header: msgServiceColumnInstances, Fixed: 8, Align: core.AlignRight},
-		{Header: msgServiceColumnHealth, Fixed: 8, DropPriority: 3},
-		{Header: msgServiceColumnImage, Weight: 45, Min: 16, Max: 34, DropPriority: 2},
-		{Header: msgServiceColumnPort, Fixed: 13, DropPriority: 1},
+		{Header: m.text(msgServiceColumnSelect), Fixed: serviceSelectCellWidth},
+		{Header: m.text(msgServiceColumnService), Weight: 30, Min: 12, Max: 24},
+		{Header: m.text(msgServiceColumnState), Fixed: 11},
+		{Header: m.text(msgServiceColumnInstances), Fixed: 8, Align: core.AlignRight},
+		{Header: m.text(msgServiceColumnHealth), Fixed: 8, DropPriority: 3},
+		{Header: m.text(msgServiceColumnImage), Weight: 45, Min: 16, Max: 34, DropPriority: 2},
+		{Header: m.text(msgServiceColumnPort), Fixed: 13, DropPriority: 1},
 	}
 }
 
@@ -1810,7 +1820,7 @@ func serviceScopeColumns() []core.Column {
 // health problem into the state cell, because the health column is not drawn
 // there; the icon and the Korean label both survive the fold.
 func (m *Model) serviceTable(compact bool) core.Table {
-	table := core.Table{Columns: serviceScopeColumns(), EmptyText: msgServiceNoServices}
+	table := core.Table{Columns: m.serviceScopeColumns(), EmptyText: m.text(msgServiceNoServices)}
 	for i, svc := range m.serviceOptions {
 		checked := "[ ]"
 		if i < len(m.serviceChecked) && m.serviceChecked[i] {
@@ -1838,8 +1848,8 @@ func (m *Model) serviceTable(compact bool) core.Table {
 				{Text: state, Badge: stateBadge, Emphasis: stateEmphasis},
 				{Text: fmt.Sprintf("%d", svc.Instances)},
 				{Text: present.HealthLabelValue(svc.Health, m.catalog), Badge: present.HealthBadgeValue(svc.Health)},
-				{Text: serviceImageLabel(svc), Detail: svc.Image},
-				{Text: servicePortLabel(svc), Detail: svc.Ports},
+				{Text: m.serviceImageLabel(svc), Detail: svc.Image},
+				{Text: m.servicePortLabel(svc), Detail: svc.Ports},
 			},
 		})
 	}
@@ -1869,14 +1879,14 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 	width := m.bodyWidth()
 	compact := m.compact()
 
-	fixed := []string{th.Bold(visual.TokenAccent, msgServiceSelectTitle)}
+	fixed := []string{th.Bold(visual.TokenAccent, m.text(msgServiceSelectTitle))}
 	dir := m.target.Path
 	if dir == "" {
-		dir = msgConfirmTargetNow
+		dir = m.text(msgConfirmTargetNow)
 	}
-	fixed = append(fixed, msgConfirmTargetLabel+": "+dir)
+	fixed = append(fixed, m.text(msgConfirmTargetLabel)+": "+dir)
 	if m.target.Environment != "" {
-		fixed = append(fixed, msgConfirmEnvironment+": "+m.target.Environment)
+		fixed = append(fixed, m.text(msgConfirmEnvironment)+": "+m.target.Environment)
 	}
 	if !compact {
 		fixed = append(fixed, "", m.hintText(m.serviceIntro()))
@@ -1898,7 +1908,7 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 	if width <= 0 {
 		// No size yet: render the cells complete instead of guessing widths.
 		// The next WindowSizeMsg reflows the same table.
-		rows := visual.RenderDocument(th, core.Document{
+		rows := visual.RenderDocument(th, m.words, core.Document{
 			Blocks: []core.Block{{Kind: core.BlockTable, Table: &table}},
 		}, 0)
 		return serviceScreenLayout{screen: screenLines{Fixed: fixed, Band: rows, Tail: tail}, wholeRow: wholeRow}
@@ -1913,7 +1923,7 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 		// table's cursor is one-based.
 		cursor++
 	}
-	layout := visual.LayoutTableOptions(th, table, width, visual.TableOptions{
+	layout := visual.LayoutTableOptions(th, m.words, table, width, visual.TableOptions{
 		Compact:        compact,
 		CompactColumns: 3,
 		CursorRow:      cursor,
@@ -1928,9 +1938,9 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 // requires a named service must not claim that "전체 선택 시 스택 전체" applies.
 func (m *Model) serviceIntro() string {
 	if m.serviceScope == scopeRequired {
-		return msgServiceIntroLogs
+		return m.text(msgServiceIntroLogs)
 	}
-	return msgServiceSelectIntro
+	return m.text(msgServiceSelectIntro)
 }
 
 // serviceTail is the guidance below the table. Compact keeps only the
@@ -1955,7 +1965,7 @@ func (m *Model) wholeStackRow() string {
 	if m.serviceWhole {
 		checked = "[x]"
 	}
-	return marker + checked + " " + msgServiceWhole
+	return marker + checked + " " + m.text(msgServiceWhole)
 }
 
 // unconfiguredFlag names the services that are visible but cannot be selected,
@@ -1970,7 +1980,7 @@ func (m *Model) unconfiguredFlag() string {
 	if len(names) == 0 {
 		return ""
 	}
-	return m.hintText(msgServiceNotConfigured + ": " + strings.Join(names, ", "))
+	return m.hintText(m.text(msgServiceNotConfigured) + ": " + strings.Join(names, ", "))
 }
 
 // serviceView is the flat rendering of the scope screen. The frame draws the
@@ -2021,25 +2031,25 @@ func serviceFoldedHealth(health string, cat *i18n.Catalog) (string, bool) {
 
 // serviceImageLabel never leaves a cell empty: a catalog that cannot report the
 // image shows the approved dash, which is a fact ("unknown here"), not a blank.
-func serviceImageLabel(svc core.ServiceStatus) string {
+func (m *Model) serviceImageLabel(svc core.ServiceStatus) string {
 	if svc.Image == "" {
-		return msgServiceNoPort
+		return m.text(msgServiceNoPort)
 	}
 	return svc.Image
 }
 
-func servicePortLabel(svc core.ServiceStatus) string {
+func (m *Model) servicePortLabel(svc core.ServiceStatus) string {
 	if svc.Ports == "" {
-		return msgServiceNoPort
+		return m.text(msgServiceNoPort)
 	}
 	return svc.Ports
 }
 
 // serviceScopeText is the exact scope shown on the plan/confirm screen. It
 // never silently turns a prior explicit selection back into the whole stack.
-func serviceScopeText(services []string) string {
+func (m *Model) serviceScopeText(services []string) string {
 	if len(services) == 0 {
-		return msgConfirmScope
+		return m.text(msgConfirmScope)
 	}
 	return strings.Join(services, ", ")
 }
@@ -2050,18 +2060,18 @@ func (m *Model) contentWidth() int {
 	return m.bodyWidth()
 }
 
-func environmentSummary(env core.Environment) string {
+func (m *Model) environmentSummary(env core.Environment) string {
 	parts := []string{}
 	if len(env.Files) == 0 {
-		parts = append(parts, msgEnvDefaultFiles)
+		parts = append(parts, m.text(msgEnvDefaultFiles))
 	} else {
-		parts = append(parts, fmt.Sprintf(msgEnvCount, msgEnvComposeFiles, len(env.Files)))
+		parts = append(parts, m.text(msgEnvCount, m.text(msgEnvComposeFiles), len(env.Files)))
 	}
 	if len(env.EnvFiles) > 0 {
-		parts = append(parts, fmt.Sprintf(msgEnvCount, msgEnvEnvFiles, len(env.EnvFiles)))
+		parts = append(parts, m.text(msgEnvCount, m.text(msgEnvEnvFiles), len(env.EnvFiles)))
 	}
 	if len(env.Profiles) > 0 {
-		parts = append(parts, msgEnvProfiles+" "+strings.Join(env.Profiles, ", "))
+		parts = append(parts, m.text(msgEnvProfiles)+" "+strings.Join(env.Profiles, ", "))
 	}
 	return strings.Join(parts, " · ")
 }

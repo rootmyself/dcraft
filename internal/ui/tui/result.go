@@ -36,7 +36,7 @@ func (m *Model) detailEntries() []visual.DetailEntry {
 	}
 	doc := m.resultDocument()
 	doc.Title = ""
-	return visual.DocumentDetails(doc, m.bodyWidth())
+	return visual.DocumentDetails(m.words, doc, m.bodyWidth())
 }
 
 // hasDetail reports whether the full-value view would show anything.
@@ -68,9 +68,10 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 		// Korean text the CLI prints. The stage rows are the TUI's own
 		// timeline, so a failed stage stays next to the stages that never
 		// ran instead of disappearing with the failure summary.
-		lines := wrapDiagnosticLines(view.FailureText(*m.result), m.bodyWidth())
-		if stages := m.timelineView(m.result.Stages, m.planStages); len(stages) > 0 {
-			lines = append(lines, "", m.sectionLabel(msgStageTimeline))
+		cat := m.resultCatalog()
+		lines := wrapDiagnosticLines(view.FailureText(*m.result, cat), m.bodyWidth())
+		if stages := m.timelineViewIn(m.result.Stages, m.planStages, cat); len(stages) > 0 {
+			lines = append(lines, "", m.sectionLabel(cat.Text(msgStageTimeline)))
 			lines = append(lines, stages...)
 		}
 		return screenLines{Band: lines}
@@ -78,7 +79,7 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 
 	doc := m.resultDocument()
 	doc.Title = ""
-	layout := visual.RenderDocumentLayoutOptions(m.theme, doc, m.bodyWidth(), visual.RenderOptions{
+	layout := visual.RenderDocumentLayoutOptions(m.theme, m.words, doc, m.bodyWidth(), visual.RenderOptions{
 		Compact:   m.compact(),
 		Scrollbar: bar,
 	})
@@ -89,7 +90,7 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 	}
 	if warnings := view.Warnings(m.result.Diagnostics); len(warnings) > 0 {
 		out.Tail = append(out.Tail, "")
-		out.Tail = append(out.Tail, wrapDiagnosticLines(view.Diagnostics(warnings), m.bodyWidth())...)
+		out.Tail = append(out.Tail, wrapDiagnosticLines(view.Diagnostics(warnings, m.resultCatalog()), m.bodyWidth())...)
 	}
 	return out
 }
@@ -228,11 +229,11 @@ func (m *Model) resetScrollState() {
 // replaces the menu row because none of the menu keys act on that screen.
 func (m *Model) detailViewKeycaps() []visual.Keycap {
 	return []visual.Keycap{
-		{Key: "esc", Label: msgKeyClose, Priority: 0},
-		{Key: "↑↓", Label: msgKeyMove, Priority: 1},
-		{Key: "PgUp/PgDn", Label: msgKeyPage, Priority: 2},
-		{Key: "g/G", Label: msgKeyEnds, Priority: 3},
-		{Key: "q", Label: msgKeyQuit, Priority: 0},
+		{Key: "esc", Label: m.text(msgKeyClose), Priority: 0},
+		{Key: "↑↓", Label: m.text(msgKeyMove), Priority: 1},
+		{Key: "PgUp/PgDn", Label: m.text(msgKeyPage), Priority: 2},
+		{Key: "g/G", Label: m.text(msgKeyEnds), Priority: 3},
+		{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
 	}
 }
 
@@ -245,21 +246,21 @@ func (m *Model) resultScrollKeycaps(items []visual.Keycap) []visual.Keycap {
 	}
 	if m.navMenuVisible() && !m.selectionVisible() && m.resultScrolls() {
 		hidden := []visual.Keycap{
-			{Key: "esc", Label: msgKeyMenu, Priority: 0},
-			{Key: "↑↓", Label: msgKeyScroll, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
+			{Key: "esc", Label: m.text(msgKeyMenu), Priority: 0},
+			{Key: "↑↓", Label: m.text(msgKeyScroll), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+			{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2},
 		}
 		if m.hasDetail() {
-			hidden = append(hidden, visual.Keycap{Key: "d", Label: msgKeyDetail, Priority: 2})
+			hidden = append(hidden, visual.Keycap{Key: "d", Label: m.text(msgKeyDetail), Priority: 2})
 		}
 		return hidden
 	}
 	if m.bodyScrolls() {
-		items = append(items, visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2})
+		items = append(items, visual.Keycap{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2})
 	}
 	if m.hasDetail() && m.phase == phaseReady {
-		items = append(items, visual.Keycap{Key: "d", Label: msgKeyDetail, Priority: 2})
+		items = append(items, visual.Keycap{Key: "d", Label: m.text(msgKeyDetail), Priority: 2})
 	}
 	return items
 }

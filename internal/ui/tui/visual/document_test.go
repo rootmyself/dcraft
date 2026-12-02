@@ -64,7 +64,7 @@ func allBlocksDocument() core.Document {
 func TestDocumentFitsEveryWidth(t *testing.T) {
 	th := Plain()
 	for _, width := range []int{40, 80, 120} {
-		lines := RenderDocument(th, allBlocksDocument(), width)
+		lines := RenderDocument(th, testWords(), allBlocksDocument(), width)
 		if len(lines) == 0 {
 			t.Fatalf("width %d rendered nothing", width)
 		}
@@ -91,11 +91,11 @@ func TestDocumentFitsEveryWidth(t *testing.T) {
 // can own the screen title instead.
 func TestDocumentTitleRendering(t *testing.T) {
 	th := Plain()
-	lines := RenderDocument(th, core.Document{Title: "스택 상태", Blocks: []core.Block{{Kind: core.BlockParagraph, Text: "본문"}}}, 80)
+	lines := RenderDocument(th, testWords(), core.Document{Title: "스택 상태", Blocks: []core.Block{{Kind: core.BlockParagraph, Text: "본문"}}}, 80)
 	if !strings.Contains(lines[0], "스택 상태") {
 		t.Fatalf("title not first: %q", lines)
 	}
-	none := RenderDocument(th, core.Document{Blocks: []core.Block{{Kind: core.BlockParagraph, Text: "본문"}}}, 80)
+	none := RenderDocument(th, testWords(), core.Document{Blocks: []core.Block{{Kind: core.BlockParagraph, Text: "본문"}}}, 80)
 	if strings.Contains(strings.Join(none, "\n"), "스택 상태") {
 		t.Fatalf("unexpected title: %q", none)
 	}
@@ -106,7 +106,7 @@ func TestDocumentTitleRendering(t *testing.T) {
 func TestTableTruncatesWithEllipsisAndKeepsDetail(t *testing.T) {
 	th := Plain()
 	table := warningTable(2)
-	layout := LayoutTable(th, *table, 80)
+	layout := LayoutTable(th, testWords(), *table, 80)
 	if len(layout.Rows) != 2 {
 		t.Fatalf("rows = %d", len(layout.Rows))
 	}
@@ -123,7 +123,7 @@ func TestTableTruncatesWithEllipsisAndKeepsDetail(t *testing.T) {
 		}
 	}
 
-	details := DocumentDetails(core.Document{Blocks: []core.Block{{Kind: core.BlockTable, Table: table}}}, 80)
+	details := DocumentDetails(testWords(), core.Document{Blocks: []core.Block{{Kind: core.BlockTable, Table: table}}}, 80)
 	rendered := strings.Join(RenderDetails(th, details, 80), "\n")
 	if !strings.Contains(rendered, "registry.example.com/team/service:2026-11-20-full-digest") {
 		t.Fatalf("detail lost the full image value:\n%s", rendered)
@@ -144,7 +144,7 @@ func TestTableTruncatesWithEllipsisAndKeepsDetail(t *testing.T) {
 // truncated again, so the reader can still read every character of it.
 func TestDocumentDetailsShowFullKeyValue(t *testing.T) {
 	th := Plain()
-	entries := DocumentDetails(allBlocksDocument(), 40)
+	entries := DocumentDetails(testWords(), allBlocksDocument(), 40)
 	lines := RenderDetails(th, entries, 40)
 	var joined strings.Builder
 	for _, line := range lines {
@@ -198,7 +198,7 @@ func TestTableDropsColumnsInPriorityOrder(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			layout := LayoutTable(th, table, tc.width)
+			layout := LayoutTable(th, testWords(), table, tc.width)
 			for _, want := range tc.want {
 				if !strings.Contains(layout.Header, want) {
 					t.Fatalf("width %d: header %q missing %q", tc.width, layout.Header, want)
@@ -226,11 +226,11 @@ func TestTableDropsColumnsInPriorityOrder(t *testing.T) {
 func TestStatusTableColumnWidths(t *testing.T) {
 	th := Plain()
 	table := warningTable(1)
-	all := LayoutTable(th, *table, 80)
+	all := LayoutTable(th, testWords(), *table, 80)
 	if got := len(all.Kept); got != 6 {
 		t.Fatalf("80 columns = %d, want 6: %q", got, all.Header)
 	}
-	narrow := LayoutTable(th, *table, 72)
+	narrow := LayoutTable(th, testWords(), *table, 72)
 	if got := len(narrow.Kept); got != 5 {
 		t.Fatalf("72 columns = %d, want 5: %q", got, narrow.Header)
 	}
@@ -252,7 +252,7 @@ func cellAt(t *testing.T, row string, start, width int) string {
 // channel.
 func TestTableAlignsCountsAndPairsIconsWithLabels(t *testing.T) {
 	th := Plain()
-	layout := LayoutTable(th, *warningTable(1), 120)
+	layout := LayoutTable(th, testWords(), *warningTable(1), 120)
 	if layout.Header == "" {
 		t.Fatal("no header")
 	}
@@ -286,7 +286,7 @@ func TestTableAlignsCountsAndPairsIconsWithLabels(t *testing.T) {
 func TestEmptyTableExplainsInsteadOfBlank(t *testing.T) {
 	th := Plain()
 	table := warningTable(0)
-	layout := LayoutTable(th, *table, 80)
+	layout := LayoutTable(th, testWords(), *table, 80)
 	if layout.Header != "" {
 		t.Fatalf("empty table drew a header: %q", layout.Header)
 	}
@@ -298,7 +298,7 @@ func TestEmptyTableExplainsInsteadOfBlank(t *testing.T) {
 		t.Fatal("empty table did not report itself empty")
 	}
 	// A table with no EmptyText still must not render as a silent blank.
-	bare := LayoutTable(th, core.Table{Columns: table.Columns}, 80)
+	bare := LayoutTable(th, testWords(), core.Table{Columns: table.Columns}, 80)
 	if strings.TrimSpace(strings.Join(bare.Lines(), "\n")) == "" {
 		t.Fatal("empty table with no text rendered nothing")
 	}
@@ -312,7 +312,7 @@ func TestBlocksUseTheInjectedTheme(t *testing.T) {
 		{Kind: core.BlockParagraph, Text: strings.Repeat("아주 긴 한국어 문장 ", 8)},
 		{Kind: core.BlockDivider},
 	}}
-	lines := RenderDocument(ascii, doc, 40)
+	lines := RenderDocument(ascii, testWords(), doc, 40)
 	for i, line := range lines {
 		if Width(line) > 40 {
 			t.Fatalf("row %d too wide: %q", i, line)
@@ -339,7 +339,7 @@ func TestCalloutStatesSeverity(t *testing.T) {
 		{core.CalloutWarn, "주의"},
 		{core.CalloutDanger, "위험"},
 	} {
-		lines := RenderDocument(th, core.Document{Blocks: []core.Block{
+		lines := RenderDocument(th, testWords(), core.Document{Blocks: []core.Block{
 			{Kind: core.BlockCallout, Callout: tc.kind, Text: "본문"},
 		}}, 40)
 		if !strings.Contains(strings.Join(lines, "\n"), tc.want) {
@@ -352,7 +352,7 @@ func TestCalloutStatesSeverity(t *testing.T) {
 // the model is additive, so an old renderer must survive a new block.
 func TestUnknownBlockIsSkipped(t *testing.T) {
 	th := Plain()
-	lines := RenderDocument(th, core.Document{Blocks: []core.Block{
+	lines := RenderDocument(th, testWords(), core.Document{Blocks: []core.Block{
 		{Kind: core.BlockKind("future"), Text: "미래 블록"},
 		{Kind: core.BlockParagraph, Text: "본문"},
 	}}, 40)
@@ -370,7 +370,7 @@ func TestUnselectableRowKeepsItsText(t *testing.T) {
 	th := Plain()
 	table := warningTable(1)
 	table.Rows[0].Selectable = false
-	layout := LayoutTable(th, *table, 120)
+	layout := LayoutTable(th, testWords(), *table, 120)
 	if !strings.Contains(layout.Rows[0], "api") {
 		t.Fatalf("unselectable row lost its name: %q", layout.Rows[0])
 	}
@@ -380,7 +380,7 @@ func TestUnselectableRowKeepsItsText(t *testing.T) {
 // instead of rendering an unusable sliver.
 func TestNarrowTableKeepsNames(t *testing.T) {
 	th := Plain()
-	layout := LayoutTable(th, *warningTable(2), 24)
+	layout := LayoutTable(th, testWords(), *warningTable(2), 24)
 	joined := strings.Join(layout.Lines(), "\n")
 	if !strings.Contains(joined, "api") {
 		t.Fatalf("narrow table lost the service names:\n%s", joined)

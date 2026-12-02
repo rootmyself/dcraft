@@ -258,7 +258,7 @@ func TestUnplannedObservedStageIsStillShown(t *testing.T) {
 	initModel(t, m)
 	resize(t, m, 80, 30)
 
-	m.setPlan(core.PlannedStages(status))
+	m.setPlan(core.PlannedStages(status, testCopy))
 	nm, _ := m.Update(stageMsg{stage: core.Stage{
 		Name: "inspect_stack", Title: "스택 조회", Status: core.StageSucceeded,
 	}})
@@ -397,7 +397,7 @@ func TestLiveScreenHasNoTimelineAnimation(t *testing.T) {
 	m.spinnerInterval = time.Millisecond
 	m.live = &liveState{mode: core.LiveStream}
 	m.phase = phaseLoading
-	m.setPlan(core.PlannedStages(logs))
+	m.setPlan(core.PlannedStages(logs, testCopy))
 
 	if m.spinnerCmd() != nil {
 		t.Fatal("a live screen started the timeline animation")

@@ -26,9 +26,9 @@ func TestScopeTableNamesShareOneColumn(t *testing.T) {
 
 	// With the cursor on the pinned whole-stack row, the table has no cursor
 	// glyph, so both kinds of row are measured in their resting alignment.
-	whole := rowWith(t, viewOf(m), msgServiceWhole)
+	whole := rowWith(t, viewOf(m), copyOf(msgServiceWhole))
 	api := rowWith(t, viewOf(m), "api")
-	if got, want := nameColumn(whole, msgServiceWhole), nameColumn(api, "api"); got != want {
+	if got, want := nameColumn(whole, copyOf(msgServiceWhole)), nameColumn(api, "api"); got != want {
 		t.Fatalf("whole-stack label starts at %d, service names at %d:\n%s\n%s", got, want, whole, api)
 	}
 
@@ -36,7 +36,7 @@ func TestScopeTableNamesShareOneColumn(t *testing.T) {
 	// the alignment is preserved rather than shifted by one cell.
 	pressDown(m)
 	api = rowWith(t, viewOf(m), "api")
-	if got, want := nameColumn(whole, msgServiceWhole), nameColumn(api, "api"); got != want {
+	if got, want := nameColumn(whole, copyOf(msgServiceWhole)), nameColumn(api, "api"); got != want {
 		t.Fatalf("cursor shifted the service name from %d to %d:\n%s\n%s", want, got, whole, api)
 	}
 }
