@@ -87,7 +87,7 @@ func BuildImageArtifact(dir string, source Source, stack StackState, tool Tool, 
 		Entries:       []Entry{},
 		Totals:        Totals{},
 		Sensitive:     true,
-		OwnershipNote: msgImageOwnershipNote,
+		OwnershipNote: text(msgImageOwnershipNote),
 	}
 	return publishArtifact(dir, m)
 }
@@ -117,12 +117,12 @@ func publishArtifact(dir string, m Manifest) (Manifest, error) {
 // the note must describe the source rather than always claiming a volume.
 func ownershipNoteFor(kind data.Kind) string {
 	if kind == data.KindBind {
-		return msgBindOwnershipNote
+		return text(msgBindOwnershipNote)
 	}
 	if kind == data.KindImage {
-		return msgImageOwnershipNote
+		return text(msgImageOwnershipNote)
 	}
-	return msgOwnershipNote
+	return text(msgOwnershipNote)
 }
 
 // EnsureEmptyDir creates dir (0700) when missing and refuses a non-empty one.

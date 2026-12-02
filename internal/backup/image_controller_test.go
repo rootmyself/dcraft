@@ -401,10 +401,10 @@ func TestWizardStepsListImagesAfterVolumesAndBindsAndPreviewShowsTheLimits(t *te
 			t.Fatalf("preview missing %q:\n%s", want, preview)
 		}
 	}
-	if !strings.Contains(preview, "영향 서비스: "+msgPlanNoneRunning) {
+	if !strings.Contains(preview, "영향 서비스: "+text(msgPlanNoneRunning)) {
 		t.Fatalf("image-only preview claims an affected service:\n%s", preview)
 	}
-	if !strings.Contains(preview, "실행 중(중지 예정): "+msgPlanNoneRunning) {
+	if !strings.Contains(preview, "실행 중(중지 예정): "+text(msgPlanNoneRunning)) {
 		t.Fatalf("image-only preview claims a stop:\n%s", preview)
 	}
 }
@@ -496,7 +496,7 @@ func TestPresentShowsImageIdentityAndNoFileCount(t *testing.T) {
 			Complete:          true,
 		}},
 		SensitiveData: true,
-		Notices:       []string{msgImageNoStopNotice},
+		Notices:       []string{text(msgImageNoStopNotice)},
 	}
 	text := Present(core.Result{Outcome: core.OutcomeSuccess, Data: Payload{Backup: report}}, 0)
 	for _, want := range []string{"이미지 app", "acme/app:local", id, "서비스 중지 없음"} {

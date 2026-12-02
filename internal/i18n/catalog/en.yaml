@@ -3308,3 +3308,387 @@ messages:
     en: "TODO"
   - id: domain.restore.inline.safetypartialoutput
     en: "(partial output: %s)"
+  - id: domain.backup.diagnostic.no_backend
+    en: "TODO"
+  - id: domain.backup.next_action.no_backend_action
+    en: "TODO"
+  - id: domain.backup.stage.output
+    en: "TODO"
+  - id: domain.backup.stage.coordinate
+    en: "TODO"
+  - id: domain.backup.stage.resolve
+    en: "TODO"
+  - id: domain.backup.stage.discover
+    en: "TODO"
+  - id: domain.backup.stage.recheck
+    en: "TODO"
+  - id: domain.backup.stage.check_paths
+    en: "TODO"
+  - id: domain.backup.stage.consumers
+    en: "TODO"
+  - id: domain.backup.stage.stop
+    en: "TODO"
+  - id: domain.backup.stage.archive
+    en: "TODO"
+  - id: domain.backup.stage.archive_bind
+    en: "TODO"
+  - id: domain.backup.stage.archive_image
+    en: "TODO"
+  - id: domain.backup.stage.verify_archive
+    en: "TODO"
+  - id: domain.backup.stage.publish
+    en: "TODO"
+  - id: domain.backup.stage.restore_state
+    en: "TODO"
+  - id: domain.backup.stage.complete
+    en: "TODO"
+  - id: domain.backup.stage.space
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_required
+    en: "TODO"
+  - id: domain.backup.next_action.output_required_action
+    en: "TODO"
+  - id: domain.backup.next_action.output_usage_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_invalid
+    en: "TODO"
+  - id: domain.backup.next_action.output_invalid_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.source_required
+    en: "TODO"
+  - id: domain.backup.next_action.source_required_action
+    en: "TODO"
+  - id: domain.backup.next_action.source_list_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.volume_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.volume_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.volume_unsupported
+    en: "TODO"
+  - id: domain.backup.next_action.volume_unsupported_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.bind_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_ambiguous
+    en: "TODO"
+  - id: domain.backup.next_action.bind_ambiguous_action
+    en: "TODO"
+  - id: domain.backup.next_action.bind_instead_of_volume_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_invalid
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_archive_failed
+    en: "TODO"
+  - id: domain.backup.next_action.bind_invalid_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_invalid_permissions
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_output_inside
+    en: "TODO"
+  - id: domain.backup.next_action.bind_output_inside_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_output_inside_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_root_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.bind_root_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_unknown
+    en: "TODO"
+  - id: domain.backup.next_action.image_unknown_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_build_only
+    en: "TODO"
+  - id: domain.backup.next_action.image_build_only_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.backup.next_action.image_inspect_failed_act
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_save_failed
+    en: "TODO"
+  - id: domain.backup.next_action.image_save_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_space_insufficient
+    en: "TODO"
+  - id: domain.backup.next_action.image_space_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_space_detail
+    en: "TODO %d %d"
+  - id: domain.backup.diagnostic.image_no_stop_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_no_build_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_plan_line
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_plan_ref
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.image_plan_size
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.selection_changed
+    en: "TODO"
+  - id: domain.backup.diagnostic.selection_changed_before
+    en: "TODO"
+  - id: domain.backup.diagnostic.selection_changed_after
+    en: "TODO"
+  - id: domain.backup.next_action.selection_changed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.consumer_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.consumer_unsafe_retry
+    en: "TODO"
+  - id: domain.backup.diagnostic.paused_unsafe
+    en: "TODO"
+  - id: domain.backup.next_action.paused_unsafe_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.paused_unsafe_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.identity_failed
+    en: "TODO"
+  - id: domain.backup.next_action.identity_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.stop_failed
+    en: "TODO"
+  - id: domain.backup.next_action.stop_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.stop_failed_no_data
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_failed
+    en: "TODO"
+  - id: domain.backup.next_action.archive_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_disk_full
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_disk_full_next
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_read_failed
+    en: "TODO"
+  - id: domain.backup.diagnostic.archive_read_read
+    en: "TODO"
+  - id: domain.backup.diagnostic.integrity_failed
+    en: "TODO"
+  - id: domain.backup.next_action.integrity_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.complete_failed
+    en: "TODO"
+  - id: domain.backup.next_action.complete_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.publish_failed
+    en: "TODO"
+  - id: domain.backup.next_action.publish_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.restore_failed
+    en: "TODO"
+  - id: domain.backup.next_action.restore_failed_action
+    en: "TODO"
+  - id: domain.backup.diagnostic.restore_failed_data
+    en: "TODO"
+  - id: domain.backup.diagnostic.published_remain
+    en: "TODO"
+  - id: domain.backup.diagnostic.published_invalid
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.partial_cleaned
+    en: "TODO"
+  - id: domain.backup.diagnostic.partial_kept
+    en: "TODO"
+  - id: domain.backup.diagnostic.partial_location
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.sensitive_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.bind_ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.image_ownership_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.helper_image_notice
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.bind_host_archive_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.no_auto_delete_note
+    en: "TODO"
+  - id: domain.backup.diagnostic.excluded_notice
+    en: "TODO"
+  - id: domain.backup.diagnostic.stopped_only_ours
+    en: "TODO"
+  - id: domain.backup.diagnostic.done_header
+    en: "TODO"
+  - id: domain.backup.diagnostic.size_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.project_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.output_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.sources_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.services_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.stopped_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.restarted_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_source
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_state
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_path
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_size
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_entries
+    en: "TODO"
+  - id: domain.backup.diagnostic.column_image_payload
+    en: "TODO"
+  - id: domain.backup.diagnostic.complete
+    en: "TODO"
+  - id: domain.backup.diagnostic.incomplete
+    en: "TODO"
+  - id: domain.backup.diagnostic.no_payload
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_data_risk
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_host_folder_limit
+    en: "TODO"
+  - id: domain.backup.diagnostic.t_u_i_keep_old
+    en: "TODO"
+  - id: domain.backup.diagnostic.files_label
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_header
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_project
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_output
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_format
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_sources
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_services
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_running
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_stopped
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_step_image_only
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_step_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_stop_step
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_helper
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_host_tar
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_sensitive
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_no_auto_delete
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_none_running
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_create_dir
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_output_exists
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_lock
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_consumer_other
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_shared_none
+    en: "TODO"
+  - id: domain.backup.diagnostic.plan_shared_some
+    en: "TODO %s"
+  - id: domain.backup.diagnostic.plan_bind_ownership
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_output_default
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_recheck
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_prefix
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_no_stop
+    en: "TODO"
+  - id: domain.backup.diagnostic.wizard_image_build_only
+    en: "TODO"
+  - id: domain.backup.inline.availablesources
+    en: "TODO"
+  - id: domain.backup.inline.composeoutside
+    en: "TODO"
+  - id: domain.backup.inline.consumersummary
+    en: "TODO %s %s %s %s"
+  - id: domain.backup.inline.servicelistprefix
+    en: "TODO"
+  - id: domain.backup.inline.stackbusy
+    en: "TODO"
+  - id: domain.backup.inline.stackbusyactone
+    en: "TODO"
+  - id: domain.backup.inline.stackbusyacttwo
+    en: "TODO"
+  - id: domain.backup.inline.lockfailed
+    en: "TODO"
+  - id: domain.backup.inline.lockfailedact
+    en: "TODO"
+  - id: domain.backup.inline.volumeoptionprefix
+    en: "TODO"
+  - id: domain.backup.inline.pathunreadable
+    en: "TODO"
+  - id: domain.backup.inline.sharedsome
+    en: "TODO"
+  - id: domain.backup.inline.sharednone
+    en: "TODO"
+  - id: domain.backup.inline.headerproject
+    en: "TODO %s"
+  - id: domain.backup.inline.headervolume
+    en: "TODO %s"
+  - id: domain.backup.inline.headerfolder
+    en: "TODO %s"
+  - id: domain.backup.inline.folderprefix
+    en: "TODO"
+  - id: domain.backup.inline.declaredprefix
+    en: "TODO"
+  - id: domain.backup.inline.imageprefix
+    en: "TODO"
+  - id: domain.backup.inline.mountprefix
+    en: "TODO"
+  - id: domain.backup.inline.serviceprefix
+    en: "TODO"
+  - id: domain.backup.inline.noimage
+    en: "TODO"
+  - id: domain.backup.inline.readonly
+    en: "TODO"
+  - id: domain.backup.inline.presentnopayload
+    en: "TODO"
+  - id: domain.backup.inline.presentproject
+    en: "TODO %s"
+  - id: domain.backup.inline.presentoutput
+    en: "TODO %s"
+  - id: domain.backup.inline.presentsources
+    en: "TODO %s"
+  - id: domain.backup.inline.presentrestarted
+    en: "TODO %s"
+  - id: domain.backup.inline.presentstoppednone
+    en: "TODO"
+  - id: domain.backup.inline.presentstaterestored
+    en: "TODO %s"
+  - id: domain.backup.inline.presentartifacts
+    en: "TODO"
+  - id: domain.backup.inline.presentimageline
+    en: "TODO %s %s %s"
+  - id: domain.backup.inline.presentimagetag
+    en: "TODO %s %s"
+  - id: domain.backup.inline.presentdataline
+    en: "TODO %s %s %s %s %d"
+  - id: domain.backup.inline.presentdatadetail
+    en: "TODO %s %s"
+  - id: domain.backup.inline.presentguideheading
+    en: "TODO"
+  - id: domain.backup.inline.presentfolderprefix
+    en: "TODO"
+  - id: domain.backup.inline.presentimageprefix
+    en: "TODO"

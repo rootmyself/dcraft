@@ -24,8 +24,8 @@ func backupResult() core.Result {
 			ArtifactSizeBytes: 2048, Entries: 12, Complete: true,
 		}},
 		Notices: []string{
-			msgSensitiveNotice, msgHelperImageNotice, msgExcludedNotice,
-			msgNoAutoDeleteNote, msgStoppedOnlyOurs,
+			text(msgSensitiveNotice), text(msgHelperImageNotice), text(msgExcludedNotice),
+			text(msgNoAutoDeleteNote), text(msgStoppedOnlyOurs),
 		},
 	}}}
 }
@@ -90,7 +90,7 @@ func TestDocumentHostFolderAddsItsOwnLimit(t *testing.T) {
 // fact the run produced.
 func TestPresentKeepsEveryNotice(t *testing.T) {
 	out := Present(backupResult(), 0)
-	for _, want := range []string{"산출물:", "안내:", msgSensitiveNotice, msgHelperImageNotice} {
+	for _, want := range []string{"산출물:", "안내:", text(msgSensitiveNotice), text(msgHelperImageNotice)} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("CLI output lost %q:\n%s", want, out)
 		}
