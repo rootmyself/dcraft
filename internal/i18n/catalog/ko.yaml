@@ -2911,3 +2911,155 @@ messages:
     ko: "오류:"
   - id: script.s3.help_die_prefix
     ko: "오류:"
+  - id: domain.compose.diagnostic.docker_missing
+    ko: "Docker CLI를 찾을 수 없음."
+  - id: domain.compose.next_action.docker_missing_action_one
+    ko: "Docker Desktop(macOS) 또는 Docker Engine(Linux)을 설치."
+  - id: domain.compose.next_action.docker_missing_action_two
+    ko: "설치 후 새 터미널에서 docker --version이 성공하는지 확인."
+  - id: domain.compose.next_action.docker_missing_action_three
+    ko: "WSL2에서는 Docker Desktop의 WSL 통합 켜기."
+  - id: domain.compose.diagnostic.docker_not_executable
+    ko: "Docker CLI 실행 불가."
+  - id: domain.compose.diagnostic.stream_unsupported
+    ko: "실시간 입출력 연결 준비 실패."
+  - id: domain.compose.next_action.stream_unsupported_action
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+  - id: domain.compose.diagnostic.image_ref_required
+    ko: "이미지 참조가 필요함."
+  - id: domain.compose.next_action.image_ref_required_action
+    ko: "서비스 이름 또는 이미지 참조를 지정."
+  - id: domain.compose.diagnostic.image_inspect_failed
+    ko: "이미지 정보를 읽지 못함."
+  - id: domain.compose.next_action.image_inspect_failed_action
+    ko: "docker image ls로 로컬 이미지 확인. build 전용 서비스라면 dcraft up 또는 build 먼저."
+  - id: domain.compose.diagnostic.image_no_i_d
+    ko: "이미지 ID가 비어 있음."
+  - id: domain.compose.diagnostic.endpoint_unknown
+    ko: "Docker 연결 대상 확인 불가."
+  - id: domain.compose.next_action.endpoint_unknown_action_one
+    ko: "docker context ls로 현재 컨텍스트 확인."
+  - id: domain.compose.next_action.endpoint_unknown_action_two
+    ko: "DOCKER_HOST 환경 변수가 올바른 로컬 소켓을 가리키는지 확인."
+  - id: domain.compose.diagnostic.remote_engine
+    ko: "원격 Docker Engine은 지원하지 않음."
+  - id: domain.compose.next_action.remote_engine_action_one
+    ko: "이 컴퓨터의 Docker Desktop 또는 로컬 Engine을 사용."
+  - id: domain.compose.next_action.remote_engine_action_two
+    ko: "DOCKER_HOST 또는 Docker 컨텍스트를 로컬 unix 소켓으로 변경."
+  - id: domain.compose.diagnostic.compose_missing
+    ko: "Docker Compose 사용 불가."
+  - id: domain.compose.next_action.compose_missing_action_one
+    ko: "Docker Desktop에 포함된 Compose를 사용하거나 Compose 플러그인 설치."
+  - id: domain.compose.next_action.compose_missing_action_two
+    ko: "설치 위치와 버전을 확인한 뒤 다시 실행."
+  - id: domain.compose.next_action.compose_missing_action_three
+    ko: "dcraft는 Docker를 자동으로 교체하거나 권한을 올리지 않음."
+  - id: domain.compose.next_action.compose_missing_action_four
+    ko: "공식 배포물로 안전하게 설치하려면 dcraft install-compose 를 실행. 설치 계획을 확인한 뒤 승인."
+  - id: domain.compose.diagnostic.compose_unsupported
+    ko: "설치된 Compose가 dcraft에 필요한 기능을 지원하지 않음."
+  - id: domain.compose.diagnostic.compose_too_old
+    ko: "설치된 Compose 버전이 너무 낮음."
+  - id: domain.compose.next_action.compose_unsupported_action_one
+    ko: "docker compose version으로 버전 확인."
+  - id: domain.compose.next_action.compose_unsupported_action_two
+    ko: "Compose 플러그인을 공식 배포물로 업데이트."
+  - id: domain.compose.next_action.compose_unsupported_action_three
+    ko: "dcraft는 Docker 자체를 자동으로 교체하지 않음."
+  - id: domain.compose.diagnostic.engine_unreachable
+    ko: "Docker Engine에 연결 불가."
+  - id: domain.compose.next_action.engine_unreachable_action_one
+    ko: "Docker Desktop 또는 Docker 서비스 시작."
+  - id: domain.compose.next_action.engine_unreachable_action_two
+    ko: "docker info 명령이 성공하는지 확인."
+  - id: domain.compose.next_action.engine_unreachable_action_three
+    ko: "원격 서버용 DOCKER_HOST가 설정되어 있다면 해제."
+  - id: domain.compose.diagnostic.engine_permission
+    ko: "Docker Engine에 접근할 권한이 없음."
+  - id: domain.compose.next_action.engine_permission_action_one
+    ko: "Docker Desktop의 사용자 설정과 소켓 권한 확인."
+  - id: domain.compose.next_action.engine_permission_action_two
+    ko: "Linux에서는 docker 그룹 소속과 /var/run/docker.sock 권한 확인."
+  - id: domain.compose.next_action.engine_permission_action_three
+    ko: "dcraft는 관리자 권한 상승을 대신 수행하지 않음."
+  - id: domain.compose.diagnostic.no_configuration
+    ko: "대상 폴더에서 Compose 설정 찾지 못함."
+  - id: domain.compose.next_action.no_configuration_action_one
+    ko: "dcraft init으로 Dockerfile 또는 이미지에서 compose.yaml을 만들거나 compose.yaml 또는 docker-compose.yml을 대상 폴더에 추가."
+  - id: domain.compose.next_action.no_configuration_action_two
+    ko: "다른 폴더를 대상으로 하려면 --path로 지정."
+  - id: domain.compose.next_action.no_configuration_action_three
+    ko: "dcraft는 상위 폴더를 자동으로 탐색하지 않음."
+  - id: domain.compose.diagnostic.invalid_configuration
+    ko: "Compose 설정을 읽을 수 없음."
+  - id: domain.compose.next_action.invalid_configuration_action_one
+    ko: "docker compose config 명령으로 오류 확인."
+  - id: domain.compose.next_action.invalid_configuration_action_two
+    ko: "파일 경로와 YAML 문법 확인."
+  - id: domain.compose.next_action.invalid_configuration_action_three
+    ko: "dcraft는 기존 Compose 파일을 수정하지 않음."
+  - id: domain.compose.diagnostic.inspect_output
+    ko: "Compose 출력 해석 불가."
+  - id: domain.compose.next_action.inspect_output_action
+    ko: "docker compose config와 docker compose ps 명령의 출력 확인."
+  - id: domain.compose.diagnostic.inspect_p_s_failed
+    ko: "스택의 컨테이너 상태 조회 실패."
+  - id: domain.compose.next_action.inspect_p_s_failed_action_one
+    ko: "docker compose ps --all --format json을 직접 실행해 원인 확인."
+  - id: domain.compose.next_action.inspect_p_s_failed_action_two
+    ko: "dcraft status로 다시 확인."
+  - id: domain.compose.diagnostic.derived_name_unknown
+    ko: "Compose 프로젝트 기본 이름 확인 실패."
+  - id: domain.compose.next_action.derived_name_unknown_action_one
+    ko: "docker compose version으로 Compose 버전 확인."
+  - id: domain.compose.next_action.derived_name_unknown_action_two
+    ko: "대상 Compose 파일과 프로젝트 폴더를 확인한 뒤 다시 실행."
+  - id: domain.compose.diagnostic.consumer_list_failed
+    ko: "볼륨을 사용하는 컨테이너 확인 실패."
+  - id: domain.compose.next_action.consumer_list_failed_action
+    ko: "docker ps -a --filter volume=<볼륨 이름>을 직접 실행해 원인 확인. 확인할 수 없으면 dcraft는 백업을 진행하지 않음."
+  - id: domain.compose.diagnostic.project_list_failed
+    ko: "기존 Compose 프로젝트 목록 확인 실패."
+  - id: domain.compose.next_action.project_list_failed_action_one
+    ko: "docker compose ls -a --format json을 직접 실행해 원인 확인."
+  - id: domain.compose.next_action.project_list_failed_action_two
+    ko: "이름 충돌을 확인할 수 없으므로 dcraft는 스택을 변경하지 않았음."
+  - id: domain.compose.diagnostic.data_volume_inspect_failed
+    ko: "대상 볼륨 상태 확인 실패."
+  - id: domain.compose.next_action.data_volume_inspect_action
+    ko: "docker volume inspect <볼륨 이름>을 직접 실행해 원인 확인. 확인할 수 없으면 dcraft는 데이터를 교체하지 않음."
+  - id: domain.compose.diagnostic.secret_cleanup_failed
+    ko: "스택은 제거했지만 dcraft 관리 비밀값 전달 파일을 모두 정리 실패. 상태 폴더(DCRAFT_STATE_DIR)의 권한 확인."
+  - id: domain.compose.diagnostic.build_kit_disabled
+    ko: "빌드 시점 비밀값은 BuildKit secret mount가 필요하지만 DOCKER_BUILDKIT=0으로 실행 중. dcraft는 ARG·ENV로 대체하지 않음."
+  - id: domain.compose.diagnostic.build_kit_unavailable
+    ko: "설치된 Docker 빌더에서 BuildKit secret mount를 사용할 수 없는 것으로 보. dcraft는 값을 ARG·ENV나 명령줄로 대신 전달하지 않음."
+  - id: domain.compose.next_action.build_kit_action_one
+    ko: "Docker Buildx/BuildKit이 포함된 Docker CLI·Compose를 사용하고 DOCKER_BUILDKIT=0을 해제."
+  - id: domain.compose.next_action.build_kit_action_two
+    ko: "docker buildx version과 docker compose version이 성공하는지 확인한 뒤 다시 실행."
+  - id: domain.compose.diagnostic.build_finish_failed
+    ko: "빌드 후 환경변수 원본 임시 파일 정리 실패. 상태 폴더의 build-secrets 권한과 여유 공간 확인."
+  - id: domain.compose.diagnostic.up_no_build_secrets
+    ko: "빌드 시점 비밀값이 설정된 서비스가 있어 dcraft up은 --no-build로 실행. dcraft는 비밀값 없이 암시적으로 빌드하지 않음. 이미지가 없으면 dcraft update로 먼저 빌드."
+  - id: domain.compose.diagnostic.rollback_no_pins
+    ko: "복원할 이미지 목록이 비어 있어 적용하지 않았음."
+  - id: domain.compose.next_action.rollback_no_pins_act
+    ko: "기록된 정상 버전이 있는지 확인하고 필요하면 dcraft update로 새 정상 버전을 기록."
+  - id: domain.compose.diagnostic.rollback_override_failed
+    ko: "이전 이미지 고정 Compose override 만들지 못함."
+  - id: domain.compose.next_action.rollback_override_action
+    ko: "임시 폴더의 쓰기 권한과 여유 공간 확인."
+  - id: domain.compose.diagnostic.update_model_failed
+    ko: "Compose 서비스 구성 읽지 못함."
+  - id: domain.compose.next_action.update_model_action
+    ko: "docker compose config --format json이 성공하는지 확인."
+  - id: domain.compose.diagnostic.update_inspect_failed
+    ko: "컨테이너 상태 읽지 못함."
+  - id: domain.compose.next_action.update_inspect_action
+    ko: "docker ps와 docker inspect가 성공하는지 확인."
+  - id: domain.compose.diagnostic.update_tag_failed
+    ko: "이전 버전 보존 태그 만들지 못함."
+  - id: domain.compose.next_action.update_tag_action
+    ko: "Docker 이미지 저장 공간과 권한 확인."

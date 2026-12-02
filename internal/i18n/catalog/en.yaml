@@ -2750,3 +2750,155 @@ messages:
     en: "Error:"
   - id: script.s3.help_die_prefix
     en: "Error:"
+  - id: domain.compose.diagnostic.docker_missing
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.docker_missing_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.docker_not_executable
+    en: "TODO"
+  - id: domain.compose.diagnostic.stream_unsupported
+    en: "TODO"
+  - id: domain.compose.next_action.stream_unsupported_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_ref_required
+    en: "TODO"
+  - id: domain.compose.next_action.image_ref_required_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.image_inspect_failed_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.image_no_i_d
+    en: "TODO"
+  - id: domain.compose.diagnostic.endpoint_unknown
+    en: "TODO"
+  - id: domain.compose.next_action.endpoint_unknown_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.endpoint_unknown_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.remote_engine
+    en: "TODO"
+  - id: domain.compose.next_action.remote_engine_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.remote_engine_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_missing
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_three
+    en: "TODO"
+  - id: domain.compose.next_action.compose_missing_action_four
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_unsupported
+    en: "TODO"
+  - id: domain.compose.diagnostic.compose_too_old
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.compose_unsupported_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.engine_unreachable
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.engine_unreachable_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.engine_permission
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.engine_permission_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.no_configuration
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.no_configuration_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.invalid_configuration
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_two
+    en: "TODO"
+  - id: domain.compose.next_action.invalid_configuration_action_three
+    en: "TODO"
+  - id: domain.compose.diagnostic.inspect_output
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_output_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.inspect_p_s_failed
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_p_s_failed_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.inspect_p_s_failed_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.derived_name_unknown
+    en: "TODO"
+  - id: domain.compose.next_action.derived_name_unknown_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.derived_name_unknown_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.consumer_list_failed
+    en: "TODO"
+  - id: domain.compose.next_action.consumer_list_failed_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.project_list_failed
+    en: "TODO"
+  - id: domain.compose.next_action.project_list_failed_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.project_list_failed_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.data_volume_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.data_volume_inspect_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.secret_cleanup_failed
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_kit_disabled
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_kit_unavailable
+    en: "TODO"
+  - id: domain.compose.next_action.build_kit_action_one
+    en: "TODO"
+  - id: domain.compose.next_action.build_kit_action_two
+    en: "TODO"
+  - id: domain.compose.diagnostic.build_finish_failed
+    en: "TODO"
+  - id: domain.compose.diagnostic.up_no_build_secrets
+    en: "TODO"
+  - id: domain.compose.diagnostic.rollback_no_pins
+    en: "TODO"
+  - id: domain.compose.next_action.rollback_no_pins_act
+    en: "TODO"
+  - id: domain.compose.diagnostic.rollback_override_failed
+    en: "TODO"
+  - id: domain.compose.next_action.rollback_override_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_model_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_model_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_inspect_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_inspect_action
+    en: "TODO"
+  - id: domain.compose.diagnostic.update_tag_failed
+    en: "TODO"
+  - id: domain.compose.next_action.update_tag_action
+    en: "TODO"

@@ -33,9 +33,9 @@ func (c *Compose) UpdateModel(ctx context.Context, t core.Target) (stack.UpdateM
 		return stack.UpdateModel{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateModelFailed,
+			Message:     resolveText(msgUpdateModelFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgUpdateModelAction},
+			NextActions: []string{resolveText(msgUpdateModelAction)},
 		})
 	}
 	model := stack.UpdateModel{ProjectName: strings.TrimSpace(doc.Name), Services: []stack.ServiceDefinition{}}
@@ -50,9 +50,9 @@ func (c *Compose) UpdateModel(ctx context.Context, t core.Target) (stack.UpdateM
 			return stack.UpdateModel{}, core.FailCause(err, core.Diagnostic{
 				Category:    core.CategoryInternal,
 				Severity:    core.SeverityError,
-				Message:     msgUpdateModelFailed,
+				Message:     resolveText(msgUpdateModelFailed),
 				Detail:      summarize(err.Error()),
-				NextActions: []string{msgUpdateModelAction},
+				NextActions: []string{resolveText(msgUpdateModelAction)},
 			})
 		}
 		model.Services = append(model.Services, stack.ServiceDefinition{
@@ -117,9 +117,9 @@ func (c *Compose) Containers(ctx context.Context, t core.Target) ([]stack.Contai
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !inspectRes.Succeeded() {
@@ -130,9 +130,9 @@ func (c *Compose) Containers(ctx context.Context, t core.Target) ([]stack.Contai
 		return nil, core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateInspectFailed,
+			Message:     resolveText(msgUpdateInspectFailed),
 			Detail:      summarize(text),
-			NextActions: []string{msgUpdateInspectAction},
+			NextActions: []string{resolveText(msgUpdateInspectAction)},
 		})
 	}
 	var docs []inspectContainer
@@ -140,9 +140,9 @@ func (c *Compose) Containers(ctx context.Context, t core.Target) ([]stack.Contai
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateInspectFailed,
+			Message:     resolveText(msgUpdateInspectFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgUpdateInspectAction},
+			NextActions: []string{resolveText(msgUpdateInspectAction)},
 		})
 	}
 	containers := make([]stack.Container, 0, len(docs))
@@ -202,7 +202,7 @@ func (c *Compose) Build(ctx context.Context, t core.Target, services []string, o
 	res, err := c.run(ctx, execx.Command{Name: "docker", Args: args, Dir: t.ProjectDir})
 	finishErr := prep.Finish()
 	if finishErr != nil {
-		prep.Notices = append(prep.Notices, msgBuildFinishFailed)
+		prep.Notices = append(prep.Notices, resolveText(msgBuildFinishFailed))
 	}
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return stack.OpResult{Output: summarize(prep.Redact(res.Combined())), Notices: prep.Notices}, ctxErr
@@ -295,9 +295,9 @@ func (c *Compose) ImageID(ctx context.Context, ref string) (string, error) {
 		return "", core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !res.Succeeded() {
@@ -312,9 +312,9 @@ func (c *Compose) ImageID(ctx context.Context, ref string) (string, error) {
 		return "", core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateInspectFailed,
+			Message:     resolveText(msgUpdateInspectFailed),
 			Detail:      summarize("unexpected image ID: " + id),
-			NextActions: []string{msgUpdateInspectAction},
+			NextActions: []string{resolveText(msgUpdateInspectAction)},
 		})
 	}
 	return id, nil
@@ -341,9 +341,9 @@ func (c *Compose) TagImageFrom(ctx context.Context, source, imageID, tag string)
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !res.Succeeded() {
@@ -354,9 +354,9 @@ func (c *Compose) TagImageFrom(ctx context.Context, source, imageID, tag string)
 		return core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateTagFailed,
+			Message:     resolveText(msgUpdateTagFailed),
 			Detail:      summarize(text),
-			NextActions: []string{msgUpdateTagAction},
+			NextActions: []string{resolveText(msgUpdateTagAction)},
 		})
 	}
 	got, err := c.ImageID(ctx, tag)
@@ -367,9 +367,9 @@ func (c *Compose) TagImageFrom(ctx context.Context, source, imageID, tag string)
 		return core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateTagFailed,
+			Message:     resolveText(msgUpdateTagFailed),
 			Detail:      fmt.Sprintf("%s resolves to %s, want %s", tag, got, imageID),
-			NextActions: []string{msgUpdateTagAction},
+			NextActions: []string{resolveText(msgUpdateTagAction)},
 		})
 	}
 	return nil

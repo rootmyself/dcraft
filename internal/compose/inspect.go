@@ -31,9 +31,9 @@ func (c *Compose) Inspect(ctx context.Context, t core.Target) (stack.Snapshot, e
 		return stack.Snapshot{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectOutput,
+			Message:     resolveText(msgInspectOutput),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgInspectOutputAction},
+			NextActions: []string{resolveText(msgInspectOutputAction)},
 		})
 	}
 
@@ -50,9 +50,9 @@ func (c *Compose) Inspect(ctx context.Context, t core.Target) (stack.Snapshot, e
 		return stack.Snapshot{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectOutput,
+			Message:     resolveText(msgInspectOutput),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgInspectOutputAction},
+			NextActions: []string{resolveText(msgInspectOutputAction)},
 		})
 	}
 
@@ -435,9 +435,9 @@ func classifyConfigFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      runErr.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		}
 	}
 	lower := strings.ToLower(text)
@@ -446,9 +446,9 @@ func classifyConfigFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryNoConfiguration,
 			Severity:    core.SeverityError,
-			Message:     msgNoConfiguration,
+			Message:     resolveText(msgNoConfiguration),
 			Detail:      summarize(text),
-			NextActions: []string{msgNoConfigurationActionOne, msgNoConfigurationActionTwo, msgNoConfigurationActionThree},
+			NextActions: []string{resolveText(msgNoConfigurationActionOne), resolveText(msgNoConfigurationActionTwo), resolveText(msgNoConfigurationActionThree)},
 		}
 	case strings.Contains(lower, "unknown flag"), strings.Contains(lower, "unknown command"):
 		return unsupportedComposeDiagnostic(text)
@@ -458,9 +458,9 @@ func classifyConfigFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryInvalidConfiguration,
 			Severity:    core.SeverityError,
-			Message:     msgInvalidConfiguration,
+			Message:     resolveText(msgInvalidConfiguration),
 			Detail:      summarize(text),
-			NextActions: []string{msgInvalidConfigurationActionOne, msgInvalidConfigurationActionTwo, msgInvalidConfigurationActionThree},
+			NextActions: []string{resolveText(msgInvalidConfigurationActionOne), resolveText(msgInvalidConfigurationActionTwo), resolveText(msgInvalidConfigurationActionThree)},
 		}
 	}
 }
@@ -471,9 +471,9 @@ func classifyPSFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      runErr.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		}
 	}
 	lower := strings.ToLower(text)
@@ -482,9 +482,9 @@ func classifyPSFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryNoConfiguration,
 			Severity:    core.SeverityError,
-			Message:     msgNoConfiguration,
+			Message:     resolveText(msgNoConfiguration),
 			Detail:      summarize(text),
-			NextActions: []string{msgNoConfigurationActionOne, msgNoConfigurationActionTwo, msgNoConfigurationActionThree},
+			NextActions: []string{resolveText(msgNoConfigurationActionOne), resolveText(msgNoConfigurationActionTwo), resolveText(msgNoConfigurationActionThree)},
 		}
 	case strings.Contains(lower, "unknown flag"), strings.Contains(lower, "unknown command"):
 		return unsupportedComposeDiagnostic(text)
@@ -494,9 +494,9 @@ func classifyPSFailure(res execx.Result, runErr error) core.Diagnostic {
 		return core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgInspectPSFailed,
+			Message:     resolveText(msgInspectPSFailed),
 			Detail:      summarize(text),
-			NextActions: []string{msgInspectPSFailedActionOne, msgInspectPSFailedActionTwo},
+			NextActions: []string{resolveText(msgInspectPSFailedActionOne), resolveText(msgInspectPSFailedActionTwo)},
 		}
 	}
 }
@@ -521,8 +521,8 @@ func unsupportedComposeDiagnostic(text string) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryComposeUnsupported,
 		Severity:    core.SeverityError,
-		Message:     msgComposeUnsupported,
+		Message:     resolveText(msgComposeUnsupported),
 		Detail:      summarize(text),
-		NextActions: []string{msgComposeUnsupportedActionOne, msgComposeUnsupportedActionTwo, msgComposeUnsupportedActionThree},
+		NextActions: []string{resolveText(msgComposeUnsupportedActionOne), resolveText(msgComposeUnsupportedActionTwo), resolveText(msgComposeUnsupportedActionThree)},
 	}
 }

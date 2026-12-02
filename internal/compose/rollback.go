@@ -24,9 +24,9 @@ func (c *Compose) ApplyRollback(ctx context.Context, t core.Target, services []s
 		return stack.OpResult{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackNoPins,
+			Message:     resolveText(msgRollbackNoPins),
 			Detail:      "no recorded image pins",
-			NextActions: []string{msgRollbackNoPinsAct},
+			NextActions: []string{resolveText(msgRollbackNoPinsAct)},
 		})
 	}
 	var prep secretref.Session
@@ -94,9 +94,9 @@ func writeRollbackOverride(pins []stack.RollbackPin) (string, func(), error) {
 		return "", func() {}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackOverrideFailed,
+			Message:     resolveText(msgRollbackOverrideFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgRollbackOverrideAction},
+			NextActions: []string{resolveText(msgRollbackOverrideAction)},
 		})
 	}
 	file, err := os.CreateTemp("", "dcraft-rollback-*.yaml")
@@ -104,9 +104,9 @@ func writeRollbackOverride(pins []stack.RollbackPin) (string, func(), error) {
 		return "", func() {}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackOverrideFailed,
+			Message:     resolveText(msgRollbackOverrideFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgRollbackOverrideAction},
+			NextActions: []string{resolveText(msgRollbackOverrideAction)},
 		})
 	}
 	name := file.Name()
@@ -117,9 +117,9 @@ func writeRollbackOverride(pins []stack.RollbackPin) (string, func(), error) {
 		return "", func() {}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackOverrideFailed,
+			Message:     resolveText(msgRollbackOverrideFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgRollbackOverrideAction},
+			NextActions: []string{resolveText(msgRollbackOverrideAction)},
 		})
 	}
 	header := "# dcraft-managed previous-version override. Do not edit; dcraft generates and removes it.\n"
@@ -129,9 +129,9 @@ func writeRollbackOverride(pins []stack.RollbackPin) (string, func(), error) {
 		return "", func() {}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackOverrideFailed,
+			Message:     resolveText(msgRollbackOverrideFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgRollbackOverrideAction},
+			NextActions: []string{resolveText(msgRollbackOverrideAction)},
 		})
 	}
 	if err := file.Close(); err != nil {
@@ -139,9 +139,9 @@ func writeRollbackOverride(pins []stack.RollbackPin) (string, func(), error) {
 		return "", func() {}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgRollbackOverrideFailed,
+			Message:     resolveText(msgRollbackOverrideFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgRollbackOverrideAction},
+			NextActions: []string{resolveText(msgRollbackOverrideAction)},
 		})
 	}
 	return name, cleanup, nil

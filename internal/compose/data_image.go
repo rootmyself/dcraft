@@ -139,8 +139,8 @@ func (c *Compose) InspectImage(ctx context.Context, ref string) (data.ImageInfo,
 		return data.ImageInfo{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupFailed,
 			Severity:    core.SeverityError,
-			Message:     msgImageRefRequired,
-			NextActions: []string{msgImageRefRequiredAction},
+			Message:     resolveText(msgImageRefRequired),
+			NextActions: []string{resolveText(msgImageRefRequiredAction)},
 		})
 	}
 	res, err := c.run(ctx, execx.Command{Name: "docker", Args: []string{"image", "inspect", ref}})
@@ -151,18 +151,18 @@ func (c *Compose) InspectImage(ctx context.Context, ref string) (data.ImageInfo,
 		return data.ImageInfo{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgDockerNotExecutable,
+			Message:     resolveText(msgDockerNotExecutable),
 			Detail:      err.Error(),
-			NextActions: []string{msgDockerMissingActionTwo},
+			NextActions: []string{resolveText(msgDockerMissingActionTwo)},
 		})
 	}
 	if !res.Succeeded() {
 		return data.ImageInfo{}, core.FailCause(nil, core.Diagnostic{
 			Category:    core.CategoryBackupFailed,
 			Severity:    core.SeverityError,
-			Message:     msgImageInspectFailed,
+			Message:     resolveText(msgImageInspectFailed),
 			Detail:      summarize(res.Combined()),
-			NextActions: []string{msgImageInspectFailedAction},
+			NextActions: []string{resolveText(msgImageInspectFailedAction)},
 		})
 	}
 	var docs []imageInspectDoc
@@ -170,9 +170,9 @@ func (c *Compose) InspectImage(ctx context.Context, ref string) (data.ImageInfo,
 		return data.ImageInfo{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgImageInspectFailed,
+			Message:     resolveText(msgImageInspectFailed),
 			Detail:      summarize(string(res.Stdout)),
-			NextActions: []string{msgImageInspectFailedAction},
+			NextActions: []string{resolveText(msgImageInspectFailedAction)},
 		})
 	}
 	doc := docs[0]
@@ -181,9 +181,9 @@ func (c *Compose) InspectImage(ctx context.Context, ref string) (data.ImageInfo,
 		return data.ImageInfo{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgImageInspectFailed,
-			Detail:      msgImageNoID,
-			NextActions: []string{msgImageInspectFailedAction},
+			Message:     resolveText(msgImageInspectFailed),
+			Detail:      resolveText(msgImageNoID),
+			NextActions: []string{resolveText(msgImageInspectFailedAction)},
 		})
 	}
 	refs := make([]string, 0, len(doc.RepoTags))
@@ -205,8 +205,8 @@ func (c *Compose) SaveImage(ctx context.Context, t core.Target, ref, hostDir str
 		return data.OpResult{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryBackupFailed,
 			Severity:    core.SeverityError,
-			Message:     msgImageRefRequired,
-			NextActions: []string{msgImageRefRequiredAction},
+			Message:     resolveText(msgImageRefRequired),
+			NextActions: []string{resolveText(msgImageRefRequiredAction)},
 		})
 	}
 	res, runErr := c.run(ctx, execx.Command{
