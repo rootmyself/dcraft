@@ -5304,9 +5304,9 @@ messages:
   - id: domain.initconfig.inline.anonymousvolumenotice
     en: "Compose may create an anonymous volume on dcraft up"
   - id: domain.initconfig.inline.buildcontext
-    en: "build context: %s\nDockerfile: %s\n"
+    en: "Build context: %s\nDockerfile: %s\n"
   - id: domain.initconfig.inline.buildcontextline
-    en: "build context: %s"
+    en: "Build context: %s"
   - id: domain.initconfig.inline.savedbydcraft
     en: "File dcraft saves"
   - id: domain.initconfig.inline.createdbycompose
