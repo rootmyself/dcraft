@@ -140,7 +140,7 @@ func TestShellGeometryAtEveryBreakpoint(t *testing.T) {
 	for _, size := range [][2]int{{40, 18}, {48, 20}, {60, 18}, {80, 24}, {100, 30}, {120, 36}, {200, 50}} {
 		w, h := size[0], size[1]
 		header := Header(th, w, fullFacts())
-		footer := Footer(th, PhaseMenu, w)
+		footer := Footer(th, testWords(), PhaseMenu, w)
 		lines := Compose(th, w, h, Frame{Header: header, Body: bodyLines(30), Footer: footer, Overflow: "… 생략"})
 		if len(lines) != h {
 			t.Fatalf("%dx%d: %d rows", w, h, len(lines))
@@ -219,7 +219,7 @@ func TestShellBodyRowsMatchesGeometry(t *testing.T) {
 func TestShellBodyWidthContractASCII(t *testing.T) {
 	ascii := Resolve(Inputs{ThemeSetting: "dark", Profile: ProfileNone, DarkBackground: true, UTF8: false})
 	long := "아주 긴 서비스 설명 " + strings.Repeat("very-long-value-", 8)
-	lines := Compose(ascii, 30, 12, Frame{Header: Header(ascii, 30, fullFacts()), Body: []string{long}, Footer: Footer(ascii, PhaseMenu, 30), Overflow: "~ 생략"})
+	lines := Compose(ascii, 30, 12, Frame{Header: Header(ascii, 30, fullFacts()), Body: []string{long}, Footer: Footer(ascii, testWords(), PhaseMenu, 30), Overflow: "~ 생략"})
 	for i, line := range lines {
 		if Width(line) > 30 {
 			t.Fatalf("row %d is %d cells: %q", i, Width(line), line)

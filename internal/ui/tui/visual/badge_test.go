@@ -34,7 +34,7 @@ func TestBadgeFallsBackToAShortLabel(t *testing.T) {
 				{Text: tc.text, Badge: tc.kind},
 			}}},
 		}
-		layout := LayoutTable(th, table, 32)
+		layout := LayoutTable(th, testWords(), table, 32)
 		if len(layout.Rows) != 1 {
 			t.Fatalf("%s: rows = %d", tc.kind, len(layout.Rows))
 		}
@@ -73,7 +73,7 @@ func TestEveryBadgeKeepsAKoreanLabelInAnEightCellColumn(t *testing.T) {
 				{Text: badgeFullText(th, kind), Badge: kind},
 			}}},
 		}
-		row := LayoutTable(th, table, 32).Rows[0]
+		row := LayoutTable(th, testWords(), table, 32).Rows[0]
 		cell := strings.TrimSpace(row[18:])
 		if Width(cell) == 0 {
 			t.Fatalf("%s: empty state cell: %q", kind, row)

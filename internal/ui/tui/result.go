@@ -36,7 +36,7 @@ func (m *Model) detailEntries() []visual.DetailEntry {
 	}
 	doc := m.resultDocument()
 	doc.Title = ""
-	return visual.DocumentDetails(doc, m.bodyWidth())
+	return visual.DocumentDetails(m.words, doc, m.bodyWidth())
 }
 
 // hasDetail reports whether the full-value view would show anything.
@@ -78,7 +78,7 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 
 	doc := m.resultDocument()
 	doc.Title = ""
-	layout := visual.RenderDocumentLayoutOptions(m.theme, doc, m.bodyWidth(), visual.RenderOptions{
+	layout := visual.RenderDocumentLayoutOptions(m.theme, m.words, doc, m.bodyWidth(), visual.RenderOptions{
 		Compact:   m.compact(),
 		Scrollbar: bar,
 	})

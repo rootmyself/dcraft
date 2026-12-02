@@ -133,7 +133,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 	if m.form != nil {
 		// A text field accepts "?" as input, so the help key only exists on
 		// choice fields. The footer states only keys that do something.
-		items := visual.FooterItems(visual.PhaseForm)
+		items := visual.FooterItems(m.words, visual.PhaseForm)
 		if m.formFocusIsText() {
 			items = withoutHelp(items)
 		}
@@ -207,7 +207,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		}
 		return items
 	}
-	items := m.resultScrollKeycaps(visual.FooterItems(m.footerPhase()))
+	items := m.resultScrollKeycaps(visual.FooterItems(m.words, m.footerPhase()))
 	if m.live != nil && m.live.mode != core.LiveAttach {
 		// A log screen switches between service tabs. The chips are part of the
 		// approved live row only when there is more than one tab to switch to.
@@ -691,7 +691,7 @@ func (m *Model) fitWhole(lines []string) bodyLayout {
 	}
 	start, end := viewport.Window()
 	out := append([]string{}, lines[start:end]...)
-	if hint := viewport.ScrollHint(m.theme, m.bodyWidth()); hint != "" {
+	if hint := viewport.ScrollHint(m.theme, m.words, m.bodyWidth()); hint != "" {
 		out = append(out, hint)
 	}
 	return bodyLayout{lines: out, viewport: viewport, scrolls: true}
@@ -784,7 +784,7 @@ func (m *Model) drawBand(screen screenLines, g bandGeometry, bar bool) []string 
 		drawn = m.attachScrollbar(drawn, g)
 	}
 	out = append(out, drawn...)
-	if hint := g.viewport.ScrollHint(m.theme, m.bodyWidth()); hint != "" {
+	if hint := g.viewport.ScrollHint(m.theme, m.words, m.bodyWidth()); hint != "" {
 		out = append(out, hint)
 	}
 	if !g.whole {

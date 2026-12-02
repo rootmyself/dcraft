@@ -42,5 +42,21 @@ const (
 	msgJSONNeedsCommand    = i18n.MsgID("ui.cli.error.json_needs_command")
 	msgJSONLiveUnsupported = i18n.MsgID("ui.cli.error.help_json_live_unsupported")
 
-	msgHelpTemplate = i18n.MsgID("ui.cli.help_template")
+	msgHelpUsage        = i18n.MsgID("ui.cli.help.usage")
+	msgHelpCommands     = i18n.MsgID("ui.cli.help.commands")
+	msgHelpFlags        = i18n.MsgID("ui.cli.help.flags")
+	msgHelpGlobalFlags  = i18n.MsgID("ui.cli.help.global_flags")
+	msgHelpTemplateHint = i18n.MsgID("ui.cli.help.template_hint")
 )
+
+// helpTemplate is the command skeleton. Only its labels move to the catalog:
+// the braces and spacing are layout, and a translated skeleton would put the
+// two languages' help out of step.
+func helpTemplate(c *i18n.Catalog) string {
+	return "{{with (or .Long .Short)}}{{. | trimTrailingWhitespaces}}\n\n{{end}}" +
+		c.Text(msgHelpUsage) + ":\n  {{.UseLine}}{{if .HasAvailableSubCommands}}\n\n" +
+		c.Text(msgHelpCommands) + ":\n{{range .Commands}}{{if .IsAvailableCommand}}  {{rpad .Name .NamePadding }} {{.Short}}\n{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}\n\n" +
+		c.Text(msgHelpFlags) + ":\n{{.LocalFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}{{if .HasAvailableInheritedFlags}}\n\n" +
+		c.Text(msgHelpGlobalFlags) + ":\n{{.InheritedFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}\n\n" +
+		c.Text(msgHelpTemplateHint)
+}

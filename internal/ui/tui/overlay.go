@@ -419,5 +419,5 @@ func (m *Model) overlayMetrics() (visible, maxTop int) {
 	if !ok {
 		return 0, 0
 	}
-	return visual.ModalMetrics(m.theme, m.width, m.height, spec)
+	return visual.ModalMetrics(m.theme, m.words, m.width, m.height, spec)
 }

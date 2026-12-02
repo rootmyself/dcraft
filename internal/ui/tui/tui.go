@@ -101,6 +101,9 @@ type Model struct {
 	// catalog is the one mutable catalog the process resolved; every label the
 	// model renders is resolved through it in the active language.
 	catalog *i18n.Catalog
+	// words is the visual vocabulary resolved once per frame. The catalog can
+	// switch between frames, so it is rebuilt in View, never cached across one.
+	words visual.Words
 	// resultCat caches the catalog of a finished result's own language. A
 	// displayed result must not be retranslated by a later language switch, so
 	// the render resolves through Result.Locale instead of the active catalog.
@@ -304,6 +307,7 @@ func NewModel(ctx context.Context, opts Options) *Model {
 	m := &Model{
 		ctx: ctx, engine: opts.Engine, registry: opts.Registry, target: opts.Target, envSelected: -1,
 		catalog: catalog,
+		words:   visual.ResolveWords(catalog),
 		theme:   resolveTheme(nil, opts.Theme),
 		facts:   initialFacts(opts.Target),
 	}
@@ -1723,6 +1727,7 @@ func waitStageCmd(events chan core.Stage) tea.Cmd {
 // keycap footer. Every line fits the terminal width exactly, so a resize
 // reflows immediately and never leaves the frame ragged.
 func (m *Model) View() string {
+	m.words = visual.ResolveWords(m.catalog)
 	body := m.renderBody()
 	if m.overlayOpen() {
 		// The panel covers the body; what shows through is the screen the
@@ -1761,7 +1766,7 @@ func (m *Model) menuLines(budget int) ([]string, []visual.NavHit) {
 	if budget <= 0 {
 		budget = menuWindow
 	}
-	return visual.MenuLinesWithHits(m.theme, m.bodyWidth(), m.navView(), budget, !m.compact())
+	return visual.MenuLinesWithHits(m.theme, m.words, m.bodyWidth(), m.navView(), budget, !m.compact())
 }
 
 // compactByHeight reports a terminal too short for the decorated layout. The
@@ -1788,7 +1793,7 @@ func (m *Model) navLine() string {
 	if !m.navMenuVisible() {
 		return ""
 	}
-	return visual.NavRow(m.theme, m.bodyWidth(), m.navView(), m.navExpanded)
+	return visual.NavRow(m.theme, m.words, m.bodyWidth(), m.navView(), m.navExpanded)
 }
 
 // serviceSelectCellWidth is the exact width of the selection column. It is
@@ -1903,7 +1908,7 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 	if width <= 0 {
 		// No size yet: render the cells complete instead of guessing widths.
 		// The next WindowSizeMsg reflows the same table.
-		rows := visual.RenderDocument(th, core.Document{
+		rows := visual.RenderDocument(th, m.words, core.Document{
 			Blocks: []core.Block{{Kind: core.BlockTable, Table: &table}},
 		}, 0)
 		return serviceScreenLayout{screen: screenLines{Fixed: fixed, Band: rows, Tail: tail}, wholeRow: wholeRow}
@@ -1918,7 +1923,7 @@ func (m *Model) serviceScreenLayout() serviceScreenLayout {
 		// table's cursor is one-based.
 		cursor++
 	}
-	layout := visual.LayoutTableOptions(th, table, width, visual.TableOptions{
+	layout := visual.LayoutTableOptions(th, m.words, table, width, visual.TableOptions{
 		Compact:        compact,
 		CompactColumns: 3,
 		CursorRow:      cursor,

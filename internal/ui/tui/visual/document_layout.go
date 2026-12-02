@@ -40,8 +40,8 @@ func (l DocumentLayout) Tail() []string { return l.Lines[l.BandEnd:] }
 // RenderDocumentLayout renders a document and records the scroll band. The
 // lines are identical to RenderDocument: this is one render pass with the
 // boundaries kept, not a second layout algorithm.
-func RenderDocumentLayout(th Theme, doc core.Document, width int) DocumentLayout {
-	return RenderDocumentLayoutOptions(th, doc, width, RenderOptions{})
+func RenderDocumentLayout(th Theme, w Words, doc core.Document, width int) DocumentLayout {
+	return RenderDocumentLayoutOptions(th, w, doc, width, RenderOptions{})
 }
 
 // RenderOptions are the presentation choices the caller owns. The document
@@ -59,12 +59,12 @@ type RenderOptions struct {
 
 // RenderDocumentLayoutOptions is RenderDocumentLayout with explicit
 // presentation options.
-func RenderDocumentLayoutOptions(th Theme, doc core.Document, width int, opts RenderOptions) DocumentLayout {
+func RenderDocumentLayoutOptions(th Theme, w Words, doc core.Document, width int, opts RenderOptions) DocumentLayout {
 	if width <= 0 {
 		// Before the first WindowSizeMsg there is no width to lay out. The
 		// content is returned unwrapped instead of vanishing: a model built
 		// before its size arrives must still render something complete.
-		lines := unlaidDocument(th, doc)
+		lines := unlaidDocument(th, w, doc)
 		return DocumentLayout{Lines: lines, BandEnd: len(lines)}
 	}
 	// The screen decides compact mode from width *and* height, so a tall table
@@ -98,7 +98,7 @@ func RenderDocumentLayoutOptions(th Theme, doc core.Document, width int, opts Re
 	banded := false
 	for _, block := range doc.Blocks {
 		if block.Kind == core.BlockTable && block.Table != nil && !banded && len(block.Table.Rows) > 0 {
-			table := LayoutTableOptions(th, *block.Table, bandWidth, tableOpts)
+			table := LayoutTableOptions(th, w, *block.Table, bandWidth, tableOpts)
 			if gap && len(lines) > 0 {
 				lines = append(lines, "")
 			}
@@ -130,16 +130,16 @@ func RenderDocumentLayoutOptions(th Theme, doc core.Document, width int, opts Re
 		case core.BlockKeyValues:
 			add(renderPairs(th, block.Pairs, width))
 		case core.BlockBadges:
-			add(renderBadges(th, block.Badges, width))
+			add(renderBadges(th, w, block.Badges, width))
 		case core.BlockTable:
 			if block.Table == nil {
 				continue
 			}
-			add(LayoutTableOptions(th, *block.Table, width, tableOpts).Lines())
+			add(LayoutTableOptions(th, w, *block.Table, width, tableOpts).Lines())
 		case core.BlockDivider:
 			add([]string{divider(th, width)})
 		case core.BlockCallout:
-			add(renderCallout(th, block.Callout, block.Text, width))
+			add(renderCallout(th, w, block.Callout, block.Text, width))
 		default:
 			continue
 		}
@@ -167,7 +167,7 @@ func compactDrops(kind core.BlockKind) bool {
 // unlaidDocument renders a document without any width decisions: text stays
 // intact, table cells are joined by two spaces. It is only used when the width
 // is unknown, and the next resize re-renders everything properly.
-func unlaidDocument(th Theme, doc core.Document) []string {
+func unlaidDocument(th Theme, w Words, doc core.Document) []string {
 	var lines []string
 	if strings.TrimSpace(doc.Title) != "" {
 		lines = append(lines, doc.Title)
@@ -217,7 +217,7 @@ func unlaidDocument(th Theme, doc core.Document) []string {
 				continue
 			}
 			if len(block.Table.Rows) == 0 {
-				add([]string{emptyTableText(th, block.Table.EmptyText, 0)})
+				add([]string{emptyTableText(th, w, block.Table.EmptyText, 0)})
 				continue
 			}
 			var out []string
@@ -231,7 +231,7 @@ func unlaidDocument(th Theme, doc core.Document) []string {
 				for i, cell := range row.Cells {
 					text := cell.Text
 					if cell.Badge != core.BadgeNone {
-						text = badgeText(th, cell.Badge, text)
+						text = badgeText(th, w, cell.Badge, text)
 					}
 					cells[i] = text
 				}
@@ -241,7 +241,7 @@ func unlaidDocument(th Theme, doc core.Document) []string {
 		case core.BlockDivider:
 			add([]string{strings.Repeat(th.Glyphs.H, 40)})
 		case core.BlockCallout:
-			label, _ := calloutLabel(block.Callout)
+			label, _ := calloutLabel(w, block.Callout)
 			add([]string{label + " · " + block.Text})
 		}
 	}

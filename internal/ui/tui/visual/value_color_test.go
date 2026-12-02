@@ -20,8 +20,8 @@ func TestValueColorsAndPlainStructure(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		for _, profile := range []Profile{Profile16, ProfileTrueColor} {
 			th := Resolve(Inputs{Profile: profile, DarkBackground: dark, UTF8: true})
-			colored := RenderDocument(th, doc, 80)
-			plain := RenderDocument(Plain(), doc, 80)
+			colored := RenderDocument(th, testWords(), doc, 80)
+			plain := RenderDocument(Plain(), testWords(), doc, 80)
 			if len(colored) != len(plain) {
 				t.Fatal("color changed line count")
 			}
@@ -56,7 +56,7 @@ func TestTableBadgeAndDetailColors(t *testing.T) {
 			{Text: "long-service-name", Kind: core.ValueService},
 			{Text: "running", Badge: core.BadgeRunning},
 		}}}}
-	layout := LayoutTable(th, table, 80)
+	layout := LayoutTable(th, testWords(), table, 80)
 	if strings.Contains(layout.Rows[0], th.Paint(TokenName, "long")) {
 		t.Error("table painted a value kind")
 	}

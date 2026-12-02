@@ -369,7 +369,7 @@ func (m *Model) wizardStepLines() []string {
 	out := append([]string{}, band.Fixed...)
 	out = append(out, band.Cards...)
 	out = append(out, band.Tail...)
-	if hint := m.wizardViewport().ScrollHint(m.theme, m.bodyWidth()); hint != "" {
+	if hint := m.wizardViewport().ScrollHint(m.theme, m.words, m.bodyWidth()); hint != "" {
 		out = append(out, hint)
 	}
 	return out

@@ -118,7 +118,7 @@ func (v Viewport) Overflow() bool {
 
 // Hint is the one-row statement of what is off screen. It is empty when
 // everything fits, and it always names PgUp/PgDn so the row is actionable.
-func (v Viewport) Hint() string {
+func (v Viewport) Hint(w Words) string {
 	v = v.Clamp()
 	if !v.Overflow() {
 		return ""
@@ -127,11 +127,11 @@ func (v Viewport) Hint() string {
 	below := v.Total - (v.Top + v.Visible())
 	switch {
 	case above > 0 && below > 0:
-		return fmt.Sprintf(msgHintBoth, above, below)
+		return fmt.Sprintf(w.HintBoth, above, below)
 	case above > 0:
-		return fmt.Sprintf(msgHintAbove, above)
+		return fmt.Sprintf(w.HintAbove, above)
 	case below > 0:
-		return fmt.Sprintf(msgHintBelow, below)
+		return fmt.Sprintf(w.HintBelow, below)
 	default:
 		return ""
 	}
@@ -186,8 +186,8 @@ func (v Viewport) page() int {
 // ScrollHint pads and right-aligns the hint row across width cells. It returns
 // an empty string when there is nothing to say, so a caller can append it
 // conditionally and never reserve a blank row.
-func (v Viewport) ScrollHint(th Theme, width int) string {
-	hint := v.Hint()
+func (v Viewport) ScrollHint(th Theme, w Words, width int) string {
+	hint := v.Hint(w)
 	if hint == "" {
 		return ""
 	}

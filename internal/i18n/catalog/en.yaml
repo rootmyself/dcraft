@@ -1034,5 +1034,91 @@ messages:
     en: "오류: --json을 사용할 때는 명령 지정 필요. 예: dcraft status --json\n도움말: dcraft --help\n"
   - id: ui.cli.error.help_json_live_unsupported
     en: "오류: 실시간 로그는 하나의 JSON 결과로 표현할 수 없어 --json과 함께 실행 불가.\n --json 없이 실행하고 로그를 멈추려면 ctrl+c를 누르기. 서비스는 중지되지 않음.\n 도움말: dcraft logs --help\n"
-  - id: ui.cli.help_template
-    en: "{{with (or .Long .Short)}}{{. | trimTrailingWhitespaces}}\n\n{{end}}사용법:\n  {{.UseLine}}{{if .HasAvailableSubCommands}}\n\n사용 가능한 명령:\n{{range .Commands}}{{if .IsAvailableCommand}}  {{rpad .Name .NamePadding }} {{.Short}}\n{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}\n\n플래그:\n{{.LocalFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}{{if .HasAvailableInheritedFlags}}\n\n공통 플래그:\n{{.InheritedFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}\n\n도움말: dcraft --help\n"
+  - id: ui.visual.nav.close
+    en: "esc 닫기"
+  - id: ui.visual.nav.expand
+    en: "tab 펼치기"
+  - id: ui.visual.nav.collapse
+    en: "tab 접기"
+  - id: ui.visual.nav.menu_label
+    en: "메뉴"
+  - id: ui.visual.nav.feature_count
+    en: "%d개 항목"
+  - id: ui.visual.nav.section_count
+    en: "%s %d"
+  - id: ui.visual.nav.danger_badge
+    en: " 위험"
+  - id: ui.visual.document.help_empty
+    en: "표시할 항목이 없음."
+  - id: ui.visual.badge.not_created
+    en: " 미생성"
+  - id: ui.visual.badge.running
+    en: " 실행"
+  - id: ui.visual.badge.stopped
+    en: " 중지"
+  - id: ui.visual.badge.unhealthy
+    en: " 비정상"
+  - id: ui.visual.badge.starting
+    en: " 확인"
+  - id: ui.visual.badge.risk
+    en: " 위험"
+  - id: ui.visual.callout.warn
+    en: "주의"
+  - id: ui.visual.callout.danger
+    en: "위험"
+  - id: ui.visual.callout.note
+    en: "참고"
+  - id: ui.visual.callout.info
+    en: "안내"
+  - id: ui.visual.risk_continuation
+    en: "위험 · 이어서"
+  - id: ui.visual.hint_both
+    en: "↑ %d개 · ↓ %d개 더 있음 · PgUp/PgDn"
+  - id: ui.visual.hint_above
+    en: "↑ %d개 더 있음 · PgUp/PgDn"
+  - id: ui.visual.key.run
+    en: "실행"
+  - id: ui.visual.key.cancel
+    en: "취소"
+  - id: ui.visual.key.item
+    en: "항목"
+  - id: ui.visual.key.button
+    en: "버튼"
+  - id: ui.visual.key.help
+    en: "도움말"
+  - id: ui.visual.key.submit
+    en: "제출"
+  - id: ui.visual.key.next_field
+    en: "다음 항목"
+  - id: ui.visual.key.prev
+    en: "이전"
+  - id: ui.visual.key.close_screen
+    en: "화면 닫기"
+  - id: ui.visual.key.stop
+    en: "중단"
+  - id: ui.visual.key.detach
+    en: "접속 종료"
+  - id: ui.visual.key.safe_cancel
+    en: "안전 취소"
+  - id: ui.visual.key.quit_blocked
+    en: "종료 불가"
+  - id: ui.visual.key.move
+    en: "이동"
+  - id: ui.visual.key.quit
+    en: "종료"
+  - id: ui.visual.key.find
+    en: "찾기"
+  - id: ui.visual.key.menu
+    en: "메뉴"
+  - id: ui.visual.key.refresh
+    en: "새로고침"
+  - id: ui.cli.help.usage
+    en: "사용법"
+  - id: ui.cli.help.commands
+    en: "사용 가능한 명령"
+  - id: ui.cli.help.flags
+    en: "플래그"
+  - id: ui.cli.help.global_flags
+    en: "공통 플래그"
+  - id: ui.cli.help.template_hint
+    en: "도움말: dcraft --help"

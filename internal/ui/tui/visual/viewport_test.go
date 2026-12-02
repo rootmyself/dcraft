@@ -118,16 +118,16 @@ func TestViewportHidesHintWhenEverythingFits(t *testing.T) {
 		for height := 1; height <= 20; height++ {
 			v := Viewport{Height: height, Total: total}.Clamp()
 			if v.Overflow() {
-				if v.Hint() == "" {
+				if v.Hint(testWords()) == "" {
 					t.Fatalf("rows=%d height=%d overflows with no hint", total, height)
 				}
-				if strings.Contains(v.Hint(), "PgUp/PgDn") == false {
-					t.Fatalf("rows=%d height=%d hint %q does not name the keys", total, height, v.Hint())
+				if strings.Contains(v.Hint(testWords()), "PgUp/PgDn") == false {
+					t.Fatalf("rows=%d height=%d hint %q does not name the keys", total, height, v.Hint(testWords()))
 				}
 				continue
 			}
-			if v.Hint() != "" {
-				t.Fatalf("rows=%d height=%d fits but shows %q", total, height, v.Hint())
+			if v.Hint(testWords()) != "" {
+				t.Fatalf("rows=%d height=%d fits but shows %q", total, height, v.Hint(testWords()))
 			}
 		}
 	}
@@ -136,14 +136,14 @@ func TestViewportHidesHintWhenEverythingFits(t *testing.T) {
 	// fits, so there is nothing to announce even though Top is non-zero.
 	for _, top := range []int{1, 3, 10} {
 		v := Viewport{Top: top, Height: 20, Total: 5}.Clamp()
-		if v.Hint() != "" {
-			t.Fatalf("top=%d: fitting content shows %q", top, v.Hint())
+		if v.Hint(testWords()) != "" {
+			t.Fatalf("top=%d: fitting content shows %q", top, v.Hint(testWords()))
 		}
 	}
 
 	// The hint names which side has more rows.
 	v := Viewport{Top: 5, Height: 10, Total: 25}
-	if got := v.Hint(); !strings.Contains(got, "↑ 5개") || !strings.Contains(got, "↓ 10개") {
+	if got := v.Hint(testWords()); !strings.Contains(got, "↑ 5개") || !strings.Contains(got, "↓ 10개") {
 		t.Fatalf("hint %q does not separate above and below", got)
 	}
 }

@@ -34,7 +34,7 @@ func sevenColumnTable() core.Table {
 // selection screen needs 선택·서비스·상태, not the status table's two.
 func TestLayoutTableOptionsKeepsRequestedCompactColumns(t *testing.T) {
 	th := Plain()
-	layout := LayoutTableOptions(th, sevenColumnTable(), 48, TableOptions{CompactColumns: 3})
+	layout := LayoutTableOptions(th, testWords(), sevenColumnTable(), 48, TableOptions{CompactColumns: 3})
 	for _, want := range []string{"선택", "서비스", "상태"} {
 		if !strings.Contains(layout.Header, want) {
 			t.Fatalf("compact header %q missing %q", layout.Header, want)
@@ -56,7 +56,7 @@ func TestLayoutTableOptionsKeepsRequestedCompactColumns(t *testing.T) {
 // so the existing screen keeps its approved shape.
 func TestLayoutTableOptionsDefaultsToTwoCompactColumns(t *testing.T) {
 	th := Plain()
-	layout := LayoutTableOptions(th, sevenColumnTable(), 48, TableOptions{})
+	layout := LayoutTableOptions(th, testWords(), sevenColumnTable(), 48, TableOptions{})
 	if !strings.Contains(layout.Header, "선택") || !strings.Contains(layout.Header, "서비스") {
 		t.Fatalf("default compact dropped a leading column: %q", layout.Header)
 	}
@@ -64,7 +64,7 @@ func TestLayoutTableOptionsDefaultsToTwoCompactColumns(t *testing.T) {
 		t.Fatalf("default compact kept three columns: %q", layout.Header)
 	}
 	// The zero-value options entry point must behave exactly like LayoutTable.
-	if got, want := layout.Header, LayoutTable(th, sevenColumnTable(), 48).Header; got != want {
+	if got, want := layout.Header, LayoutTable(th, testWords(), sevenColumnTable(), 48).Header; got != want {
 		t.Fatalf("LayoutTable diverged from zero options:\n%q\n%q", want, got)
 	}
 }

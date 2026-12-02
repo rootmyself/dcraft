@@ -72,7 +72,7 @@ func New(opts Options) *cobra.Command {
 	}
 	tf := &targetFlags{}
 	cat := opts.Catalog
-	helpTemplate := cat.Text(msgHelpTemplate)
+	helpTemplate := helpTemplate(cat)
 
 	root := &cobra.Command{
 		Use:           "dcraft",
