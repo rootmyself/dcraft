@@ -6,6 +6,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/termview"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
@@ -291,7 +292,11 @@ func (m *Model) timelineLinesLimited(limit int) []string {
 // timelineRowLines renders one stage row and its wrapped continuation lines.
 // The timeline rows and the split viewport use this one implementation.
 func (m *Model) timelineRowLines(row timelineRow) []string {
-	line := m.timelineRowLine(row)
+	return m.timelineRowLinesIn(row, m.catalog)
+}
+
+func (m *Model) timelineRowLinesIn(row timelineRow, cat *i18n.Catalog) []string {
+	line := m.timelineRowLineIn(row, cat)
 	width := m.bodyWidth()
 	if width <= 4 {
 		return []string{line}

@@ -48,7 +48,7 @@ func (m *Model) resolveResult(res core.Result) (core.Document, resolutionKind) {
 			return stringDocument(p.Present(res, m.bodyWidth())), resolvedString
 		}
 	}
-	return stringDocument(view.SuccessFallback(res, m.catalog)), resolvedFallback
+	return stringDocument(view.SuccessFallback(res, m.catalogForResult(res))), resolvedFallback
 }
 
 // stringDocument wraps a plain presenter string so both paths render through one
@@ -67,14 +67,23 @@ func stringDocument(text string) core.Document {
 // retranslate text that is already on screen (§6.2). An unset locale is a
 // directly assembled result: the active catalog is the only language it has.
 func (m *Model) resultCatalog() *i18n.Catalog {
-	if m.result == nil || m.result.Locale == "" {
+	if m.result == nil {
 		return m.catalog
 	}
-	if m.resultCat != nil && m.resultLocale == m.result.Locale {
+	return m.catalogForResult(*m.result)
+}
+
+// catalogForResult is resultCatalog for a result that is being resolved before
+// it is stored (the fallback presenter path).
+func (m *Model) catalogForResult(res core.Result) *i18n.Catalog {
+	if res.Locale == "" || res.Locale == string(m.catalog.Active()) {
+		return m.catalog
+	}
+	if m.resultCat != nil && m.resultLocale == res.Locale {
 		return m.resultCat
 	}
-	m.resultCat = i18n.NewIn(i18n.Locale(m.result.Locale))
-	m.resultLocale = m.result.Locale
+	m.resultCat = i18n.NewIn(i18n.Locale(res.Locale))
+	m.resultLocale = res.Locale
 	return m.resultCat
 }
 

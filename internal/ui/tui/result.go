@@ -68,9 +68,10 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 		// Korean text the CLI prints. The stage rows are the TUI's own
 		// timeline, so a failed stage stays next to the stages that never
 		// ran instead of disappearing with the failure summary.
-		lines := wrapDiagnosticLines(view.FailureText(*m.result, m.resultCatalog()), m.bodyWidth())
-		if stages := m.timelineView(m.result.Stages, m.planStages); len(stages) > 0 {
-			lines = append(lines, "", m.sectionLabel(m.text(msgStageTimeline)))
+		cat := m.resultCatalog()
+		lines := wrapDiagnosticLines(view.FailureText(*m.result, cat), m.bodyWidth())
+		if stages := m.timelineViewIn(m.result.Stages, m.planStages, cat); len(stages) > 0 {
+			lines = append(lines, "", m.sectionLabel(cat.Text(msgStageTimeline)))
 			lines = append(lines, stages...)
 		}
 		return screenLines{Band: lines}
