@@ -411,7 +411,7 @@ func (f *formState) reviewValue(field core.InputField, cat *i18n.Catalog) string
 		if option.Value == "" {
 			return label
 		}
-		if label == option.Value || strings.Contains(label, option.Value) {
+		if label == option.Value {
 			return option.Value
 		}
 		return option.Value + " (" + label + ")"
