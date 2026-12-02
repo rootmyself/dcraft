@@ -197,7 +197,7 @@ func TestWizardIgnoresTheTargetAnswerForAnImageArtifact(t *testing.T) {
 	if err != nil {
 		t.Fatalf("WizardPreview: %v", err)
 	}
-	if !strings.Contains(preview, msgImageNoSafety) || !strings.Contains(preview, "이미지 복원 계획") {
+	if !strings.Contains(preview, text(msgImageNoSafety)) || !strings.Contains(preview, "이미지 복원 계획") {
 		t.Fatalf("image preview did not state the skipped volume steps:\n%s", preview)
 	}
 	if strings.Contains(preview, "대상: data") {

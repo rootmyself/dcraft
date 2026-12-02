@@ -19,8 +19,8 @@ func Document(res core.Result) core.Document {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
-			Title:  msgDoneHeader,
-			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: msgDocNoPayload}},
+			Title:  text(msgDoneHeader),
+			Blocks: []core.Block{{Kind: core.BlockParagraph, Text: text(msgDocNoPayload)}},
 		}
 	}
 	report := payload.Restore
@@ -28,7 +28,7 @@ func Document(res core.Result) core.Document {
 		return imageDocument(report)
 	}
 	blocks := []core.Block{
-		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: msgDoneHeader}}},
+		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: text(msgDoneHeader)}}},
 		{Kind: core.BlockKeyValues, Pairs: documentPairs(report)},
 	}
 	if len(report.Warnings) > 0 {
@@ -43,22 +43,22 @@ func Document(res core.Result) core.Document {
 		Callout: core.CalloutWarn,
 		Text:    numberedList(documentWarnings(report)),
 	})
-	return core.Document{Title: msgDoneHeader, Blocks: blocks}
+	return core.Document{Title: text(msgDoneHeader), Blocks: blocks}
 }
 
 // imageDocument is the image result screen. An image restore replaces no data
 // and makes no safety backup, so the volume statements would be false here.
 func imageDocument(report Report) core.Document {
 	pairs := []core.Pair{
-		{Key: msgDocProject, Value: report.ProjectName, Kind: core.ValueProject},
-		{Key: msgDocBackup, Value: report.ArtifactPath, Kind: core.ValuePath},
-		{Key: msgImageDoneLoaded, Value: report.ImageID},
-		{Key: msgImageDoneTags, Value: joinOrNone(report.ImageRefs)},
-		{Key: msgImageDoneService, Value: joinOrNone(report.AffectedServices)},
-		{Key: msgImagePreviewSize, Value: humanBytes(report.BackupContent.Bytes)},
+		{Key: text(msgDocProject), Value: report.ProjectName, Kind: core.ValueProject},
+		{Key: text(msgDocBackup), Value: report.ArtifactPath, Kind: core.ValuePath},
+		{Key: text(msgImageDoneLoaded), Value: report.ImageID},
+		{Key: text(msgImageDoneTags), Value: joinOrNone(report.ImageRefs)},
+		{Key: text(msgImageDoneService), Value: joinOrNone(report.AffectedServices)},
+		{Key: text(msgImagePreviewSize), Value: humanBytes(report.BackupContent.Bytes)},
 	}
 	blocks := []core.Block{
-		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: msgImageDoneHeader}}},
+		{Kind: core.BlockBadges, Badges: []core.Badge{{Kind: core.BadgeRunning, Text: text(msgImageDoneHeader)}}},
 		{Kind: core.BlockKeyValues, Pairs: pairs},
 	}
 	if len(report.Warnings) > 0 {
@@ -71,41 +71,41 @@ func imageDocument(report Report) core.Document {
 	blocks = append(blocks, core.Block{
 		Kind:    core.BlockCallout,
 		Callout: core.CalloutNote,
-		Text:    numberedList([]string{msgImageNoStop, msgImageNoSafety, msgImageNoDelete, msgImageRegistryLimit}),
+		Text:    numberedList([]string{text(msgImageNoStop), text(msgImageNoSafety), text(msgImageNoDelete), text(msgImageRegistryLimit)}),
 	})
 	// The next up is the one action left, so the interactive screen states it
 	// with the same weight the CLI result gives it.
-	blocks = append(blocks, core.Block{Kind: core.BlockParagraph, Text: msgImageDoneNext})
-	return core.Document{Title: msgImageDoneHeader, Blocks: blocks}
+	blocks = append(blocks, core.Block{Kind: core.BlockParagraph, Text: text(msgImageDoneNext)})
+	return core.Document{Title: text(msgImageDoneHeader), Blocks: blocks}
 }
 
 func documentPairs(report Report) []core.Pair {
 	pairs := []core.Pair{
-		{Key: msgDocProject, Value: report.ProjectName, Kind: core.ValueProject},
-		{Key: msgDocBackup, Value: report.ArtifactPath, Kind: core.ValuePath},
+		{Key: text(msgDocProject), Value: report.ProjectName, Kind: core.ValueProject},
+		{Key: text(msgDocBackup), Value: report.ArtifactPath, Kind: core.ValuePath},
 	}
 	if report.TargetKind == data.KindBind {
-		pairs = append(pairs, core.Pair{Key: msgDocTarget, Value: report.HostPath, Kind: core.ValuePath})
+		pairs = append(pairs, core.Pair{Key: text(msgDocTarget), Value: report.HostPath, Kind: core.ValuePath})
 	} else {
-		pairs = append(pairs, core.Pair{Key: msgDocTarget, Value: report.VolumeKey + " → " + report.VolumeName})
+		pairs = append(pairs, core.Pair{Key: text(msgDocTarget), Value: report.VolumeKey + " → " + report.VolumeName})
 	}
-	pairs = append(pairs, core.Pair{Key: msgDocDataState, Value: string(report.DataState)})
+	pairs = append(pairs, core.Pair{Key: text(msgDocDataState), Value: string(report.DataState)})
 	if report.SafetyBackup != "" {
-		pairs = append(pairs, core.Pair{Key: msgDocSafetyBackup, Value: report.SafetyBackup, Kind: core.ValuePath})
+		pairs = append(pairs, core.Pair{Key: text(msgDocSafetyBackup), Value: report.SafetyBackup, Kind: core.ValuePath})
 	}
 	if len(report.Warnings) > 0 {
-		pairs = append(pairs, core.Pair{Key: msgDocWarnings, Value: fmt.Sprintf(msgDocWarningCount, len(report.Warnings))})
+		pairs = append(pairs, core.Pair{Key: text(msgDocWarnings), Value: fmt.Sprintf(text(msgDocWarningCount), len(report.Warnings))})
 	}
 	return pairs
 }
 
 // documentWarnings keeps only the statements a reader must carry forward.
 func documentWarnings(report Report) []string {
-	lines := []string{msgTUIReplace, msgTUISafety, msgTUIKeepOld}
+	lines := []string{text(msgTUIReplace), text(msgTUISafety), text(msgTUIKeepOld)}
 	if report.TargetKind == data.KindBind {
-		lines = append(lines, msgTUIHostFolderLimit)
+		lines = append(lines, text(msgTUIHostFolderLimit))
 	} else {
-		lines = append(lines, msgTUIOwnershipLimit)
+		lines = append(lines, text(msgTUIOwnershipLimit))
 	}
 	return lines
 }

@@ -19,7 +19,7 @@ func restoreResult(kind data.Kind) core.Result {
 		SafetyBackup: "/work/acme/dcraft-safety/one",
 		DataState:    DataReplaced,
 		Warnings:     []string{"현재 데이터 크기 확인 실패: denied"},
-		Notices:      []string{msgOverwrite, msgInterrupt, msgSafetyNotice},
+		Notices:      []string{text(msgOverwrite), text(msgInterrupt), text(msgSafetyNotice)},
 	}}}}
 }
 
@@ -86,7 +86,7 @@ func TestDocumentShowsRunWarnings(t *testing.T) {
 // The CLI presenter keeps its full notice and warning lists.
 func TestPresentKeepsEveryNotice(t *testing.T) {
 	out := Present(restoreResult(data.KindVolume), 0)
-	for _, want := range []string{"안내:", msgInterrupt, msgOverwrite, "경고:", "현재 데이터 크기 확인 실패"} {
+	for _, want := range []string{"안내:", text(msgInterrupt), text(msgOverwrite), "경고:", "현재 데이터 크기 확인 실패"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("CLI output lost %q:\n%s", want, out)
 		}

@@ -136,8 +136,8 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 		return report, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	redact := func(text string) string {
@@ -146,7 +146,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 
 	var lock *state.StackLock
 	if !req.Locked {
-		err = core.RunStage(in.Reporter, "coordinate", msgStageCoordinate, func() error {
+		err = core.RunStage(in.Reporter, "coordinate", text(msgStageCoordinate), func() error {
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return ctxErr
 			}
@@ -185,7 +185,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	// Everything below the lock is authoritative: the artifact and mapping
 	// are re-read immediately before any service stops.
 	report.Stage = "inspect_consumers"
-	err = core.RunStage(in.Reporter, "inspect_consumers", msgStageConsumers, func() error {
+	err = core.RunStage(in.Reporter, "inspect_consumers", text(msgStageConsumers), func() error {
 		warnings, matchErr := req.Destination.Match(req.Artifact.Manifest, req.Explicit)
 		if matchErr != nil {
 			report.Warnings = appendUniqueWarnings(report.Warnings, warnings)
@@ -219,10 +219,10 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	// cannot be measured the check is advisory; the safety backup itself is
 	// still mandatory and aborts before replacement.
 	report.Stage = "safety_backup"
-	err = core.RunStage(in.Reporter, "safety_check", msgStageSafetyCheck, func() error {
+	err = core.RunStage(in.Reporter, "safety_check", text(msgStageSafetyCheck), func() error {
 		usage, usageErr := req.Destination.Usage(ctx)
 		if usageErr != nil {
-			report.Warnings = append(report.Warnings, fmt.Sprintf("현재 데이터 크기 확인 실패: %s", redact(usageErr.Error())))
+			report.Warnings = append(report.Warnings, fmt.Sprintf(text(msgDataSizeFailed), redact(usageErr.Error())))
 			return nil
 		}
 		report.CurrentContent = usage
@@ -232,7 +232,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 		}
 		available, spaceErr := checker.AvailableBytes(req.SafetyDir)
 		if spaceErr != nil {
-			report.Warnings = append(report.Warnings, fmt.Sprintf("안전 백업 공간 확인 실패: %s", redact(spaceErr.Error())))
+			report.Warnings = append(report.Warnings, fmt.Sprintf(text(msgSafetySpaceFailed), redact(spaceErr.Error())))
 			return nil
 		}
 		if needed := requiredSpace(usage); available < needed {
@@ -247,7 +247,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	if len(req.Running) > 0 {
 		report.Stage = "stop_consumers"
 		report.Stopped = append(report.Stopped, req.Running...)
-		err = core.RunStage(in.Reporter, "stop_consumers", msgStageStop, func() error {
+		err = core.RunStage(in.Reporter, "stop_consumers", text(msgStageStop), func() error {
 			res, stopErr := e.Backend.StopServices(ctx, req.Target, req.Running)
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return ctxErr
@@ -264,7 +264,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 
 	report.Stage = "safety_backup"
 	stack := safetyStack(req.ProjectName, req.Affected, req.Running, report.Stopped)
-	err = core.RunStage(in.Reporter, "safety_backup", msgStageSafetyBackup, func() error {
+	err = core.RunStage(in.Reporter, "safety_backup", text(msgStageSafetyBackup), func() error {
 		safety, safetyErr := CreateSafetyBackup(ctx, req.Destination, req.SafetyDir, stack, e.Tool, e.clock())
 		report.SafetyBackup = safety.Path
 		if safetyErr != nil {
@@ -281,7 +281,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 		return report, artifactChangedError(hashErr, &report)
 	}
 	report.DataState = DataUncertain
-	err = core.RunStage(in.Reporter, "replace", msgStageReplace, func() error {
+	err = core.RunStage(in.Reporter, "replace", text(msgStageReplace), func() error {
 		res, emptyErr := req.Destination.Empty(ctx)
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
@@ -303,7 +303,7 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	}
 
 	report.Stage = "verify"
-	err = core.RunStage(in.Reporter, "verify", msgStageVerify, func() error {
+	err = core.RunStage(in.Reporter, "verify", text(msgStageVerify), func() error {
 		res, verifyErr := req.Destination.Verify(ctx, req.Artifact.Manifest)
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
@@ -327,13 +327,13 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 	finalized = true
 	if report.TargetKind == data.KindBind {
 		report.Notices = append(report.Notices,
-			msgOverwrite, msgBindReplace, msgInterrupt, msgSafetyNotice, msgBindOwnershipNotice,
-			msgNoHooks, msgNoAutoDelete, msgOnlyRunning,
+			text(msgOverwrite), text(msgBindReplace), text(msgInterrupt), text(msgSafetyNotice), text(msgBindOwnershipNotice),
+			text(msgNoHooks), text(msgNoAutoDelete), text(msgOnlyRunning),
 		)
 	} else {
 		report.Notices = append(report.Notices,
-			msgOverwrite, msgInterrupt, msgSafetyNotice, msgOwnership,
-			msgNoHooks, msgNoAutoDelete, msgOnlyRunning,
+			text(msgOverwrite), text(msgInterrupt), text(msgSafetyNotice), text(msgOwnership),
+			text(msgNoHooks), text(msgNoAutoDelete), text(msgOnlyRunning),
 		)
 	}
 	return report, nil
@@ -345,7 +345,7 @@ func (e *Executor) restoreState(ctx context.Context, in core.Invocation, target 
 	}
 	restoreCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
 	defer cancel()
-	return core.RunStage(in.Reporter, "restore_state", msgStageRestoreState, func() error {
+	return core.RunStage(in.Reporter, "restore_state", text(msgStageRestoreState), func() error {
 		res, err := e.Backend.StartServices(restoreCtx, target, services)
 		if err != nil {
 			return restoreStateError(e.Backend.Redact(restoreCtx, target, res.Output), redactedCause(err, e.Backend.Redact(restoreCtx, target, err.Error())), services)
@@ -391,9 +391,9 @@ func busyError(busy *state.BusyError) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryStackBusy,
 		Severity:    core.SeverityError,
-		Message:     "다른 dcraft 작업이 같은 스택을 변경하고 있음. 복원을 시작하지 않았음.",
+		Message:     text(msgStackBusy),
 		Detail:      busy.Error(),
-		NextActions: []string{"진행 중인 작업이 끝난 뒤 다시 실행.", "dcraft status로 현재 상태 확인."},
+		NextActions: []string{text(msgStackBusyActOne), text(msgStackBusyActTwo)},
 	})
 }
 
@@ -401,25 +401,25 @@ func stateError(err error) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     "스택 잠금 상태 확인 실패.",
+		Message:     text(msgLockFailed),
 		Detail:      err.Error(),
-		NextActions: []string{"상태 폴더(DCRAFT_STATE_DIR)의 권한과 남은 공간 확인."},
+		NextActions: []string{text(msgLockFailedAct)},
 	}
 }
 
 func targetError(err error) error {
 	category := core.CategoryRestoreTargetInvalid
-	message := msgTargetInvalid
-	actions := []string{msgTargetInvalidAction}
+	message := text(msgTargetInvalid)
+	actions := []string{text(msgTargetInvalidAction)}
 	switch {
 	case errors.Is(err, ErrTargetMismatch):
 		category = core.CategoryRestoreTargetMismatch
-		message = msgTargetMismatch
-		actions = []string{msgTargetMismatchAction}
+		message = text(msgTargetMismatch)
+		actions = []string{text(msgTargetMismatchAction)}
 	case errors.Is(err, ErrTargetUnsupported):
 		category = core.CategoryRestoreTargetUnsupported
-		message = msgTargetUnsupported
-		actions = []string{msgTargetUnsupportedAction}
+		message = text(msgTargetUnsupported)
+		actions = []string{text(msgTargetUnsupportedAction)}
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category: category, Severity: core.SeverityError, Message: message,
@@ -432,20 +432,20 @@ func outsideConsumerError(outside []data.ContainerConsumer) error {
 	for _, c := range outside {
 		project := c.Project
 		if project == "" {
-			project = "(Compose 관리 밖)"
+			project = text(msgComposeOutside)
 		}
 		service := c.Service
 		if service == "" {
 			service = "-"
 		}
-		lines = append(lines, fmt.Sprintf("%s (프로젝트 %s, 서비스 %s, 상태 %s)", c.Name, project, service, c.State))
+		lines = append(lines, fmt.Sprintf(text(msgConsumerSummary), c.Name, project, service, c.State))
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreConsumerUnsafe,
 		Severity:    core.SeverityError,
-		Message:     msgConsumerUnsafe,
+		Message:     text(msgConsumerUnsafe),
 		Detail:      strings.Join(lines, "\n"),
-		NextActions: []string{msgConsumerUnsafeAction},
+		NextActions: []string{text(msgConsumerUnsafeAction)},
 	})
 }
 
@@ -453,9 +453,9 @@ func pausedServiceError(services []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreConsumerUnsafe,
 		Severity:    core.SeverityError,
-		Message:     msgPausedUnsafe,
+		Message:     text(msgPausedUnsafe),
 		Detail:      strings.Join(services, ", "),
-		NextActions: []string{msgPausedUnsafeAction},
+		NextActions: []string{text(msgPausedUnsafeAction)},
 	})
 }
 
@@ -463,9 +463,9 @@ func spaceError(needed, available int64) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreSafetyFailed,
 		Severity:    core.SeverityError,
-		Message:     msgSpaceInsufficient,
-		Detail:      fmt.Sprintf("필요 약 %d bytes, 사용 가능 %d bytes", needed, available),
-		NextActions: []string{msgSpaceInsufficientAction},
+		Message:     text(msgSpaceInsufficient),
+		Detail:      fmt.Sprintf(text(msgSpaceNeeded), needed, available),
+		NextActions: []string{text(msgSpaceInsufficientAction)},
 	})
 }
 
@@ -473,23 +473,23 @@ func stopError(err error, output string) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgStopFailed,
+		Message:     text(msgStopFailed),
 		Detail:      strings.TrimSpace(output + "\n" + err.Error()),
-		NextActions: []string{msgStopFailedAction},
+		NextActions: []string{text(msgStopFailedAction)},
 	})
 }
 
 func safetyError(err error, path string) error {
 	detail := err.Error()
 	if path != "" {
-		detail += "\n" + fmt.Sprintf(msgSafetyPartial, path)
+		detail += "\n" + fmt.Sprintf(text(msgSafetyPartial), path)
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreSafetyFailed,
 		Severity:    core.SeverityError,
-		Message:     msgSafetyFailed,
+		Message:     text(msgSafetyFailed),
 		Detail:      detail,
-		NextActions: []string{msgSafetyFailedAction},
+		NextActions: []string{text(msgSafetyFailedAction)},
 	})
 }
 
@@ -499,9 +499,9 @@ func replaceError(stage string, err error, output string, report *ExecutionRepor
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgReplaceFailed,
+		Message:     text(msgReplaceFailed),
 		Detail:      detail,
-		NextActions: []string{msgReplaceFailedAction},
+		NextActions: []string{text(msgReplaceFailedAction)},
 	})
 }
 
@@ -511,9 +511,9 @@ func artifactChangedError(err error, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreIntegrityFailed,
 		Severity:    core.SeverityError,
-		Message:     msgIntegrityFailed,
+		Message:     text(msgIntegrityFailed),
 		Detail:      detail,
-		NextActions: []string{msgIntegrityFailedAction},
+		NextActions: []string{text(msgIntegrityFailedAction)},
 	})
 }
 
@@ -523,21 +523,21 @@ func verifyError(err error, output string, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreVerifyFailed,
 		Severity:    core.SeverityError,
-		Message:     msgVerifyFailed,
+		Message:     text(msgVerifyFailed),
 		Detail:      detail,
-		NextActions: []string{msgVerifyFailedAction},
+		NextActions: []string{text(msgVerifyFailedAction)},
 	})
 }
 
 func restoreStateError(output string, err error, services []string) error {
 	detail := strings.TrimSpace(output + "\n" + err.Error())
-	detail += "\n서비스: " + strings.Join(services, ", ")
+	detail += text(msgServiceListPrefix) + strings.Join(services, ", ")
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreStateFailed,
 		Severity:    core.SeverityError,
-		Message:     msgRestoreStateFailed,
+		Message:     text(msgRestoreStateFailed),
 		Detail:      detail,
-		NextActions: []string{msgRestoreStateFailedAction},
+		NextActions: []string{text(msgRestoreStateFailedAction)},
 	})
 }
 
@@ -553,10 +553,10 @@ func reportState(report *ExecutionReport) DataState {
 // writeFailureHeader states the stage, data state and artifact location that
 // every failure detail begins with.
 func writeFailureHeader(b *strings.Builder, report *ExecutionReport, stage string, state DataState) {
-	fmt.Fprintf(b, msgStageLabel+"\n", stage)
-	fmt.Fprintf(b, msgDataStateLabel+"\n", state)
+	fmt.Fprintf(b, text(msgStageLabel)+"\n", stage)
+	fmt.Fprintf(b, text(msgDataStateLabel)+"\n", state)
 	if report != nil && report.ArtifactPath != "" {
-		fmt.Fprintf(b, msgArtifactLocation+"\n", report.ArtifactPath)
+		fmt.Fprintf(b, text(msgArtifactLocation)+"\n", report.ArtifactPath)
 	}
 }
 
@@ -567,20 +567,20 @@ func failureDetail(report *ExecutionReport, stage string) string {
 	var b strings.Builder
 	writeFailureHeader(&b, report, stage, state)
 	if report != nil && report.SafetyBackup != "" {
-		fmt.Fprintf(&b, msgSafetyLocationLabel+"\n", report.SafetyBackup)
+		fmt.Fprintf(&b, text(msgSafetyLocationLabel)+"\n", report.SafetyBackup)
 	}
 	switch state {
 	case DataUntouched:
-		b.WriteString(msgRecoveryUntouched)
+		b.WriteString(text(msgRecoveryUntouched))
 	case DataReplaced:
 		if report != nil && report.SafetyBackup != "" {
-			fmt.Fprintf(&b, msgRecoverySafety, report.SafetyBackup)
+			fmt.Fprintf(&b, text(msgRecoverySafety), report.SafetyBackup)
 		}
 	default:
 		if report != nil && report.SafetyBackup != "" {
-			fmt.Fprintf(&b, msgRecoverySafety, report.SafetyBackup)
+			fmt.Fprintf(&b, text(msgRecoverySafety), report.SafetyBackup)
 		} else {
-			b.WriteString(msgRecoveryNoSafety)
+			b.WriteString(text(msgRecoveryNoSafety))
 		}
 	}
 	return strings.TrimSpace(b.String())

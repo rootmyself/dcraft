@@ -40,7 +40,7 @@ func CreateSafetyBackup(ctx context.Context, dest Destination, safetyRoot string
 			kept = ""
 		}
 		if kept != "" {
-			return SafetyBackup{Path: kept}, fmt.Errorf("%w (부분 출력: %s)", err, kept)
+			return SafetyBackup{Path: kept}, fmt.Errorf("%w %s", err, text(msgSafetyPartialOutput, kept))
 		}
 		return SafetyBackup{Path: partial}, err
 	}

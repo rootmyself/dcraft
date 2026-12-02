@@ -2902,3 +2902,409 @@ messages:
     en: "TODO"
   - id: domain.compose.next_action.update_tag_action
     en: "TODO"
+  - id: domain.restore.diagnostic.no_backend
+    en: "TODO"
+  - id: domain.restore.next_action.no_backend_action
+    en: "TODO"
+  - id: domain.restore.stage.validate
+    en: "TODO"
+  - id: domain.restore.stage.coordinate
+    en: "TODO"
+  - id: domain.restore.stage.resolve
+    en: "TODO"
+  - id: domain.restore.stage.select
+    en: "TODO"
+  - id: domain.restore.stage.preview
+    en: "TODO"
+  - id: domain.restore.stage.consumers
+    en: "TODO"
+  - id: domain.restore.stage.safety_check
+    en: "TODO"
+  - id: domain.restore.stage.stop
+    en: "TODO"
+  - id: domain.restore.stage.safety_backup
+    en: "TODO"
+  - id: domain.restore.stage.replace
+    en: "TODO"
+  - id: domain.restore.stage.verify
+    en: "TODO"
+  - id: domain.restore.stage.restore_state
+    en: "TODO"
+  - id: domain.restore.diagnostic.backup_required
+    en: "TODO"
+  - id: domain.restore.next_action.backup_required_action
+    en: "TODO"
+  - id: domain.restore.next_action.backup_usage_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.artifact_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.artifact_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.integrity_failed
+    en: "TODO"
+  - id: domain.restore.next_action.integrity_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_unsupported
+    en: "TODO"
+  - id: domain.restore.next_action.target_unsupported_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_mismatch
+    en: "TODO"
+  - id: domain.restore.next_action.target_mismatch_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_unknown
+    en: "TODO"
+  - id: domain.restore.next_action.bind_unknown_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.volume_unknown
+    en: "TODO"
+  - id: domain.restore.next_action.volume_unknown_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.target_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.target_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.consumer_unsafe
+    en: "TODO"
+  - id: domain.restore.next_action.consumer_unsafe_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.paused_unsafe
+    en: "TODO"
+  - id: domain.restore.next_action.paused_unsafe_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.identity_failed
+    en: "TODO"
+  - id: domain.restore.next_action.identity_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_dir_invalid
+    en: "TODO"
+  - id: domain.restore.next_action.safety_dir_invalid_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.space_insufficient
+    en: "TODO"
+  - id: domain.restore.next_action.space_insufficient_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.stop_failed
+    en: "TODO"
+  - id: domain.restore.next_action.stop_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_failed
+    en: "TODO"
+  - id: domain.restore.next_action.safety_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_partial
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.replace_failed
+    en: "TODO"
+  - id: domain.restore.next_action.replace_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.verify_failed
+    en: "TODO"
+  - id: domain.restore.next_action.verify_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.restore_state_failed
+    en: "TODO"
+  - id: domain.restore.next_action.restore_state_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.done_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.interrupt
+    en: "TODO"
+  - id: domain.restore.diagnostic.overwrite
+    en: "TODO"
+  - id: domain.restore.diagnostic.safety_notice
+    en: "TODO"
+  - id: domain.restore.diagnostic.ownership
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_replace
+    en: "TODO"
+  - id: domain.restore.diagnostic.bind_ownership_notice
+    en: "TODO"
+  - id: domain.restore.diagnostic.no_hooks
+    en: "TODO"
+  - id: domain.restore.diagnostic.no_auto_delete
+    en: "TODO"
+  - id: domain.restore.diagnostic.only_running
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_project
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_artifact
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.preview_backup
+    en: "TODO %d %s"
+  - id: domain.restore.diagnostic.preview_target
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.preview_bind_target
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_bind_declared
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_current
+    en: "TODO %d %s"
+  - id: domain.restore.diagnostic.preview_current_none
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_safety
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_services
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_running
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_stopped
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.preview_explicit
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_explicit_path
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_warnings
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_steps
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_lock
+    en: "TODO"
+  - id: domain.restore.diagnostic.preview_none
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_artifact_in
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_artifact_def
+    en: "TODO"
+  - id: domain.restore.diagnostic.wizard_safety_def
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_project
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_backup
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_target
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_data_state
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_safety_backup
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_warnings
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_no_payload
+    en: "TODO"
+  - id: domain.restore.diagnostic.doc_warning_count
+    en: "TODO %d"
+  - id: domain.restore.diagnostic.t_u_i_replace
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_keep_old
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_ownership_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.t_u_i_host_folder_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_untouched
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_uncertain
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_replaced
+    en: "TODO"
+  - id: domain.restore.diagnostic.data_state_label
+    en: "TODO %s"
+  - id: domain.restore.stage.label
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.safety_location_label
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.artifact_location
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.recovery_untouched
+    en: "TODO"
+  - id: domain.restore.diagnostic.recovery_safety
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.recovery_uncertain
+    en: "TODO"
+  - id: domain.restore.diagnostic.recovery_no_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.canceled_with_safety
+    en: "TODO %s %s %s"
+  - id: domain.restore.diagnostic.canceled_untouched
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.canceled_no_safety
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.canceled_replaced
+    en: "TODO %s %s %s"
+  - id: domain.restore.next_action.canceled_action_one
+    en: "TODO"
+  - id: domain.restore.next_action.canceled_action_two
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_select
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_load
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_tag
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_stage_verify
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_conflict
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_conflict_tags
+    en: "TODO %s %s"
+  - id: domain.restore.next_action.image_conflict_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_volume
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_bind
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_replace_image
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_flag_path_mismatch
+    en: "TODO"
+  - id: domain.restore.next_action.image_flag_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_load_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_load_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_tag_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_tag_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_loaded_tag_missing
+    en: "TODO"
+  - id: domain.restore.diagnostic.canceled_image_loaded
+    en: "TODO %s %s %s"
+  - id: domain.restore.diagnostic.canceled_image_no_load
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_verify_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_verify_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_inspect_failed
+    en: "TODO"
+  - id: domain.restore.next_action.image_inspect_failed_action
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_safety
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_stop
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_auto_up
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_no_delete
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_registry_limit
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_identity
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_refs
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_size
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_preview_source
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_preview_replaces
+    en: "TODO %s %s"
+  - id: domain.restore.diagnostic.image_preview_cross_proj
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_existing
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_missing
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_preview_steps
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_done_header
+    en: "TODO"
+  - id: domain.restore.diagnostic.image_done_loaded
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_tags
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_service
+    en: "TODO %s"
+  - id: domain.restore.diagnostic.image_done_next
+    en: "TODO"
+  - id: domain.restore.inline.bindpathmismatch
+    en: "TODO %q %q"
+  - id: domain.restore.inline.bindpathmapped
+    en: "TODO %q %q"
+  - id: domain.restore.inline.workingdirfailed
+    en: "TODO"
+  - id: domain.restore.inline.workingdirfailedact
+    en: "TODO"
+  - id: domain.restore.inline.volumebackupneedsvolume
+    en: "TODO"
+  - id: domain.restore.inline.datasizefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.bindbackupneedsbind
+    en: "TODO"
+  - id: domain.restore.inline.targetinsidebackup
+    en: "TODO"
+  - id: domain.restore.inline.targetinsidesafety
+    en: "TODO"
+  - id: domain.restore.inline.foldersizefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.foldernotdeclared
+    en: "TODO %q %s"
+  - id: domain.restore.inline.volumenotinstack
+    en: "TODO %q %s"
+  - id: domain.restore.inline.nodatatargets
+    en: "TODO"
+  - id: domain.restore.inline.targetimagesummary
+    en: "TODO %s %s %s"
+  - id: domain.restore.inline.targetfoldersummary
+    en: "TODO %s %s %s"
+  - id: domain.restore.inline.targetvolumesummary
+    en: "TODO %s %s %s %s"
+  - id: domain.restore.inline.volumeprefix
+    en: "TODO"
+  - id: domain.restore.inline.reloadfailed
+    en: "TODO"
+  - id: domain.restore.inline.reloadfailedact
+    en: "TODO"
+  - id: domain.restore.inline.wizardvolumebackup
+    en: "TODO"
+  - id: domain.restore.inline.wizardbindbackup
+    en: "TODO"
+  - id: domain.restore.inline.destinationmapped
+    en: "TODO %s %q %q"
+  - id: domain.restore.inline.safetyspacefailed
+    en: "TODO %s"
+  - id: domain.restore.inline.stackbusy
+    en: "TODO"
+  - id: domain.restore.inline.stackbusyactone
+    en: "TODO"
+  - id: domain.restore.inline.stackbusyacttwo
+    en: "TODO"
+  - id: domain.restore.inline.lockfailed
+    en: "TODO"
+  - id: domain.restore.inline.lockfailedact
+    en: "TODO"
+  - id: domain.restore.inline.composeoutside
+    en: "TODO"
+  - id: domain.restore.inline.consumersummary
+    en: "TODO %s %s %s %s"
+  - id: domain.restore.inline.spaceneeded
+    en: "TODO %d %d"
+  - id: domain.restore.inline.servicelistprefix
+    en: "TODO"
+  - id: domain.restore.inline.imagetagplan
+    en: "TODO %v %s %s"
+  - id: domain.restore.inline.nopayload
+    en: "TODO"
+  - id: domain.restore.inline.headerproject
+    en: "TODO %s"
+  - id: domain.restore.inline.headerbackup
+    en: "TODO %s"
+  - id: domain.restore.inline.headertarget
+    en: "TODO %s %s"
+  - id: domain.restore.inline.headercontents
+    en: "TODO %d %s"
+  - id: domain.restore.inline.headerstate
+    en: "TODO %s"
+  - id: domain.restore.inline.headersafety
+    en: "TODO %s"
+  - id: domain.restore.inline.headerrestarted
+    en: "TODO %s"
+  - id: domain.restore.inline.headerstoppednone
+    en: "TODO"
+  - id: domain.restore.inline.headerrecovered
+    en: "TODO %s"
+  - id: domain.restore.inline.guideheading
+    en: "TODO"
+  - id: domain.restore.inline.warningheading
+    en: "TODO"
+  - id: domain.restore.inline.safetypartialoutput
+    en: "(partial output: %s)"
