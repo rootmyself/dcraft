@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: live-hostile
+# theme: nocolor
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+api-1  | error connection refused
+
+
+[q] close screen  [ctrl+c] stop
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+api-1  | error connection refused
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[q] close screen  [ctrl+c] stop
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+api-1  | error connection refused
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[q] close screen  [ctrl+c] stop
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+api-1  | error connection refused
+
+
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+api-1  | error connection refused
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Service logs
+
+Live logs (services keep running)
+[api]
+Service: Whole stack
+Instance: all
+Command: logs
+
+90%-1  |done%
+api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+api-1  | error connection refused
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Service logs
+│Inspect                 │
+│  Service shell         │ Live logs (services keep running)
+│  Service logs          │ [api]
+│▸ Stack status          │ Service: Whole stack
+│                        │ Instance: all
+│Operate                 │ Command: logs
+│  Remov… ▲ destructive  │
+│  Restart stack         │ 90%-1  |done%
+│  Stop stack            │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Start stack           │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Update                │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│                        │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                    │ api-1  | error connection refused
+│  Data backup           │
+╰────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Service logs
+│Inspect                 │
+│  Service shell         │ Live logs (services keep running)
+│  Service logs          │ [api]
+│▸ Stack status          │ Service: Whole stack
+│                        │ Instance: all
+│Operate                 │ Command: logs
+│  Remov… ▲ destructive  │
+│  Restart stack         │ 90%-1  |done%
+│  Stop stack            │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Start stack           │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Update                │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│                        │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                    │ api-1  | error connection refused
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Service logs
+│Inspect                 │
+│  Service shell         │ Live logs (services keep running)
+│  Service logs          │ [api]
+│▸ Stack status          │ Service: Whole stack
+│                        │ Instance: all
+│Operate                 │ Command: logs
+│  Remov… ▲ destructive  │
+│  Restart stack         │ 90%-1  |done%
+│  Stop stack            │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Start stack           │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│  Update                │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+│                        │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                    │ api-1  | error connection refused
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│  Secrets               │
+│  First setup           │
+│  Switch environment    │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Service logs
+│Inspect                     │
+│  Service shell             │ Live logs (services keep running)
+│  Service logs              │ [api]
+│▸ Stack status              │ Service: Whole stack
+│                            │ Instance: all
+│Operate                     │ Command: logs
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ 90%-1  |done%
+│  Stop stack                │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Start stack               │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Update                    │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│                            │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                        │ api-1  | error connection refused
+│  Data backup               │
+╰────────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Service logs
+│Inspect                     │
+│  Service shell             │ Live logs (services keep running)
+│  Service logs              │ [api]
+│▸ Stack status              │ Service: Whole stack
+│                            │ Instance: all
+│Operate                     │ Command: logs
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ 90%-1  |done%
+│  Stop stack                │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Start stack               │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Update                    │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│                            │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                        │ api-1  | error connection refused
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Service logs
+│Inspect                     │
+│  Service shell             │ Live logs (services keep running)
+│  Service logs              │ [api]
+│▸ Stack status              │ Service: Whole stack
+│                            │ Instance: all
+│Operate                     │ Command: logs
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ 90%-1  |done%
+│  Stop stack                │ api-1  | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Start stack               │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│  Update                    │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│                            │ xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+│Data                        │ api-1  | error connection refused
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│  Secrets                   │
+│  First setup               │
+│  Switch environment        │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[q] close screen  [ctrl+c] stop  [ctrl+] detach  [?] help

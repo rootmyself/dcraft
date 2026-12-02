@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: progress
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  … more above
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  … more below
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  … more above
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  … more below
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  … more above
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  … more below
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   ✓ Target check (Done)
+│▸ Stack status          │   ✓ Environment check (Done)
+│                        │   ✓ Pre-hook (Done)
+│Operate                 │   ✓ Recheck input (Done)
+│  Remov… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack         │   · Post-hook (Planned)
+│  Stop stack            │   · Record history (Planned)
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+╰────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   ✓ Target check (Done)
+│▸ Stack status          │   ✓ Environment check (Done)
+│                        │   ✓ Pre-hook (Done)
+│Operate                 │   ✓ Recheck input (Done)
+│  Remov… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack         │   · Post-hook (Planned)
+│  Stop stack            │   · Record history (Planned)
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   ✓ Target check (Done)
+│▸ Stack status          │   ✓ Environment check (Done)
+│                        │   ✓ Pre-hook (Done)
+│Operate                 │   ✓ Recheck input (Done)
+│  Remov… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack         │   · Post-hook (Planned)
+│  Stop stack            │   · Record history (Planned)
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│  Secrets               │
+│  First setup           │
+│  Switch environment    │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   ✓ Target check (Done)
+│▸ Stack status              │   ✓ Environment check (Done)
+│                            │   ✓ Pre-hook (Done)
+│Operate                     │   ✓ Recheck input (Done)
+│  Remove st… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack             │   · Post-hook (Planned)
+│  Stop stack                │   · Record history (Planned)
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+╰────────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   ✓ Target check (Done)
+│▸ Stack status              │   ✓ Environment check (Done)
+│                            │   ✓ Pre-hook (Done)
+│Operate                     │   ✓ Recheck input (Done)
+│  Remove st… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack             │   · Post-hook (Planned)
+│  Stop stack                │   · Record history (Planned)
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   ✓ Target check (Done)
+│▸ Stack status              │   ✓ Environment check (Done)
+│                            │   ✓ Pre-hook (Done)
+│Operate                     │   ✓ Recheck input (Done)
+│  Remove st… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack             │   · Post-hook (Planned)
+│  Stop stack                │   · Record history (Planned)
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│  Secrets                   │
+│  First setup               │
+│  Switch environment        │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked

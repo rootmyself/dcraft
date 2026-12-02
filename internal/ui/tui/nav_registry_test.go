@@ -16,8 +16,9 @@ import (
 // look right, so the observable check is the order and the membership the
 // contract's tree produces.
 func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
-	features := goldenBaseFeatures()
-	m := newGoldenModel(t, features...)
+	lang := goldenKorean()
+	features := goldenBaseFeatures(lang)
+	m := newGoldenModel(t, lang, features...)
 	resize(t, m, 120, 40)
 
 	tree := m.registry.MenuBySection(nil)
@@ -70,14 +71,15 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 // Every surface the human interfaces draw for the same stack state agrees.
 // This is the cross-package equality check that pins the shared mapping.
 func TestServiceScopeAndStatusTableAgreeOnStateAndHealth(t *testing.T) {
+	lang := goldenKorean()
 	catalog := &catalogStatus{
-		stubFeature: &stubFeature{desc: goldenStatusDescriptor(), body: "상태 결과"},
+		stubFeature: &stubFeature{desc: goldenStatusDescriptor(lang), body: "상태 결과"},
 		services:    goldenServiceCatalog(4),
 	}
-	stop := &serviceCaptureFeature{desc: serviceDescriptor("stop"), body: "중지 결과"}
-	features := replaceFeature(goldenBaseFeatures(), "status", catalog)
+	stop := &serviceCaptureFeature{desc: goldenServiceDescriptor(lang, "stop"), body: "중지 결과"}
+	features := replaceFeature(goldenBaseFeatures(lang), "status", catalog)
 	features = replaceFeature(features, "stop", stop)
-	m := newGoldenModel(t, features...)
+	m := newGoldenModel(t, lang, features...)
 	if err := chooseFeatureNamed(t, m, "stop"); err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +136,7 @@ func TestStatusTableStateColumnUsesTheSharedLabels(t *testing.T) {
 // The filter narrows the registry tree without re-grouping it: a filtered menu
 // keeps section headings for the sections that still have a match.
 func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
-	m := newGoldenModel(t, goldenBaseFeatures()...)
+	m := newGoldenModel(t, goldenKorean(), goldenBaseFeatures(goldenKorean())...)
 	resize(t, m, 120, 40)
 	pressKey(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("/")})
 	pressKey(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("스택")})

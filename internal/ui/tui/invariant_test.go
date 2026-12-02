@@ -78,8 +78,9 @@ func TestInvariantFailureWordingMatchesTheSharedKoreanText(t *testing.T) {
 	d.Hooks = core.HookUpUpdate
 	d.RecordsHistory = true
 	failing := &stubFeature{desc: d, outcome: core.OutcomeFailure}
-	features := replaceFeature(goldenBaseFeatures(), "up", failing)
-	m := newGoldenModel(t, features...)
+	lang := goldenKorean()
+	features := replaceFeature(goldenBaseFeatures(lang), "up", failing)
+	m := newGoldenModel(t, lang, features...)
 	m.active = failing
 	m.result = &res
 	m.stages = nil
@@ -275,7 +276,7 @@ func TestInvariantNoEscapeSequencesInColorlessTheme(t *testing.T) {
 	for _, screen := range goldenScreens() {
 		screen := screen
 		t.Run(screen.name, func(t *testing.T) {
-			m := screen.build(t)
+			m := screen.build(t, goldenKorean())
 			m.theme = visual.Plain()
 			for _, size := range goldenSizes {
 				resize(t, m, size[0], size[1])
@@ -291,7 +292,7 @@ func TestInvariantNoEscapeSequencesInColorlessTheme(t *testing.T) {
 // Every state badge keeps an icon and a Korean label, so no state is encoded by
 // color alone. This is the accessibility invariant on the real status document.
 func TestInvariantEveryStateBadgeCarriesIconAndLabel(t *testing.T) {
-	doc := status.New(nil).Document(goldenStatusResult(goldenSnapshot()))
+	doc := status.New(nil).Document(goldenStatusResult(goldenSnapshot(), goldenKorean()))
 	lines := visual.RenderDocument(visual.Plain(), visual.ResolveWords(testCopy), doc, 120)
 	joined := strings.Join(lines, "\n")
 	for _, want := range []string{
