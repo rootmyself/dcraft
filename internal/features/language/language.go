@@ -35,6 +35,14 @@ type Payload struct {
 	Language core.Language `json:"language"`
 }
 
+// Input keys the interactive form collects. The current value and its source
+// are notes, not answers: the reader chooses only the value to store.
+const (
+	inputEffective = "effective"
+	inputSource    = "source"
+	inputLanguage  = "language"
+)
+
 // Descriptor implements core.Feature.
 func (f *Feature) Descriptor() core.Descriptor {
 	return core.Descriptor{
@@ -52,17 +60,85 @@ func (f *Feature) Descriptor() core.Descriptor {
 	}
 }
 
+// Inputs implements core.InputProvider. The screen states the effective value
+// and its source, then offers the values this build can actually store. English
+// is absent until the service says it is ready, so the reader is never offered
+// a language that would resolve back to Korean (docs/i18n.md §5.2, §6.2).
+func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputField, error) {
+	f.catalog = in.Catalog
+	if f.service == nil {
+		return nil, f.unavailable()
+	}
+	report := f.service.Report()
+	options := []core.InputOption{
+		{Value: "auto", Label: msgOptionAuto},
+		{Value: "ko", Label: msgOptionKO},
+	}
+	if f.service.EnglishAvailable() {
+		options = append(options, core.InputOption{Value: "en", Label: msgOptionEN})
+	}
+	return []core.InputField{
+		{Key: inputEffective, Label: msgInputEffective, Kind: core.InputNote, Value: report.Effective},
+		{Key: inputSource, Label: msgInputSource, Kind: core.InputNote, Value: report.Source},
+		{
+			Key:      inputLanguage,
+			Label:    msgInputLanguage,
+			Help:     msgInputLanguageHelp,
+			Kind:     core.InputChoice,
+			Options:  options,
+			Required: true,
+			Default:  defaultChoice(report.Stored, options),
+		},
+	}, nil
+}
+
+// WithInputs maps the chosen row onto the same --set option the CLI uses, so
+// both interfaces go through Engine.SetLanguage and nothing else writes the
+// preference.
+func (f *Feature) WithInputs(req core.Request, values map[string]string) (core.Request, error) {
+	value := strings.TrimSpace(values[inputLanguage])
+	if value == "" {
+		return req, core.Fail(core.Diagnostic{
+			Category:    core.CategoryInvalidOption,
+			Severity:    core.SeverityError,
+			Message:     msgMissingChoice.String(f.catalog),
+			NextActions: []string{msgReportAction.String(f.catalog)},
+		})
+	}
+	if req.Options == nil {
+		req.Options = map[string]string{}
+	}
+	req.Options["set"] = value
+	return req, nil
+}
+
+// defaultChoice is the stored request when it is still offered, otherwise
+// auto: following the system locale is what "nothing stored" already means.
+func defaultChoice(stored string, options []core.InputOption) string {
+	for _, option := range options {
+		if option.Value == stored {
+			return stored
+		}
+	}
+	return "auto"
+}
+
+// unavailable is the one diagnostic for a missing wiring seam.
+func (f *Feature) unavailable() error {
+	return core.Fail(core.Diagnostic{
+		Category:    core.CategoryInternal,
+		Severity:    core.SeverityError,
+		Message:     msgUnavailable.String(f.catalog),
+		NextActions: []string{msgReportAction.String(f.catalog)},
+	})
+}
+
 // Run implements core.Feature. No --set reads; --set stores the value through
 // the engine and reports the same shape.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.catalog = in.Catalog
 	if f.service == nil {
-		return nil, core.Fail(core.Diagnostic{
-			Category:    core.CategoryInternal,
-			Severity:    core.SeverityError,
-			Message:     msgUnavailable.String(f.catalog),
-			NextActions: []string{msgReportAction.String(f.catalog)},
-		})
+		return nil, f.unavailable()
 	}
 	if value := strings.TrimSpace(in.Option("set")); value != "" {
 		report, err := f.service.SetLanguage(value)
@@ -77,22 +153,37 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // Present implements core.Presenter. The report is a short labelled list, so the
 // reader sees the language, why it won, the stored value and the file at once.
 func (f *Feature) Present(res core.Result, width int) string {
+	cat := f.reportCatalog(res)
 	payload, ok := payloadFromResult(res.Data)
 	if !ok {
-		return msgPresentTitle.String(f.catalog)
+		return msgPresentTitle.String(cat)
 	}
 	report := payload.Language
 	stored := report.Stored
 	if stored == "" {
-		stored = msgPresentNotStored.String(f.catalog)
+		stored = msgPresentNotStored.String(cat)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgPresentTitle.String(f.catalog))
-	fmt.Fprintf(&b, "  %s: %s (%s)\n", msgPresentEffective.String(f.catalog), report.Effective, report.Source)
-	fmt.Fprintf(&b, "  %s: %s\n", msgPresentStored.String(f.catalog), stored)
-	fmt.Fprintf(&b, "  %s: %s\n", msgPresentConfig.String(f.catalog), report.ConfigPath)
+	fmt.Fprintf(&b, "%s\n", msgPresentTitle.String(cat))
+	fmt.Fprintf(&b, "  %s: %s (%s)\n", msgPresentEffective.String(cat), report.Effective, report.Source)
+	fmt.Fprintf(&b, "  %s: %s\n", msgPresentStored.String(cat), stored)
+	fmt.Fprintf(&b, "  %s: %s\n", msgPresentConfig.String(cat), report.ConfigPath)
 	_ = width
 	return strings.TrimRight(b.String(), "\n")
+}
+
+// reportCatalog is the catalog the result recorded, not the one active now. A
+// language save swaps the shared catalog before the report is drawn, so
+// resolving through the invocation catalog alone would retranslate a finished
+// run (docs/i18n.md §6.2).
+func (f *Feature) reportCatalog(res core.Result) *i18n.Catalog {
+	if res.Locale == "" {
+		return f.catalog
+	}
+	if f.catalog == nil {
+		return i18n.NewIn(i18n.Locale(res.Locale))
+	}
+	return f.catalog.For(i18n.Locale(res.Locale))
 }
 
 // setFailure turns the engine's typed rejection into a diagnostic. An invalid

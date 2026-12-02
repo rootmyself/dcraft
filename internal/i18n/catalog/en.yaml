@@ -744,6 +744,20 @@ messages:
     en: "Show the active language, why it won and the stored value.\n--set stores the value and switches this run immediately.\nThe settings file is config.yaml in the state folder."
   - id: feature.language.flag.set.usage
     en: "Language to store: auto, ko or en. auto follows the system locale."
+  - id: feature.language.input.effective
+    en: "Effective"
+  - id: feature.language.input.source
+    en: "Source"
+  - id: feature.language.input.choice
+    en: "Choose language"
+  - id: feature.language.input.choice.help
+    en: "Choose the language to store. Press Enter on the last field to save. auto follows the system locale."
+  - id: feature.language.input.option.auto
+    en: "auto (system locale)"
+  - id: feature.language.input.option.ko
+    en: "ko (Korean)"
+  - id: feature.language.input.option.en
+    en: "en (English)"
   - id: feature.language.present.title
     en: "Language"
   - id: feature.language.present.effective
@@ -762,6 +776,8 @@ messages:
     en: "Could not save the language setting. Check the config file permissions and free space."
   - id: feature.language.diagnostic.unavailable
     en: "The language setting is not available."
+  - id: feature.language.diagnostic.set_missing
+    en: "No language was chosen. Pick one of the offered values."
   - id: feature.language.next_action.report
     en: "Run dcraft language to see the current value."
   - id: core.stage.resolve_target

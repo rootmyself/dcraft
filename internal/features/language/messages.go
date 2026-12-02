@@ -22,11 +22,20 @@ var (
 	msgPresentConfig    = i18n.Msg("feature.language.present.config")
 	msgPresentNotStored = i18n.Msg("feature.language.present.not_stored")
 
-	msgInvalid      = i18n.Msg("feature.language.diagnostic.set_invalid")
-	msgNotReady     = i18n.Msg("feature.language.diagnostic.set_not_ready")
-	msgFailed       = i18n.Msg("feature.language.diagnostic.set_failed")
-	msgUnavailable  = i18n.Msg("feature.language.diagnostic.unavailable")
-	msgReportAction = i18n.Msg("feature.language.next_action.report")
+	msgInvalid       = i18n.Msg("feature.language.diagnostic.set_invalid")
+	msgNotReady      = i18n.Msg("feature.language.diagnostic.set_not_ready")
+	msgFailed        = i18n.Msg("feature.language.diagnostic.set_failed")
+	msgUnavailable   = i18n.Msg("feature.language.diagnostic.unavailable")
+	msgMissingChoice = i18n.Msg("feature.language.diagnostic.set_missing")
+	msgReportAction  = i18n.Msg("feature.language.next_action.report")
+
+	msgInputEffective    = i18n.Msg("feature.language.input.effective")
+	msgInputSource       = i18n.Msg("feature.language.input.source")
+	msgInputLanguage     = i18n.Msg("feature.language.input.choice")
+	msgInputLanguageHelp = i18n.Msg("feature.language.input.choice.help")
+	msgOptionAuto        = i18n.Msg("feature.language.input.option.auto")
+	msgOptionKO          = i18n.Msg("feature.language.input.option.ko")
+	msgOptionEN          = i18n.Msg("feature.language.input.option.en")
 )
 
 // msgInvalidValue names the value that was refused, so the reader sees exactly

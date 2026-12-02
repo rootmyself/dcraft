@@ -595,6 +595,12 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		res := msg.res
+		// A finished run normally reports the language still in effect. A
+		// language save is the one run that swaps it before the result lands:
+		// the new frame is drawn in the new language, while the result keeps
+		// the locale it recorded. That switch refreshes cached words and must
+		// not reset the reader's place.
+		switched := res.Locale != "" && res.Locale != string(m.catalog.Active())
 		m.currentStage = nil
 		// A result ends the run, so the timeline stops animating. The reported
 		// stages come from the result itself; a failed or canceled run keeps
@@ -660,7 +666,13 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.phase = phaseReady
 		m.notice = ""
 		m.resultDismissed = false
-		m.resetScrollState()
+		if switched {
+			m.noteLanguageSwitch()
+			m.detailOpen = false
+			m.detailScroll = visual.Viewport{}
+		} else {
+			m.resetScrollState()
+		}
 		if m.live != nil {
 			if res.Outcome == core.OutcomeCanceled {
 				m.notice = m.text(msgLiveStopped)
@@ -1488,7 +1500,11 @@ func (m *Model) ensureRequest(f core.Feature) {
 func (m *Model) resetRunState() {
 	m.result = nil
 	m.resultDismissed = false
-	m.resetScrollState()
+	// The scroll position is kept until the result lands: a language switch
+	// re-renders the screen in place, while every other result resets it on
+	// arrival. The detail view always closes, because its rows no longer exist.
+	m.detailOpen = false
+	m.detailScroll = visual.Viewport{}
 	m.currentStage = nil
 	m.stages = nil
 	m.planStages = nil

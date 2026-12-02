@@ -129,6 +129,26 @@ func (c *Catalog) SetLocale(l Locale) {
 	}
 }
 
+// For returns a catalog that resolves in locale while sharing this catalog's
+// messages. It never changes the active language of the receiver, so a screen
+// can resolve a finished result in the language it recorded without disturbing
+// the language the rest of the frame draws in. A locale that names no loaded
+// catalog returns the receiver unchanged.
+func (c *Catalog) For(locale Locale) *Catalog {
+	if c == nil || locale == c.Active() {
+		return c
+	}
+	for i, candidate := range localeOrder {
+		if candidate != locale {
+			continue
+		}
+		view := &Catalog{messages: c.messages}
+		view.active.Store(int32(i))
+		return view
+	}
+	return c
+}
+
 // Text resolves one message in the active language. The loader guarantees the
 // key exists, so an unknown ID can only come from a caller typo and is returned
 // as the ID itself rather than another language's text.
