@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -171,10 +170,10 @@ func (m *Model) menuCount() int {
 // navigation index of the current cursor.
 func (m *Model) visualNav(nav navMenu, selected int) visual.Nav {
 	out := visual.Nav{
-		Title:         fmt.Sprintf(msgNavTitle, nav.count()),
+		Title:         m.text(msgNavTitle, nav.count()),
 		Filter:        m.filter,
 		FilterActive:  m.filtering,
-		Empty:         msgNavEmpty,
+		Empty:         m.text(msgNavEmpty),
 		SummaryOffset: m.marquee.offset,
 	}
 	for _, section := range nav.sections {

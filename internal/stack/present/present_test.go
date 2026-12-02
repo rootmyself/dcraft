@@ -134,7 +134,7 @@ func tableLines(t *testing.T, doc core.Document, th visual.Theme) []string {
 		if block.Kind != core.BlockTable || block.Table == nil {
 			continue
 		}
-		lines = append(lines, visual.RenderDocument(th, core.Document{
+		lines = append(lines, visual.RenderDocument(th, visual.ResolveWords(i18n.MustNew()), core.Document{
 			Blocks: []core.Block{{Kind: core.BlockTable, Table: block.Table}},
 		}, 120)...)
 	}

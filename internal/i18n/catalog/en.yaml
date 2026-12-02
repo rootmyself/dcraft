@@ -1122,3 +1122,291 @@ messages:
     en: "공통 플래그"
   - id: ui.cli.help.template_hint
     en: "도움말: dcraft --help"
+  - id: ui.tui.environment.reload_failed
+    en: "실행환경 목록 불러오기 실패: %s"
+  - id: ui.tui.warning.env_switch_failed
+    en: "전환할 실행환경 불러오기 실패."
+  - id: ui.tui.environment.switch_empty
+    en: "전환할 실행환경 없음 · 실행환경 생성에서 별칭 추가"
+  - id: ui.tui.environment.switched
+    en: "실행환경 전환 완료: %s"
+  - id: ui.tui.environment.already_current
+    en: "이미 현재 실행환경: %s"
+  - id: ui.tui.warning.env_active_save_failed
+    en: "활성 실행환경 저장 실패. 다음 시작에 다시 선택 필요."
+  - id: ui.tui.environment.active_invalid
+    en: "저장된 활성 실행환경을 쓸 수 없음: %s · 다시 선택"
+  - id: ui.tui.environment.created_notice
+    en: "실행환경 생성 완료: %s"
+  - id: ui.tui.environment.removed_notice
+    en: "실행환경 제거 완료: %s"
+  - id: ui.tui.list.editing
+    en: " (수정 중)"
+  - id: ui.tui.list.hint
+    en: "%d개 · ↑↓ 선택 · enter 추가/수정/완료 · d 삭제 · esc 수정 취소/마법사 취소"
+  - id: ui.tui.list.cancel
+    en: "마법사 취소"
+  - id: ui.tui.list.cancel_edit
+    en: "수정 취소"
+  - id: ui.tui.list.select
+    en: "선택"
+  - id: ui.tui.list.enter
+    en: "추가/완료"
+  - id: ui.tui.progress.working
+    en: "작업을 실행하는 중…"
+  - id: ui.tui.progress.planning
+    en: "작업 계획을 확인하는 중…"
+  - id: ui.tui.modal.approval_title
+    en: "승인 확인"
+  - id: ui.tui.menu.title
+    en: "작업"
+  - id: ui.tui.key.menu
+    en: "메뉴"
+  - id: ui.tui.diagnostic.no_primary
+    en: "대화형 화면 열기 실패: 등록된 기본 화면 없음."
+  - id: ui.tui.diagnostic.no_engine
+    en: "작업을 실행할 준비가 되지 않았음."
+  - id: ui.tui.diagnostic.no_engine_next
+    en: "dcraft를 다시 빌드하거나 설치한 뒤 실행."
+  - id: ui.tui.menu.more_above
+    en: "  %s 위에 더 있음"
+  - id: ui.tui.menu.more_below
+    en: "  %s 아래에 더 있음"
+  - id: ui.tui.result.detail_title
+    en: "전체 값"
+  - id: ui.tui.nav.title
+    en: "메뉴 · %d"
+  - id: ui.tui.menu.help_filter_empty
+    en: "조건에 맞는 기능 없음. /로 다른 낱말 검색 · esc로 해제."
+  - id: ui.tui.timeline.stage
+    en: "단계"
+  - id: ui.tui.timeline.pending
+    en: "예정"
+  - id: ui.tui.diagnostic.approval_declined
+    en: "승인하지 않아 아무것도 실행하지 않았음. 변경 내용 없음."
+  - id: ui.tui.diagnostic.approval_declined_next
+    en: "필요할 때 다시 실행해 계획을 확인하고 승인."
+  - id: ui.tui.environment.checking
+    en: "실행환경을 확인하는 중…"
+  - id: ui.tui.environment.select_title
+    en: "실행환경 선택"
+  - id: ui.tui.environment.help_select_intro
+    en: "이 폴더에 이름 붙인 실행환경 있음. 작업할 실행환경 선택."
+  - id: ui.tui.environment.switch_title
+    en: "실행환경 전환"
+  - id: ui.tui.environment.help_switch_intro
+    en: "작업할 실행환경으로 대상 전환. 스택은 중지하지 않음."
+  - id: ui.tui.environment.current
+    en: " (현재)"
+  - id: ui.tui.warning.env_isolation_note
+    en: "실행환경은 Compose 입력과 dcraft 상태·이력만 구분. 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 공유 가능."
+  - id: ui.tui.environment.default_files
+    en: "기본 Compose 파일"
+  - id: ui.tui.environment.compose_files
+    en: "Compose 파일"
+  - id: ui.tui.environment.env_files
+    en: "환경 파일"
+  - id: ui.tui.environment.profiles
+    en: "프로필"
+  - id: ui.tui.confirm.title
+    en: "작업 실행 확인"
+  - id: ui.tui.confirm.action_label
+    en: "작업"
+  - id: ui.tui.confirm.target_label
+    en: "대상"
+  - id: ui.tui.confirm.target_now
+    en: "현재 폴더"
+  - id: ui.tui.confirm.environment
+    en: "실행환경"
+  - id: ui.tui.confirm.file_label
+    en: "Compose 파일"
+  - id: ui.tui.confirm.profile
+    en: "프로필"
+  - id: ui.tui.confirm.project
+    en: "프로젝트 이름"
+  - id: ui.tui.confirm.project_auto
+    en: "실행 후 표시 (자동 배정 또는 Compose 설정 이름)"
+  - id: ui.tui.confirm.scope_label
+    en: "범위"
+  - id: ui.tui.confirm.scope
+    en: "스택 전체"
+  - id: ui.tui.confirm.effect_label
+    en: "효과"
+  - id: ui.tui.warning.confirm_risk
+    en: "스택을 변경하는 작업. 중단하면 일부 변경이 남을 수 있음."
+  - id: ui.tui.confirm.risk_label
+    en: "위험"
+  - id: ui.tui.confirm.approvals_section
+    en: "필요한 승인"
+  - id: ui.tui.modal.approve
+    en: "승인"
+  - id: ui.tui.modal.cancel
+    en: "취소"
+  - id: ui.tui.help.title
+    en: "도움말"
+  - id: ui.tui.help.close
+    en: "닫기"
+  - id: ui.tui.warning.busy_quit
+    en: "작업 진행 중. 지금 화면을 닫으면 일부 변경이 남을 수 있음. 완료된 뒤 종료하거나 중단하려면 ctrl+c."
+  - id: ui.tui.warning.nav_blocked
+    en: "작업 진행 중. 완료된 뒤 메뉴로 이동 가능."
+  - id: ui.tui.discard.title
+    en: "입력 버리고 이동"
+  - id: ui.tui.warning.discard_risk
+    en: "이 화면에서 작성 중인 값이 있음. 이동하면 값이 사라짐."
+  - id: ui.tui.discard.help_detail
+    en: "esc는 이 화면에 머무름. 작성한 값은 그대로 남음."
+  - id: ui.tui.warning.canceling
+    en: "중단 요청됨. 진행 중인 작업이 안전하게 끝날 때까지 대기. 일부 변경이 남을 수 있음."
+  - id: ui.tui.form.loading
+    en: "실행에 필요한 입력을 확인하는 중…"
+  - id: ui.tui.form.title
+    en: "실행 전 확인"
+  - id: ui.tui.form.action
+    en: "작업"
+  - id: ui.tui.form.run_title
+    en: "실행 내용"
+  - id: ui.tui.form.empty
+    en: "(아직 입력 없음)"
+  - id: ui.tui.diagnostic.form_required
+    en: "%s 항목 입력."
+  - id: ui.tui.diagnostic.form_canceled
+    en: "입력 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.diagnostic.form_unsupported
+    en: "이 작업은 대화형 입력을 지원하지 않음."
+  - id: ui.tui.service.loading
+    en: "서비스 목록을 확인하는 중…"
+  - id: ui.tui.service.select_title
+    en: "서비스 선택"
+  - id: ui.tui.service.help_select_intro
+    en: "적용 범위 선택. 전체 선택 시 스택 전체에 적용."
+  - id: ui.tui.service.whole
+    en: "전체 (스택 전체)"
+  - id: ui.tui.diagnostic.service_canceled
+    en: "서비스 선택 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.service.not_configured
+    en: "현재 설정에 없음"
+  - id: ui.tui.service.help_empty
+    en: "서비스가 없음. Compose 파일에 services 항목이 있는지 확인."
+  - id: ui.tui.diagnostic.service_required
+    en: "서비스를 하나 이상 선택."
+  - id: ui.tui.diagnostic.service_cap
+    en: "최대 %d개까지 선택 가능."
+  - id: ui.tui.service.intro_logs
+    en: "로그를 볼 서비스 선택 · 최대 4개"
+  - id: ui.tui.progress.done_suffix
+    en: " 완료 · enter 계속"
+  - id: ui.tui.service.column.select
+    en: "선택"
+  - id: ui.tui.service.column.service
+    en: "서비스"
+  - id: ui.tui.service.column.state
+    en: "상태"
+  - id: ui.tui.service.column.instances
+    en: "인스턴스"
+  - id: ui.tui.service.column.image
+    en: "이미지"
+  - id: ui.tui.service.column.port
+    en: "포트"
+  - id: ui.tui.live.streaming
+    en: "실시간 로그 (서비스는 계속 실행 중)"
+  - id: ui.tui.live.help_attached
+    en: "서비스 접속."
+  - id: ui.tui.live.service
+    en: "서비스"
+  - id: ui.tui.live.instance
+    en: "인스턴스"
+  - id: ui.tui.live.all_instances
+    en: "전체"
+  - id: ui.tui.live.command
+    en: "명령"
+  - id: ui.tui.warning.live_stopped
+    en: "실시간 화면 닫음. 서비스는 계속 실행 중."
+  - id: ui.tui.live.keeps_running
+    en: "서비스는 계속 실행 중"
+  - id: ui.tui.live.keeps_running_and_detach
+    en: "서비스는 계속 실행 중 · 종료: ctrl+]"
+  - id: ui.tui.live.tab_done
+    en: " · 종료"
+  - id: ui.tui.live.tab_failed
+    en: " · 실패"
+  - id: ui.tui.live.next_tab
+    en: "다음 서비스"
+  - id: ui.tui.live.prev_tab
+    en: "이전 서비스"
+  - id: ui.tui.live.last_output
+    en: "마지막 실시간 출력"
+  - id: ui.tui.live.last_output_omitted
+    en: "마지막 실시간 출력 (앞 %d줄 생략)"
+  - id: ui.tui.wizard.loading
+    en: "대화형 설정 단계를 준비하는 중…"
+  - id: ui.tui.wizard.progress
+    en: "단계"
+  - id: ui.tui.diagnostic.wizard_need_value
+    en: "값 입력 후 enter."
+  - id: ui.tui.diagnostic.wizard_need_choice
+    en: "↑/↓ 이동 · enter 선택 · space 다중 선택."
+  - id: ui.tui.diagnostic.wizard_preview_failed
+    en: "입력 저장 불가. 이전 단계로 돌아가 수정."
+  - id: ui.tui.diagnostic.wizard_payload
+    en: "대화형 설정 단계 표시 불가."
+  - id: ui.tui.diagnostic.wizard_payload_next
+    en: "dcraft --help로 명령과 옵션을 확인하거나 같은 작업을 CLI에서 다시 실행."
+  - id: ui.tui.diagnostic.wizard_unavailable
+    en: "이 기능은 대화형 설정을 지원하지 않음."
+  - id: ui.tui.diagnostic.wizard_canceled
+    en: "대화형 설정 취소. 저장된 내용 없음."
+  - id: ui.tui.wizard.optional_hint
+    en: "비우려면 enter"
+  - id: ui.tui.wizard.applied_title
+    en: "적용 내용"
+  - id: ui.tui.wizard.answer_empty
+    en: "(비움)"
+  - id: ui.tui.key.clear
+    en: "해제"
+  - id: ui.tui.key.commit
+    en: "확정"
+  - id: ui.tui.key.detach
+    en: "접속 종료"
+  - id: ui.tui.key.help
+    en: "도움말"
+  - id: ui.tui.key.close_screen
+    en: "화면 닫기"
+  - id: ui.tui.key.stop
+    en: "중단"
+  - id: ui.tui.key.scroll
+    en: "스크롤"
+  - id: ui.tui.key.ends
+    en: "처음/끝"
+  - id: ui.tui.key.quit
+    en: "종료"
+  - id: ui.tui.key.select
+    en: "선택"
+  - id: ui.tui.key.run
+    en: "실행"
+  - id: ui.tui.key.move
+    en: "이동"
+  - id: ui.tui.key.toggle
+    en: "선택/해제"
+  - id: ui.tui.key.cancel
+    en: "취소"
+  - id: ui.tui.key.save
+    en: "저장"
+  - id: ui.tui.key.prev
+    en: "이전"
+  - id: ui.tui.key.next
+    en: "다음"
+  - id: ui.tui.key.next_skip
+    en: "다음/건너뛰기"
+  - id: ui.tui.key.page
+    en: "페이지"
+  - id: ui.tui.key.close
+    en: "닫기"
+  - id: ui.tui.key.show_result
+    en: "결과 보기"
+  - id: ui.tui.key.detail
+    en: "상세"
+  - id: ui.tui.environment.count
+    en: "%s %d개"
+  - id: ui.tui.environment.local_endpoint
+    en: "로컬"

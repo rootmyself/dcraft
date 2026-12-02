@@ -86,7 +86,7 @@ func TestCompact48x18KeepsTargetStageAndRisk(t *testing.T) {
 		t.Fatalf("phase = %v, want confirm", m.phase)
 	}
 	view := m.View()
-	for _, want := range []string{msgConfirmTitle, "대상", "스택 전체", "스택을 변경하는", "[enter] 실행", "[esc] 취소"} {
+	for _, want := range []string{copyOf(msgConfirmTitle), "대상", "스택 전체", "스택을 변경하는", "[enter] 실행", "[esc] 취소"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("48x18 confirmation missing %q:\n%s", want, view)
 		}
@@ -510,7 +510,7 @@ func TestTimelineRowsKeepTheKoreanStatusWords(t *testing.T) {
 		{core.Stage{Name: "preflight", Title: "환경 확인", Status: core.StageStarted}, "진행 중"},
 		{core.Stage{Name: "preflight", Title: "환경 확인", Status: core.StageFailed}, "실패"},
 		{core.Stage{Name: "preflight", Title: "환경 확인", Status: core.StageCanceled}, "중단"},
-		{core.Stage{Name: "preflight", Title: "환경 확인"}, msgStagePending},
+		{core.Stage{Name: "preflight", Title: "환경 확인"}, copyOf(msgStagePending)},
 	}
 	for _, tc := range cases {
 		line := m.timelineRowLine(timelineRow{stage: tc.stage})
@@ -571,12 +571,12 @@ func TestObservedFactsOnlyEverAdvance(t *testing.T) {
 // access, so the header simply omits the suffix rather than mislabeling it.
 func TestLocalLabelOnlyForLocalEndpoints(t *testing.T) {
 	for _, kind := range []string{"unix", "npipe", "fd"} {
-		if got := localEnvironment(kind); got != "로컬" {
+		if got := localEnvironment(kind, testCopy); got != "로컬" {
 			t.Fatalf("%s = %q", kind, got)
 		}
 	}
 	for _, kind := range []string{"", "tcp", "ssh", "https"} {
-		if got := localEnvironment(kind); got != "" {
+		if got := localEnvironment(kind, testCopy); got != "" {
 			t.Fatalf("%s = %q, want empty", kind, got)
 		}
 	}
@@ -598,7 +598,7 @@ func TestInitialFactsUseTheRequestedFolder(t *testing.T) {
 // A wizard preview that cannot be saved must not offer enter: the footer only
 // names keys that work on the current screen.
 func TestWizardFooterHidesEnterWhileThePreviewIsInvalid(t *testing.T) {
-	m := &Model{phase: phaseWizardPreview, wizardPreviewErr: errors.New("invalid"), theme: *plainTheme()}
+	m := &Model{phase: phaseWizardPreview, wizardPreviewErr: errors.New("invalid"), theme: *plainTheme(), catalog: testCopy}
 	items := m.footerItems()
 	for _, item := range items {
 		if item.Key == "enter" {

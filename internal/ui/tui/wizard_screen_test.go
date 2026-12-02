@@ -239,12 +239,12 @@ func TestWizardRequiredInputBlocksEmptyWithInlineValidation(t *testing.T) {
 	if inputRow < 0 {
 		t.Fatalf("input row not found:\n%s", strings.Join(lines, "\n"))
 	}
-	if inputRow+1 >= len(lines) || !strings.Contains(lines[inputRow+1], msgWizardNeedValue) {
+	if inputRow+1 >= len(lines) || !strings.Contains(lines[inputRow+1], copyOf(msgWizardNeedValue)) {
 		t.Fatalf("validation is not inline under the field:\n%s", strings.Join(lines, "\n"))
 	}
 
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("token")}})
-	if strings.Contains(m.View(), msgWizardNeedValue) {
+	if strings.Contains(m.View(), copyOf(msgWizardNeedValue)) {
 		t.Fatalf("typing did not clear the validation:\n%s", m.View())
 	}
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
@@ -290,7 +290,7 @@ func TestWizardPreviewPanelShowsTheExactAppliedValues(t *testing.T) {
 	lines := viewLines(t, m)
 	panels := 0
 	for _, line := range lines {
-		if strings.Contains(line, m.theme.Glyphs.TL+m.theme.Glyphs.H+" "+msgWizardAppliedTitle) {
+		if strings.Contains(line, m.theme.Glyphs.TL+m.theme.Glyphs.H+" "+copyOf(msgWizardAppliedTitle)) {
 			panels++
 		}
 	}
@@ -346,14 +346,14 @@ func TestWizardApprovalApplyUsesTheSharedModalAt48Columns(t *testing.T) {
 	if top, bottom := modalBorders(m.theme, lines, 48); top != 1 || bottom != 1 {
 		t.Fatalf("approval is not the shared modal:\n%s", strings.Join(lines, "\n"))
 	}
-	if !strings.Contains(m.View(), msgApprovalConfirmTitle) {
+	if !strings.Contains(m.View(), copyOf(msgApprovalConfirmTitle)) {
 		t.Fatalf("modal title missing:\n%s", m.View())
 	}
 	// The approval kinds are in the panel's scrolling band, under the approved
 	// section; the panel scrolls, it never drops a field.
-	if !strings.Contains(m.View(), msgApprovalsSection) {
+	if !strings.Contains(m.View(), copyOf(msgApprovalsSection)) {
 		feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnd}})
-		if !strings.Contains(m.View(), msgApprovalsSection) || !strings.Contains(m.View(), "data_restore") {
+		if !strings.Contains(m.View(), copyOf(msgApprovalsSection)) || !strings.Contains(m.View(), "data_restore") {
 			t.Fatalf("approval kinds not reachable in the modal:\n%s", m.View())
 		}
 	}
@@ -374,7 +374,7 @@ func TestWizardEscCancelRunsNothingAndKeepsTheWording(t *testing.T) {
 	if m.phase != phaseReady {
 		t.Fatalf("phase = %v, want ready", m.phase)
 	}
-	if !strings.Contains(m.View(), msgWizardCanceled) {
+	if !strings.Contains(m.View(), copyOf(msgWizardCanceled)) {
 		t.Fatalf("cancellation wording missing:\n%s", m.View())
 	}
 
@@ -389,7 +389,7 @@ func TestWizardEscCancelRunsNothingAndKeepsTheWording(t *testing.T) {
 	if stub2.applied || len(stub2.runs) != before {
 		t.Fatalf("canceling the preview ran the feature: applied=%v runs=%v", stub2.applied, stub2.runs)
 	}
-	if !strings.Contains(m2.View(), msgWizardCanceled) {
+	if !strings.Contains(m2.View(), copyOf(msgWizardCanceled)) {
 		t.Fatalf("preview cancellation wording missing:\n%s", m2.View())
 	}
 }

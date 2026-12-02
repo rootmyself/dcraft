@@ -70,7 +70,7 @@ func (m *Model) resultScreenWith(bar bool) screenLines {
 		// ran instead of disappearing with the failure summary.
 		lines := wrapDiagnosticLines(view.FailureText(*m.result, m.resultCatalog()), m.bodyWidth())
 		if stages := m.timelineView(m.result.Stages, m.planStages); len(stages) > 0 {
-			lines = append(lines, "", m.sectionLabel(msgStageTimeline))
+			lines = append(lines, "", m.sectionLabel(m.text(msgStageTimeline)))
 			lines = append(lines, stages...)
 		}
 		return screenLines{Band: lines}
@@ -228,11 +228,11 @@ func (m *Model) resetScrollState() {
 // replaces the menu row because none of the menu keys act on that screen.
 func (m *Model) detailViewKeycaps() []visual.Keycap {
 	return []visual.Keycap{
-		{Key: "esc", Label: msgKeyClose, Priority: 0},
-		{Key: "↑↓", Label: msgKeyMove, Priority: 1},
-		{Key: "PgUp/PgDn", Label: msgKeyPage, Priority: 2},
-		{Key: "g/G", Label: msgKeyEnds, Priority: 3},
-		{Key: "q", Label: msgKeyQuit, Priority: 0},
+		{Key: "esc", Label: m.text(msgKeyClose), Priority: 0},
+		{Key: "↑↓", Label: m.text(msgKeyMove), Priority: 1},
+		{Key: "PgUp/PgDn", Label: m.text(msgKeyPage), Priority: 2},
+		{Key: "g/G", Label: m.text(msgKeyEnds), Priority: 3},
+		{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
 	}
 }
 
@@ -245,21 +245,21 @@ func (m *Model) resultScrollKeycaps(items []visual.Keycap) []visual.Keycap {
 	}
 	if m.navMenuVisible() && !m.selectionVisible() && m.resultScrolls() {
 		hidden := []visual.Keycap{
-			{Key: "esc", Label: msgKeyMenu, Priority: 0},
-			{Key: "↑↓", Label: msgKeyScroll, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
+			{Key: "esc", Label: m.text(msgKeyMenu), Priority: 0},
+			{Key: "↑↓", Label: m.text(msgKeyScroll), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+			{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2},
 		}
 		if m.hasDetail() {
-			hidden = append(hidden, visual.Keycap{Key: "d", Label: msgKeyDetail, Priority: 2})
+			hidden = append(hidden, visual.Keycap{Key: "d", Label: m.text(msgKeyDetail), Priority: 2})
 		}
 		return hidden
 	}
 	if m.bodyScrolls() {
-		items = append(items, visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2})
+		items = append(items, visual.Keycap{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2})
 	}
 	if m.hasDetail() && m.phase == phaseReady {
-		items = append(items, visual.Keycap{Key: "d", Label: msgKeyDetail, Priority: 2})
+		items = append(items, visual.Keycap{Key: "d", Label: m.text(msgKeyDetail), Priority: 2})
 	}
 	return items
 }

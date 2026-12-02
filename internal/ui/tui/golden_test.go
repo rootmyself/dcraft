@@ -662,7 +662,7 @@ func goldenProgress(t *testing.T) *Model {
 	// The primary feature already ran during construction; its stages belong to
 	// a different operation and must not appear in this timeline.
 	m.stages = nil
-	plan := core.PlannedStages(up)
+	plan := core.PlannedStages(up, testCopy)
 	if len(plan) < 5 {
 		t.Fatalf("planned stages = %d, want the full run sequence", len(plan))
 	}
@@ -801,8 +801,8 @@ func goldenFailure(t *testing.T) *Model {
 
 	// The run sequence the engine planned, with the execute stage failed and
 	// the rows after it never reached.
-	plan := core.PlannedStages(failing)
-	m.setPlan(core.PlannedStages(failing))
+	plan := core.PlannedStages(failing, testCopy)
+	m.setPlan(core.PlannedStages(failing, testCopy))
 	m.active = failing
 	// The primary feature already ran during construction; its stages belong to
 	// a different operation.

@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
@@ -42,7 +41,7 @@ func (m *Model) footerPhase() visual.Phase {
 // There is exactly one keycap row per screen, so a panel never repeats one.
 func (m *Model) footerItems() []visual.Keycap {
 	if m.helpOpen {
-		return []visual.Keycap{{Key: "esc", Label: msgHelpClose, Priority: 0}}
+		return []visual.Keycap{{Key: "esc", Label: m.text(msgHelpClose), Priority: 0}}
 	}
 	return m.screenKeycaps()
 }
@@ -56,21 +55,21 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// While "/" has the keyboard the only two meanings are clear and
 		// commit; q, r and the arrows are characters or menu moves here.
 		return []visual.Keycap{
-			{Key: "esc", Label: msgKeyClear, Priority: 0},
-			{Key: "enter", Label: msgKeyCommit, Priority: 0},
+			{Key: "esc", Label: m.text(msgKeyClear), Priority: 0},
+			{Key: "enter", Label: m.text(msgKeyCommit), Priority: 0},
 		}
 	}
 	if m.progressDone {
 		// The run finished: Enter opens the report, q leaves without it. The
 		// log's scroll keys still work, so the row keeps them when it overflows.
 		items := []visual.Keycap{
-			{Key: "enter", Label: msgKeyShowResult, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
+			{Key: "enter", Label: m.text(msgKeyShowResult), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
 		}
 		if m.progressScrolls() {
 			items = append(items,
-				visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
-				visual.Keycap{Key: "g/G", Label: msgKeyEnds, Priority: 3},
+				visual.Keycap{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2},
+				visual.Keycap{Key: "g/G", Label: m.text(msgKeyEnds), Priority: 3},
 			)
 		}
 		return items
@@ -81,7 +80,7 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// needs, so it is forwarded too and the help chip is gone: advertising a
 		// key that types into the child would be a lie.
 		return []visual.Keycap{
-			{Key: "ctrl+]", Label: msgKeyDetach, Priority: 0},
+			{Key: "ctrl+]", Label: m.text(msgKeyDetach), Priority: 0},
 		}
 	}
 	if m.live != nil && m.liveScrolls() {
@@ -89,11 +88,11 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// approved live row keeps its mandatory chips and gains only the keys
 		// this screen actually accepts.
 		items := []visual.Keycap{
-			{Key: "q", Label: msgKeyCloseScreen, Priority: 0},
-			{Key: "ctrl+c", Label: msgKeyStop, Priority: 1},
-			{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
-			{Key: "g/G", Label: msgKeyEnds, Priority: 3},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "q", Label: m.text(msgKeyCloseScreen), Priority: 0},
+			{Key: "ctrl+c", Label: m.text(msgKeyStop), Priority: 1},
+			{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2},
+			{Key: "g/G", Label: m.text(msgKeyEnds), Priority: 3},
+			{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 		}
 		return append(items, m.liveTabKeycaps()...)
 	}
@@ -103,31 +102,31 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// quit; the menu keys do not work until the result is ready, so the
 		// row states just that. A mutating run returns PhaseBusy instead.
 		return []visual.Keycap{
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
 		}
 	}
 	if m.phase == phaseSelectingEnvironment {
 		// The environment screen ignores "/", "r" and "tab"; advertising the
 		// menu row here would name keys that do nothing.
 		keys := []visual.Keycap{
-			{Key: "↑↓", Label: msgKeySelect, Priority: 1},
-			{Key: "enter", Label: msgKeyRun, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "↑↓", Label: m.text(msgKeySelect), Priority: 1},
+			{Key: "enter", Label: m.text(msgKeyRun), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+			{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 		}
 		if m.envScreen == envScreenSwitch {
-			keys = append(keys, visual.Keycap{Key: "esc", Label: msgKeyCancel, Priority: 0})
+			keys = append(keys, visual.Keycap{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0})
 		}
 		return keys
 	}
 	if m.phase == phaseSelectingServices {
 		return []visual.Keycap{
-			{Key: "↑↓", Label: msgKeyMove, Priority: 1},
-			{Key: "space", Label: msgKeyToggle, Priority: 1},
-			{Key: "enter", Label: msgKeyRun, Priority: 0},
-			{Key: "esc", Label: msgKeyCancel, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "↑↓", Label: m.text(msgKeyMove), Priority: 1},
+			{Key: "space", Label: m.text(msgKeyToggle), Priority: 1},
+			{Key: "enter", Label: m.text(msgKeyRun), Priority: 0},
+			{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+			{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 		}
 	}
 	if m.form != nil {
@@ -145,55 +144,55 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// would name a key that has no effect.
 		if m.phase == phaseWizardPreview {
 			keys := []visual.Keycap{
-				{Key: "enter", Label: msgKeySave, Priority: 0},
-				{Key: "left", Label: msgKeyPrev, Priority: 2},
-				{Key: "esc", Label: msgKeyCancel, Priority: 0},
-				{Key: "q", Label: msgKeyQuit, Priority: 0},
-				{Key: "?", Label: msgKeyHelp, Priority: 3},
+				{Key: "enter", Label: m.text(msgKeySave), Priority: 0},
+				{Key: "left", Label: m.text(msgKeyPrev), Priority: 2},
+				{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0},
+				{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+				{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 			}
 			if m.wizardPreviewErr != nil {
 				// Enter does nothing while the preview is invalid, so the row
 				// must not offer it.
 				keys = []visual.Keycap{
-					{Key: "left", Label: msgKeyPrev, Priority: 0},
-					{Key: "esc", Label: msgKeyCancel, Priority: 0},
-					{Key: "q", Label: msgKeyQuit, Priority: 0},
-					{Key: "?", Label: msgKeyHelp, Priority: 3},
+					{Key: "left", Label: m.text(msgKeyPrev), Priority: 0},
+					{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0},
+					{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+					{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 				}
 			}
 			if m.bodyScrolls() {
 				// A long preview scrolls instead of being cut; the keys that
 				// move it must be on screen.
-				keys = append(keys, visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2})
+				keys = append(keys, visual.Keycap{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2})
 			}
 			return keys
 		}
 		items := []visual.Keycap{
-			{Key: "↑↓", Label: msgKeySelect, Priority: 1},
-			{Key: "enter", Label: msgKeyNext, Priority: 0},
-			{Key: "left", Label: msgKeyPrev, Priority: 2},
-			{Key: "esc", Label: msgKeyCancel, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "↑↓", Label: m.text(msgKeySelect), Priority: 1},
+			{Key: "enter", Label: m.text(msgKeyNext), Priority: 0},
+			{Key: "left", Label: m.text(msgKeyPrev), Priority: 2},
+			{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0},
+			{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
+			{Key: "?", Label: m.text(msgKeyHelp), Priority: 3},
 		}
 		if m.wizardStepIsList() {
-			esc := msgListCancel
+			esc := m.text(msgListCancel)
 			if m.wizardEditing {
-				esc = msgListCancelEdit
+				esc = m.text(msgListCancelEdit)
 			}
-			return []visual.Keycap{{Key: "↑↓", Label: msgListSelect, Priority: 1}, {Key: "enter", Label: msgListEnter, Priority: 0}, {Key: "esc", Label: esc, Priority: 0}}
+			return []visual.Keycap{{Key: "↑↓", Label: m.text(msgListSelect), Priority: 1}, {Key: "enter", Label: m.text(msgListEnter), Priority: 0}, {Key: "esc", Label: esc, Priority: 0}}
 		}
 		if m.wizardTextInput() {
 			// A free-text step accepts "?" as a character and has no list to
 			// move through; the row names only the keys that act here.
 			items = []visual.Keycap{
-				{Key: "enter", Label: msgKeyNext, Priority: 0},
-				{Key: "left", Label: msgKeyPrev, Priority: 2},
-				{Key: "esc", Label: msgKeyCancel, Priority: 0},
-				{Key: "q", Label: msgKeyQuit, Priority: 0},
+				{Key: "enter", Label: m.text(msgKeyNext), Priority: 0},
+				{Key: "left", Label: m.text(msgKeyPrev), Priority: 2},
+				{Key: "esc", Label: m.text(msgKeyCancel), Priority: 0},
+				{Key: "q", Label: m.text(msgKeyQuit), Priority: 0},
 			}
 			if m.wizardStepIsOptional() {
-				items[0] = visual.Keycap{Key: "enter", Label: msgKeyNextSkip, Priority: 0}
+				items[0] = visual.Keycap{Key: "enter", Label: m.text(msgKeyNextSkip), Priority: 0}
 			}
 			return items
 		}
@@ -201,8 +200,8 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 			// Space toggles one box; without the chip the row would only
 			// advertise moving the cursor on a multi-select question.
 			items = append([]visual.Keycap{
-				{Key: "↑↓", Label: msgKeyMove, Priority: 1},
-				{Key: "space", Label: msgKeyToggle, Priority: 1},
+				{Key: "↑↓", Label: m.text(msgKeyMove), Priority: 1},
+				{Key: "space", Label: m.text(msgKeyToggle), Priority: 1},
 			}, items[1:]...)
 		}
 		return items
@@ -217,8 +216,8 @@ func (m *Model) screenKeycaps() []visual.Keycap {
 		// The log viewport is the only surface PgUp/PgDn move while a run is
 		// in flight; state the keys next to the mandatory cancel/quit chips.
 		items = append(items,
-			visual.Keycap{Key: "PgUp/PgDn", Label: msgKeyScroll, Priority: 2},
-			visual.Keycap{Key: "g/G", Label: msgKeyEnds, Priority: 3},
+			visual.Keycap{Key: "PgUp/PgDn", Label: m.text(msgKeyScroll), Priority: 2},
+			visual.Keycap{Key: "g/G", Label: m.text(msgKeyEnds), Priority: 3},
 		)
 	}
 	return items
@@ -230,7 +229,7 @@ func (m *Model) liveTabKeycaps() []visual.Keycap {
 	if m.live == nil || m.live.mode == core.LiveAttach || len(m.live.streams) < 2 {
 		return nil
 	}
-	return []visual.Keycap{{Key: "tab", Label: msgLiveNextTab, Priority: 1}}
+	return []visual.Keycap{{Key: "tab", Label: m.text(msgLiveNextTab), Priority: 1}}
 }
 
 // withoutHelp drops the help chip from a row for a screen that cannot open the
@@ -450,7 +449,7 @@ func (m *Model) resultBody() bodyLayout {
 	}
 	title := m.screenTitle()
 	if m.detailOpen {
-		title = msgDetailTitle
+		title = m.text(msgDetailTitle)
 	}
 	if title != "" {
 		counter := ""
@@ -490,7 +489,7 @@ func (m *Model) resultBody() bodyLayout {
 	// lists would fight for the same keys. esc puts the result away and brings
 	// the menu back, so the feature list is never unreachable.
 	if m.featureListVisible() {
-		lines = append(lines, m.sectionLabel(msgMenu))
+		lines = append(lines, m.sectionLabel(m.text(msgMenu)))
 		budget := 0
 		if m.height > 0 {
 			// Everything the body has left after the lines already written.
@@ -846,7 +845,7 @@ func (m *Model) currentViewport() visual.Viewport {
 func (m *Model) titleRows() int {
 	title := m.screenTitle()
 	if m.detailOpen {
-		title = msgDetailTitle
+		title = m.text(msgDetailTitle)
 	}
 	if title == "" {
 		return 0
@@ -936,23 +935,23 @@ func (m *Model) screenTitle() string {
 func (m *Model) phaseBody() string {
 	switch m.phase {
 	case phaseNoPrimary:
-		return msgNoPrimary
+		return m.text(msgNoPrimary)
 	case phasePlanning:
-		return m.workingBody(msgPlanning)
+		return m.workingBody(m.text(msgPlanning))
 	case phaseConfirm:
 		// The confirmation is a composed panel, not a body screen: the body
 		// under it is the dimmed background.
 		return ""
 	case phaseLoadingEnvironments:
-		return msgEnvChecking
+		return m.text(msgEnvChecking)
 	case phaseSelectingEnvironment:
 		return m.environmentView()
 	case phaseLoadingServices:
-		return msgServiceLoading
+		return m.text(msgServiceLoading)
 	case phaseSelectingServices:
 		return m.serviceView()
 	case phaseLoadingInputs:
-		return msgLoadingInputs
+		return m.text(msgLoadingInputs)
 	case phaseForm:
 		return m.formView()
 	case phaseWizardLoading, phaseWizardStep, phaseWizardPreview:
@@ -973,11 +972,11 @@ func (m *Model) phaseBody() string {
 // entry switches the current one. A saved active alias that could not be used is
 // stated above the list instead of being silently dropped.
 func (m *Model) environmentLines() ([]string, []bodyHit) {
-	title := msgEnvSelectTitle
-	intro := msgEnvSelectIntro
+	title := m.text(msgEnvSelectTitle)
+	intro := m.text(msgEnvSelectIntro)
 	if m.envScreen == envScreenSwitch {
-		title = msgEnvSwitchTitle
-		intro = msgEnvSwitchIntro
+		title = m.text(msgEnvSwitchTitle)
+		intro = m.text(msgEnvSwitchIntro)
 	}
 	lines := []string{m.title(title)}
 	if m.envNotice != "" {
@@ -992,12 +991,12 @@ func (m *Model) environmentLines() ([]string, []bodyHit) {
 		}
 		current := ""
 		if env.Name == m.target.Environment {
-			current = msgEnvCurrent
+			current = m.text(msgEnvCurrent)
 		}
-		lines = append(lines, marker+env.Name+current+" — "+environmentSummary(env))
+		lines = append(lines, marker+env.Name+current+" — "+m.environmentSummary(env))
 		hits = append(hits, bodyHit{row: len(lines) - 1, kind: hitEnvItem, index: i})
 	}
-	lines = append(lines, m.hintText(msgEnvIsolationNote))
+	lines = append(lines, m.hintText(m.text(msgEnvIsolationNote)))
 	return lines, hits
 }
 
@@ -1026,7 +1025,7 @@ func (m *Model) liveTailLines(reserve int) []string {
 		return nil
 	}
 	lines := m.lastLive
-	title := msgLastOutput
+	title := m.text(msgLastOutput)
 
 	budget := m.bodyBudget()
 	if budget > 0 {
@@ -1042,7 +1041,7 @@ func (m *Model) liveTailLines(reserve int) []string {
 		if len(lines) > limit {
 			omitted := len(lines) - limit
 			lines = lines[omitted:]
-			title = fmt.Sprintf(msgLastOutputOmitted, omitted)
+			title = m.text(msgLastOutputOmitted, omitted)
 		}
 	}
 

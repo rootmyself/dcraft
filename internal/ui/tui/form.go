@@ -142,7 +142,7 @@ func (m *Model) updateFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "esc", "ctrl+c":
 		m.form = nil
 		m.phase = phaseReady
-		m.notice = msgFormCanceled
+		m.notice = m.text(msgFormCanceled)
 		return m, nil
 	case "tab":
 		form.nextVisible(1)
@@ -230,7 +230,7 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 		}
 		if field.Required && value == "" {
 			form.focus = i
-			form.notice = fmt.Sprintf(msgFormRequired, field.Label.String(m.catalog))
+			form.notice = m.text(msgFormRequired, field.Label.String(m.catalog))
 			form.noticeField = i
 			return m, nil
 		}
@@ -240,7 +240,7 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 	if !ok {
 		m.form = nil
 		m.phase = phaseReady
-		m.notice = msgFormUnsupported
+		m.notice = m.text(msgFormUnsupported)
 		return m, nil
 	}
 	req, err := provider.WithInputs(form.base, values)
@@ -271,19 +271,19 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 	var lines []string
 	var hits []bodyHit
 	add := func(s string) { lines = append(lines, s) }
-	add(m.title(msgFormTitle))
+	add(m.title(m.text(msgFormTitle)))
 	add("")
 	if form.feature != nil {
 		desc := form.feature.Descriptor()
-		add(fmt.Sprintf("%s: %s (%s)", msgFormAction, desc.Title.String(m.catalog), desc.Name))
+		add(fmt.Sprintf("%s: %s (%s)", m.text(msgFormAction), desc.Title.String(m.catalog), desc.Name))
 	}
 	dir := m.target.Path
 	if dir == "" {
-		dir = msgConfirmTargetNow
+		dir = m.text(msgConfirmTargetNow)
 	}
-	add(fmt.Sprintf("%s: %s", msgConfirmTargetLabel, dir))
+	add(fmt.Sprintf("%s: %s", m.text(msgConfirmTargetLabel), dir))
 	if m.target.Environment != "" {
-		add(fmt.Sprintf("%s: %s", msgConfirmEnvironment, m.target.Environment))
+		add(fmt.Sprintf("%s: %s", m.text(msgConfirmEnvironment), m.target.Environment))
 	}
 	add("")
 	for i, field := range form.fields {
@@ -339,14 +339,14 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 		}
 	}
 	add("")
-	add(m.title(msgFormRunTitle))
+	add(m.title(m.text(msgFormRunTitle)))
 	for _, field := range form.fields {
 		if !field.Visible(form.answer) {
 			continue
 		}
 		value := form.reviewValue(field, m.catalog)
 		if value == "" {
-			value = msgFormEmpty
+			value = m.text(msgFormEmpty)
 		}
 		add(fmt.Sprintf("  %s: %s", field.Label.String(m.catalog), value))
 	}

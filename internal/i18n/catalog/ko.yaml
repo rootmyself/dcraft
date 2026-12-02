@@ -1161,3 +1161,305 @@ messages:
     ko: "공통 플래그"
   - id: ui.cli.help.template_hint
     ko: "도움말: dcraft --help"
+  - id: ui.tui.environment.reload_failed
+    args: [error:string]
+    ko: "실행환경 목록 불러오기 실패: %s"
+  - id: ui.tui.warning.env_switch_failed
+    ko: "전환할 실행환경 불러오기 실패."
+  - id: ui.tui.environment.switch_empty
+    ko: "전환할 실행환경 없음 · 실행환경 생성에서 별칭 추가"
+  - id: ui.tui.environment.switched
+    args: [name:string]
+    ko: "실행환경 전환 완료: %s"
+  - id: ui.tui.environment.already_current
+    args: [name:string]
+    ko: "이미 현재 실행환경: %s"
+  - id: ui.tui.warning.env_active_save_failed
+    ko: "활성 실행환경 저장 실패. 다음 시작에 다시 선택 필요."
+  - id: ui.tui.environment.active_invalid
+    args: [name:string]
+    ko: "저장된 활성 실행환경을 쓸 수 없음: %s · 다시 선택"
+  - id: ui.tui.environment.created_notice
+    args: [name:string]
+    ko: "실행환경 생성 완료: %s"
+  - id: ui.tui.environment.removed_notice
+    args: [name:string]
+    ko: "실행환경 제거 완료: %s"
+  - id: ui.tui.list.editing
+    ko: " (수정 중)"
+  - id: ui.tui.list.hint
+    args: [count:int]
+    ko: "%d개 · ↑↓ 선택 · enter 추가/수정/완료 · d 삭제 · esc 수정 취소/마법사 취소"
+  - id: ui.tui.list.cancel
+    ko: "마법사 취소"
+  - id: ui.tui.list.cancel_edit
+    ko: "수정 취소"
+  - id: ui.tui.list.select
+    ko: "선택"
+  - id: ui.tui.list.enter
+    ko: "추가/완료"
+  - id: ui.tui.progress.working
+    ko: "작업을 실행하는 중…"
+  - id: ui.tui.progress.planning
+    ko: "작업 계획을 확인하는 중…"
+  - id: ui.tui.modal.approval_title
+    ko: "승인 확인"
+  - id: ui.tui.menu.title
+    ko: "작업"
+  - id: ui.tui.key.menu
+    ko: "메뉴"
+  - id: ui.tui.diagnostic.no_primary
+    ko: "대화형 화면 열기 실패: 등록된 기본 화면 없음."
+  - id: ui.tui.diagnostic.no_engine
+    ko: "작업을 실행할 준비가 되지 않았음."
+  - id: ui.tui.diagnostic.no_engine_next
+    ko: "dcraft를 다시 빌드하거나 설치한 뒤 실행."
+  - id: ui.tui.menu.more_above
+    args: [ell:string]
+    ko: "  %s 위에 더 있음"
+  - id: ui.tui.menu.more_below
+    args: [ell:string]
+    ko: "  %s 아래에 더 있음"
+  - id: ui.tui.result.detail_title
+    ko: "전체 값"
+  - id: ui.tui.nav.title
+    args: [count:int]
+    ko: "메뉴 · %d"
+  - id: ui.tui.menu.help_filter_empty
+    ko: "조건에 맞는 기능 없음. /로 다른 낱말 검색 · esc로 해제."
+  - id: ui.tui.timeline.stage
+    ko: "단계"
+  - id: ui.tui.timeline.pending
+    ko: "예정"
+  - id: ui.tui.diagnostic.approval_declined
+    ko: "승인하지 않아 아무것도 실행하지 않았음. 변경 내용 없음."
+  - id: ui.tui.diagnostic.approval_declined_next
+    ko: "필요할 때 다시 실행해 계획을 확인하고 승인."
+  - id: ui.tui.environment.checking
+    ko: "실행환경을 확인하는 중…"
+  - id: ui.tui.environment.select_title
+    ko: "실행환경 선택"
+  - id: ui.tui.environment.help_select_intro
+    ko: "이 폴더에 이름 붙인 실행환경 있음. 작업할 실행환경 선택."
+  - id: ui.tui.environment.switch_title
+    ko: "실행환경 전환"
+  - id: ui.tui.environment.help_switch_intro
+    ko: "작업할 실행환경으로 대상 전환. 스택은 중지하지 않음."
+  - id: ui.tui.environment.current
+    ko: " (현재)"
+  - id: ui.tui.warning.env_isolation_note
+    ko: "실행환경은 Compose 입력과 dcraft 상태·이력만 구분. 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 공유 가능."
+  - id: ui.tui.environment.default_files
+    ko: "기본 Compose 파일"
+  - id: ui.tui.environment.compose_files
+    ko: "Compose 파일"
+  - id: ui.tui.environment.env_files
+    ko: "환경 파일"
+  - id: ui.tui.environment.profiles
+    ko: "프로필"
+  - id: ui.tui.confirm.title
+    ko: "작업 실행 확인"
+  - id: ui.tui.confirm.action_label
+    ko: "작업"
+  - id: ui.tui.confirm.target_label
+    ko: "대상"
+  - id: ui.tui.confirm.target_now
+    ko: "현재 폴더"
+  - id: ui.tui.confirm.environment
+    ko: "실행환경"
+  - id: ui.tui.confirm.file_label
+    ko: "Compose 파일"
+  - id: ui.tui.confirm.profile
+    ko: "프로필"
+  - id: ui.tui.confirm.project
+    ko: "프로젝트 이름"
+  - id: ui.tui.confirm.project_auto
+    ko: "실행 후 표시 (자동 배정 또는 Compose 설정 이름)"
+  - id: ui.tui.confirm.scope_label
+    ko: "범위"
+  - id: ui.tui.confirm.scope
+    ko: "스택 전체"
+  - id: ui.tui.confirm.effect_label
+    ko: "효과"
+  - id: ui.tui.warning.confirm_risk
+    ko: "스택을 변경하는 작업. 중단하면 일부 변경이 남을 수 있음."
+  - id: ui.tui.confirm.risk_label
+    ko: "위험"
+  - id: ui.tui.confirm.approvals_section
+    ko: "필요한 승인"
+  - id: ui.tui.modal.approve
+    ko: "승인"
+  - id: ui.tui.modal.cancel
+    ko: "취소"
+  - id: ui.tui.help.title
+    ko: "도움말"
+  - id: ui.tui.help.close
+    ko: "닫기"
+  - id: ui.tui.warning.busy_quit
+    ko: "작업 진행 중. 지금 화면을 닫으면 일부 변경이 남을 수 있음. 완료된 뒤 종료하거나 중단하려면 ctrl+c."
+  - id: ui.tui.warning.nav_blocked
+    ko: "작업 진행 중. 완료된 뒤 메뉴로 이동 가능."
+  - id: ui.tui.discard.title
+    ko: "입력 버리고 이동"
+  - id: ui.tui.warning.discard_risk
+    ko: "이 화면에서 작성 중인 값이 있음. 이동하면 값이 사라짐."
+  - id: ui.tui.discard.help_detail
+    ko: "esc는 이 화면에 머무름. 작성한 값은 그대로 남음."
+  - id: ui.tui.warning.canceling
+    ko: "중단 요청됨. 진행 중인 작업이 안전하게 끝날 때까지 대기. 일부 변경이 남을 수 있음."
+  - id: ui.tui.form.loading
+    ko: "실행에 필요한 입력을 확인하는 중…"
+  - id: ui.tui.form.title
+    ko: "실행 전 확인"
+  - id: ui.tui.form.action
+    ko: "작업"
+  - id: ui.tui.form.run_title
+    ko: "실행 내용"
+  - id: ui.tui.form.empty
+    ko: "(아직 입력 없음)"
+  - id: ui.tui.diagnostic.form_required
+    args: [label:string]
+    ko: "%s 항목 입력."
+  - id: ui.tui.diagnostic.form_canceled
+    ko: "입력 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.diagnostic.form_unsupported
+    ko: "이 작업은 대화형 입력을 지원하지 않음."
+  - id: ui.tui.service.loading
+    ko: "서비스 목록을 확인하는 중…"
+  - id: ui.tui.service.select_title
+    ko: "서비스 선택"
+  - id: ui.tui.service.help_select_intro
+    ko: "적용 범위 선택. 전체 선택 시 스택 전체에 적용."
+  - id: ui.tui.service.whole
+    ko: "전체 (스택 전체)"
+  - id: ui.tui.diagnostic.service_canceled
+    ko: "서비스 선택 취소. 아무것도 실행하지 않았음."
+  - id: ui.tui.service.not_configured
+    ko: "현재 설정에 없음"
+  - id: ui.tui.service.help_empty
+    ko: "서비스가 없음. Compose 파일에 services 항목이 있는지 확인."
+  - id: ui.tui.diagnostic.service_required
+    ko: "서비스를 하나 이상 선택."
+  - id: ui.tui.diagnostic.service_cap
+    args: [count:int]
+    ko: "최대 %d개까지 선택 가능."
+  - id: ui.tui.service.intro_logs
+    ko: "로그를 볼 서비스 선택 · 최대 4개"
+  - id: ui.tui.progress.done_suffix
+    ko: " 완료 · enter 계속"
+  - id: ui.tui.service.column.select
+    ko: "선택"
+  - id: ui.tui.service.column.service
+    ko: "서비스"
+  - id: ui.tui.service.column.state
+    ko: "상태"
+  - id: ui.tui.service.column.instances
+    ko: "인스턴스"
+  - id: ui.tui.service.column.image
+    ko: "이미지"
+  - id: ui.tui.service.column.port
+    ko: "포트"
+  - id: ui.tui.live.streaming
+    ko: "실시간 로그 (서비스는 계속 실행 중)"
+  - id: ui.tui.live.help_attached
+    ko: "서비스 접속."
+  - id: ui.tui.live.service
+    ko: "서비스"
+  - id: ui.tui.live.instance
+    ko: "인스턴스"
+  - id: ui.tui.live.all_instances
+    ko: "전체"
+  - id: ui.tui.live.command
+    ko: "명령"
+  - id: ui.tui.warning.live_stopped
+    ko: "실시간 화면 닫음. 서비스는 계속 실행 중."
+  - id: ui.tui.live.keeps_running
+    ko: "서비스는 계속 실행 중"
+  - id: ui.tui.live.keeps_running_and_detach
+    ko: "서비스는 계속 실행 중 · 종료: ctrl+]"
+  - id: ui.tui.live.tab_done
+    ko: " · 종료"
+  - id: ui.tui.live.tab_failed
+    ko: " · 실패"
+  - id: ui.tui.live.next_tab
+    ko: "다음 서비스"
+  - id: ui.tui.live.prev_tab
+    ko: "이전 서비스"
+  - id: ui.tui.live.last_output
+    ko: "마지막 실시간 출력"
+  - id: ui.tui.live.last_output_omitted
+    args: [count:int]
+    ko: "마지막 실시간 출력 (앞 %d줄 생략)"
+  - id: ui.tui.wizard.loading
+    ko: "대화형 설정 단계를 준비하는 중…"
+  - id: ui.tui.wizard.progress
+    ko: "단계"
+  - id: ui.tui.diagnostic.wizard_need_value
+    ko: "값 입력 후 enter."
+  - id: ui.tui.diagnostic.wizard_need_choice
+    ko: "↑/↓ 이동 · enter 선택 · space 다중 선택."
+  - id: ui.tui.diagnostic.wizard_preview_failed
+    ko: "입력 저장 불가. 이전 단계로 돌아가 수정."
+  - id: ui.tui.diagnostic.wizard_payload
+    ko: "대화형 설정 단계 표시 불가."
+  - id: ui.tui.diagnostic.wizard_payload_next
+    ko: "dcraft --help로 명령과 옵션을 확인하거나 같은 작업을 CLI에서 다시 실행."
+  - id: ui.tui.diagnostic.wizard_unavailable
+    ko: "이 기능은 대화형 설정을 지원하지 않음."
+  - id: ui.tui.diagnostic.wizard_canceled
+    ko: "대화형 설정 취소. 저장된 내용 없음."
+  - id: ui.tui.wizard.optional_hint
+    ko: "비우려면 enter"
+  - id: ui.tui.wizard.applied_title
+    ko: "적용 내용"
+  - id: ui.tui.wizard.answer_empty
+    ko: "(비움)"
+  - id: ui.tui.key.clear
+    ko: "해제"
+  - id: ui.tui.key.commit
+    ko: "확정"
+  - id: ui.tui.key.detach
+    ko: "접속 종료"
+  - id: ui.tui.key.help
+    ko: "도움말"
+  - id: ui.tui.key.close_screen
+    ko: "화면 닫기"
+  - id: ui.tui.key.stop
+    ko: "중단"
+  - id: ui.tui.key.scroll
+    ko: "스크롤"
+  - id: ui.tui.key.ends
+    ko: "처음/끝"
+  - id: ui.tui.key.quit
+    ko: "종료"
+  - id: ui.tui.key.select
+    ko: "선택"
+  - id: ui.tui.key.run
+    ko: "실행"
+  - id: ui.tui.key.move
+    ko: "이동"
+  - id: ui.tui.key.toggle
+    ko: "선택/해제"
+  - id: ui.tui.key.cancel
+    ko: "취소"
+  - id: ui.tui.key.save
+    ko: "저장"
+  - id: ui.tui.key.prev
+    ko: "이전"
+  - id: ui.tui.key.next
+    ko: "다음"
+  - id: ui.tui.key.next_skip
+    ko: "다음/건너뛰기"
+  - id: ui.tui.key.page
+    ko: "페이지"
+  - id: ui.tui.key.close
+    ko: "닫기"
+  - id: ui.tui.key.show_result
+    ko: "결과 보기"
+  - id: ui.tui.key.detail
+    ko: "상세"
+  - id: ui.tui.environment.count
+    args: [label:string, count:int]
+    ko: "%s %d개"
+  - id: ui.tui.environment.local_endpoint
+    ko: "로컬"

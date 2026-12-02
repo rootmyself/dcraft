@@ -290,7 +290,7 @@ func (m *Model) selectServiceRow(index int) {
 	m.serviceCursor = index + m.wholeRowOffset()
 	if m.serviceOptions[index].Configured && index < len(m.serviceChecked) {
 		if !m.serviceChecked[index] && m.serviceCap > 0 && countChecked(m.serviceChecked) >= m.serviceCap {
-			m.notice = fmt.Sprintf(msgServiceCap, m.serviceCap)
+			m.notice = m.text(msgServiceCap, m.serviceCap)
 			m.followServiceCursor()
 			return
 		}

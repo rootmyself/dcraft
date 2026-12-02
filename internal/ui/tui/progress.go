@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -167,7 +166,7 @@ func (m *Model) progressHeadingText() string {
 	if m.progressDone && m.heldResult != nil {
 		return m.completionLine()
 	}
-	return msgWorking
+	return m.text(msgWorking)
 }
 
 // completionLine names what finished and how to continue. The wording follows
@@ -178,9 +177,9 @@ func (m *Model) completionLine() string {
 		action = m.active.Descriptor().Title.String(m.catalog)
 	}
 	if action == "" {
-		action = msgWorking
+		action = m.text(msgWorking)
 	}
-	return action + msgDoneSuffix
+	return action + m.text(msgDoneSuffix)
 }
 
 // progressHeading keeps the spinner on the heading when no running stage is
@@ -271,11 +270,11 @@ func (m *Model) timelineLinesLimited(limit int) []string {
 		}
 		out := []string{}
 		if start > 0 {
-			out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
+			out = append(out, m.hintText(m.text(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
 		}
 		out = append(out, render(rows[start:end])...)
 		if end < len(rows) {
-			out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
+			out = append(out, m.hintText(m.text(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
 		}
 		if len(out) <= limit {
 			return out

@@ -21,7 +21,7 @@ func TestWizardListEditingAndReview(t *testing.T) {
 	text := func(s string) { feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}}) }
 
 	key(tea.KeyEnter)
-	if !strings.Contains(m.View(), msgWizardNeedValue) {
+	if !strings.Contains(m.View(), copyOf(msgWizardNeedValue)) {
 		t.Fatalf("required list lacks guidance:\n%s", m.View())
 	}
 	text("data:/data:ro,Z")
@@ -120,7 +120,7 @@ func TestWizardOptionalListCanBeEmpty(t *testing.T) {
 	m := newWizardModel(t, f)
 	openWizard(t, m)
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
-	if !strings.Contains(m.View(), msgWizardAnswerEmpty) {
+	if !strings.Contains(m.View(), copyOf(msgWizardAnswerEmpty)) {
 		t.Fatalf("empty optional list did not reach review:\n%s", m.View())
 	}
 }
@@ -211,7 +211,7 @@ func TestWizardListDeletesWithD(t *testing.T) {
 		tea.KeyMsg{Type: tea.KeyUp},
 		tea.KeyMsg{Type: tea.KeyEnter},
 	})
-	if view := m.View(); !strings.Contains(view, msgListEditing) {
+	if view := m.View(); !strings.Contains(view, copyOf(msgListEditing)) {
 		t.Fatalf("enter did not start editing:\n%s", view)
 	}
 	// While editing, `d` is typed and does not delete.

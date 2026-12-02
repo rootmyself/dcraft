@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
@@ -171,13 +170,13 @@ func (m *Model) timelineView(observed, plan []core.Stage) []string {
 	}
 	out := make([]string, 0, end-start+2)
 	if start > 0 {
-		out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
+		out = append(out, m.hintText(m.text(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
 	}
 	for _, row := range rows[start:end] {
 		out = append(out, m.timelineRowLines(row)...)
 	}
 	if end < len(rows) {
-		out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
+		out = append(out, m.hintText(m.text(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
 	}
 	return out
 }
@@ -227,7 +226,7 @@ func (m *Model) timelineRowLine(row timelineRow) string {
 	if title == "" {
 		title = row.stage.Name
 	}
-	label := msgStagePending
+	label := m.text(msgStagePending)
 	if row.stage.Status != "" {
 		label = view.StageStatusLabel(row.stage.Status, m.catalog)
 	}
@@ -285,7 +284,7 @@ func (m *Model) timelineBlock(observed, plan []core.Stage) string {
 	if len(lines) == 0 {
 		return ""
 	}
-	return m.sectionLabel(msgStageTimeline) + "\n" + strings.Join(lines, "\n")
+	return m.sectionLabel(m.text(msgStageTimeline)) + "\n" + strings.Join(lines, "\n")
 }
 
 // runPending narrows the shared run sequence to what the plan did not already

@@ -72,16 +72,16 @@ func (m *Model) confirmFeature() core.Feature {
 // shrinks, so a narrow terminal scrolls instead of dropping a field.
 func (m *Model) confirmSpec() visual.ModalSpec {
 	spec := visual.ModalSpec{
-		Title:       msgConfirmTitle,
-		Badge:       msgConfirmRiskLabel,
-		RiskLabel:   msgConfirmRiskLabel,
-		Risk:        []string{msgConfirmRisk},
-		Buttons:     []string{msgModalApprove, msgModalCancel},
+		Title:       m.text(msgConfirmTitle),
+		Badge:       m.text(msgConfirmRiskLabel),
+		RiskLabel:   m.text(msgConfirmRiskLabel),
+		Risk:        []string{m.text(msgConfirmRisk)},
+		Buttons:     []string{m.text(msgModalApprove), m.text(msgModalCancel)},
 		ButtonFocus: m.confirmButton,
 		ScrollTop:   m.confirmScroll,
 	}
 	if len(m.pendingApprovals) > 0 {
-		spec.Title = msgApprovalConfirmTitle
+		spec.Title = m.text(msgApprovalConfirmTitle)
 	}
 	feature := m.confirmFeature()
 	action := ""
@@ -93,24 +93,24 @@ func (m *Model) confirmSpec() visual.ModalSpec {
 	}
 	target := m.target.Path
 	if target == "" {
-		target = msgConfirmTargetNow
+		target = m.text(msgConfirmTargetNow)
 	}
 	project := m.target.ProjectName
 	if project == "" {
-		project = msgConfirmProjectAuto
+		project = m.text(msgConfirmProjectAuto)
 	}
 	// The approved order. A value the model does not know is stated with the
 	// neutral "-": deleting the field would make one screen incomparable with
 	// the next.
 	spec.Rows = []visual.ModalRow{
-		{Label: msgConfirmActionLabel + ":", Value: action},
-		{Label: msgConfirmTargetLabel + ":", Value: target},
-		{Label: msgConfirmEnvironment + ":", Value: orDash(m.target.Environment)},
-		{Label: msgConfirmFileLabel + ":", Value: orDash(strings.Join(m.target.Files, ", "))},
-		{Label: msgConfirmProfile + ":", Value: orDash(strings.Join(m.target.Profiles, ", "))},
-		{Label: msgConfirmProject + ":", Value: project},
-		{Label: msgConfirmScopeLabel + ":", Value: serviceScopeText(m.req.Services)},
-		{Label: msgConfirmEffectLabel + ":", Value: effect, Wrap: true},
+		{Label: m.text(msgConfirmActionLabel) + ":", Value: action},
+		{Label: m.text(msgConfirmTargetLabel) + ":", Value: target},
+		{Label: m.text(msgConfirmEnvironment) + ":", Value: orDash(m.target.Environment)},
+		{Label: m.text(msgConfirmFileLabel) + ":", Value: orDash(strings.Join(m.target.Files, ", "))},
+		{Label: m.text(msgConfirmProfile) + ":", Value: orDash(strings.Join(m.target.Profiles, ", "))},
+		{Label: m.text(msgConfirmProject) + ":", Value: project},
+		{Label: m.text(msgConfirmScopeLabel) + ":", Value: m.serviceScopeText(m.req.Services)},
+		{Label: m.text(msgConfirmEffectLabel) + ":", Value: effect, Wrap: true},
 	}
 	// The plan and the stage timeline are pre-formatted blocks; the panel
 	// separates the block from the fields and keeps their own blank lines.
@@ -124,7 +124,7 @@ func (m *Model) confirmSpec() visual.ModalSpec {
 		spec.Extra = append(spec.Extra, strings.Split(block, "\n")...)
 	}
 	if len(m.pendingApprovals) > 0 {
-		spec.Section = msgApprovalsSection
+		spec.Section = m.text(msgApprovalsSection)
 		for _, kind := range m.pendingApprovals {
 			spec.Items = append(spec.Items, "[x] "+m.catalog.Text(kind.MsgID())+" ("+string(kind)+")")
 		}
@@ -144,7 +144,7 @@ func orDash(value string) string {
 // same keycap row the footer draws, so the help can never name a key that the
 // footer does not and vice versa.
 func (m *Model) helpSpec() visual.ModalSpec {
-	spec := visual.ModalSpec{Title: msgHelpTitle, ScrollTop: m.confirmScroll}
+	spec := visual.ModalSpec{Title: m.text(msgHelpTitle), ScrollTop: m.confirmScroll}
 	// Only the screen's own keys are listed. The way out of the overlay is a
 	// keycap, and keycaps live in the footer: repeating `[esc] 닫기` inside the
 	// panel would be a second footer.
@@ -163,11 +163,11 @@ func (m *Model) helpSpec() visual.ModalSpec {
 // cancel.
 func (m *Model) discardSpec() visual.ModalSpec {
 	spec := visual.ModalSpec{
-		Title:       msgDiscardTitle,
-		Badge:       msgConfirmRiskLabel,
-		RiskLabel:   msgConfirmRiskLabel,
-		Risk:        []string{msgDiscardRisk},
-		Buttons:     []string{msgModalApprove, msgModalCancel},
+		Title:       m.text(msgDiscardTitle),
+		Badge:       m.text(msgConfirmRiskLabel),
+		RiskLabel:   m.text(msgConfirmRiskLabel),
+		Risk:        []string{m.text(msgDiscardRisk)},
+		Buttons:     []string{m.text(msgModalApprove), m.text(msgModalCancel)},
 		ButtonFocus: m.confirmButton,
 	}
 	action := ""
@@ -176,9 +176,9 @@ func (m *Model) discardSpec() visual.ModalSpec {
 		action = d.Title.String(m.catalog) + " (" + d.Name + ")"
 	}
 	spec.Rows = []visual.ModalRow{
-		{Label: msgConfirmActionLabel + ":", Value: action},
+		{Label: m.text(msgConfirmActionLabel) + ":", Value: action},
 	}
-	spec.Extra = []string{"", msgDiscardDetail}
+	spec.Extra = []string{"", m.text(msgDiscardDetail)}
 	return spec
 }
 

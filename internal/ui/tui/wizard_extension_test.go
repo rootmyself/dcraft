@@ -298,7 +298,7 @@ func TestWizardCancelDuringApplyKeepsTheCanceledResultVisible(t *testing.T) {
 		t.Fatalf("apply did not start: phase=%v applying=%v", m.phase, m.wizardApplying)
 	}
 	m.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
-	if m.notice != msgCanceling {
+	if m.notice != copyOf(msgCanceling) {
 		t.Fatalf("canceling notice = %q", m.notice)
 	}
 	if m.wizardCanceled {

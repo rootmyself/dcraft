@@ -54,7 +54,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 		screen.head = append(screen.head, "")
 	}
 	ordinal, total := m.wizardProgress()
-	progress := fmt.Sprintf("%s %d/%d", msgWizardProgress, ordinal, total)
+	progress := fmt.Sprintf("%s %d/%d", m.text(msgWizardProgress), ordinal, total)
 	screen.head = append(screen.head, m.hintText(progress))
 	addStyled(m.title, step.Title.String(m.catalog))
 	screen.head = append(screen.head, "")
@@ -70,7 +70,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 				marker = "> "
 			}
 			if i == m.wizardChoice && m.wizardEditing {
-				item += msgListEditing
+				item += m.text(msgListEditing)
 			}
 			start := len(screen.cards)
 			screen.cards = append(screen.cards, wrapWithPrefix(item, marker+"* ", "    ", width, m.theme.Glyphs.Ell)...)
@@ -93,7 +93,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 			input = ell + ansi.Cut(input, inputWidth-available, inputWidth)
 		}
 		screen.tail = append(screen.tail, marker+input+cursorGlyph)
-		for _, line := range m.wrapTo(fmt.Sprintf(msgListHint, len(m.wizardItems)), width) {
+		for _, line := range m.wrapTo(m.text(msgListHint, len(m.wizardItems)), width) {
 			screen.tail = append(screen.tail, m.hintText(line))
 		}
 		if m.wizardNotice != "" {
@@ -139,14 +139,14 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 	if !step.AllowCustom {
 		// A question with neither options nor typing is a feature bug; the
 		// screen states it instead of showing an empty list.
-		screen.tail = append(screen.tail, m.noticeText(msgWizardNeedChoice))
+		screen.tail = append(screen.tail, m.noticeText(m.text(msgWizardNeedChoice)))
 		return screen
 	}
 
 	// The typed answer: the cursor is drawn after the value so an empty field
 	// still shows where typing lands.
 	input := m.wizardInput
-	screen.cards = []string{msgWizardInputLabel + input + cursorGlyph}
+	screen.cards = []string{m.text(msgWizardInputLabel) + input + cursorGlyph}
 	screen.ranges = append(screen.ranges, [2]int{0, 1})
 	// Guidance about the answer sits directly under the field it belongs to.
 	if m.wizardNotice != "" {
@@ -159,7 +159,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 		if hint != "" {
 			hint += " · "
 		}
-		hint += msgWizardOptionalHint
+		hint += m.text(msgWizardOptionalHint)
 	}
 	if hint != "" {
 		for _, line := range m.wrapTo(hint, width) {
@@ -543,7 +543,7 @@ func (m *Model) wizardAnswerLines(width int) []string {
 // paraphrase that could hide a wrong value.
 func wizardAnswerDisplay(step core.WizardStep, value string, cat *i18n.Catalog) string {
 	if strings.TrimSpace(value) == "" {
-		return msgWizardAnswerEmpty
+		return cat.Text(msgWizardAnswerEmpty)
 	}
 	if len(step.Options) == 0 {
 		return value
@@ -572,7 +572,7 @@ func wizardAnswerDisplay(step core.WizardStep, value string, cat *i18n.Catalog) 
 		parts = append(parts, label+" ("+part+")")
 	}
 	if len(parts) == 0 {
-		return msgWizardAnswerEmpty
+		return cat.Text(msgWizardAnswerEmpty)
 	}
 	return strings.Join(parts, ", ")
 }
@@ -594,7 +594,7 @@ func (m *Model) wizardPreviewBody(width int) []string {
 			body = append(body, "")
 		}
 		first := kinds[0]
-		line := fmt.Sprintf("%s: %s (%s)", msgWizardRequiredApprovals, m.catalog.Text(first.MsgID()), first)
+		line := fmt.Sprintf("%s: %s (%s)", m.text(msgApprovalsSection), m.catalog.Text(first.MsgID()), first)
 		body = append(body, m.wrapTo(line, inner)...)
 		// The remaining kinds follow under the same heading; repeating it
 		// once per kind would read as a second list.
@@ -625,8 +625,8 @@ func (m *Model) wizardPreviewPanel() []string {
 	}
 	width := m.bodyWidth()
 	if width <= 0 {
-		out := []string{m.title(msgWizardAppliedTitle)}
+		out := []string{m.title(m.text(msgWizardAppliedTitle))}
 		return append(out, m.wizardPreviewBody(0)...)
 	}
-	return visual.Panel(m.theme, msgWizardAppliedTitle, m.wizardPreviewBody(width), width, !m.compact())
+	return visual.Panel(m.theme, m.text(msgWizardAppliedTitle), m.wizardPreviewBody(width), width, !m.compact())
 }

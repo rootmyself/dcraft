@@ -46,7 +46,7 @@ func lifecycleResult(action string, snap *stack.Snapshot) core.Result {
 func renderDoc(t *testing.T, doc core.Document, width int) string {
 	t.Helper()
 	th := visual.Plain()
-	lines := visual.RenderDocument(th, doc, width)
+	lines := visual.RenderDocument(th, visual.ResolveWords(i18n.MustNew()), doc, width)
 	for i, line := range lines {
 		if got := visual.Width(line); got > width {
 			t.Fatalf("row %d is %d cells: %q", i, got, line)
