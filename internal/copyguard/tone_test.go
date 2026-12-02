@@ -116,6 +116,7 @@ func scanRoot(t *testing.T, root string, rule *regexp.Regexp) []violation {
 			t.Fatalf("walk %s: %v", base, err)
 		}
 	}
+	out = append(out, scanKoreanCatalogs(t, root, rule)...)
 	return out
 }
 

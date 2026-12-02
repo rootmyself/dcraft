@@ -1,0 +1,11 @@
+# English catalog. Keys mirror ko.yaml; the argument contract is declared once
+# there. Shape and rules: docs/i18n.md §4.4.
+version: 1
+messages:
+  - id: feature.status.title
+    en: Stack status
+  - id: ui.visual.hint_below
+    en: "%d more below · PgUp/PgDn"
+  - id: feature.status.count
+    one: "Service %d"
+    other: "%d services"

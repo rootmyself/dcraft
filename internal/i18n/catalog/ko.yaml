@@ -1,0 +1,13 @@
+# Korean catalog. This file is canonical: it declares every key, its argument
+# contract and its text. English only supplies the same keys with its own text.
+# Shape and rules: docs/i18n.md §4.4.
+version: 1
+messages:
+  - id: feature.status.title
+    ko: 서비스 상태
+  - id: ui.visual.hint_below
+    args: [count:int]
+    ko: "↓ %d개 더 있음 · PgUp/PgDn"
+  - id: feature.status.count
+    args: [count:int]
+    one: "서비스 %d개"
