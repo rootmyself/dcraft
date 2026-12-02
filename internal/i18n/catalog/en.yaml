@@ -1954,3 +1954,319 @@ messages:
     en: "Check the script's execute permission and the first line (shebang)."
   - id: domain.hooks.next_action.start_no_interpreter
     en: "dcraft does not guess an interpreter."
+  - id: domain.secretref.diagnostic.config_unreadable
+    en: "Cannot read the secret reference config."
+  - id: domain.secretref.diagnostic.config_malformed
+    en: "The secret reference config has an invalid format."
+  - id: domain.secretref.diagnostic.config_root
+    en: "The secret reference config top level must be a mapping."
+  - id: domain.secretref.diagnostic.secrets_not_list
+    en: "The secrets key must be a list of references."
+  - id: domain.secretref.diagnostic.secret_not_mapping
+    en: "A secret reference entry must be a mapping."
+  - id: domain.secretref.diagnostic.secret_field_key
+    en: "A secret reference key must be a string."
+  - id: domain.secretref.diagnostic.secret_unknown_field
+    en: "A secret reference has an unknown key: %s"
+  - id: domain.secretref.diagnostic.secret_credential_field
+    en: "A credential key is never stored: %s"
+  - id: domain.secretref.diagnostic.secret_duplicate_field
+    en: "A secret reference repeats a key: %s"
+  - id: domain.secretref.diagnostic.secret_field_string
+    en: "The %s value of a secret reference must be a string."
+  - id: domain.secretref.diagnostic.secret_field_missing
+    en: "A required key is missing from the secret reference: %s"
+  - id: domain.secretref.diagnostic.duplicate_target
+    en: "Service '%s' repeats the %s delivery target '%s'."
+  - id: domain.secretref.diagnostic.unknown_service
+    en: "The secret reference service is not in the Compose configuration: %s"
+  - id: domain.secretref.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.secretref.diagnostic.remove_not_found
+    en: "Secret reference not found: service %s, %s, target %s"
+  - id: domain.secretref.diagnostic.input_invalid
+    en: "The secret reference input is invalid."
+  - id: domain.secretref.diagnostic.config_encode
+    en: "The secret reference config could not be encoded for saving."
+  - id: domain.secretref.diagnostic.config_write
+    en: "Saving the secret reference config failed."
+  - id: domain.secretref.next_action.config_check
+    en: "Check the secrets key in .dcraft.yaml."
+  - id: domain.secretref.next_action.config_fields
+    en: "Check the phase, delivery and source values and the service and target names."
+  - id: domain.secretref.next_action.duplicate_target
+    en: "Use one target name per service and delivery."
+  - id: domain.secretref.next_action.unknown_service_status
+    en: "Run dcraft status to check the Compose service names."
+  - id: domain.secretref.next_action.unknown_service_name
+    en: "Use a service name from the Compose configuration."
+  - id: domain.secretref.next_action.input_values
+    en: "Name the values --service, --delivery, --source and --ref need."
+  - id: domain.secretref.next_action.input_usage
+    en: "Usage: dcraft secrets --add -s <service> --delivery environment|file --source env|file --ref <reference>"
+  - id: domain.secretref.next_action.list
+    en: "Run dcraft secrets to see the current references."
+  - id: domain.secretref.diagnostic.env_source_missing
+    en: "The env source was not found: %s"
+  - id: domain.secretref.diagnostic.env_source_invalid
+    en: "The env source value cannot be used: %s"
+  - id: domain.secretref.diagnostic.file_source_missing
+    en: "The secret source file was not found: %s"
+  - id: domain.secretref.diagnostic.file_source_unreadable
+    en: "The secret source file cannot be read: %s"
+  - id: domain.secretref.diagnostic.file_source_invalid
+    en: "The secret source is not a regular file: %s"
+  - id: domain.secretref.diagnostic.file_source_empty
+    en: "The secret source file is empty: %s"
+  - id: domain.secretref.report.applied_env
+    en: "Secret delivered as an environment variable: %s"
+  - id: domain.secretref.report.applied_file
+    en: "Secret delivered as a file: %s (path under /run/secrets in the container)"
+  - id: domain.secretref.help_env_visible
+    en: "Anyone with Docker inspect rights can read an environment-delivered value. dcraft never prints or stores it."
+  - id: domain.secretref.help_file_app_support
+    en: "File delivery works only when the app reads /run/secrets/<target>. dcraft cannot make the app read it."
+  - id: domain.secretref.report.files_ensured
+    en: "Checked the secret files the restart needs"
+  - id: domain.secretref.diagnostic.state_inside_project
+    en: "The state folder is inside the project folder, so secret files cannot be stored safely."
+  - id: domain.secretref.next_action.apply_permissions
+    en: "Check Docker state and the permissions and free space of the state folder (DCRAFT_STATE_DIR)."
+  - id: domain.secretref.next_action.apply_rerun
+    en: "Fix it, then run dcraft up again."
+  - id: domain.secretref.next_action.env_source_shell
+    en: "Run it in a shell where the source variable is set, or check the reference name."
+  - id: domain.secretref.next_action.env_source_no_empty
+    en: "dcraft never delivers an empty or missing environment variable as a secret."
+  - id: domain.secretref.next_action.file_source_path
+    en: "Check that the source path exists relative to the project folder."
+  - id: domain.secretref.next_action.file_source_regular
+    en: "Name a non-empty regular file you can read."
+  - id: domain.secretref.report.applied_override
+    en: "dcraft-managed Compose override: %s (your Compose files were not modified.)"
+  - id: domain.secretref.diagnostic.partial_overwrite
+    en: "Preparing the delivery failed, but existing files may already hold a new value. dcraft keeps no old value to restore."
+  - id: domain.secretref.next_action.partial_overwrite
+    en: "Run dcraft status to check the current state, then run dcraft up again if needed."
+  - id: domain.secretref.diagnostic.build_service_invalid
+    en: "Service '%s' has no Compose build configuration, so a build-time secret cannot be delivered."
+  - id: domain.secretref.next_action.build_service
+    en: "Add a phase: build reference only to a service with a build: entry."
+  - id: domain.secretref.report.build_applied
+    en: "Build-time secrets prepared as BuildKit mounts: %s (override: %s)"
+  - id: domain.secretref.help_build_cache_notice
+    en: "The Docker build cache keys do not include secret content. After changing a source, rebuild with dcraft update --no-cache. dcraft never stores or compares the old value."
+  - id: domain.secretref.help_build_no_fallback
+    en: "Build-time secrets reach BuildKit only through a secret mount. dcraft never falls back to ARG or ENV."
+  - id: domain.secretref.help_build_image_disclosure
+    en: "dcraft keeps values out of image config and history, but cannot stop a Dockerfile from printing or copying them."
+  - id: domain.secretref.diagnostic.build_mount_missing
+    en: "Dockerfile (%s) of service '%s' has no mount id=%s. Add RUN --mount=type=secret,id=%s. dcraft never edits it."
+  - id: domain.secretref.diagnostic.build_dockerfile_unreadable
+    en: "Cannot read Dockerfile (%s) of service '%s'; mount not checked: %v. Check for RUN --mount=type=secret,id=%s."
+  - id: domain.secretref.diagnostic.build_dockerfile_unknown
+    en: "Cannot resolve the Dockerfile of service '%s', so the mount was not checked. Check for RUN --mount=type=secret,id=%s."
+  - id: domain.secretref.diagnostic.build_finish_failed
+    en: "Cleaning the temporary env-source file failed. Check the build-secrets file permissions and free space."
+  - id: domain.secretref.help_build_env_lifetime
+    en: "An env-source build secret is a 0600 state-folder file for the build command only and is deleted afterwards. A file source stays for the next build until down or a successful build removes it."
+  - id: domain.secretref.diagnostic.aws_value_empty
+    en: "The AWS Secrets Manager source value is empty."
+  - id: domain.secretref.diagnostic.aws_value_absent
+    en: "The AWS Secrets Manager source has no usable SecretString."
+  - id: domain.secretref.diagnostic.aws_value_invalid
+    en: "The AWS Secrets Manager source value cannot be used."
+  - id: domain.secretref.diagnostic.aws_cli_missing
+    en: "The AWS CLI was not found."
+  - id: domain.secretref.diagnostic.aws_credentials_missing
+    en: "AWS credentials were not found."
+  - id: domain.secretref.diagnostic.aws_region_missing
+    en: "Cannot determine the AWS region."
+  - id: domain.secretref.diagnostic.aws_access_denied
+    en: "No permission to access the AWS Secrets Manager source."
+  - id: domain.secretref.diagnostic.aws_secret_not_found
+    en: "The AWS Secrets Manager source was not found."
+  - id: domain.secretref.diagnostic.aws_network
+    en: "Connecting to AWS Secrets Manager failed."
+  - id: domain.secretref.diagnostic.aws_field_invalid
+    en: "Cannot select the field path in the AWS Secrets Manager source: %s"
+  - id: domain.secretref.diagnostic.aws_failed
+    en: "Reading from AWS Secrets Manager failed."
+  - id: domain.secretref.next_action.aws_cli_install
+    en: "Install AWS CLI v2 and check that it runs from PATH."
+  - id: domain.secretref.next_action.aws_cli_no_install
+    en: "dcraft does not install the AWS CLI."
+  - id: domain.secretref.next_action.aws_credentials_prepare
+    en: "Prepare existing credentials with AWS_* environment variables, ~/.aws settings, SSO login or --aws-profile."
+  - id: domain.secretref.next_action.aws_credentials_not_stored
+    en: "dcraft never stores credentials and never writes them to a config file."
+  - id: domain.secretref.next_action.aws_region_config
+    en: "Set a default region in the AWS settings, or store the region on the reference with --region."
+  - id: domain.secretref.next_action.aws_region_configure
+    en: "You can also set the region with aws configure in the AWS CLI."
+  - id: domain.secretref.next_action.aws_access_iam
+    en: "Check the secretsmanager:GetSecretValue permission in IAM."
+  - id: domain.secretref.next_action.aws_access_kms
+    en: "A KMS-encrypted source also needs decrypt permission on that key."
+  - id: domain.secretref.next_action.aws_secret_name
+    en: "Check that the source name or ARN and the region are correct."
+  - id: domain.secretref.next_action.aws_secret_other_account
+    en: "A deleted or pending-deletion source, or one in another account, needs a new dcraft setting."
+  - id: domain.secretref.next_action.aws_network_check
+    en: "Check the network, proxy and AWS endpoint connection, then run it again."
+  - id: domain.secretref.next_action.aws_network_retry
+    en: "If it was a temporary failure, try again shortly."
+  - id: domain.secretref.next_action.aws_value_text
+    en: "Store a non-empty text SecretString in the source. Binary-only sources are not supported."
+  - id: domain.secretref.next_action.aws_value_field
+    en: "For a structured value, name a --field path to a non-empty scalar."
+  - id: domain.secretref.next_action.aws_field_check
+    en: "Check that the source SecretString is JSON and that the --field key or array position is correct."
+  - id: domain.secretref.next_action.aws_field_scalar
+    en: "A field can point to one scalar value only (string, number, true/false)."
+  - id: domain.secretref.next_action.aws_failed_inspect
+    en: "Read the same source with the AWS CLI directly to see the error."
+  - id: domain.secretref.next_action.aws_failed_retry
+    en: "Check credentials, region and permissions, then run dcraft up or dcraft update again."
+  - id: domain.secretref.report.aws_fetched_runtime
+    en: "Read %d runtime references from AWS Secrets Manager; values are never stored"
+  - id: domain.secretref.report.aws_fetched_build
+    en: "Read %d build references from AWS Secrets Manager; values are never stored"
+  - id: domain.secretref.help_aws_credential_disclosure
+    en: "AWS credentials use the existing AWS CLI authentication. dcraft neither stores nor prints credentials."
+  - id: domain.secretref.help_build_aws_lifetime
+    en: "An AWS build secret is a 0600 state-folder file for the build command only and is deleted afterwards. The next build reads it again and never stores or compares the old value."
+  - id: domain.secretref.diagnostic.materialized_missing
+    en: "The secret file a restart needs is missing: %s:%s"
+  - id: domain.secretref.next_action.materialized_missing
+    en: "Run dcraft up to prepare the secret files again, then restart. restart does not reread a rotated source."
+  - id: domain.secretref.diagnostic.runtime_not_ready
+    en: "The secret delivery wiring is not ready."
+  - id: domain.secretref.diagnostic.apply_prepare_failed
+    en: "Preparing the secret delivery failed."
+  - id: domain.secretref.diagnostic.apply_target_folder
+    en: "Cannot determine the secret delivery target folder."
+  - id: domain.secretref.diagnostic.apply_state_folder
+    en: "Cannot determine the secret delivery state folder."
+  - id: domain.secretref.diagnostic.apply_override_cleanup
+    en: "Cleaning the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_unsupported_source
+    en: "Unsupported secret source."
+  - id: domain.secretref.diagnostic.apply_secret_dir
+    en: "Creating the secret delivery folder failed."
+  - id: domain.secretref.diagnostic.apply_old_file_cleanup
+    en: "Cleaning an older secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_create
+    en: "Creating the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_perm
+    en: "Setting the secret delivery file permissions failed."
+  - id: domain.secretref.diagnostic.apply_file_write
+    en: "Writing the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_sync
+    en: "Saving the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_file_close
+    en: "Closing the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_override_create
+    en: "Creating the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_override_write
+    en: "Writing the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_override_perm
+    en: "Setting the dcraft-managed Compose override permissions failed."
+  - id: domain.secretref.diagnostic.apply_override_apply
+    en: "Applying the dcraft-managed Compose override failed."
+  - id: domain.secretref.diagnostic.apply_project_folder
+    en: "Cannot determine the project folder."
+  - id: domain.secretref.diagnostic.apply_state_folder_plain
+    en: "Cannot determine the state folder."
+  - id: domain.secretref.diagnostic.apply_file_cleanup
+    en: "Cleaning the secret delivery file failed."
+  - id: domain.secretref.diagnostic.apply_state_dir_create
+    en: "Creating the secret delivery state folder failed."
+  - id: domain.secretref.diagnostic.build_override_create
+    en: "Creating the dcraft-managed build secret override failed."
+  - id: domain.secretref.diagnostic.build_override_cleanup
+    en: "Cleaning the dcraft-managed build secret override failed."
+  - id: domain.secretref.diagnostic.build_state_dir_create
+    en: "Creating the build-time secret state folder failed."
+  - id: domain.secretref.diagnostic.build_secret_write
+    en: "Writing the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_perm
+    en: "Setting the dcraft-managed secret file permissions failed."
+  - id: domain.secretref.diagnostic.build_secret_sync
+    en: "Saving the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_close
+    en: "Closing the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_secret_apply
+    en: "Applying the dcraft-managed secret file failed."
+  - id: domain.secretref.diagnostic.build_unsupported_source
+    en: "Unsupported build secret source."
+  - id: domain.secretref.diagnostic.build_secret_dir
+    en: "Creating the build-time secret folder failed."
+  - id: domain.secretref.diagnostic.build_old_file_cleanup
+    en: "Cleaning an older build secret file failed."
+  - id: domain.secretref.diagnostic.build_file_create
+    en: "Creating the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_perm
+    en: "Setting the build secret delivery file permissions failed."
+  - id: domain.secretref.diagnostic.build_file_write
+    en: "Writing the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_sync
+    en: "Saving the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.build_file_close
+    en: "Closing the build secret delivery file failed."
+  - id: domain.secretref.diagnostic.validation_service_empty
+    en: "The service name is empty."
+  - id: domain.secretref.diagnostic.validation_service_chars
+    en: "The service name has characters that cannot be used: %s"
+  - id: domain.secretref.diagnostic.validation_build_delivery
+    en: "Build-time secrets reach BuildKit only through a secret mount (file). Set delivery to file or leave it out."
+  - id: domain.secretref.diagnostic.validation_phase
+    en: "Unsupported phase: %s"
+  - id: domain.secretref.diagnostic.validation_delivery
+    en: "Unsupported delivery value: %s"
+  - id: domain.secretref.diagnostic.validation_env_empty
+    en: "The environment variable name is empty."
+  - id: domain.secretref.diagnostic.validation_env_name
+    en: "The environment variable name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_file_empty
+    en: "The file path is empty."
+  - id: domain.secretref.diagnostic.validation_file_control
+    en: "A file path cannot contain control characters."
+  - id: domain.secretref.diagnostic.validation_file_trailing
+    en: "The file path ends with a folder: %s"
+  - id: domain.secretref.diagnostic.validation_source
+    en: "Unsupported source kind: %s"
+  - id: domain.secretref.diagnostic.validation_target_missing
+    en: "Cannot choose a delivery target name. Set target."
+  - id: domain.secretref.diagnostic.validation_target_name
+    en: "The target name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_target_env
+    en: "The target environment variable name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_target_file
+    en: "The target file secret name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_target
+    en: "An AWS source needs the delivery target name in target."
+  - id: domain.secretref.diagnostic.validation_aws_ref_empty
+    en: "ref (the AWS secret name or ARN) is empty."
+  - id: domain.secretref.diagnostic.validation_aws_ref_chars
+    en: "ref (the AWS secret name or ARN) has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_ref_dash
+    en: "ref cannot start with '-'."
+  - id: domain.secretref.diagnostic.validation_aws_arn
+    en: "The ref value is not an AWS Secrets Manager ARN: %s"
+  - id: domain.secretref.diagnostic.validation_aws_ref_invalid
+    en: "The ref value has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_field_chars
+    en: "The field path has characters that cannot be used."
+  - id: domain.secretref.diagnostic.validation_aws_field_path
+    en: "The field path is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_region
+    en: "The region value is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_profile
+    en: "The profile name is invalid: %s"
+  - id: domain.secretref.diagnostic.validation_aws_field_only
+    en: "The field key is only valid with source: aws."
+  - id: domain.secretref.diagnostic.validation_aws_region_only
+    en: "The region key is only valid with source: aws."
+  - id: domain.secretref.diagnostic.validation_aws_profile_only
+    en: "The profile key is only valid with source: aws."

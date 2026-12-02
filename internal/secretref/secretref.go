@@ -414,9 +414,9 @@ func ValidateServices(cat Catalog, services []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgUnknownService, strings.Join(unknown, ", ")),
-		Detail:      msgAvailableServices + strings.Join(services, ", "),
-		NextActions: []string{msgUnknownServiceActionOne, msgUnknownServiceActionTwo},
+		Message:     text(msgUnknownService, strings.Join(unknown, ", ")),
+		Detail:      text(msgAvailableServices) + strings.Join(services, ", "),
+		NextActions: []string{text(msgUnknownServiceActionOne), text(msgUnknownServiceActionTwo)},
 	})
 }
 
@@ -431,18 +431,18 @@ func Load(projectDir string) (Catalog, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return cat, nil
 		}
-		return cat, configError(msgConfigUnreadable, err.Error())
+		return cat, configError(text(msgConfigUnreadable), err.Error())
 	}
 	doc, err := projectconfig.Decode(data)
 	if err != nil {
-		return cat, configError(msgConfigMalformed, err.Error())
+		return cat, configError(text(msgConfigMalformed), err.Error())
 	}
 	if doc == nil {
 		return cat, nil
 	}
 	root := doc.Content[0]
 	if root.Kind != yaml.MappingNode {
-		return cat, configError(msgConfigRoot, projectconfig.LineOf(projectconfig.FileName, root))
+		return cat, configError(text(msgConfigRoot), projectconfig.LineOf(projectconfig.FileName, root))
 	}
 	return parseCatalogRoot(projectDir, root)
 }
@@ -460,7 +460,7 @@ func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
 		return cat, nil
 	}
 	if node.Kind != yaml.SequenceNode {
-		return cat, configError(msgSecretsNotList, projectconfig.LineOf(projectconfig.FileName, node))
+		return cat, configError(text(msgSecretsNotList), projectconfig.LineOf(projectconfig.FileName, node))
 	}
 	refs, err := parseReferences(node)
 	if err != nil {
@@ -547,8 +547,8 @@ func Remove(projectDir, service string, delivery Delivery, target string) (Catal
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategorySecretInputInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgRemoveNotFound, service, string(delivery), target),
-				NextActions: []string{msgListAction},
+				Message:     text(msgRemoveNotFound, service, string(delivery), target),
+				NextActions: []string{text(msgListAction)},
 			})
 		}
 		if err := setSecrets(root, refs); err != nil {
@@ -592,7 +592,7 @@ func validateCatalog(refs []Reference, category core.Category) error {
 					Severity:    core.SeverityError,
 					Message:     ve.Reason,
 					Detail:      fmt.Sprintf("secrets[%d] field=%s", i, ve.Field),
-					NextActions: []string{msgInputActionOne, msgInputActionTwo},
+					NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 				})
 			}
 			return inputOrConfigError(err, i)
@@ -602,8 +602,8 @@ func validateCatalog(refs []Reference, category core.Category) error {
 			return core.Fail(core.Diagnostic{
 				Category:    category,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgDuplicateTarget, ref.Service, string(ref.Delivery), ref.EffectiveTarget()),
-				NextActions: []string{msgDuplicateAction},
+				Message:     text(msgDuplicateTarget, ref.Service, string(ref.Delivery), ref.EffectiveTarget()),
+				NextActions: []string{text(msgDuplicateAction)},
 			})
 		}
 		seen[key] = true
@@ -616,35 +616,35 @@ func parseReferences(node *yaml.Node) ([]Reference, error) {
 	for _, item := range node.Content {
 		item := projectconfig.ResolveAlias(item)
 		if item == nil || item.Kind != yaml.MappingNode {
-			return nil, configError(msgSecretNotMapping, projectconfig.LineOf(projectconfig.FileName, item))
+			return nil, configError(text(msgSecretNotMapping), projectconfig.LineOf(projectconfig.FileName, item))
 		}
 		values := map[string]string{}
 		seen := map[string]int{}
 		for i := 0; i+1 < len(item.Content); i += 2 {
 			keyNode, valueNode := item.Content[i], item.Content[i+1]
 			if keyNode.Kind != yaml.ScalarNode || keyNode.Tag != "!!str" {
-				return nil, configError(msgSecretFieldKey, projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretFieldKey), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			field := keyNode.Value
 			if credentialFieldRe.MatchString(field) {
-				return nil, configError(fmt.Sprintf(msgSecretCredentialField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretCredentialField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			if !allowedReferenceFields[field] {
-				return nil, configError(fmt.Sprintf(msgSecretUnknownField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretUnknownField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			if prev, dup := seen[field]; dup {
-				return nil, configError(fmt.Sprintf(msgSecretDuplicateField, field), fmt.Sprintf("%s and %s", projectconfig.LineOf(projectconfig.FileName, keyNode), fmt.Sprintf("%s:%d", ".dcraft.yaml", prev)))
+				return nil, configError(text(msgSecretDuplicateField, field), fmt.Sprintf("%s and %s", projectconfig.LineOf(projectconfig.FileName, keyNode), fmt.Sprintf("%s:%d", ".dcraft.yaml", prev)))
 			}
 			seen[field] = keyNode.Line
 			valueNode = projectconfig.ResolveAlias(valueNode)
 			if valueNode == nil || valueNode.Kind != yaml.ScalarNode || valueNode.Tag != "!!str" {
-				return nil, configError(fmt.Sprintf(msgSecretFieldString, field), projectconfig.LineOf(projectconfig.FileName, valueNode))
+				return nil, configError(text(msgSecretFieldString, field), projectconfig.LineOf(projectconfig.FileName, valueNode))
 			}
 			values[field] = valueNode.Value
 		}
 		for _, required := range requiredReferenceFields {
 			if _, ok := values[required]; !ok {
-				return nil, configError(fmt.Sprintf(msgSecretFieldMissing, required), projectconfig.LineOf(projectconfig.FileName, item))
+				return nil, configError(text(msgSecretFieldMissing, required), projectconfig.LineOf(projectconfig.FileName, item))
 			}
 		}
 		ref := Reference{
@@ -682,7 +682,7 @@ func setSecrets(root *yaml.Node, refs []Reference) error {
 	}
 	value := &yaml.Node{}
 	if err := value.Encode(refs); err != nil {
-		return configError(msgConfigEncode, err.Error())
+		return configError(text(msgConfigEncode), err.Error())
 	}
 	if key >= 0 {
 		root.Content[key+1] = value
@@ -709,17 +709,17 @@ func configWriteError(err error) error {
 	if errors.As(err, &pe) {
 		switch pe.Kind {
 		case projectconfig.KindUnreadable:
-			return configError(msgConfigUnreadable, pe.Detail)
+			return configError(text(msgConfigUnreadable), pe.Detail)
 		case projectconfig.KindMalformed:
-			return configError(msgConfigMalformed, pe.Detail)
+			return configError(text(msgConfigMalformed), pe.Detail)
 		case projectconfig.KindRoot:
-			return configError(msgConfigRoot, pe.Detail)
+			return configError(text(msgConfigRoot), pe.Detail)
 		case projectconfig.KindEncode:
-			return configError(msgConfigEncode, pe.Detail)
+			return configError(text(msgConfigEncode), pe.Detail)
 		}
-		return configError(msgConfigWrite, pe.Detail)
+		return configError(text(msgConfigWrite), pe.Detail)
 	}
-	return configError(msgConfigWrite, err.Error())
+	return configError(text(msgConfigWrite), err.Error())
 }
 
 func configError(message, detail string) *core.Error {
@@ -728,7 +728,7 @@ func configError(message, detail string) *core.Error {
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgConfigActionOne, msgConfigActionTwo},
+		NextActions: []string{text(msgConfigActionOne), text(msgConfigActionTwo)},
 	})
 }
 
@@ -744,14 +744,14 @@ func inputError(err error) *core.Error {
 			Severity:    core.SeverityError,
 			Message:     ve.Reason,
 			Detail:      "field=" + ve.Field,
-			NextActions: []string{msgInputActionOne, msgInputActionTwo},
+			NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 		})
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategorySecretInputInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgInputInvalid,
-		NextActions: []string{msgInputActionOne, msgInputActionTwo},
+		Message:     text(msgInputInvalid),
+		NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 	})
 }
 

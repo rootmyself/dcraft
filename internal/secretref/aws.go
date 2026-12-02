@@ -48,13 +48,13 @@ func (f *awsFetcher) fetch(ctx context.Context, ref Reference) ([]byte, error) {
 		return nil, err
 	}
 	if len(value) == 0 || strings.TrimSpace(string(value)) == "" {
-		return nil, awsValueError(msgAWSValueEmpty, "SecretString or selected field is empty", []string{
-			msgAWSValueActionOne, msgAWSValueActionTwo,
+		return nil, awsValueError(text(msgAWSValueEmpty), "SecretString or selected field is empty", []string{
+			text(msgAWSValueActionOne), text(msgAWSValueActionTwo),
 		})
 	}
 	if bytes.IndexByte(value, 0) >= 0 {
-		return nil, awsValueError(msgAWSValueInvalid, "value contains a NUL byte", []string{
-			msgAWSValueActionTwo,
+		return nil, awsValueError(text(msgAWSValueInvalid), "value contains a NUL byte", []string{
+			text(msgAWSValueActionTwo),
 		})
 	}
 	return value, nil
@@ -97,18 +97,18 @@ func (f *awsFetcher) secretString(ctx context.Context, ref Reference) ([]byte, e
 
 	var decoded any
 	if err := json.Unmarshal(bytes.TrimSpace(res.Stdout), &decoded); err != nil {
-		return nil, awsValueError(msgAWSValueInvalid, "aws cli returned unparseable SecretString JSON", []string{
-			msgAWSValueActionOne, msgAWSValueActionTwo,
+		return nil, awsValueError(text(msgAWSValueInvalid), "aws cli returned unparseable SecretString JSON", []string{
+			text(msgAWSValueActionOne), text(msgAWSValueActionTwo),
 		})
 	}
-	text, ok := decoded.(string)
+	scalar, ok := decoded.(string)
 	if !ok {
 		// null means the secret has no SecretString (binary-only or absent).
-		return nil, awsValueError(msgAWSValueAbsent, "SecretString is null or not a string", []string{
-			msgAWSValueActionOne, msgAWSValueActionTwo,
+		return nil, awsValueError(text(msgAWSValueAbsent), "SecretString is null or not a string", []string{
+			text(msgAWSValueActionOne), text(msgAWSValueActionTwo),
 		})
 	}
-	value := []byte(text)
+	value := []byte(scalar)
 	f.cache[key] = value
 	return value, nil
 }
@@ -154,8 +154,8 @@ func selectAWSValue(secretString []byte, field string) ([]byte, error) {
 	case bool:
 		return []byte(strconv.FormatBool(value)), nil
 	case nil:
-		return nil, awsValueError(msgAWSValueAbsent, "selected field is null", []string{
-			msgAWSValueActionOne, msgAWSValueActionTwo,
+		return nil, awsValueError(text(msgAWSValueAbsent), "selected field is null", []string{
+			text(msgAWSValueActionOne), text(msgAWSValueActionTwo),
 		})
 	default:
 		return nil, awsFieldError(field, "selected field is an object or array")
@@ -209,38 +209,38 @@ func awsErrorCode(stderr []byte) string {
 }
 
 func awsCLIError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSCLIMissing, msgAWSCLIMissing, detail, []string{
-		msgAWSCLIActionOne, msgAWSCLIActionTwo,
+	return awsError(core.CategorySecretAWSCLIMissing, text(msgAWSCLIMissing), detail, []string{
+		text(msgAWSCLIActionOne), text(msgAWSCLIActionTwo),
 	})
 }
 
 func awsCredentialsError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSCredentialsMissing, msgAWSCredentialsMissing, detail, []string{
-		msgAWSCredentialsActionOne, msgAWSCredentialsActionTwo,
+	return awsError(core.CategorySecretAWSCredentialsMissing, text(msgAWSCredentialsMissing), detail, []string{
+		text(msgAWSCredentialsActionOne), text(msgAWSCredentialsActionTwo),
 	})
 }
 
 func awsRegionError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSRegionMissing, msgAWSRegionMissing, detail, []string{
-		msgAWSRegionActionOne, msgAWSRegionActionTwo,
+	return awsError(core.CategorySecretAWSRegionMissing, text(msgAWSRegionMissing), detail, []string{
+		text(msgAWSRegionActionOne), text(msgAWSRegionActionTwo),
 	})
 }
 
 func awsAccessDeniedError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSAccessDenied, msgAWSAccessDenied, detail, []string{
-		msgAWSAccessDeniedActionOne, msgAWSAccessDeniedActionTwo,
+	return awsError(core.CategorySecretAWSAccessDenied, text(msgAWSAccessDenied), detail, []string{
+		text(msgAWSAccessDeniedActionOne), text(msgAWSAccessDeniedActionTwo),
 	})
 }
 
 func awsNotFoundError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSSecretNotFound, msgAWSSecretNotFound, detail, []string{
-		msgAWSSecretNotFoundActionOne, msgAWSSecretNotFoundActionTwo,
+	return awsError(core.CategorySecretAWSSecretNotFound, text(msgAWSSecretNotFound), detail, []string{
+		text(msgAWSSecretNotFoundActionOne), text(msgAWSSecretNotFoundActionTwo),
 	})
 }
 
 func awsNetworkError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSNetwork, msgAWSNetwork, detail, []string{
-		msgAWSNetworkActionOne, msgAWSNetworkActionTwo,
+	return awsError(core.CategorySecretAWSNetwork, text(msgAWSNetwork), detail, []string{
+		text(msgAWSNetworkActionOne), text(msgAWSNetworkActionTwo),
 	})
 }
 
@@ -251,15 +251,15 @@ func awsValueError(message, detail string, actions []string) *core.Error {
 func awsFieldError(field, detail string) *core.Error {
 	return awsError(
 		core.CategorySecretAWSFieldInvalid,
-		fmt.Sprintf(msgAWSFieldInvalid, field),
+		text(msgAWSFieldInvalid, field),
 		detail,
-		[]string{msgAWSFieldActionOne, msgAWSFieldActionTwo},
+		[]string{text(msgAWSFieldActionOne), text(msgAWSFieldActionTwo)},
 	)
 }
 
 func awsGenericError(detail string) *core.Error {
-	return awsError(core.CategorySecretAWSFailed, msgAWSFailed, detail, []string{
-		msgAWSFailedActionOne, msgAWSFailedActionTwo,
+	return awsError(core.CategorySecretAWSFailed, text(msgAWSFailed), detail, []string{
+		text(msgAWSFailedActionOne), text(msgAWSFailedActionTwo),
 	})
 }
 

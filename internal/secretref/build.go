@@ -313,13 +313,13 @@ func (r *Runtime) PrepareBuild(ctx context.Context, target core.Target, services
 			hasAWSSource = true
 		}
 	}
-	session.Notices = append(session.Notices, fmt.Sprintf(msgBuildApplied, strings.Join(labels, ", "), session.state.overridePath))
-	session.Notices = append(session.Notices, msgBuildCacheNotice, msgBuildNoFallback, msgBuildImageDisclosure)
+	session.Notices = append(session.Notices, text(msgBuildApplied, strings.Join(labels, ", "), session.state.overridePath))
+	session.Notices = append(session.Notices, text(msgBuildCacheNotice), text(msgBuildNoFallback), text(msgBuildImageDisclosure))
 	if hasEnvSource {
-		session.Notices = append(session.Notices, msgBuildEnvLifetime)
+		session.Notices = append(session.Notices, text(msgBuildEnvLifetime))
 	}
 	if hasAWSSource {
-		session.Notices = append(session.Notices, fmt.Sprintf(msgAWSFetchedBuild, awsSourceCount(items)), msgBuildAWSLifetime, msgAWSCredentialDisclosure)
+		session.Notices = append(session.Notices, text(msgAWSFetchedBuild, awsSourceCount(items)), text(msgBuildAWSLifetime), text(msgAWSCredentialDisclosure))
 	}
 	session.Notices = append(session.Notices, mountNotices(items, hints)...)
 	return session, nil
@@ -352,9 +352,9 @@ func validateBuildServices(refs []Reference, hints map[string]BuildServiceHint) 
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryServiceUnknown,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgUnknownService, strings.Join(unknown, ", ")),
-			Detail:      msgAvailableServices + strings.Join(known, ", "),
-			NextActions: []string{msgUnknownServiceActionOne, msgUnknownServiceActionTwo},
+			Message:     text(msgUnknownService, strings.Join(unknown, ", ")),
+			Detail:      text(msgAvailableServices) + strings.Join(known, ", "),
+			NextActions: []string{text(msgUnknownServiceActionOne), text(msgUnknownServiceActionTwo)},
 		})
 	}
 	if len(nonBuild) > 0 {
@@ -362,8 +362,8 @@ func validateBuildServices(refs []Reference, hints map[string]BuildServiceHint) 
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryBuildServiceInvalid,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgBuildServiceInvalid, strings.Join(nonBuild, ", ")),
-			NextActions: []string{msgBuildServiceInvalidAction},
+			Message:     text(msgBuildServiceInvalid, strings.Join(nonBuild, ", ")),
+			NextActions: []string{text(msgBuildServiceInvalidAction)},
 		})
 	}
 	return nil
@@ -412,7 +412,7 @@ func (s *BuildSession) Finish() error {
 	var firstErr error
 	for _, path := range s.state.transientFiles {
 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) && firstErr == nil {
-			firstErr = applyError(msgBuildFinishFailed, err.Error())
+			firstErr = applyError(text(msgBuildFinishFailed), err.Error())
 		}
 	}
 	s.state.transientFiles = nil
@@ -482,8 +482,8 @@ func (s *BuildSession) abortError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategorySecretApplyFailed,
 		Severity:    core.SeverityWarning,
-		Message:     msgPartialOverwrite,
-		NextActions: []string{msgPartialOverwriteAction},
+		Message:     text(msgPartialOverwrite),
+		NextActions: []string{text(msgPartialOverwriteAction)},
 	})
 }
 
@@ -534,11 +534,11 @@ func mountNotices(items []resolvedItem, hints map[string]BuildServiceHint) []str
 		}
 		switch {
 		case len(hint.Dockerfiles) == 0 && len(hint.InlineDockerfiles) == 0:
-			notices = append(notices, fmt.Sprintf(msgBuildDockerfileUnknown, ref.Service, ref.EffectiveTarget()))
+			notices = append(notices, text(msgBuildDockerfileUnknown, ref.Service, ref.EffectiveTarget()))
 		case !readable:
-			notices = append(notices, fmt.Sprintf(msgBuildDockerfileUnreadable, ref.Service, location, readErr, ref.EffectiveTarget()))
+			notices = append(notices, text(msgBuildDockerfileUnreadable, ref.Service, location, readErr, ref.EffectiveTarget()))
 		default:
-			notices = append(notices, fmt.Sprintf(msgBuildMountMissing, ref.Service, location, ref.EffectiveTarget(), ref.EffectiveTarget()))
+			notices = append(notices, text(msgBuildMountMissing, ref.Service, location, ref.EffectiveTarget(), ref.EffectiveTarget()))
 		}
 	}
 	return notices

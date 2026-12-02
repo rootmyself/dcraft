@@ -230,9 +230,9 @@ func (r *Runtime) prepare(ctx context.Context, target core.Target, refs []Refere
 				return Session{}, session.abortError(err)
 			}
 		}
-		session.Notices = append(session.Notices, msgFilesEnsured)
+		session.Notices = append(session.Notices, text(msgFilesEnsured))
 		if count := awsSourceCount(items); count > 0 {
-			session.Notices = append(session.Notices, fmt.Sprintf(msgAWSFetchedRuntime, count), msgAWSCredentialDisclosure)
+			session.Notices = append(session.Notices, text(msgAWSFetchedRuntime, count), text(msgAWSCredentialDisclosure))
 		}
 		return session, nil
 	}
@@ -260,10 +260,10 @@ func (r *Runtime) prepare(ctx context.Context, target core.Target, refs []Refere
 		return Session{}, session.abortError(err)
 	}
 	session.Files = []string{session.overridePath}
-	session.Notices = append(session.Notices, fmt.Sprintf(msgAppliedOverride, session.overridePath))
+	session.Notices = append(session.Notices, text(msgAppliedOverride, session.overridePath))
 	session.Notices = append(session.Notices, appliedNotices(items)...)
 	if count := awsSourceCount(items); count > 0 {
-		session.Notices = append(session.Notices, fmt.Sprintf(msgAWSFetchedRuntime, count), msgAWSCredentialDisclosure)
+		session.Notices = append(session.Notices, text(msgAWSFetchedRuntime, count), text(msgAWSCredentialDisclosure))
 	}
 	return session, nil
 }
@@ -296,8 +296,8 @@ func (s *Session) abortError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategorySecretApplyFailed,
 		Severity:    core.SeverityWarning,
-		Message:     msgPartialOverwrite,
-		NextActions: []string{msgPartialOverwriteAction},
+		Message:     text(msgPartialOverwrite),
+		NextActions: []string{text(msgPartialOverwriteAction)},
 	})
 }
 
@@ -428,16 +428,16 @@ func (r *Runtime) readEnv(ref Reference) ([]byte, error) {
 	value := r.getenv(name)
 	if strings.TrimSpace(value) == "" {
 		return nil, sourceError(
-			fmt.Sprintf(msgEnvSourceMissing, name),
+			text(msgEnvSourceMissing, name),
 			"environment variable is unset or empty",
-			[]string{msgEnvSourceActionOne, msgEnvSourceActionTwo},
+			[]string{text(msgEnvSourceActionOne), text(msgEnvSourceActionTwo)},
 		)
 	}
 	if strings.ContainsRune(value, 0) {
 		return nil, sourceError(
-			fmt.Sprintf(msgEnvSourceInvalid, name),
+			text(msgEnvSourceInvalid, name),
 			"environment value contains a NUL byte",
-			[]string{msgEnvSourceActionTwo},
+			[]string{text(msgEnvSourceActionTwo)},
 		)
 	}
 	return []byte(value), nil
@@ -453,44 +453,44 @@ func (r *Runtime) readSourceFile(target core.Target, ref Reference) ([]byte, err
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, sourceError(
-				fmt.Sprintf(msgFileSourceMissing, ref.Ref),
+				text(msgFileSourceMissing, ref.Ref),
 				path,
-				[]string{msgFileSourceActionOne, msgFileSourceActionTwo},
+				[]string{text(msgFileSourceActionOne), text(msgFileSourceActionTwo)},
 			)
 		}
 		return nil, sourceError(
-			fmt.Sprintf(msgFileSourceUnreadable, ref.Ref),
+			text(msgFileSourceUnreadable, ref.Ref),
 			err.Error(),
-			[]string{msgFileSourceActionTwo},
+			[]string{text(msgFileSourceActionTwo)},
 		)
 	}
 	if info.IsDir() {
 		return nil, sourceError(
-			fmt.Sprintf(msgFileSourceInvalid, ref.Ref),
+			text(msgFileSourceInvalid, ref.Ref),
 			"source is a directory",
-			[]string{msgFileSourceActionTwo},
+			[]string{text(msgFileSourceActionTwo)},
 		)
 	}
 	if !info.Mode().IsRegular() {
 		return nil, sourceError(
-			fmt.Sprintf(msgFileSourceInvalid, ref.Ref),
+			text(msgFileSourceInvalid, ref.Ref),
 			"source is not a regular file",
-			[]string{msgFileSourceActionTwo},
+			[]string{text(msgFileSourceActionTwo)},
 		)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, sourceError(
-			fmt.Sprintf(msgFileSourceUnreadable, ref.Ref),
+			text(msgFileSourceUnreadable, ref.Ref),
 			err.Error(),
-			[]string{msgFileSourceActionTwo},
+			[]string{text(msgFileSourceActionTwo)},
 		)
 	}
 	if len(data) == 0 {
 		return nil, sourceError(
-			fmt.Sprintf(msgFileSourceEmpty, ref.Ref),
+			text(msgFileSourceEmpty, ref.Ref),
 			"source file is empty",
-			[]string{msgFileSourceActionTwo},
+			[]string{text(msgFileSourceActionTwo)},
 		)
 	}
 	return data, nil
@@ -614,7 +614,7 @@ func (r *Runtime) checkStateOutsideProject(projectDir, stackDir string) error {
 		return nil
 	}
 	if rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return applyError(msgStateInsideProject, state)
+		return applyError(text(msgStateInsideProject), state)
 	}
 	return nil
 }
@@ -815,16 +815,16 @@ func appliedNotices(items []resolvedItem) []string {
 	}
 	var notices []string
 	if len(envTargets) > 0 {
-		notices = append(notices, fmt.Sprintf(msgAppliedEnv, strings.Join(envTargets, ", ")))
+		notices = append(notices, text(msgAppliedEnv, strings.Join(envTargets, ", ")))
 	}
 	if len(fileTargets) > 0 {
-		notices = append(notices, fmt.Sprintf(msgAppliedFile, strings.Join(fileTargets, ", ")))
+		notices = append(notices, text(msgAppliedFile, strings.Join(fileTargets, ", ")))
 	}
 	if len(envTargets) > 0 {
-		notices = append(notices, msgEnvVisible)
+		notices = append(notices, text(msgEnvVisible))
 	}
 	if len(fileTargets) > 0 {
-		notices = append(notices, msgFileAppSupport)
+		notices = append(notices, text(msgFileAppSupport))
 	}
 	return notices
 }
@@ -845,7 +845,7 @@ func applyError(message, detail string) *core.Error {
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgApplyActionOne, msgApplyActionTwo},
+		NextActions: []string{text(msgApplyActionOne), text(msgApplyActionTwo)},
 	})
 }
 
@@ -897,9 +897,9 @@ func (r *Runtime) CheckMaterialized(target core.Target, refs []Reference) error 
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategorySecretApplyFailed,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgMaterializedMissing, ref.Service, ref.EffectiveTarget()),
+				Message:     text(msgMaterializedMissing, ref.Service, ref.EffectiveTarget()),
 				Detail:      path,
-				NextActions: []string{msgMaterializedMissingAction},
+				NextActions: []string{text(msgMaterializedMissingAction)},
 			})
 		}
 	}
