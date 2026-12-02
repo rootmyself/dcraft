@@ -108,10 +108,10 @@ func manualInstallActions(dir string) []string {
 		dir = "~/.docker/cli-plugins"
 	}
 	return []string{
-		"공식 릴리스(https://github.com/docker/compose/releases)에서 운영체제와 아키텍처에 맞는 docker-compose 파일을 직접 내려받으.",
-		"mkdir -p " + dir + " && mv <내려받은 파일> " + dir + "/docker-compose && chmod +x " + dir + "/docker-compose",
-		"docker compose version 으로 설치 확인.",
-		"dcraft는 관리자 권한(sudo) 상승이나 Docker 교체를 대신 수행하지 않음.",
+		text(msgManualDownload),
+		text(msgManualCommand, dir, dir, dir),
+		text(msgManualVerify),
+		text(msgManualNoSudo),
 	}
 }
 

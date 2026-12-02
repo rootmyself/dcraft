@@ -278,8 +278,8 @@ func (f *Feature) prepare(ctx context.Context) (prepared, error) {
 			Message:  text(msgNoDockerCLI),
 			Detail:   probeErr.Error(),
 			NextActions: []string{
-				"docker --version이 성공하는지 확인하고 새 터미널에서 다시 실행.",
-				"dcraft는 Docker 자체를 설치하거나 교체하지 않음.",
+				text(msgDockerCheck),
+				text(msgDockerNoReplace),
 			},
 		})
 	}
@@ -398,10 +398,10 @@ func presentLinesWith(res core.Result, guidance string) []core.ValueLine {
 			core.ValueLine{{Text: "- " + text(msgPlanSourceLabel) + ": "}, {Text: info.Source, Kind: core.ValueURL}},
 		)
 		if info.ChecksumVerified {
-			lines = append(lines, core.ValueLine{{Text: "- 무결성: SHA-256 확인됨"}})
+			lines = append(lines, core.ValueLine{{Text: text(msgPlanIntegrityVerified)}})
 		}
 		if info.RecheckOutput != "" {
-			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf("- 재확인: %s", info.RecheckOutput)}})
+			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf(text(msgPlanRecheck), info.RecheckOutput)}})
 		}
 	}
 	lines = append(lines, nil)
@@ -439,9 +439,9 @@ func sha256File(path string) (string, error) {
 
 func downloadActions() []string {
 	return []string{
-		"네트워크 연결과 GitHub 접근 가능 여부를 확인한 뒤 다시 시도.",
-		"실패한 다운로드의 임시 파일은 정리되며 Compose 플러그인은 설치되지 않음.",
-		"계속 실패하면 공식 릴리스 페이지에서 직접 내려받아 수동으로 설치.",
+		text(msgNetworkRetry),
+		text(msgNetworkNoInstall),
+		text(msgNetworkManual),
 	}
 }
 
@@ -465,9 +465,9 @@ func checksumFailure(cause error, detail string) error {
 		Message:  text(msgChecksumMismatch),
 		Detail:   detail,
 		NextActions: []string{
-			"다시 시도하고 같은 오류가 반복되면 네트워크 프록시나 공식 릴리스 페이지 확인.",
-			"dcraft는 체크섬이 맞지 않는 파일을 설치하지 않았음.",
-			"임시 다운로드 파일은 정리되었음.",
+			text(msgChecksumRetry),
+			text(msgChecksumNoInstall),
+			text(msgChecksumCleaned),
 		},
 	})
 }
@@ -483,7 +483,7 @@ func canceledInstall(ctx context.Context) error {
 		NextActions: []string{
 			text(msgInstallCanceledActionOne),
 			text(msgInstallCanceledActionTwo),
-			"dcraft status로 Compose 사용 가능 여부 확인.",
+			text(msgAlreadyStatus),
 		},
 	})
 }
@@ -495,9 +495,9 @@ func existsFailure(dest string) error {
 		Message:  text(msgInstallExists),
 		Detail:   dest,
 		NextActions: []string{
-			"docker compose version으로 현재 설치 확인.",
-			"기존 Compose를 직접 업데이트하거나 제거한 뒤 다시 실행. dcraft는 기존 설치를 덮어쓰지 않음.",
-			"dcraft는 과거 독립 실행형 docker-compose로 대체하지 않음.",
+			text(msgExistsCheck),
+			text(msgExistsUpdate),
+			text(msgExistsNoStandalone),
 		},
 	})
 }
@@ -516,9 +516,9 @@ func installFailure(err error, dir string) error {
 			Message:  text(msgInstallPermission),
 			Detail:   err.Error(),
 			NextActions: []string{
-				"설치 대상 폴더의 쓰기 권한 확인: " + dir,
-				"dcraft는 관리자 권한(sudo)을 요청하지 않음. 권한을 직접 조정한 뒤 다시 실행.",
-				"변경된 내용은 없음. 임시 파일은 정리됨.",
+				text(msgPermissionPrefix, dir),
+				text(msgPermissionNoSudo),
+				text(msgPermissionNoChange),
 			},
 		})
 	}
@@ -528,9 +528,9 @@ func installFailure(err error, dir string) error {
 		Message:  text(msgInstallFailed),
 		Detail:   err.Error(),
 		NextActions: []string{
-			"대상 폴더의 상태와 여유 공간을 확인한 뒤 다시 시도.",
-			"dcraft는 부분 설치 파일을 남기지 않도록 원자적으로 설치.",
-			"계속 실패하면 공식 릴리스 페이지의 수동 설치 안내를 따르.",
+			text(msgInstallRetry),
+			text(msgInstallAtomic),
+			text(msgInstallManual),
 		},
 	})
 }
@@ -542,9 +542,9 @@ func recheckFailure(detail string) error {
 		Message:  text(msgRecheckFailed),
 		Detail:   detail,
 		NextActions: []string{
-			"docker compose version을 직접 실행해 출력과 원인 확인.",
-			"DOCKER_CONFIG와 cli-plugins 경로가 일치하는지 확인.",
-			"플러그인 파일은 설치되어 있을 수 있음. 임의로 삭제하기 전에 경로와 버전 확인.",
+			text(msgRecheckRun),
+			text(msgRecheckDockerConfig),
+			text(msgRecheckPath),
 		},
 	})
 }
