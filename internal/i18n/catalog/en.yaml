@@ -9,3 +9,716 @@ messages:
   - id: feature.status.count
     one: "Service %d"
     other: "%d services"
+  - id: nav.section.inspect
+    en: Inspect
+  - id: nav.section.operate
+    en: Operate
+  - id: nav.section.data
+    en: Data
+  - id: nav.section.config
+    en: Settings
+  - id: approval.install.label
+    en: install
+  - id: approval.script_trust.label
+    en: script trust
+  - id: approval.previous_version.label
+    en: previous version restore
+  - id: approval.data_restore.label
+    en: data restore
+  - id: approval.file_overwrite.label
+    en: file overwrite
+  - id: approval.extra.label
+    en: extra
+  - id: diagnostic.approval.required
+    en: "This task needs %s approval."
+  - id: diagnostic.approval.required.install
+    en: "Installing Compose needs its own approval. Nothing is downloaded or created without it."
+  - id: usage.arg.service
+    en: "service"
+  - id: usage.arg.instance
+    en: "instance"
+  - id: usage.arg.command
+    en: "command"
+  - id: usage.arg.folder
+    en: "folder"
+  - id: usage.arg.stack_folder
+    en: "stack folder"
+  - id: usage.arg.volume
+    en: "volume key"
+  - id: usage.arg.host_folder
+    en: "host folder"
+  - id: usage.arg.profile
+    en: "profile"
+  - id: usage.arg.compose_file
+    en: "Compose file"
+  - id: usage.arg.alias
+    en: "alias"
+  - id: usage.arg.file
+    en: "file"
+  - id: usage.arg.path
+    en: "path"
+  - id: usage.arg.time
+    en: "time"
+  - id: usage.arg.lines
+    en: "line count"
+  - id: usage.arg.backup
+    en: "backup folder"
+  - id: usage.arg.bind
+    en: "bind folder"
+  - id: usage.arg.repo
+    en: "repository"
+  - id: usage.arg.ref
+    en: "branch|tag|full SHA"
+  - id: usage.arg.dest
+    en: "destination folder"
+  - id: usage.arg.script_path
+    en: "script path"
+  - id: usage.arg.s3_source
+    en: "s3://bucket/prefix|s3://bucket/path/artifact.tar.gz"
+  - id: usage.arg.s3_mode
+    en: "sync|tar"
+  - id: usage.arg.name
+    en: "name"
+  - id: usage.arg.secret
+    en: "secret name|ARN"
+  - id: usage.arg.secret_ref
+    en: "reference"
+  - id: usage.arg.field_path
+    en: "JSON path"
+  - id: usage.arg.region
+    en: "region"
+  - id: usage.arg.buildkit_id
+    en: "BuildKit id"
+  - id: usage.arg.existing_file
+    en: "existing file"
+  - id: usage.arg.seconds
+    en: "seconds"
+  - id: usage.arg.option
+    en: "option"
+  - id: usage.arg.args
+    en: "arguments"
+  - id: stack.state.running
+    en: "running"
+  - id: stack.state.exited
+    en: "stopped"
+  - id: stack.state.paused
+    en: "paused"
+  - id: stack.state.restarting
+    en: "restarting"
+  - id: stack.state.created
+    en: "created"
+  - id: stack.state.not_created
+    en: "no container"
+  - id: stack.state.unknown
+    en: "unknown state"
+  - id: stack.health.healthy
+    en: "healthy"
+  - id: stack.health.unhealthy
+    en: "unhealthy"
+  - id: stack.health.starting
+    en: "starting"
+  - id: stack.health.none
+    en: "none"
+# Descriptor text of the eighteen features.
+  - id: feature.backup.title
+    en: "Data backup"
+  - id: feature.backup.summary
+    en: "Back up data volumes, bind folders and images into a local folder"
+  - id: feature.backup.flag.bind.usage
+    en: "Host bind folder to back up (repeatable, e.g. --bind /srv/app/data). Only folders declared by the current stack's Compose file can be named."
+  - id: feature.backup.flag.image.usage
+    en: "Service image to back up (repeatable, e.g. --image app). Combines with --volume and --bind, and images can be selected on their own. docker save is read-only, so no service is stopped."
+  - id: feature.backup.flag.output.usage
+    en: "Folder to save the backup in (required, e.g. ./dcraft-backups). A relative path is resolved against the current working folder; dcraft never picks a hidden default location."
+  - id: feature.backup.flag.volume.usage
+    en: "Named data volume key to back up (repeatable, e.g. --volume data). Can be combined with --bind."
+  - id: feature.backup.usage.note
+    en: "Only the chosen stack's named data volumes, host bind folders declared by Compose, and the chosen services' images are backed up.\nImages, logs, environment variables and secret files are never collected indiscriminately. dcraft checks the consuming services and\nrestarts only the services it stopped; containers of other stacks are not touched.\nSaving images (docker save) is read-only and does not stop a service."
+  - id: feature.down.title
+    en: "Remove stack"
+  - id: feature.down.menu.run.summary
+    en: "Remove stack containers and the default network"
+  - id: feature.down.summary
+    en: "Remove stack containers and the default network"
+  - id: feature.down.usage.note
+    en: "Removes the stack's containers and default network. Applies to the whole project, so selecting services is not supported.\nData volumes are not deleted, so dcraft up starts again with the existing data.\nContainers, networks and volumes of other Compose projects are left alone."
+  - id: feature.down.menu.run.label
+    en: "Remove services"
+  - id: feature.environments.title
+    en: "Environment aliases"
+  - id: feature.environments.menu.group.summary
+    en: "Manage Compose input combinations as aliases"
+  - id: feature.environments.menu.run.summary
+    en: "Create or remove an environment alias"
+  - id: feature.environments.menu.switch_environment.summary
+    en: "Pick the environment to work on"
+  - id: feature.environments.summary
+    en: "Create, inspect and remove environment aliases from Compose inputs"
+  - id: feature.environments.flag.add.usage
+    en: "Add an environment alias. --name is required."
+  - id: feature.environments.flag.list.usage
+    en: "Show the registered environment aliases."
+  - id: feature.environments.flag.name.usage
+    en: "Environment alias (lowercase letters, digits, hyphen, underscore; at most 32 characters)"
+  - id: feature.environments.flag.remove.usage
+    en: "Remove a registered environment alias. --name is required."
+  - id: feature.environments.usage.note
+    en: "An alias groups Compose inputs only. It is not a merge rule or a deployment specification.\nWhile any alias exists, every command needs --env or a TUI selection. The first entry is never selected automatically.\nExternal volumes, bind mounts, networks and fixed host ports are not isolated by an alias.\nEnv file values are never read or stored; only the file path is recorded in the config."
+  - id: feature.environments.menu.group.label
+    en: "Environments"
+  - id: feature.environments.menu.run.label
+    en: "Create"
+  - id: feature.environments.menu.switch_environment.label
+    en: "Switch"
+  - id: feature.exec.title
+    en: "Service shell"
+  - id: feature.exec.menu.run.summary
+    en: "Run an exact command in a running service instance"
+  - id: feature.exec.summary
+    en: "Run an exact command in a running service instance"
+  - id: feature.exec.flag.forget.usage
+    en: "Delete one command remembered for this project (the exact string). Nothing is attached."
+  - id: feature.exec.flag.index.usage
+    en: "Container index to run in for a service with multiple instances (starting at 0)."
+  - id: feature.exec.flag.no_tty.usage
+    en: "Do not connect an interactive terminal (docker compose exec -T)."
+  - id: feature.exec.usage.note
+    en: "-s/--service and the command are required. dcraft never stands in for a shell, so the command must exist in\nthe image. The interactive screen offers /bin/bash by default and lists this project's five most recent commands.\nAn interactive terminal connects input and output. -T or non-interactive runs do not connect them.\n--json puts the command output in data.exec and prints it once. It does not open an interactive terminal."
+  - id: feature.exec.menu.run.label
+    en: "Service shell"
+  - id: feature.gitgen.title
+    en: "Generate Git host script"
+  - id: feature.gitgen.menu.run.summary
+    en: "Generate a script that fetches a repository"
+  - id: feature.gitgen.summary
+    en: "Generate a reviewable Git update script from a repo, ref and destination"
+  - id: feature.gitgen.flag.dest.usage
+    en: "Destination folder. It must be inside the project folder and cannot be the project root or the script folder."
+  - id: feature.gitgen.flag.output.usage
+    en: "Path of the script file to create. Missing parent folders are created and the file is saved as 0755."
+  - id: feature.gitgen.flag.ref.usage
+    en: "Branch, tag or a full 40/64-character SHA. refs/heads/... and refs/tags/... forms are also accepted."
+  - id: feature.gitgen.flag.repo.usage
+    en: "Git repository URL or local path. A URL containing credentials is refused."
+  - id: feature.gitgen.flag.stage.usage
+    en: "When to run: pre (before up/update; a failure blocks the task) or post (after the task; a failure is a warning)."
+  - id: feature.gitgen.usage.note
+    en: "The generated script is never registered or run automatically. Register it with the dcraft hooks --add command printed in the output; the first run needs its own script_trust approval."
+  - id: feature.gitgen.menu.run.label
+    en: "Git"
+  - id: feature.hooks.title
+    en: "Host scripts"
+  - id: feature.hooks.menu.group.summary
+    en: "Scripts to run before or after up/update"
+  - id: feature.hooks.menu.run.summary
+    en: "Register an existing script by path"
+  - id: feature.hooks.summary
+    en: "Register local scripts to run before or after up/update"
+  - id: feature.hooks.flag.add.usage
+    en: "Register a script."
+  - id: feature.hooks.flag.list.usage
+    en: "Show the registered scripts and their trust state (the default)."
+  - id: feature.hooks.flag.remove.usage
+    en: "Remove a registered script."
+  - id: feature.hooks.flag.script.usage
+    en: "Path relative to the project, or an absolute local path"
+  - id: feature.hooks.flag.stage.usage
+    en: "When to run: pre or post (before or after up/update)"
+  - id: feature.hooks.usage.note
+    en: "Only registered scripts run before or after up/update. A file name alone never runs anything.\nThe first run, or a changed content, needs its own script trust approval.\nScripts run with the user's permissions in the project folder; dcraft does not sandbox them or roll them back automatically."
+  - id: feature.hooks.menu.group.label
+    en: "Scripts"
+  - id: feature.hooks.menu.run.label
+    en: "Custom"
+  - id: feature.install_compose.title
+    en: "Install Compose"
+  - id: feature.install_compose.menu.run.summary
+    en: "Install a missing Docker Compose from the official release"
+  - id: feature.install_compose.summary
+    en: "Install a missing Docker Compose from the official release"
+  - id: feature.install_compose.menu.run.label
+    en: "Install Compose"
+  - id: feature.logs.title
+    en: "Service logs"
+  - id: feature.logs.menu.run.summary
+    en: "Follow a service log live or read the last lines"
+  - id: feature.logs.summary
+    en: "Follow a service log live or read the last lines"
+  - id: feature.logs.flag.index.usage
+    en: "Container index to read in a service with multiple instances (starting at 0, together with one -s service)."
+  - id: feature.logs.flag.no_follow.usage
+    en: "Turn live follow off and read the logs up to now."
+  - id: feature.logs.flag.since.usage
+    en: "Show only logs after the given time (e.g. 10m, 2026-11-18T10:00:00)."
+  - id: feature.logs.flag.tail.usage
+    en: "Number of log lines to show first (e.g. 100). The default is all of Compose."
+  - id: feature.logs.flag.timestamps.usage
+    en: "Show a timestamp on every log line."
+  - id: feature.logs.usage.note
+    en: "-s/--service is required and can be repeated. Whole-stack logs are not supported.\nThe default is live follow. ctrl+c detaches the screen only and never stops a service.\nThe interactive screen shows up to four services in tabs.\n--json is not supported because live logs cannot be expressed as one result."
+  - id: feature.logs.menu.run.label
+    en: "Service logs"
+  - id: feature.restart.title
+    en: "Restart stack"
+  - id: feature.restart.menu.run.summary
+    en: "Restart services; the whole stack when none is chosen"
+  - id: feature.restart.summary
+    en: "Restart stack containers"
+  - id: feature.restart.usage.note
+    en: "Restarts the whole running stack, or the containers of the services named with -s/--service.\nrestart applies no new configuration and no new image. Use dcraft up after changing the configuration.\nOnly the named services restart; their dependencies do not."
+  - id: feature.restart.menu.run.label
+    en: "Restart services"
+  - id: feature.restore.title
+    en: "Data restore"
+  - id: feature.restore.summary
+    en: "Restore a verified backup over volumes or bind folders, or load an image"
+  - id: feature.restore.flag.allow_path_mismatch.usage
+    en: "Explicitly map a bind folder backup whose recorded path differs from the current declared folder onto the folder named with --bind. A warning is shown; the default refuses."
+  - id: feature.restore.flag.backup.usage
+    en: "Completed dcraft backup folder to restore (required, e.g. ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z). For an image backup, the same --backup starts the image restore path."
+  - id: feature.restore.flag.bind.usage
+    en: "Bind folder to restore. Only folders declared by the current stack's Compose file (path or mount target) can be named. Omitted, the declared folder matching the recorded path is used."
+  - id: feature.restore.flag.replace_image.usage
+    en: "In an image backup restore, replace even when the same tag points at a different image ID, using the recorded ID. The default refuses and no image is deleted."
+  - id: feature.restore.flag.safety_output.usage
+    en: "Separate host folder for the safety backup of the current data. The default is dcraft-safety next to the backup folder."
+  - id: feature.restore.flag.volume.usage
+    en: "Volume key to restore. Omitted, the volume recorded in the backup is used. A target whose project or environment differs from the backup is always refused. Not available for bind folder or image backups."
+  - id: feature.restore.usage.note
+    en: "Only completed dcraft backups (v1 and v2) are restored. Before overwriting, the format, completion, integrity, source/target\nmapping and paths are checked. Target services are stopped briefly and the current data must have its own completed safety backup\nbefore anything is replaced. A restore replaces; it does not merge. A failure or cancellation reports the remaining state and the\nsafety backup location.\n\nAn image backup only runs load. It does not stop a service, skips the safety backup and target folder steps, and never edits the\ncompose file or runs up automatically. If the same tag points at a different image ID, the default refuses and only\n--replace-image replaces it. Nothing is pushed to or pulled from a registry, and no image is deleted.\n\nBind folder restore targets are only the folders the current stack's Compose file declares. A recorded host path differs per computer,\nso by default it must equal the current declared path. To restore into another declared folder, name it with --bind and pass\n--allow-path-mismatch. The result then shows the warning and the mapping."
+  - id: feature.rollback.title
+    en: "Previous version restore"
+  - id: feature.rollback.summary
+    en: "Return to the image and settings of the last good update"
+  - id: feature.rollback.flag.timeout.usage
+    en: "Longest time to check the running state after the restore (whole seconds, 1 to 3600). Without a healthcheck it shows 'running, app unverified'."
+  - id: feature.s3gen.title
+    en: "Generate S3 host script"
+  - id: feature.s3gen.menu.run.summary
+    en: "Generate a script that fetches from S3"
+  - id: feature.s3gen.summary
+    en: "Generate a reviewable deployment script from an S3 source"
+  - id: feature.s3gen.flag.aws_profile.usage
+    en: "Optional: an existing AWS CLI profile name (not a secret). Omitted, the AWS CLI default credential lookup order is used."
+  - id: feature.s3gen.flag.dest.usage
+    en: "Destination folder. It must be inside the project folder and cannot be the project root or the script folder."
+  - id: feature.s3gen.flag.mode.usage
+    en: "Fetch mode: sync (directory synchronisation, no delete synchronisation) or tar (download, verify and extract the .tar.gz, then copy)."
+  - id: feature.s3gen.flag.output.usage
+    en: "Path of the script file to create. Missing parent folders are created and the file is saved as 0755."
+  - id: feature.s3gen.flag.source.usage
+    en: "S3 source. sync names a directory prefix (s3://bucket/prefix); tar names a single .tar.gz object (s3://bucket/path/artifact.tar.gz)."
+  - id: feature.s3gen.usage.note
+    en: "The generated script is never registered or run automatically. Register it with the dcraft hooks --add command printed in the output; the first run needs its own script_trust approval."
+  - id: feature.s3gen.menu.run.label
+    en: "S3"
+  - id: feature.secrets.title
+    en: "Secrets"
+  - id: feature.secrets.menu.run.summary
+    en: "Save, inspect and remove secret source references"
+  - id: feature.secrets.summary
+    en: "Save, inspect and remove secret source references"
+  - id: feature.secrets.flag.add.usage
+    en: "Add a secret reference."
+  - id: feature.secrets.flag.aws_profile.usage
+    en: "Optional: an existing AWS CLI profile name (not a secret)"
+  - id: feature.secrets.flag.delivery.usage
+    en: "Delivery mode (runtime: environment or file; build: fixed to a BuildKit mount)"
+  - id: feature.secrets.flag.field.usage
+    en: "Optional JSON dot path inside the AWS SecretString (e.g. database.password)"
+  - id: feature.secrets.flag.list.usage
+    en: "Show the secret references (the default action)."
+  - id: feature.secrets.flag.phase.usage
+    en: "Delivery phase (runtime or build)"
+  - id: feature.secrets.flag.ref.usage
+    en: "Environment variable name, project-relative local file path, or AWS secret name/ARN"
+  - id: feature.secrets.flag.region.usage
+    en: "Optional AWS region (e.g. ap-northeast-2)"
+  - id: feature.secrets.flag.remove.usage
+    en: "Remove a secret reference."
+  - id: feature.secrets.flag.source.usage
+    en: "Source kind (env, file, aws)"
+  - id: feature.secrets.flag.target.usage
+    en: "Delivery target name (environment variable name, /run/secrets file name, or BuildKit secret id)"
+  - id: feature.secrets.usage.note
+    en: "Only the source location and the delivery mode are stored; a resolved secret is never stored.\nA runtime environment value can be read inside the container by anyone with Docker inspection permission.\nA runtime file delivery works only when the app reads /run/secrets/<target> itself.\nBuild-time delivery always uses a BuildKit secret mount, and RUN --mount=type=secret,id=<target> in the Dockerfile must consume it. dcraft never edits the Dockerfile.\nAn AWS Secrets Manager source uses the existing credentials of the installed AWS CLI. dcraft stores no credentials and looks up only the reference it needs.\nThe interactive screen selects service, then phase, then delivery, then source. Choosing AWS lets you enter field, region and profile optionally."
+  - id: feature.secrets.menu.run.label
+    en: "Secrets"
+  - id: feature.status.menu.run.summary
+    en: "Show service state and connection details"
+  - id: feature.status.summary
+    en: "Show service state and connection details"
+  - id: feature.status.menu.run.label
+    en: "Stack status"
+  - id: feature.stop.title
+    en: "Stop stack"
+  - id: feature.stop.menu.run.summary
+    en: "Stop services; the whole stack when none is chosen"
+  - id: feature.stop.summary
+    en: "Stop the stack or selected services"
+  - id: feature.stop.usage.note
+    en: "Stops the whole stack, or the containers of the services named with -s/--service.\nContainers and data are kept; use dcraft up to start again. Data volumes are not deleted."
+  - id: feature.stop.menu.run.label
+    en: "Stop services"
+  - id: feature.up.title
+    en: "Start stack"
+  - id: feature.up.menu.run.summary
+    en: "Start services; the whole stack when none is chosen"
+  - id: feature.up.summary
+    en: "Start the stack in the current folder"
+  - id: feature.up.usage.note
+    en: "Applies the current Compose configuration and starts the stack containers. Also used to start a stopped stack again.\nThe whole stack is the default; -s/--service narrows it. The named services and their dependencies may start together.\nA short service interruption is possible and full atomicity is not guaranteed."
+  - id: feature.up.menu.run.label
+    en: "Start services"
+  - id: feature.update.title
+    en: "Update"
+  - id: feature.update.menu.run.summary
+    en: "Build and fetch images, then apply only changed services"
+  - id: feature.update.summary
+    en: "Build local images, fetch image-only services and apply changed containers"
+  - id: feature.update.flag.build_pull.usage
+    en: "Fetch the base images of local builds again. This is not the same as fetching the tag of an image-only service."
+  - id: feature.update.flag.force_recreate.usage
+    en: "Recreate every target container even when nothing changed. Short interruptions increase."
+  - id: feature.update.flag.no_cache.usage
+    en: "Do not use the local build cache. Every build step runs again and takes longer; this is not the same as fetching the base image."
+  - id: feature.update.flag.no_pull.usage
+    en: "Do not fetch the named tag of an image-only service again. An image that is absent locally fails before any change."
+  - id: feature.update.flag.timeout.usage
+    en: "Longest time to check the running state after the update (whole seconds, 1 to 3600). Without a healthcheck it shows 'running, app unverified'."
+  - id: feature.update.menu.run.label
+    en: "Update services"
+  - id: feature.init.title
+    en: "First setup"
+  - id: feature.init.menu.run.summary
+    en: "Create a regular Compose file from a Dockerfile or image"
+  - id: feature.init.summary
+    en: "Create a regular Compose file from a Dockerfile or image"
+  - id: feature.init.flag.command.usage
+    en: "Command arguments that override the image's default CMD (optional, repeatable, e.g. --command /bin/sh --command -c --command 'echo hi'). Omitted, the image or Dockerfile default is used."
+  - id: feature.init.flag.context.usage
+    en: "Build context folder for Dockerfile mode (default: the current project folder). A relative path is resolved against the project folder."
+  - id: feature.init.flag.dockerfile.usage
+    en: "Dockerfile path for Dockerfile mode (default: Dockerfile). Relative to the build context, and the file must exist."
+  - id: feature.init.flag.env_var.usage
+    en: "Environment variable KEY=VALUE (repeatable). The value is stored in compose.yaml as plain text, so use a dcraft secrets reference for secrets."
+  - id: feature.init.flag.from.usage
+    en: "Configuration mode: dockerfile or image (required). Dockerfile mode uses a build context and Dockerfile; image mode uses an image reference."
+  - id: feature.init.flag.image.usage
+    en: "Image reference for image mode (e.g. nginx:1.27-alpine). It may include a tag or digest, and the image is not pulled."
+  - id: feature.init.flag.output.usage
+    en: "Compose file path to save (default: compose.yaml). A relative path is resolved against the project folder. Overwriting an existing file needs --approve file_overwrite."
+  - id: feature.init.flag.port.usage
+    en: "Port to publish (repeatable, e.g. --port 8080:80). Ports are never guessed from the image or Dockerfile; only the values you pass are recorded."
+  - id: feature.init.flag.restart.usage
+    en: "Restart policy: no, always, unless-stopped, on-failure, on-failure:count (optional). Omitted, the Compose default is used."
+  - id: feature.init.flag.service_name.usage
+    en: "Compose service name to create (required, e.g. app). The interactive screen suggests app, but the preview must be confirmed."
+  - id: feature.init.flag.volume.usage
+    en: "Volume or bind mount (repeatable, e.g. --volume ./data:/data). A named volume is declared under the top-level volumes key."
+  - id: feature.init.usage.note
+    en: "Creates compose.yaml with the values a folder without Compose configuration needs.\nThe generated content and save path are shown first; saving happens only after a separate confirmation.\ndcraft never runs the stack afterwards and prints the next command.\n\nDockerfile mode:\n  dcraft init --from dockerfile --service-name app --context . --dockerfile Dockerfile \\\n    --port 8080:80 --volume ./data:/data --restart unless-stopped\n\nImage mode:\n  dcraft init --from image --service-name web --image nginx:1.27-alpine --port 8080:80\n\nAn existing Compose file is never overwritten. Inspect the file yourself, or pass\n--output <existing file> --approve file_overwrite together.\nEXPOSE and CMD in a Dockerfile are not read automatically. Only ports and commands you enter\nare recorded; ports and data paths are never guessed from the image or the Dockerfile."
+  - id: feature.init.menu.run.label
+    en: "First setup"
+
+# Wizard, input and help text of the descriptor fields.
+  - id: feature.backup.wizard.output.hint
+    en: "Example: ./dcraft-backups (outside a bind folder)"
+  - id: feature.backup.wizard.output.prompt
+    en: "Host folder to save the backup in. dcraft does not choose a hidden default."
+  - id: feature.backup.wizard.output.title
+    en: "Backup folder"
+  - id: feature.backup.wizard.sources.prompt
+    en: "Named volumes of the current stack, host folders declared by Compose, and service images. Select several with Space and confirm with Enter."
+  - id: feature.backup.wizard.sources.title
+    en: "Choose data"
+  - id: feature.backup.wizard.title
+    en: "Data backup setup"
+  - id: feature.environments.wizard.env_files.hint
+    en: "One per line · Example: .env.local · config/api.env"
+  - id: feature.environments.wizard.env_files.prompt
+    en: "Enter env files to pass explicitly. Leave empty for none."
+  - id: feature.environments.wizard.env_files.title
+    en: "Env files"
+  - id: feature.environments.wizard.files.hint
+    en: "One per line · Example: compose.yaml · deploy/compose.yaml"
+  - id: feature.environments.wizard.files.prompt
+    en: "Enter the Compose files this alias uses, in order."
+  - id: feature.environments.wizard.files.title
+    en: "Compose files"
+  - id: feature.environments.wizard.name.hint
+    en: "Example: local · staging · production"
+  - id: feature.environments.wizard.name.prompt
+    en: "Type the name to call this alias. It is never chosen automatically."
+  - id: feature.environments.wizard.name.title
+    en: "Alias name"
+  - id: feature.environments.wizard.profiles.hint
+    en: "One per line · Example: web · worker · monitoring"
+  - id: feature.environments.wizard.profiles.prompt
+    en: "Enter Compose profiles to enable. Leave empty for none."
+  - id: feature.environments.wizard.profiles.title
+    en: "Compose profiles"
+  - id: feature.environments.wizard.title
+    en: "Create or remove environment alias"
+  - id: feature.exec.input.command.help
+    en: "Command and arguments inside the image · Example: sh · node --version · psql -U postgres (no shell expansion; quote arguments)"
+  - id: feature.exec.input.command.help_history
+    en: "Command and arguments inside the image · Example: sh · node --version · psql -U postgres (no shell expansion; quote arguments)\nCould not read the recent-command history. This choice is not recorded."
+  - id: feature.exec.input.command.label
+    en: "Command"
+  - id: feature.exec.input.command_choice.help
+    en: "Choose a default shell or a recent command from this project. Remove a stored command with dcraft exec --forget."
+  - id: feature.exec.input.command_choice.label
+    en: "Command"
+  - id: feature.exec.input.instance.help
+    en: "Choose a running instance · Example: nginx-1 · node-api-1 · postgres-1"
+  - id: feature.exec.input.instance.label
+    en: "Service instance"
+  - id: feature.exec.input.instance.option
+    en: "%s · %s (running)"
+  - id: feature.exec.input.new_command
+    en: "Type a new command"
+  - id: feature.exec.input.recent
+    en: "Recent: %s"
+  - id: feature.exec.input.shell_default
+    en: "%s (default)"
+  - id: feature.exec.input.shell_fallback
+    en: "%s (when bash is unavailable)"
+  - id: feature.gitgen.wizard.dest.hint
+    en: "Example: src · services/api · vendor/web"
+  - id: feature.gitgen.wizard.dest.prompt
+    en: "Enter the folder inside the project to receive the source."
+  - id: feature.gitgen.wizard.dest.title
+    en: "Destination folder"
+  - id: feature.gitgen.wizard.output.hint
+    en: "Example: scripts/git-sync.sh · deploy/update-web.sh"
+  - id: feature.gitgen.wizard.output.prompt
+    en: "Enter the path of the script file to create."
+  - id: feature.gitgen.wizard.output.title
+    en: "Script path"
+  - id: feature.gitgen.wizard.ref.hint
+    en: "Example: main · v1.2.0 · refs/tags/v1.2.0"
+  - id: feature.gitgen.wizard.ref.prompt
+    en: "Enter a branch, tag or full SHA."
+  - id: feature.gitgen.wizard.ref.title
+    en: "ref"
+  - id: feature.gitgen.wizard.repo.hint
+    en: "Example: https://github.com/acme/web.git"
+  - id: feature.gitgen.wizard.repo.prompt
+    en: "Enter a Git repository URL or local path."
+  - id: feature.gitgen.wizard.repo.title
+    en: "Repository"
+  - id: feature.gitgen.wizard.stage.post
+    en: "Post (after the task; failure warns)"
+  - id: feature.gitgen.wizard.stage.pre
+    en: "Pre (before the task; failure blocks)"
+  - id: feature.gitgen.wizard.stage.prompt
+    en: "Choose when this runs during up/update."
+  - id: feature.gitgen.wizard.stage.title
+    en: "Run stage"
+  - id: feature.gitgen.wizard.title
+    en: "Git host script"
+  - id: feature.hooks.wizard.action.add
+    en: "Register script"
+  - id: feature.hooks.wizard.action.prompt
+    en: "Choose whether to register or remove."
+  - id: feature.hooks.wizard.action.remove
+    en: "Remove registration"
+  - id: feature.hooks.wizard.action.title
+    en: "Action"
+  - id: feature.hooks.wizard.script.hint
+    en: "One per line · Example: scripts/pre-deploy.sh"
+  - id: feature.hooks.wizard.script.prompt
+    en: "Enter a project-relative or absolute local path."
+  - id: feature.hooks.wizard.script.title
+    en: "Script path"
+  - id: feature.hooks.wizard.stage.post
+    en: "Post (after the task)"
+  - id: feature.hooks.wizard.stage.pre
+    en: "Pre (before the task)"
+  - id: feature.hooks.wizard.stage.prompt
+    en: "Choose when this runs during up/update."
+  - id: feature.hooks.wizard.stage.title
+    en: "Run stage"
+  - id: feature.hooks.wizard.title
+    en: "Register host script"
+  - id: feature.init.wizard.command.hint
+    en: "One per line · Example: node server.js"
+  - id: feature.init.wizard.command.prompt
+    en: "Command that overrides the image CMD. Leave empty to use the image default."
+  - id: feature.init.wizard.command.title
+    en: "Command"
+  - id: feature.init.wizard.context.hint
+    en: "Example: . · ./api · ./services/web"
+  - id: feature.init.wizard.context.prompt
+    en: "Folder sent to the Dockerfile build. Relative paths resolve against the project folder; no folder is created."
+  - id: feature.init.wizard.context.title
+    en: "Build context"
+  - id: feature.init.wizard.dockerfile.hint
+    en: "Example: Dockerfile · docker/Dockerfile"
+  - id: feature.init.wizard.dockerfile.prompt
+    en: "Dockerfile path relative to the build context. The file must exist."
+  - id: feature.init.wizard.dockerfile.title
+    en: "Dockerfile path"
+  - id: feature.init.wizard.env.hint
+    en: "One per line · Example: NODE_ENV=production"
+  - id: feature.init.wizard.env.prompt
+    en: "Enter KEY=VALUE. Values are stored in compose.yaml in plain text; never enter a secret."
+  - id: feature.init.wizard.env.title
+    en: "Environment variables"
+  - id: feature.init.wizard.image.hint
+    en: "Example: nginx:1.27-alpine · postgres:16"
+  - id: feature.init.wizard.image.prompt
+    en: "Enter the image reference to run. A tag or digest is allowed."
+  - id: feature.init.wizard.image.title
+    en: "Image reference"
+  - id: feature.init.wizard.mode.dockerfile
+    en: "Build from Dockerfile"
+  - id: feature.init.wizard.mode.image
+    en: "Enter an image"
+  - id: feature.init.wizard.mode.prompt
+    en: "Choose whether to build a Dockerfile or run an image you enter. Ports and data paths are never guessed."
+  - id: feature.init.wizard.mode.title
+    en: "Build method"
+  - id: feature.init.wizard.output.hint
+    en: "Example: compose.yaml · deploy/compose.yaml"
+  - id: feature.init.wizard.output.prompt
+    en: "Path to save the file. Relative paths resolve against the project folder; no folder is created."
+  - id: feature.init.wizard.output.title
+    en: "Save path"
+  - id: feature.init.wizard.port.hint
+    en: "One per line · Example: 8080:80 · 8000-8002:8000-8002"
+  - id: feature.init.wizard.port.prompt
+    en: "Enter ports to publish. Leave empty to add none."
+  - id: feature.init.wizard.port.title
+    en: "Ports"
+  - id: feature.init.wizard.restart.none
+    en: "Not set (Compose default)"
+  - id: feature.init.wizard.restart.prompt
+    en: "Choose the container restart policy. Leave unset to use the Compose default."
+  - id: feature.init.wizard.restart.title
+    en: "Restart policy"
+  - id: feature.init.wizard.service.hint
+    en: "Example: nginx · node-api · postgres"
+  - id: feature.init.wizard.service.prompt
+    en: "Enter the Compose service name. The app default is a suggestion; confirm it in the preview."
+  - id: feature.init.wizard.service.title
+    en: "Service name"
+  - id: feature.init.wizard.title
+    en: "First Compose setup"
+  - id: feature.init.wizard.volume.hint
+    en: "One per line · Example: ./data:/data"
+  - id: feature.init.wizard.volume.prompt
+    en: "Enter mounts. Leave empty to add none."
+  - id: feature.init.wizard.volume.title
+    en: "Volumes"
+  - id: feature.restore.wizard.artifact.hint
+    en: "Example: ./dcraft-backups/<backup folder>"
+  - id: feature.restore.wizard.artifact.prompt
+    en: "Only completed dcraft backups are listed. Volume, bind-folder and image backups can all be chosen. Pass another path with --backup on the CLI."
+  - id: feature.restore.wizard.artifact.title
+    en: "Choose backup"
+  - id: feature.restore.wizard.safety.hint
+    en: "Re-checks backup, volume, consumers and service state"
+  - id: feature.restore.wizard.safety.prompt
+    en: "Separate host folder for a copy of the current volume data before restoring. It cannot be inside the target volume."
+  - id: feature.restore.wizard.safety.title
+    en: "Safety backup folder"
+  - id: feature.restore.wizard.target.auto
+    en: "Use the recorded target (recommended)"
+  - id: feature.restore.wizard.target.prompt
+    en: "Use the recorded target by default. Choose a target row to map explicitly. The project and environment must match; a different bind path needs --bind and --allow-path-mismatch."
+  - id: feature.restore.wizard.target.title
+    en: "Choose target"
+  - id: feature.restore.wizard.title
+    en: "Data restore setup"
+  - id: feature.s3gen.wizard.dest.hint
+    en: "Example: deploy · releases/api · assets"
+  - id: feature.s3gen.wizard.dest.prompt
+    en: "Enter the folder inside the project to receive the files."
+  - id: feature.s3gen.wizard.dest.title
+    en: "Destination folder"
+  - id: feature.s3gen.wizard.mode.prompt
+    en: "Choose how to fetch the S3 source."
+  - id: feature.s3gen.wizard.mode.sync
+    en: "Directory sync (sync; no deletes)"
+  - id: feature.s3gen.wizard.mode.tar
+    en: "Download, verify and unpack tar.gz (tar)"
+  - id: feature.s3gen.wizard.mode.title
+    en: "Mode"
+  - id: feature.s3gen.wizard.output.hint
+    en: "Example: scripts/s3-sync.sh · deploy/get-release.sh"
+  - id: feature.s3gen.wizard.output.prompt
+    en: "Enter the path of the script file to create."
+  - id: feature.s3gen.wizard.output.title
+    en: "Script path"
+  - id: feature.s3gen.wizard.source.hint
+    en: "Example: s3://my-bucket/deploy (sync)"
+  - id: feature.s3gen.wizard.source.prompt
+    en: "Enter the S3 source path."
+  - id: feature.s3gen.wizard.source.title
+    en: "S3 source"
+  - id: feature.s3gen.wizard.title
+    en: "S3 host script"
+  - id: feature.secrets.wizard.delivery.environment
+    en: "Environment variable"
+  - id: feature.secrets.wizard.delivery.file
+    en: "Service file /run/secrets"
+  - id: feature.secrets.wizard.delivery.prompt
+    en: "Choose the runtime delivery method. With build phase the method is always a BuildKit secret mount and this choice is not used."
+  - id: feature.secrets.wizard.delivery.title
+    en: "Delivery method"
+  - id: feature.secrets.wizard.field.hint
+    en: "JSON dot path · Example: database.password"
+  - id: feature.secrets.wizard.field.prompt
+    en: "Choose the value to deliver from a structured SecretString. Leave empty and press Enter to use the whole text."
+  - id: feature.secrets.wizard.field.title
+    en: "AWS field"
+  - id: feature.secrets.wizard.phase.build
+    en: "Build (BuildKit secret mount)"
+  - id: feature.secrets.wizard.phase.prompt
+    en: "Choose when the value is needed: runtime for container start, build for an image build."
+  - id: feature.secrets.wizard.phase.runtime
+    en: "Runtime"
+  - id: feature.secrets.wizard.phase.title
+    en: "Delivery phase"
+  - id: feature.secrets.wizard.profile.hint
+    en: "Example: ops-admin · staging · production"
+  - id: feature.secrets.wizard.profile.prompt
+    en: "Enter an AWS CLI profile. Leave empty and press Enter to use the default credential chain."
+  - id: feature.secrets.wizard.profile.title
+    en: "AWS profile"
+  - id: feature.secrets.wizard.ref.hint
+    en: "Env name, file path or AWS secret name/ARN"
+  - id: feature.secrets.wizard.ref.prompt
+    en: "Enter the source reference."
+  - id: feature.secrets.wizard.ref.title
+    en: "Source reference"
+  - id: feature.secrets.wizard.region.hint
+    en: "Example: ap-northeast-2 · us-east-1"
+  - id: feature.secrets.wizard.region.prompt
+    en: "Enter the AWS region. Leave empty and press Enter to use the AWS CLI configuration."
+  - id: feature.secrets.wizard.region.title
+    en: "AWS region"
+  - id: feature.secrets.wizard.service.prompt
+    en: "Choose the Compose service to deliver the secret to."
+  - id: feature.secrets.wizard.service.title
+    en: "Choose service"
+  - id: feature.secrets.wizard.source.aws
+    en: "AWS Secrets Manager (aws)"
+  - id: feature.secrets.wizard.source.env
+    en: "Environment variable (env)"
+  - id: feature.secrets.wizard.source.file
+    en: "Local file (file)"
+  - id: feature.secrets.wizard.source.prompt
+    en: "Choose where to read the value from. AWS uses the existing AWS CLI credentials."
+  - id: feature.secrets.wizard.source.title
+    en: "Source type"
+  - id: feature.secrets.wizard.target.hint
+    en: "Example: DB_PASSWORD · API_TOKEN"
+  - id: feature.secrets.wizard.target.prompt
+    en: "An AWS source needs an explicit target name. Enter the container env name or the /run/secrets file name."
+  - id: feature.secrets.wizard.target.title
+    en: "Target name"
+  - id: feature.secrets.wizard.title
+    en: "Secret delivery setup"

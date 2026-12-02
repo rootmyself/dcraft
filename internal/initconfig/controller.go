@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Controller owns collecting, generating, validating and saving first-run
@@ -86,7 +87,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	if err != nil {
 		return core.Plan{}, err
 	}
-	return core.Plan{Text: previewText(prepared)}, nil
+	return core.Plan{Text: i18n.Raw(previewText(prepared))}, nil
 }
 
 // RequiredApproval implements core.ConditionalApproval. It is read-only and
@@ -467,10 +468,10 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 				Default: "",
 				Options: []core.WizardOption{
 					{Value: "", Label: msgWizardRestartNone},
-					{Value: "no", Label: msgWizardRestartNo},
-					{Value: "always", Label: msgWizardRestartAlways},
-					{Value: "unless-stopped", Label: msgWizardRestartUnless},
-					{Value: "on-failure", Label: msgWizardRestartFailure},
+					{Value: "no", Label: i18n.Raw(msgWizardRestartNo)},
+					{Value: "always", Label: i18n.Raw(msgWizardRestartAlways)},
+					{Value: "unless-stopped", Label: i18n.Raw(msgWizardRestartUnless)},
+					{Value: "on-failure", Label: i18n.Raw(msgWizardRestartFailure)},
 				},
 			},
 		},

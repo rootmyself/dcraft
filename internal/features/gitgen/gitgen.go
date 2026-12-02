@@ -15,6 +15,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/generators"
 	gitgen "github.com/rootmyself/dcraft/internal/generators/git"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is the registered generator command.
@@ -183,7 +184,7 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 	if err != nil {
 		return core.Plan{}, err
 	}
-	return core.Plan{Text: previewText(gen)}, nil
+	return core.Plan{Text: i18n.Raw(previewText(gen))}, nil
 }
 
 func (f *Feature) wizardSteps() core.WizardSpec {

@@ -40,7 +40,7 @@ func fingerprintFeature(t *testing.T, ran *bool) *planningFeature {
 			},
 		},
 		plan: func(ctx context.Context, in core.Invocation) (core.Plan, error) {
-			return core.Plan{Text: "설치 계획"}, nil
+			return core.Plan{Text: text("설치 계획")}, nil
 		},
 	}
 }

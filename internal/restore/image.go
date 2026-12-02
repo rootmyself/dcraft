@@ -10,6 +10,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -260,7 +261,7 @@ func (c *Controller) planImage(ctx context.Context, in core.Invocation, artifact
 		return core.Plan{}, err
 	}
 	text := buildImagePreview(target.projectName, artifact, target, in.BoolOption("replace-image"))
-	return core.Plan{Text: text}, nil
+	return core.Plan{Text: i18n.Raw(text)}, nil
 }
 
 // previewImage is the read-only image preview used by the wizard. It ignores

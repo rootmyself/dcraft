@@ -75,7 +75,7 @@ func planText(rec state.GoodVersion, p plan) string {
 		fmt.Fprintf(&b, "    - %s: %s (태그: %s)\n", pin.Service, pin.ImageID, pin.RetentionTag)
 	}
 	fmt.Fprintf(&b, "  %s: %s\n", msgPlanApply, msgPlanApplyValue)
-	fmt.Fprintf(&b, "  %s: %s (%s, %s)\n", msgPlanApproval, core.ApprovalPreviousGood.KoreanLabel(), core.ApprovalPreviousGood, "previous_version")
+	fmt.Fprintf(&b, "  %s: %s (%s, %s)\n", msgPlanApproval, core.DefaultCatalog().Text(core.ApprovalPreviousGood.MsgID()), core.ApprovalPreviousGood, "previous_version")
 	b.WriteString(msgPlanInterrupt + "\n")
 	fmt.Fprintf(&b, "  %s: %s\n", msgPlanNotRestored, msgPlanNotRestoredValue)
 	b.WriteString(msgPlanRecordNote + "\n")

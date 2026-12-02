@@ -65,17 +65,17 @@ func TestEngineInputsResolvesWithoutRunningOrWritingHistory(t *testing.T) {
 		testFeature: &testFeature{desc: core.Descriptor{
 			Name:     "attach",
 			Section:  core.SectionInspect,
-			Title:    "접속",
-			Summary:  "서비스에 접속.",
-			Usage:    "dcraft attach",
+			Title:    text("접속"),
+			Summary:  text("서비스에 접속."),
+			Usage:    usage("dcraft attach"),
 			ReadOnly: true,
 		}},
 		fields: []core.InputField{{
 			Key:      "service",
-			Label:    "서비스",
+			Label:    text("서비스"),
 			Kind:     core.InputChoice,
 			Required: true,
-			Options:  []core.InputOption{{Value: "web", Label: "web"}},
+			Options:  []core.InputOption{{Value: "web", Label: text("web")}},
 		}},
 	}
 	h := newHarness(t, feature)
@@ -115,9 +115,9 @@ func TestEngineInputsUsesTheReadOnlyProjectIdentity(t *testing.T) {
 	feature := &inputFeature{testFeature: &testFeature{desc: core.Descriptor{
 		Name:     "attach",
 		Section:  core.SectionInspect,
-		Title:    "접속",
-		Summary:  "서비스에 접속.",
-		Usage:    "dcraft attach",
+		Title:    text("접속"),
+		Summary:  text("서비스에 접속."),
+		Usage:    usage("dcraft attach"),
 		ReadOnly: true,
 	}}}
 	h := newHarness(t, feature)

@@ -194,8 +194,8 @@ func TestConfirmModalListsEveryApprovalKindInKorean(t *testing.T) {
 	resize(t, m, 120, 36)
 	view := m.View()
 	for _, kind := range m.pendingApprovals {
-		if !strings.Contains(view, kind.KoreanLabel()) {
-			t.Fatalf("approval %q (%s) is not listed:\n%s", kind.KoreanLabel(), kind, view)
+		if !strings.Contains(view, core.DefaultCatalog().Text(kind.MsgID())) {
+			t.Fatalf("approval %q (%s) is not listed:\n%s", core.DefaultCatalog().Text(kind.MsgID()), kind, view)
 		}
 	}
 	if !strings.Contains(view, "필요한 승인") {
@@ -283,14 +283,14 @@ func TestSpaceDoesNotApprove(t *testing.T) {
 func TestWizardApprovalUsesTheSameConfirmModal(t *testing.T) {
 	stub := &wizardStub{
 		desc: core.Descriptor{
-			Name: "restore", Title: "데이터 복원", Summary: "요약", Usage: "dcraft restore",
+			Name: "restore", Title: text("데이터 복원"), Summary: text("요약"), Usage: usage("dcraft restore"),
 			Section: core.SectionData, Wizard: true, Approval: core.ApprovalDataRestore,
 		},
 		steps: core.WizardSpec{
-			Title: "데이터 복원 설정",
+			Title: text("데이터 복원 설정"),
 			Steps: []core.WizardStep{{
-				Name: "volume", Title: "복원 대상 볼륨 선택", Prompt: "볼륨",
-				Options: []core.WizardOption{{Value: "data", Label: "data → proj_data"}},
+				Name: "volume", Title: text("복원 대상 볼륨 선택"), Prompt: text("볼륨"),
+				Options: []core.WizardOption{{Value: "data", Label: text("data → proj_data")}},
 			}},
 		},
 		preview: "복원 계획\n대상: data → proj_data",
@@ -615,11 +615,11 @@ func TestConfirmModalDimsOnlyTheBodyOnTheRealFrame(t *testing.T) {
 func TestHelpNeverStealsATypedQuestionMark(t *testing.T) {
 	stub := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig, Wizard: true,
 		},
-		steps: core.WizardSpec{Title: "비밀값 연결 설정", Steps: []core.WizardStep{{
-			Name: "ref", Title: "원본 참조", Prompt: "참조 입력.", AllowCustom: true,
+		steps: core.WizardSpec{Title: text("비밀값 연결 설정"), Steps: []core.WizardStep{{
+			Name: "ref", Title: text("원본 참조"), Prompt: text("참조 입력."), AllowCustom: true,
 		}}},
 	}
 	m := newWizardModel(t, stub)
@@ -640,12 +640,12 @@ func TestHelpNeverStealsATypedQuestionMark(t *testing.T) {
 	// The same key on a choice step opens the keymap instead.
 	stub2 := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig, Wizard: true,
 		},
-		steps: core.WizardSpec{Title: "비밀값 연결 설정", Steps: []core.WizardStep{{
-			Name: "service", Title: "서비스 선택", Prompt: "서비스 선택.",
-			Options: []core.WizardOption{{Value: "web", Label: "web"}},
+		steps: core.WizardSpec{Title: text("비밀값 연결 설정"), Steps: []core.WizardStep{{
+			Name: "service", Title: text("서비스 선택"), Prompt: text("서비스 선택."),
+			Options: []core.WizardOption{{Value: "web", Label: text("web")}},
 		}}},
 	}
 	m2 := newWizardModel(t, stub2)

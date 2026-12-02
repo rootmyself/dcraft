@@ -117,7 +117,7 @@ func TestWizardOffersBuildAndFixesDeliveryToBuildKit(t *testing.T) {
 			}
 		}
 		if step.Name == "delivery" {
-			deliveryPrompt = step.Prompt
+			deliveryPrompt = step.Prompt.String(core.DefaultCatalog())
 		}
 	}
 	if !contains(phaseOptions, "build") || !contains(phaseOptions, "runtime") {

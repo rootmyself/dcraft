@@ -247,7 +247,7 @@ func TestApprovalMachineValuesAreUnchanged(t *testing.T) {
 	}
 	for kind, value := range want {
 		if string(kind) != value {
-			t.Fatalf("approval %q = %q, want %q", kind.KoreanLabel(), string(kind), value)
+			t.Fatalf("approval %q = %q, want %q", core.DefaultCatalog().Text(kind.MsgID()), string(kind), value)
 		}
 	}
 	if core.ApprovalNone != "" {

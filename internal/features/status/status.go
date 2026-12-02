@@ -230,7 +230,7 @@ func writeSummary(b *strings.Builder, snap stack.Snapshot) {
 
 func writeService(b *strings.Builder, svc stack.Service) {
 	fmt.Fprintf(b, "%s\n", svc.Name)
-	state := present.StateLabel(svc.State)
+	state := present.StateLabel(svc.State, core.DefaultCatalog())
 	health := healthLabel(svc)
 	fmt.Fprintf(b, "  상태: %s", state)
 	if health != "" {
@@ -281,7 +281,7 @@ func writeCompactService(b *strings.Builder, svc stack.Service, width int) {
 		}
 		rest = append(rest, fmt.Sprintf("인스턴스 %d개: %s", len(names), strings.Join(names, ", ")))
 	}
-	rest = append(rest, present.StateLabel(svc.State))
+	rest = append(rest, present.StateLabel(svc.State, core.DefaultCatalog()))
 	if health := healthLabel(svc); health != "" {
 		rest = append(rest, health)
 	}

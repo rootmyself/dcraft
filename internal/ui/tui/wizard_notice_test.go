@@ -15,14 +15,14 @@ func TestWizardShowsTheFeatureNotice(t *testing.T) {
 	status := &stubFeature{desc: descriptor("status", true), body: "상태"}
 	w := &stubWizard{
 		stubFeature: &stubFeature{desc: core.Descriptor{
-			Name: "init", Title: "최초 구성", Summary: "구성.", Usage: "dcraft init",
+			Name: "init", Title: text("최초 구성"), Summary: text("구성."), Usage: usage("dcraft init"),
 			Section: core.SectionConfig, Wizard: true,
 		}},
 		steps: core.WizardSpec{
-			Title:  "최초 Compose 설정",
+			Title:  text("최초 Compose 설정"),
 			Notice: "이미 Compose 설정이 있음: compose.yaml. 최초 구성은 기존 파일을 덮어쓰지 않음.",
 			Steps: []core.WizardStep{
-				{Name: "from", Title: "구성 방식", Prompt: "고르", Options: []core.WizardOption{{Value: "image", Label: "이미지"}}},
+				{Name: "from", Title: text("구성 방식"), Prompt: text("고르"), Options: []core.WizardOption{{Value: "image", Label: text("이미지")}}},
 			},
 		},
 	}

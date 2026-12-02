@@ -139,8 +139,8 @@ func TestPlanShowsSourceVersionDestinationPermissionAndEffect(t *testing.T) {
 		"변경 내용", "Docker CLI·Engine·Desktop과 WSL 통합은 변경하지 않음",
 		"SHA-256",
 	} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan text missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
+			t.Fatalf("plan text missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
 		}
 	}
 	if len(dl.downloads) != 0 || len(inst.installs) != 0 {

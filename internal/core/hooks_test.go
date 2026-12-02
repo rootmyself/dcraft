@@ -90,7 +90,7 @@ func hookPlan(entries ...core.HookEntry) core.HookPlan {
 
 func hookDescriptor(name string) core.Descriptor {
 	return core.Descriptor{
-		Name: name, Title: "배포", Summary: "배포.", Usage: "dcraft " + name,
+		Name: name, Title: text("배포"), Summary: text("배포."), Usage: usage("dcraft " + name),
 		Section:        core.SectionInspect,
 		RecordsHistory: true, Hooks: core.HookUpUpdate,
 	}
@@ -221,7 +221,7 @@ func TestEngineRequiresIndependentScriptTrustApproval(t *testing.T) {
 func TestEngineScriptTrustIsNotTheFeatureApproval(t *testing.T) {
 	feature := &testFeature{
 		desc: core.Descriptor{
-			Name: "up", Title: "시작", Summary: "시작.", Usage: "dcraft up",
+			Name: "up", Title: text("시작"), Summary: text("시작."), Usage: usage("dcraft up"),
 			Section:  core.SectionOperate,
 			Approval: core.ApprovalInstall, Hooks: core.HookUpUpdate, RecordsHistory: true,
 		},

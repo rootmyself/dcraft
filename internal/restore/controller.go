@@ -14,6 +14,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -303,7 +304,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		return core.Plan{}, err
 	}
 	text := buildPreview(name, artifact, selection, c.cfg.Clock.Now())
-	return core.Plan{Text: text}, nil
+	return core.Plan{Text: i18n.Raw(text)}, nil
 }
 
 type targetSelection struct {
@@ -897,7 +898,7 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 	}
 	if len(artifacts) == 0 {
 		artifactStep.AllowCustom = true
-		artifactStep.CustomHint = "예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z"
+		artifactStep.CustomHint = i18n.Msg("feature.restore.wizard.artifact.hint")
 		artifactStep.Default = msgWizardArtifactDef
 	} else {
 		for _, art := range artifacts {
@@ -905,17 +906,17 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 			case data.KindImage:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 이미지 %s · %s", filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(fmt.Sprintf("%s · 이미지 %s · %s", filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			case data.KindBind:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 폴더 %s · %s", filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(fmt.Sprintf("%s · 폴더 %s · %s", filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			default:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 볼륨 %s → %s · %s", filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(fmt.Sprintf("%s · 볼륨 %s → %s · %s", filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			}
 		}
@@ -933,13 +934,13 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		if src.Kind == data.KindBind {
 			targetStep.Options = append(targetStep.Options, core.WizardOption{
 				Value: "bind:" + src.Name,
-				Label: backup.DescribeSource(src),
+				Label: i18n.Raw(backup.DescribeSource(src)),
 			})
 			continue
 		}
 		targetStep.Options = append(targetStep.Options, core.WizardOption{
 			Value: "volume:" + src.Key,
-			Label: "볼륨 " + src.Key + " → " + src.Name,
+			Label: i18n.Raw("볼륨 " + src.Key + " → " + src.Name),
 		})
 	}
 	c.cacheWizard(wizardCache{projectName: name, target: target, discovery: discovery})

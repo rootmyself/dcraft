@@ -19,9 +19,9 @@ func validDescriptor(name string) core.Descriptor {
 	return core.Descriptor{
 		Name:     name,
 		Section:  core.SectionInspect,
-		Title:    "제목",
-		Summary:  "요약",
-		Usage:    "dcraft " + name,
+		Title:    text("제목"),
+		Summary:  text("요약"),
+		Usage:    usage("dcraft " + name),
 		ReadOnly: true,
 	}
 }
@@ -65,21 +65,9 @@ func TestRegistryRejectsInvalidNames(t *testing.T) {
 	}
 }
 
-func TestRegistryRejectsMissingUserFacingText(t *testing.T) {
-	for _, mut := range []func(*core.Descriptor){
-		func(d *core.Descriptor) { d.Title = "" },
-		func(d *core.Descriptor) { d.Summary = "" },
-		func(d *core.Descriptor) { d.Usage = "" },
-	} {
-		d := validDescriptor("status")
-		mut(&d)
-		reg := core.NewRegistry()
-		if err := register(t, reg, d); err == nil {
-			t.Fatalf("descriptor without text accepted: %+v", d)
-		}
-	}
-}
-
+// The old "Korean title/summary/usage is required" check became the
+// "resolvable message ID or raw value" contract; descriptor_text_test.go owns
+// those cases so the two rules are not asserted twice.
 func TestRegistryRejectsReadOnlyFeatureWithApproval(t *testing.T) {
 	d := validDescriptor("status")
 	d.Approval = core.ApprovalInstall
@@ -139,8 +127,8 @@ func TestRegistryAcceptsFeatureFlagsAndArgs(t *testing.T) {
 	d.AcceptsArgs = true
 	d.SupportsServices = true
 	d.Flags = []core.Flag{
-		{Name: "follow", Shorthand: "l", Kind: core.FlagBool, Usage: "계속 출력"},
-		{Name: "tail", Kind: core.FlagString, Default: "all", Usage: "마지막 줄 수"},
+		{Name: "follow", Shorthand: "l", Kind: core.FlagBool, Usage: text("계속 출력")},
+		{Name: "tail", Kind: core.FlagString, Default: "all", Usage: text("마지막 줄 수")},
 	}
 	reg := core.NewRegistry()
 	if err := register(t, reg, d); err != nil {

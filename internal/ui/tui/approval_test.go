@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type stubPlanner struct {
@@ -19,7 +20,7 @@ type stubPlanner struct {
 func (f *stubPlanner) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
 	f.planRuns++
 	if f.plan == nil {
-		return core.Plan{Text: "출처: https://example.test\n버전: v1\n대상 경로: /plugins/docker-compose"}, nil
+		return core.Plan{Text: i18n.Raw("출처: https://example.test\n버전: v1\n대상 경로: /plugins/docker-compose")}, nil
 	}
 	return f.plan(ctx, in)
 }
@@ -28,9 +29,9 @@ func approvalDescriptor(name string) core.Descriptor {
 	return core.Descriptor{
 		Name:     name,
 		Section:  core.SectionInspect,
-		Title:    "설치 " + name,
-		Summary:  "설치.",
-		Usage:    "dcraft " + name,
+		Title:    text("설치 " + name),
+		Summary:  text("설치."),
+		Usage:    usage("dcraft " + name),
 		Approval: core.ApprovalInstall,
 		Primary:  true,
 		Requires: core.Requirements{core.RequirementDockerCLI},
@@ -147,14 +148,14 @@ func TestOrdinaryPlannerShowsPlanAndRunsWithoutApproval(t *testing.T) {
 	upd := &stubPlanner{
 		stubFeature: &stubFeature{
 			desc: core.Descriptor{
-				Name: "update", Title: "갱신", Summary: "현재 설정 적용.",
+				Name: "update", Title: text("갱신"), Summary: text("현재 설정 적용."),
 				Section: core.SectionOperate,
-				Usage:   "dcraft update", RecordsHistory: true,
+				Usage:   usage("dcraft update"), RecordsHistory: true,
 			},
 			body: "갱신 결과 본문",
 		},
 		plan: func(context.Context, core.Invocation) (core.Plan, error) {
-			return core.Plan{Text: "예정 작업\n  - web: 이미지 취득(nginx:1.27) 후 적용"}, nil
+			return core.Plan{Text: i18n.Raw("예정 작업\n  - web: 이미지 취득(nginx:1.27) 후 적용")}, nil
 		},
 	}
 	m := newTestModel(t, status, upd)
@@ -208,16 +209,16 @@ func TestPreviousVersionApprovalUsesTheGenericScreen(t *testing.T) {
 	rb := &stubPlanner{
 		stubFeature: &stubFeature{
 			desc: core.Descriptor{
-				Name: "rollback", Title: "이전 버전 복원", Summary: "직전 정상 버전으로 돌아감.",
+				Name: "rollback", Title: text("이전 버전 복원"), Summary: text("직전 정상 버전으로 돌아감."),
 				Section:  core.SectionData,
-				Usage:    "dcraft rollback --approve previous_version",
+				Usage:    usage("dcraft rollback --approve previous_version"),
 				Approval: core.ApprovalPreviousGood, RecordsHistory: true, Primary: true,
 				Requires: core.Requirements{core.RequirementDockerCLI},
 			},
 			body: "복원 결과 본문",
 		},
 		plan: func(context.Context, core.Invocation) (core.Plan, error) {
-			return core.Plan{Text: "이전 정상 버전 복원 계획\n  - web: sha256:1111 (태그: dcraft-good/app-web:1111)"}, nil
+			return core.Plan{Text: i18n.Raw("이전 정상 버전 복원 계획\n  - web: sha256:1111 (태그: dcraft-good/app-web:1111)")}, nil
 		},
 	}
 	m := newTestModel(t, rb)

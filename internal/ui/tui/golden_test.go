@@ -17,6 +17,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/features/environments"
 	"github.com/rootmyself/dcraft/internal/features/status"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/ui/tui/termview"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
@@ -102,7 +103,7 @@ func goldenWizardExamples(t *testing.T) *Model {
 	if err != nil {
 		t.Fatal(err)
 	}
-	desc := core.Descriptor{Name: "secrets", Title: "실행환경 별칭", Summary: "실행환경 별칭을 만듦.", Usage: "dcraft environments", Section: core.SectionConfig, Wizard: true}
+	desc := core.Descriptor{Name: "secrets", Title: text("실행환경 별칭"), Summary: text("실행환경 별칭을 만듦."), Usage: usage("dcraft environments"), Section: core.SectionConfig, Wizard: true}
 	stub := &wizardStub{desc: desc, steps: payload.(core.WizardSpec)}
 	m := newGoldenModel(t, replaceFeature(goldenBaseFeatures(), "secrets", stub)...)
 	if err := chooseFeatureNamed(t, m, "secrets"); err != nil {
@@ -342,22 +343,33 @@ type goldenDescriptorSpec struct {
 	destructive bool
 	// menu mirrors the entries the real feature declares, so the golden matrix
 	// pins the two-entry environment feature and the host-script heading.
-	menu []core.MenuEntry
+	menu []goldenMenu
+}
+
+// goldenMenu is a menu fixture with plain strings; the descriptor builder wraps
+// each value as raw text because the golden pins the rendered words, not a key.
+type goldenMenu struct {
+	Kind    core.MenuKind
+	Feature string
+	Label   string
+	Summary string
+	Parent  string
+	Order   int
 }
 
 var goldenRegistryOrder = []goldenDescriptorSpec{
 	{name: "backup", title: "데이터 백업", summary: "볼륨과 폴더 백업.", section: core.SectionData},
 	{name: "down", title: "스택 제거", summary: "컨테이너와 네트워크 제거.", section: core.SectionOperate, destructive: true},
 	{name: "environments", title: "실행환경 별칭", summary: "이름 붙은 실행환경을 관리.", section: core.SectionConfig,
-		menu: []core.MenuEntry{
+		menu: []goldenMenu{
 			{Kind: core.MenuRun, Feature: "environments", Label: "실행환경 생성", Summary: "실행환경 별칭을 만들거나 제거."},
 			{Kind: core.MenuSwitchEnvironment, Feature: "environments", Label: "실행환경 전환", Summary: "작업할 실행환경을 골라 대상 전환.", Order: 1},
 		}},
 	{name: "exec", title: "서비스 접속", summary: "실행 중인 서비스에 접속.", section: core.SectionInspect, readOnly: true},
 	{name: "generate-git-hook", title: "Git 호스트 스크립트 생성", summary: "Git 훅 스크립트를 만듦.", section: core.SectionConfig,
-		menu: []core.MenuEntry{{Kind: core.MenuRun, Feature: "generate-git-hook", Label: "Git", Summary: "저장소를 받아 오는 스크립트를 생성.", Parent: "hooks", Order: 1}}},
+		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-git-hook", Label: "Git", Summary: "저장소를 받아 오는 스크립트를 생성.", Parent: "hooks", Order: 1}}},
 	{name: "hooks", title: "호스트 스크립트", summary: "호스트 스크립트 등록.", section: core.SectionConfig,
-		menu: []core.MenuEntry{
+		menu: []goldenMenu{
 			{Kind: core.MenuGroup, Feature: "hooks", Label: "호스트 스크립트", Summary: "up/update 전후에 실행할 스크립트."},
 			{Kind: core.MenuRun, Feature: "hooks", Label: "커스텀", Summary: "이미 있는 스크립트를 경로로 등록.", Parent: "hooks"},
 		}},
@@ -367,7 +379,7 @@ var goldenRegistryOrder = []goldenDescriptorSpec{
 	{name: "restore", title: "데이터 복원", summary: "백업에서 데이터를 되돌림.", section: core.SectionData, destructive: true},
 	{name: "rollback", title: "이전 버전 복원", summary: "마지막 정상 버전으로 되돌림.", section: core.SectionData, destructive: true},
 	{name: "generate-s3-hook", title: "S3 호스트 스크립트 생성", summary: "S3 훅 스크립트를 만듦.", section: core.SectionConfig,
-		menu: []core.MenuEntry{{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: "S3", Summary: "S3에서 받아 오는 스크립트를 생성.", Parent: "hooks", Order: 2}}},
+		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: "S3", Summary: "S3에서 받아 오는 스크립트를 생성.", Parent: "hooks", Order: 2}}},
 	{name: "secrets", title: "비밀값 연결", summary: "비밀값 참조 등록.", section: core.SectionConfig},
 	{name: "status", title: "스택 상태", summary: "현재 스택과 서비스 상태를 보여 줌.", section: core.SectionInspect, readOnly: true},
 	{name: "stop", title: "스택 중지", summary: "선택한 서비스나 스택 중지.", section: core.SectionOperate},
@@ -377,11 +389,20 @@ var goldenRegistryOrder = []goldenDescriptorSpec{
 }
 
 func goldenDescriptor(spec goldenDescriptorSpec, primary bool) core.Descriptor {
+	menu := make([]core.MenuEntry, len(spec.menu))
+	for i, entry := range spec.menu {
+		menu[i] = core.MenuEntry{
+			Kind: entry.Kind, Feature: entry.Feature,
+			Label: i18n.Raw(entry.Label), Summary: i18n.Raw(entry.Summary),
+			Parent: entry.Parent, Order: entry.Order,
+		}
+	}
 	return core.Descriptor{
-		Name: spec.name, Title: spec.title, Summary: spec.summary,
-		Usage: "dcraft " + spec.name, Section: spec.section,
+		Name: spec.name, Title: i18n.Raw(spec.title), Summary: i18n.Raw(spec.summary),
+		Usage:    core.Usage{Segments: []core.UsageSegment{{Literal: "dcraft " + spec.name}}},
+		Section:  spec.section,
 		ReadOnly: spec.readOnly, Destructive: spec.destructive, Primary: primary,
-		Menu: spec.menu,
+		Menu: menu,
 	}
 }
 
@@ -592,12 +613,12 @@ type goldenApprovalPlanner struct {
 }
 
 func (f *goldenApprovalPlanner) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
-	return core.Plan{Text: strings.Join([]string{
+	return core.Plan{Text: i18n.Raw(strings.Join([]string{
 		"출처: https://github.com/docker/compose/releases",
 		"버전: v2.39.1",
 		"대상 경로: /Users/me/.docker/cli-plugins/docker-compose",
 		"무결성: sha256 확인 후 원자적으로 교체.",
-	}, "\n")}, nil
+	}, "\n"))}, nil
 }
 
 func goldenConfirmModal(t *testing.T) *Model {
@@ -699,8 +720,8 @@ func goldenProgressLogs(t *testing.T) *Model {
 func goldenWizard(t *testing.T) *Model {
 	t.Helper()
 	desc := core.Descriptor{
-		Name: "secrets", Title: "비밀값 연결", Summary: "비밀값 참조 등록.",
-		Usage: "dcraft secrets", Section: core.SectionConfig, Wizard: true,
+		Name: "secrets", Title: text("비밀값 연결"), Summary: text("비밀값 참조 등록."),
+		Usage: usage("dcraft secrets"), Section: core.SectionConfig, Wizard: true,
 	}
 	stub := &wizardStub{desc: desc, steps: goldenWizardSpec(), preview: goldenWizardPreviewText()}
 	features := replaceFeature(goldenBaseFeatures(), "secrets", stub)
@@ -718,9 +739,9 @@ func goldenWizard(t *testing.T) *Model {
 func goldenWizardList(t *testing.T) *Model {
 	t.Helper()
 	m := goldenWizard(t)
-	m.wizardSpec = core.WizardSpec{Title: "설정", Steps: []core.WizardStep{{
-		Name: "volume", Title: "볼륨", Prompt: "볼륨 입력", AllowCustom: true, List: true, Optional: true,
-		CustomHint: "한 줄에 하나",
+	m.wizardSpec = core.WizardSpec{Title: text("설정"), Steps: []core.WizardStep{{
+		Name: "volume", Title: text("볼륨"), Prompt: text("볼륨 입력"), AllowCustom: true, List: true, Optional: true,
+		CustomHint: text("한 줄에 하나"),
 	}}}
 	m.wizardStep = 0
 	m.initWizardStep()
@@ -733,24 +754,24 @@ func goldenWizardList(t *testing.T) *Model {
 
 func goldenWizardSpec() core.WizardSpec {
 	return core.WizardSpec{
-		Title: "비밀값 연결 설정",
+		Title: text("비밀값 연결 설정"),
 		Steps: []core.WizardStep{
 			{
-				Name: "service", Title: "서비스 선택", Prompt: "비밀값을 연결할 서비스 선택.",
+				Name: "service", Title: text("서비스 선택"), Prompt: text("비밀값을 연결할 서비스 선택."),
 				Options: []core.WizardOption{
-					{Value: "api", Label: "api · platform-api"},
-					{Value: "worker", Label: "worker · platform-worker"},
-					{Value: "web", Label: "web · nginx"},
+					{Value: "api", Label: text("api · platform-api")},
+					{Value: "worker", Label: text("worker · platform-worker")},
+					{Value: "web", Label: text("web · nginx")},
 				},
 			},
 			{
-				Name: "delivery", Title: "전달 방식", Prompt: "실행 시점에 값을 어떻게 전달 확인", Default: "environment",
+				Name: "delivery", Title: text("전달 방식"), Prompt: text("실행 시점에 값을 어떻게 전달 확인"), Default: "environment",
 				Options: []core.WizardOption{
-					{Value: "environment", Label: "환경변수"},
-					{Value: "file", Label: "파일"},
+					{Value: "environment", Label: text("환경변수")},
+					{Value: "file", Label: text("파일")},
 				},
 			},
-			{Name: "ref", Title: "원본 참조", Prompt: "원본 참조 입력.", AllowCustom: true, CustomHint: "환경변수 이름 또는 파일 경로"},
+			{Name: "ref", Title: text("원본 참조"), Prompt: text("원본 참조 입력."), AllowCustom: true, CustomHint: text("환경변수 이름 또는 파일 경로")},
 		},
 	}
 }

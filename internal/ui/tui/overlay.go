@@ -88,8 +88,8 @@ func (m *Model) confirmSpec() visual.ModalSpec {
 	effect := ""
 	if feature != nil {
 		d := feature.Descriptor()
-		action = d.Title + " (" + d.Name + ")"
-		effect = d.Summary
+		action = d.Title.String(core.DefaultCatalog()) + " (" + d.Name + ")"
+		effect = d.Summary.String(core.DefaultCatalog())
 	}
 	target := m.target.Path
 	if target == "" {
@@ -126,7 +126,7 @@ func (m *Model) confirmSpec() visual.ModalSpec {
 	if len(m.pendingApprovals) > 0 {
 		spec.Section = msgApprovalsSection
 		for _, kind := range m.pendingApprovals {
-			spec.Items = append(spec.Items, "[x] "+kind.KoreanLabel()+" ("+string(kind)+")")
+			spec.Items = append(spec.Items, "[x] "+core.DefaultCatalog().Text(kind.MsgID())+" ("+string(kind)+")")
 		}
 	}
 	return spec
@@ -173,7 +173,7 @@ func (m *Model) discardSpec() visual.ModalSpec {
 	action := ""
 	if m.pendingNav >= 0 && m.pendingNav < len(m.features) {
 		d := m.features[m.pendingNav].Descriptor()
-		action = d.Title + " (" + d.Name + ")"
+		action = d.Title.String(core.DefaultCatalog()) + " (" + d.Name + ")"
 	}
 	spec.Rows = []visual.ModalRow{
 		{Label: msgConfirmActionLabel + ":", Value: action},

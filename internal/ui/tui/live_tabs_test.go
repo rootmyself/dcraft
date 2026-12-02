@@ -149,7 +149,7 @@ func TestLogsScopeScreenRequiresASelectionAndCapsIt(t *testing.T) {
 	})
 	catalog.desc.SupportsServices = true
 	catalog.desc.Name = "logs"
-	catalog.desc.Title = "서비스 로그"
+	catalog.desc.Title = text("서비스 로그")
 	scope := &scopeDeclaringCatalog{catalogStatus: catalog, required: true, max: 4}
 	m := newServiceModel(t, catalog)
 	m.theme = *plainTheme()

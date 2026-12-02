@@ -229,7 +229,7 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 		}
 		if field.Required && value == "" {
 			form.focus = i
-			form.notice = fmt.Sprintf(msgFormRequired, field.Label)
+			form.notice = fmt.Sprintf(msgFormRequired, field.Label.String(core.DefaultCatalog()))
 			form.noticeField = i
 			return m, nil
 		}
@@ -274,7 +274,7 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 	add("")
 	if form.feature != nil {
 		desc := form.feature.Descriptor()
-		add(fmt.Sprintf("%s: %s (%s)", msgFormAction, desc.Title, desc.Name))
+		add(fmt.Sprintf("%s: %s (%s)", msgFormAction, desc.Title.String(core.DefaultCatalog()), desc.Name))
 	}
 	dir := m.target.Path
 	if dir == "" {
@@ -304,9 +304,9 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 		switch field.Kind {
 		case core.InputChoice:
 			hits = append(hits, bodyHit{row: len(lines), kind: hitFormField, index: i})
-			add(marker + m.sectionLabel(field.Label))
+			add(marker + m.sectionLabel(field.Label.String(core.DefaultCatalog())))
 			lines = append(lines, m.formNoticeLines(form, i)...)
-			lines = append(lines, m.helpLines(field.Help)...)
+			lines = append(lines, m.helpLines(field.Help.String(core.DefaultCatalog()))...)
 			if i == form.focus {
 				// The open list already marks the selected row, so repeating it
 				// above the list would say the same value twice.
@@ -316,13 +316,13 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 						pointer = " ◉ "
 					}
 					hits = append(hits, bodyHit{row: len(lines), kind: hitFormChoice, index: i, aux: j})
-					add("  " + pointer + m.valueText(j == form.choices[field.Key], option.Label))
+					add("  " + pointer + m.valueText(j == form.choices[field.Key], option.Label.String(core.DefaultCatalog())))
 				}
 				break
 			}
 			selected := ""
 			if len(field.Options) > 0 {
-				selected = field.Options[form.choices[field.Key]].Label
+				selected = field.Options[form.choices[field.Key]].Label.String(core.DefaultCatalog())
 			}
 			add("  " + m.valueText(true, selected))
 		default:
@@ -331,10 +331,10 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 				cursor = cursorGlyph
 			}
 			hits = append(hits, bodyHit{row: len(lines), kind: hitFormField, index: i})
-			add(marker + m.sectionLabel(field.Label))
+			add(marker + m.sectionLabel(field.Label.String(core.DefaultCatalog())))
 			add("  " + m.valueText(true, form.values[field.Key]) + cursor)
 			lines = append(lines, m.formNoticeLines(form, i)...)
-			lines = append(lines, m.helpLines(field.Help)...)
+			lines = append(lines, m.helpLines(field.Help.String(core.DefaultCatalog()))...)
 		}
 	}
 	add("")
@@ -347,7 +347,7 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 		if value == "" {
 			value = msgFormEmpty
 		}
-		add(fmt.Sprintf("  %s: %s", field.Label, value))
+		add(fmt.Sprintf("  %s: %s", field.Label.String(core.DefaultCatalog()), value))
 	}
 	if form.notice != "" && form.noticeField < 0 {
 		add("")
@@ -406,13 +406,14 @@ func (m *Model) helpLines(help string) []string {
 func (f *formState) reviewValue(field core.InputField) string {
 	if field.Kind == core.InputChoice && len(field.Options) > 0 {
 		option := field.Options[f.choices[field.Key]]
+		label := option.Label.String(core.DefaultCatalog())
 		if option.Value == "" {
-			return option.Label
+			return label
 		}
-		if option.Label == option.Value || strings.Contains(option.Label, option.Value) {
+		if label == option.Value || strings.Contains(label, option.Value) {
 			return option.Value
 		}
-		return option.Value + " (" + option.Label + ")"
+		return option.Value + " (" + label + ")"
 	}
 	return strings.TrimSpace(f.values[field.Key])
 }

@@ -120,6 +120,7 @@ func New(opts Options) *cobra.Command {
 
 func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cobra.Command {
 	d := feature.Descriptor()
+	cat := core.DefaultCatalog()
 	use := d.Name
 	argsFn := cobra.NoArgs
 	if d.AcceptsArgs {
@@ -128,8 +129,8 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 	}
 	cmd := &cobra.Command{
 		Use:           use,
-		Short:         d.Summary,
-		Long:          d.Usage,
+		Short:         d.Summary.String(cat),
+		Long:          d.Usage.String(cat),
 		Args:          argsFn,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -152,11 +153,11 @@ func newFeatureCommand(opts Options, tf *targetFlags, feature core.Feature) *cob
 		switch fl.Kind {
 		case core.FlagBool:
 			def, _ := strconv.ParseBool(fl.Default)
-			cmd.Flags().BoolP(fl.Name, fl.Shorthand, def, fl.Usage)
+			cmd.Flags().BoolP(fl.Name, fl.Shorthand, def, fl.Usage.String(cat))
 		case core.FlagList:
-			cmd.Flags().StringArrayP(fl.Name, fl.Shorthand, nil, fl.Usage)
+			cmd.Flags().StringArrayP(fl.Name, fl.Shorthand, nil, fl.Usage.String(cat))
 		default:
-			cmd.Flags().StringP(fl.Name, fl.Shorthand, fl.Default, fl.Usage)
+			cmd.Flags().StringP(fl.Name, fl.Shorthand, fl.Default, fl.Usage.String(cat))
 		}
 	}
 	if d.SupportsServices {
@@ -296,7 +297,7 @@ func printNonInteractiveUsage(w io.Writer, registry *core.Registry) {
 		}
 		for _, f := range features {
 			d := f.Descriptor()
-			fmt.Fprintf(w, "  dcraft %-*s  %s\n", width, d.Name, d.Summary)
+			fmt.Fprintf(w, "  dcraft %-*s  %s\n", width, d.Name, d.Summary.String(core.DefaultCatalog()))
 		}
 	}
 	fmt.Fprint(w, msgNonInteractiveJSON)

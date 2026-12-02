@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Engine is the common operation seam. CLI and TUI only construct a Request
@@ -27,6 +29,11 @@ type Engine struct {
 	// Hooks is the registered host-script service. It is consulted only for
 	// features that declare a HookScope; nil is a wiring error for them.
 	Hooks HookService
+	// Catalog resolves the text the engine itself produces: the plan preview
+	// and the approval-required diagnostic. Nil falls back to the embedded
+	// catalog, which starts in Korean, so a test that builds an engine directly
+	// keeps today's output. Ticket 3 stores the active language choice here.
+	Catalog *i18n.Catalog
 	// CWD returns the process working directory. Injected for tests.
 	CWD func() (string, error)
 	// NewOperationID returns the operation identifier.
@@ -48,6 +55,17 @@ func NewEngine(registry *Registry, resolver Resolver, preflight Preflight, state
 		CWD:            os.Getwd,
 		NewOperationID: generateOperationID,
 	}
+}
+
+// catalog is the catalog the engine resolves its own text through. A nil field
+// means the embedded catalog, which starts in Korean: tests that build an engine
+// directly keep the shipped wording, and the application wires the user's choice
+// in ticket 3.
+func (e *Engine) catalog() *i18n.Catalog {
+	if e.Catalog != nil {
+		return e.Catalog
+	}
+	return DefaultCatalog()
 }
 
 // SupportsEnvironments reports whether the configured resolver can list named
@@ -210,7 +228,7 @@ func (e *Engine) Run(ctx context.Context, req Request, sink Sink) (res Result) {
 		res.Diagnostics = append(res.Diagnostics, Diagnostic{
 			Category:    CategoryApprovalRequired,
 			Severity:    SeverityError,
-			Message:     approvalRequiredMessage(required),
+			Message:     approvalRequiredMessage(e.catalog(), required),
 			Detail:      string(required),
 			NextActions: approvalRequiredActions(required),
 		})
@@ -662,7 +680,7 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 			report.Diagnostics = append(report.Diagnostics, failureDiagnostics(planErr)...)
 			return report
 		}
-		planText = plan.Text
+		planText = plan.Text.String(e.catalog())
 	}
 	if ctx.Err() != nil {
 		report.Outcome = OutcomeCanceled

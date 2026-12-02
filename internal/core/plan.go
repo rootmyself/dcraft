@@ -1,6 +1,10 @@
 package core
 
-import "context"
+import (
+	"context"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
 
 // Planner is an optional feature capability for operations that need an
 // independent approval (installing, script trust, rollback, data restore). The
@@ -11,11 +15,12 @@ type Planner interface {
 	Plan(ctx context.Context, in Invocation) (Plan, error)
 }
 
-// Plan is the human-readable preview of an approval-gated operation. Text is
-// Korean and must state the concrete source, version, destination, permission
-// need and effect. It never contains fetched secret values.
+// Plan is the human-readable preview of an approval-gated operation. Text must
+// state the concrete source, version, destination, permission need and effect,
+// and it never contains fetched secret values. The engine resolves it when the
+// plan runs, so the preview is stated in the language the run was started in.
 type Plan struct {
-	Text string `json:"text"`
+	Text i18n.Text `json:"text"`
 }
 
 // PlanReport is the read-only outcome of Engine.Plan. It reuses the same

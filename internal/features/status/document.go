@@ -17,7 +17,7 @@ func (f *Feature) Document(res core.Result) core.Document {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
 		return core.Document{
-			Title: msgTitle,
+			Title: msgTitle.String(core.DefaultCatalog()),
 			Blocks: []core.Block{
 				{Kind: core.BlockParagraph, Text: msgNoPayload},
 			},
@@ -25,7 +25,7 @@ func (f *Feature) Document(res core.Result) core.Document {
 	}
 	snap := payload.Stack
 	return core.Document{
-		Title: msgTitle,
+		Title: msgTitle.String(core.DefaultCatalog()),
 		Blocks: []core.Block{
 			{Kind: core.BlockBadges, Badges: documentBadges(snap)},
 			{Kind: core.BlockKeyValues, Pairs: documentPairs(res, snap)},
@@ -119,9 +119,9 @@ func documentTable(snap stack.Snapshot) *core.Table {
 			Selectable: svc.Configured,
 			Cells: []core.Cell{
 				{Text: svc.Name, Detail: svc.Name, Kind: core.ValueService},
-				{Text: present.StateLabel(svc.State), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
+				{Text: present.StateLabel(svc.State, core.DefaultCatalog()), Badge: present.StateBadge(svc.State), Emphasis: present.StateEmphasis(svc.State)},
 				{Text: fmt.Sprintf("%d", len(svc.Instances))},
-				{Text: present.HealthLabel(svc.Health), Badge: present.HealthBadge(svc.Health), DetailNote: healthDetail(svc)},
+				{Text: present.HealthLabel(svc.Health, core.DefaultCatalog()), Badge: present.HealthBadge(svc.Health), DetailNote: healthDetail(svc)},
 				{Text: imageText(svc), Detail: imageText(svc), Kind: core.ValueImage},
 				{Text: portText(svc), Detail: portDetail(svc)},
 			},

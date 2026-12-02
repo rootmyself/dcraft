@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	initimpl "github.com/rootmyself/dcraft/internal/initconfig"
 )
 
@@ -39,47 +40,47 @@ func (f *Feature) Descriptor() core.Descriptor {
 		Flags: []core.Flag{
 			{
 				Name: "from", Kind: core.FlagString, Required: true,
-				Usage: "구성 방식: dockerfile 또는 image (필수). Dockerfile 방식은 빌드 컨텍스트와 Dockerfile을, 이미지 방식은 이미지 참조 사용.",
+				Usage: i18n.Msg("feature.init.flag.from.usage"),
 			},
 			{
 				Name: "service-name", Kind: core.FlagString, Required: true,
-				Usage: "생성할 Compose 서비스 이름 (필수, 예: app). 대화형 화면에서는 app을 제안하지만 미리보기에서 확인 필요.",
+				Usage: i18n.Msg("feature.init.flag.service_name.usage"),
 			},
 			{
 				Name: "context", Kind: core.FlagString,
-				Usage: "Dockerfile 방식의 빌드 컨텍스트 폴더 (기본: 현재 프로젝트 폴더). 상대 경로는 프로젝트 폴더 기준.",
+				Usage: i18n.Msg("feature.init.flag.context.usage"),
 			},
 			{
 				Name: "dockerfile", Kind: core.FlagString,
-				Usage: "Dockerfile 방식의 Dockerfile 경로 (기본: Dockerfile). 빌드 컨텍스트 기준이며 실제 파일이 있어야 함.",
+				Usage: i18n.Msg("feature.init.flag.dockerfile.usage"),
 			},
 			{
 				Name: "image", Kind: core.FlagString,
-				Usage: "이미지 방식의 이미지 참조 (예: nginx:1.27-alpine). 태그나 digest를 포함할 수 있으며 이미지를 pull하지 않음.",
+				Usage: i18n.Msg("feature.init.flag.image.usage"),
 			},
 			{
 				Name: "output", Shorthand: "o", Kind: core.FlagString,
-				Usage: "저장할 Compose 파일 경로 (기본: compose.yaml). 상대 경로는 프로젝트 폴더 기준. 기존 파일 덮어쓰기는 --approve file_overwrite가 필요.",
+				Usage: i18n.Msg("feature.init.flag.output.usage"),
 			},
 			{
 				Name: "port", Kind: core.FlagList,
-				Usage: "공개할 포트 (반복 지정 가능, 예: --port 8080:80). 이미지나 Dockerfile에서 포트를 추측하지 않으며 직접 지정한 값만 기록.",
+				Usage: i18n.Msg("feature.init.flag.port.usage"),
 			},
 			{
 				Name: "volume", Kind: core.FlagList,
-				Usage: "볼륨/바인드 마운트 (반복 지정 가능, 예: --volume ./data:/data). 이름 있는 볼륨은 최상위 volumes에 선언.",
+				Usage: i18n.Msg("feature.init.flag.volume.usage"),
 			},
 			{
 				Name: "env-var", Kind: core.FlagList,
-				Usage: "환경변수 KEY=VALUE (반복 지정 가능). 값은 compose.yaml에 평문으로 저장되므로 비밀값은 dcraft secrets 참조 사용.",
+				Usage: i18n.Msg("feature.init.flag.env_var.usage"),
 			},
 			{
 				Name: "command", Kind: core.FlagList,
-				Usage: "이미지 기본 CMD를 덮어쓸 명령 인자 (선택, 반복 지정 가능, 예: --command /bin/sh --command -c --command 'echo hi'). 지정하지 않으면 이미지/Dockerfile 기본값 사용.",
+				Usage: i18n.Msg("feature.init.flag.command.usage"),
 			},
 			{
 				Name: "restart", Kind: core.FlagString,
-				Usage: "재시작 정책: no, always, unless-stopped, on-failure, on-failure:횟수 (선택). 지정하지 않으면 Compose 기본값 사용.",
+				Usage: i18n.Msg("feature.init.flag.restart.usage"),
 			},
 		},
 	}

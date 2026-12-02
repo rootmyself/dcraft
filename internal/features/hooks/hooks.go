@@ -411,11 +411,11 @@ func stageLabel(stage hooklib.Stage) string {
 func actionLabel(action string) string {
 	switch action {
 	case "remove":
-		return msgWizardRemoveLabel
+		return msgWizardRemoveLabel.String(core.DefaultCatalog())
 	case "list":
 		return msgPresentActionList
 	default:
-		return msgWizardAddLabel
+		return msgWizardAddLabel.String(core.DefaultCatalog())
 	}
 }
 

@@ -40,7 +40,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 			screen.head = append(screen.head, style(line))
 		}
 	}
-	if title := strings.TrimSpace(m.wizardSpec.Title); title != "" {
+	if title := strings.TrimSpace(m.wizardSpec.Title.String(core.DefaultCatalog())); title != "" {
 		addStyled(m.title, title)
 		screen.head = append(screen.head, "")
 	}
@@ -55,9 +55,9 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 	ordinal, total := m.wizardProgress()
 	progress := fmt.Sprintf("%s %d/%d", msgWizardProgress, ordinal, total)
 	screen.head = append(screen.head, m.hintText(progress))
-	addStyled(m.title, step.Title)
+	addStyled(m.title, step.Title.String(core.DefaultCatalog()))
 	screen.head = append(screen.head, "")
-	if prompt := strings.TrimSpace(step.Prompt); prompt != "" {
+	if prompt := strings.TrimSpace(step.Prompt.String(core.DefaultCatalog())); prompt != "" {
 		addStyled(func(s string) string { return s }, prompt)
 		screen.head = append(screen.head, "")
 	}
@@ -98,8 +98,8 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 		if m.wizardNotice != "" {
 			screen.tail = append(screen.tail, m.noticeText(m.wizardNotice))
 		}
-		if step.CustomHint != "" {
-			screen.tail = append(screen.tail, m.wrapTo(step.CustomHint, width)...)
+		if hint := step.CustomHint.String(core.DefaultCatalog()); hint != "" {
+			screen.tail = append(screen.tail, m.wrapTo(hint, width)...)
 		}
 		// A single wrapped item must fit in the band; otherwise no part of
 		// that item can be selected or drawn by the whole-card viewport.
@@ -153,7 +153,7 @@ func (m *Model) wizardStepScreen(step core.WizardStep) wizardStepScreen {
 			screen.tail = append(screen.tail, m.noticeText(line))
 		}
 	}
-	hint := step.CustomHint
+	hint := step.CustomHint.String(core.DefaultCatalog())
 	if step.Optional {
 		if hint != "" {
 			hint += " · "
@@ -182,7 +182,7 @@ func (m *Model) wizardCards(step core.WizardStep) ([]string, [][2]int) {
 	cardWidth := 0
 	for _, option := range step.Options {
 		// 2 cells of marker, 2 of padding and 2 of border.
-		need := 2 + visual.Width(option.Label) + 4
+		need := 2 + visual.Width(option.Label.String(core.DefaultCatalog())) + 4
 		if need > cardWidth {
 			cardWidth = need
 		}
@@ -210,14 +210,14 @@ func (m *Model) wizardCard(option core.WizardOption, selected bool, width int) [
 		marker = "> "
 	}
 	if width <= 0 {
-		return []string{marker + option.Label}
+		return []string{marker + option.Label.String(core.DefaultCatalog())}
 	}
 	if m.compact() || width < 8 {
-		return wrapWithPrefix(option.Label, marker, "  ", width, m.theme.Glyphs.Ell)
+		return wrapWithPrefix(option.Label.String(core.DefaultCatalog()), marker, "  ", width, m.theme.Glyphs.Ell)
 	}
 
 	inner := width - 4
-	text := wrapWithPrefix(option.Label, marker, "  ", inner, m.theme.Glyphs.Ell)
+	text := wrapWithPrefix(option.Label.String(core.DefaultCatalog()), marker, "  ", inner, m.theme.Glyphs.Ell)
 	token := visual.TokenMuted
 	if selected {
 		token = visual.TokenAccent
@@ -258,7 +258,7 @@ func (m *Model) wizardCheckboxes(step core.WizardStep) ([]string, [][2]int) {
 			box = "[x]"
 		}
 		start := len(lines)
-		lines = append(lines, wrapWithPrefix(option.Label, marker+box+" ", "    ", width, m.theme.Glyphs.Ell)...)
+		lines = append(lines, wrapWithPrefix(option.Label.String(core.DefaultCatalog()), marker+box+" ", "    ", width, m.theme.Glyphs.Ell)...)
 		ranges = append(ranges, [2]int{start, len(lines)})
 	}
 	return lines, ranges
@@ -516,7 +516,7 @@ func (m *Model) wizardAnswerLines(width int) []string {
 		if !answered {
 			continue
 		}
-		label := step.Title
+		label := step.Title.String(core.DefaultCatalog())
 		if strings.TrimSpace(label) == "" {
 			label = step.Name
 		}
@@ -549,7 +549,7 @@ func wizardAnswerDisplay(step core.WizardStep, value string) string {
 	}
 	byValue := make(map[string]string, len(step.Options))
 	for _, option := range step.Options {
-		byValue[option.Value] = option.Label
+		byValue[option.Value] = option.Label.String(core.DefaultCatalog())
 	}
 	var parts []string
 	for _, part := range strings.Split(value, "\n") {
@@ -593,12 +593,12 @@ func (m *Model) wizardPreviewBody(width int) []string {
 			body = append(body, "")
 		}
 		first := kinds[0]
-		line := fmt.Sprintf("%s: %s (%s)", msgWizardRequiredApprovals, first.KoreanLabel(), first)
+		line := fmt.Sprintf("%s: %s (%s)", msgWizardRequiredApprovals, core.DefaultCatalog().Text(first.MsgID()), first)
 		body = append(body, m.wrapTo(line, inner)...)
 		// The remaining kinds follow under the same heading; repeating it
 		// once per kind would read as a second list.
 		for _, kind := range kinds[1:] {
-			body = append(body, fmt.Sprintf("  %s (%s)", kind.KoreanLabel(), kind))
+			body = append(body, fmt.Sprintf("  %s (%s)", core.DefaultCatalog().Text(kind.MsgID()), kind))
 		}
 	}
 	if text := strings.TrimSpace(m.wizardPreview); text != "" {

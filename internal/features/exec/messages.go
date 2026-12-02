@@ -1,5 +1,10 @@
 package exec
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 const (
 	// Input field keys consumed by WithInputs and rendered by the TUI.
 	fieldInstance      = "instance"
@@ -7,24 +12,48 @@ const (
 	fieldCommandChoice = "command-choice"
 )
 
+// Descriptor and input text is owned by the catalog; the Korean values are
+// byte-identical to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.exec.title")
+	msgSummary = i18n.Msg("feature.exec.summary")
+	msgUsage   = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft exec -s <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> [-i <"},
+			{Arg: core.UsageArgInstance},
+			{Literal: ">] [-T] -- <"},
+			{Arg: core.UsageArgCommand},
+			{Literal: "> ["},
+			{Arg: core.UsageArgArgs},
+			{Literal: "]\n  dcraft exec --forget <"},
+			{Arg: core.UsageArgCommand},
+			{Literal: ">\n"},
+		},
+		Note: i18n.Msg("feature.exec.usage.note"),
+	}
+	msgFlagIndex  = i18n.Msg("feature.exec.flag.index.usage")
+	msgFlagNoTTY  = i18n.Msg("feature.exec.flag.no_tty.usage")
+	msgFlagForget = i18n.Msg("feature.exec.flag.forget.usage")
+
+	msgShellDefault            = i18n.MsgID("feature.exec.input.shell_default")
+	msgShellFallback           = i18n.MsgID("feature.exec.input.shell_fallback")
+	msgRecentPrefix            = i18n.MsgID("feature.exec.input.recent")
+	msgNewCommand              = i18n.Msg("feature.exec.input.new_command")
+	msgFieldCommandChoice      = i18n.Msg("feature.exec.input.command_choice.label")
+	msgFieldCommandChoiceHelp  = i18n.Msg("feature.exec.input.command_choice.help")
+	msgFieldInstance           = i18n.Msg("feature.exec.input.instance.label")
+	msgFieldInstanceHelp       = i18n.Msg("feature.exec.input.instance.help")
+	msgFieldCommand            = i18n.Msg("feature.exec.input.command.label")
+	msgFieldCommandHelp        = i18n.Msg("feature.exec.input.command.help")
+	msgFieldCommandHelpHistory = i18n.Msg("feature.exec.input.command.help_history")
+)
+
 // Korean user-facing text owned by the exec feature.
 const (
-	msgTitle   = "서비스 접속"
-	msgSummary = "실행 중인 서비스 인스턴스에서 지정한 명령을 정확히 실행."
-	msgUsage   = "dcraft exec -s <서비스> [-i <인스턴스>] [-T] -- <명령> [인자...]\n" +
-		"  dcraft exec --forget <명령>\n" +
-		"  -s/--service와 명령은 필수. dcraft는 셸을 대신 실행하지 않으므로\n" +
-		"  이미지 안에 해당 명령 필요. 대화형 화면은 /bin/bash를 기본으로 제안하고\n" +
-		"  이 프로젝트의 최근 명령 5개를 함께 보여 줌.\n" +
-		"  대화형 터미널은 입력·출력을 연결. -T 또는 비대화형은 연결하지 않음.\n" +
-		"  --json은 명령 출력을 data.exec에 담아 한 번에 출력. 대화형 터미널은 열지 않음."
-
 	msgStageSelect = "인스턴스 선택"
 	msgStageAttach = "명령 실행"
-
-	msgFlagIndex  = "다중 인스턴스 서비스에서 실행할 컨테이너 인덱스 (0부터)."
-	msgFlagNoTTY  = "대화형 터미널을 연결하지 않음 (docker compose exec -T)."
-	msgFlagForget = "이 프로젝트에 기억한 명령 하나를 삭제 (정확히 같은 문자열). 접속하지 않음."
 
 	msgForgotCommand         = "최근 명령에서 삭제: %s"
 	msgForgetNoProject       = "프로젝트 폴더를 확인하지 못해 최근 명령을 삭제할 수 없음."
@@ -68,23 +97,13 @@ const (
 	msgNothingRunningActionOne = "dcraft up으로 스택을 시작한 뒤 다시 시도."
 	msgNothingRunningActionTwo = "dcraft status로 현재 상태 확인."
 
-	msgShellDefault      = " (기본)"
-	msgShellFallback     = " (bash가 없을 때)"
-	msgRecentPrefix      = "최근: "
-	msgNewCommand        = "새 명령 직접 입력"
 	msgHistoryUnreadable = "최근 명령 기록을 읽지 못했음. 이번 선택은 기록하지 않음."
 	msgHistoryIgnore     = "최근 명령은 %s에 저장됨. git에 올리지 않으려면 .gitignore에 그 경로를 추가."
 
-	msgFieldCommandChoice     = "명령 선택"
-	msgFieldCommandChoiceHelp = "기본 셸 또는 이 프로젝트에서 최근 실행한 명령 선택. 저장된 명령 삭제는 dcraft exec --forget."
-	msgFieldInstance          = "서비스 인스턴스"
-	msgFieldInstanceHelp      = "실행 중인 인스턴스 선택 · 예: nginx-1 · node-api-1 · postgres-1"
-	msgFieldCommand           = "명령"
-	msgFieldCommandHelp       = "이미지 안의 명령과 인자 · 예: sh · node --version · psql -U postgres (셸 확장 없음, 따옴표로 인자 묶기 가능)"
-	msgPickInstance           = "접속할 서비스 인스턴스 선택."
-	msgPickInstanceAction     = "dcraft status로 실행 중인 인스턴스 확인."
-	msgInvalidCommand         = "명령 형식이 올바르지 않음."
-	msgInvalidCommandAction   = "따옴표를 닫고 다시 입력. 예: printf '%s' hello"
+	msgPickInstance         = "접속할 서비스 인스턴스 선택."
+	msgPickInstanceAction   = "dcraft status로 실행 중인 인스턴스 확인."
+	msgInvalidCommand       = "명령 형식이 올바르지 않음."
+	msgInvalidCommandAction = "따옴표를 닫고 다시 입력. 예: printf '%s' hello"
 
 	msgFinished    = "명령 실행 완료."
 	msgSubstituted = "이미지에 bash가 없어 /bin/sh로 대체 실행."

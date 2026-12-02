@@ -10,7 +10,7 @@ import (
 func TestRegistryRejectsReadOnlyFeatureThatRecordsHistory(t *testing.T) {
 	reg := core.NewRegistry()
 	err := reg.Register(&requirementFeature{desc: core.Descriptor{
-		Name: "sample", Title: "샘플", Summary: "샘플.", Usage: "dcraft sample",
+		Name: "sample", Title: text("샘플"), Summary: text("샘플."), Usage: usage("dcraft sample"),
 		Section:  core.SectionInspect,
 		ReadOnly: true, RecordsHistory: true,
 	}})
@@ -22,7 +22,7 @@ func TestRegistryRejectsReadOnlyFeatureThatRecordsHistory(t *testing.T) {
 func TestRegistryRejectsMutatingPrimaryWithoutApproval(t *testing.T) {
 	reg := core.NewRegistry()
 	err := reg.Register(&requirementFeature{desc: core.Descriptor{
-		Name: "sample", Title: "샘플", Summary: "샘플.", Usage: "dcraft sample",
+		Name: "sample", Title: text("샘플"), Summary: text("샘플."), Usage: usage("dcraft sample"),
 		Section: core.SectionInspect,
 		Primary: true,
 	}})
@@ -34,7 +34,7 @@ func TestRegistryRejectsMutatingPrimaryWithoutApproval(t *testing.T) {
 func TestRegistryAcceptsReadOnlyPrimary(t *testing.T) {
 	reg := core.NewRegistry()
 	err := reg.Register(&requirementFeature{desc: core.Descriptor{
-		Name: "status", Title: "상태", Summary: "상태.", Usage: "dcraft status",
+		Name: "status", Title: text("상태"), Summary: text("상태."), Usage: usage("dcraft status"),
 		Section:  core.SectionInspect,
 		ReadOnly: true, Primary: true,
 	}})
@@ -46,7 +46,7 @@ func TestRegistryAcceptsReadOnlyPrimary(t *testing.T) {
 func TestRegistryAcceptsMutatingPrimaryWithApproval(t *testing.T) {
 	reg := core.NewRegistry()
 	err := reg.Register(&requirementFeature{desc: core.Descriptor{
-		Name: "restore", Title: "복원", Summary: "복원.", Usage: "dcraft restore",
+		Name: "restore", Title: text("복원"), Summary: text("복원."), Usage: usage("dcraft restore"),
 		Section: core.SectionData,
 		Primary: true, Approval: core.ApprovalDataRestore,
 	}})

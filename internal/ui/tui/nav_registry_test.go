@@ -28,9 +28,9 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	var want []string
 	for _, section := range tree.Sections {
 		for _, entry := range section.Entries {
-			want = append(want, entry.Entry.Label)
+			want = append(want, entry.Entry.Label.String(core.DefaultCatalog()))
 			for _, child := range entry.Children {
-				want = append(want, child.Entry.Label)
+				want = append(want, child.Entry.Label.String(core.DefaultCatalog()))
 			}
 		}
 	}
@@ -42,7 +42,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 				rendered = append(rendered, row.group.label)
 				continue
 			}
-			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label)
+			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label.String(core.DefaultCatalog()))
 		}
 	}
 	if strings.Join(rendered, "|") != strings.Join(want, "|") {
@@ -61,7 +61,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	// A heading is never addressable: every index names a non-group entry.
 	for _, entry := range nav.entries {
 		if entry.menu.Group {
-			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label)
+			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label.String(core.DefaultCatalog()))
 		}
 	}
 }
@@ -147,14 +147,14 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 			if row.group != nil {
 				continue
 			}
-			label := nav.entries[row.entryIndex].menu.Entry.Label
+			label := nav.entries[row.entryIndex].menu.Entry.Label.String(core.DefaultCatalog())
 			if !strings.Contains(label, "스택") {
 				t.Fatalf("filtered menu kept %q", label)
 			}
 		}
-		idx := sectionIndex(section.section.KoreanLabel())
+		idx := sectionIndex(core.DefaultCatalog().Text(section.section.MsgID()))
 		if idx <= last {
-			t.Fatalf("section %q is out of order", section.section.KoreanLabel())
+			t.Fatalf("section %q is out of order", core.DefaultCatalog().Text(section.section.MsgID()))
 		}
 		last = idx
 	}
@@ -162,7 +162,7 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 
 func sectionIndex(title string) int {
 	for i, section := range core.Sections() {
-		if section.KoreanLabel() == title {
+		if core.DefaultCatalog().Text(section.MsgID()) == title {
 			return i
 		}
 	}

@@ -180,8 +180,8 @@ func TestImageRestorePreviewShowsTheImagePlan(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"이미지 복원 계획", "이미지 ID", "load"} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
 		}
 	}
 	if len(backend.tagged) != 0 {

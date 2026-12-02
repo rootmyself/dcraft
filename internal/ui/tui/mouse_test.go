@@ -134,8 +134,8 @@ func TestMouseEnvironmentSwitchSelectsAndSwitchesWithoutRunning(t *testing.T) {
 	status := &stubFeature{desc: descriptor("status", true), body: "old result"}
 	adminDesc := descriptor("aliases", false)
 	adminDesc.Menu = []core.MenuEntry{
-		{Kind: core.MenuRun, Feature: "aliases", Label: "실행환경 생성", Summary: "별칭 생성."},
-		{Kind: core.MenuSwitchEnvironment, Feature: "aliases", Label: "실행환경 전환", Summary: "대상 전환.", Order: 1},
+		{Kind: core.MenuRun, Feature: "aliases", Label: text("실행환경 생성"), Summary: text("별칭 생성.")},
+		{Kind: core.MenuSwitchEnvironment, Feature: "aliases", Label: text("실행환경 전환"), Summary: text("대상 전환."), Order: 1},
 	}
 	admin := &stubFeature{desc: adminDesc}
 	resolver := envResolver()
@@ -235,10 +235,10 @@ func TestMouseWizardCheckboxTogglesOncePerDoubleClick(t *testing.T) {
 	desc := descriptor("secrets", false)
 	desc.Wizard = true
 	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
-		Title: "다중 선택",
+		Title: text("다중 선택"),
 		Steps: []core.WizardStep{{
-			Name: "opts", Title: "옵션", Multi: true,
-			Options: []core.WizardOption{{Value: "web", Label: "web"}, {Value: "worker", Label: "worker"}},
+			Name: "opts", Title: text("옵션"), Multi: true,
+			Options: []core.WizardOption{{Value: "web", Label: text("web")}, {Value: "worker", Label: text("worker")}},
 		}},
 	}}
 	m := newWizardModel(t, wiz)
@@ -261,9 +261,9 @@ func TestMouseWizardListItemClickSelectsAndDoubleClickEdits(t *testing.T) {
 	desc := descriptor("secrets", false)
 	desc.Wizard = true
 	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
-		Title: "목록",
+		Title: text("목록"),
 		Steps: []core.WizardStep{{
-			Name: "items", Title: "항목", List: true, Default: "alpha",
+			Name: "items", Title: text("항목"), List: true, Default: "alpha",
 		}},
 	}}
 	m := newWizardModel(t, wiz)
@@ -457,9 +457,9 @@ func TestMouseWheelMovesTheListEditorCursor(t *testing.T) {
 	desc := descriptor("secrets", false)
 	desc.Wizard = true
 	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
-		Title: "목록",
+		Title: text("목록"),
 		Steps: []core.WizardStep{{
-			Name: "items", Title: "항목", List: true, AllowCustom: true, Optional: true,
+			Name: "items", Title: text("항목"), List: true, AllowCustom: true, Optional: true,
 			Default: "alpha\nbeta\ngamma",
 		}},
 	}}
@@ -504,9 +504,9 @@ func TestMouseWheelMovesTheListEditorCursor(t *testing.T) {
 	// A plain text field keeps the wheel for body scrolling: the cursor is not
 	// a list position there.
 	text := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
-		Title: "참조",
+		Title: text("참조"),
 		Steps: []core.WizardStep{{
-			Name: "ref", Title: "원본 참조", Prompt: "원본 참조 입력.", AllowCustom: true,
+			Name: "ref", Title: text("원본 참조"), Prompt: text("원본 참조 입력."), AllowCustom: true,
 		}},
 	}}
 	m2 := newWizardModel(t, text)
@@ -531,9 +531,9 @@ func TestMouseCardClickDoesNotMoveTheSelectionWhileEditing(t *testing.T) {
 	desc := descriptor("secrets", false)
 	desc.Wizard = true
 	wiz := &wizardStub{desc: desc, preview: "OK", steps: core.WizardSpec{
-		Title: "목록",
+		Title: text("목록"),
 		Steps: []core.WizardStep{{
-			Name: "items", Title: "항목", List: true, AllowCustom: true, Optional: true,
+			Name: "items", Title: text("항목"), List: true, AllowCustom: true, Optional: true,
 			Default: "alpha\nbeta\ngamma",
 		}},
 	}}

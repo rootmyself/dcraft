@@ -379,7 +379,7 @@ func TestWizardStepsListImagesAfterVolumesAndBindsAndPreviewShowsTheLimits(t *te
 	var imageLabel string
 	for _, option := range options {
 		if option.Value == "image:app" {
-			imageLabel = option.Label
+			imageLabel = option.Label.String(core.DefaultCatalog())
 		}
 	}
 	for _, want := range []string{"acme/app:local", "서비스 중지 없음", "5.0 MiB", shortImageID(id)} {

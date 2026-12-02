@@ -383,8 +383,8 @@ func TestPlanBindIsReadOnlyAndShowsTheDeclaredTargetAndLimits(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"복원 계획", "폴더", "안전 백업 위치", "병합이 아님", "xattr"} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("bind plan missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(core.DefaultCatalog()), want) {
+			t.Fatalf("bind plan missing %q:\n%s", want, plan.Text.String(core.DefaultCatalog()))
 		}
 	}
 	if len(backend.events) != 0 {
@@ -449,8 +449,8 @@ func TestWizardTargetIsACheckboxListWithAnAutomaticRow(t *testing.T) {
 	if len(target.Options) == 0 || target.Options[0].Value != "" {
 		t.Fatalf("first row is not the automatic choice: %+v", target.Options)
 	}
-	if !strings.Contains(target.Options[0].Label, "백업에 기록된 대상") {
-		t.Fatalf("automatic row label = %q", target.Options[0].Label)
+	if !strings.Contains(target.Options[0].Label.String(core.DefaultCatalog()), "백업에 기록된 대상") {
+		t.Fatalf("automatic row label = %q", target.Options[0].Label.String(core.DefaultCatalog()))
 	}
 	if len(target.Options) < 2 {
 		t.Fatalf("target list has no selectable rows: %+v", target.Options)

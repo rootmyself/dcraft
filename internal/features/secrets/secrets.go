@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/secretref"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -385,7 +386,7 @@ func (f *Feature) wizardSteps(ctx context.Context, in core.Invocation) (any, err
 	}
 	serviceOptions := make([]core.WizardOption, 0, len(cfg.Services))
 	for _, name := range cfg.Services {
-		serviceOptions = append(serviceOptions, core.WizardOption{Value: name, Label: name})
+		serviceOptions = append(serviceOptions, core.WizardOption{Value: name, Label: i18n.Raw(name)})
 	}
 	spec := core.WizardSpec{
 		Title: msgWizardTitle,

@@ -1,16 +1,42 @@
 package backup
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing text owned by the backup feature and its shared contract.
+// Descriptor text is owned by the catalog; the Korean values are byte-identical
+// to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.backup.title")
+	msgSummary = i18n.Msg("feature.backup.summary")
+	msgUsage   = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft backup --volume <"},
+			{Arg: core.UsageArgVolume},
+			{Literal: "> --bind <"},
+			{Arg: core.UsageArgHostFolder},
+			{Literal: "> --image <"},
+			{Arg: core.UsageArgService},
+			{Literal: "> --output <"},
+			{Arg: core.UsageArgFolder},
+			{Literal: "> [--path <"},
+			{Arg: core.UsageArgStackFolder},
+			{Literal: ">]\n\n"},
+		},
+		Note: i18n.Msg("feature.backup.usage.note"),
+	}
+
+	msgWizardTitle        = i18n.Msg("feature.backup.wizard.title")
+	msgWizardSourceTitle  = i18n.Msg("feature.backup.wizard.sources.title")
+	msgWizardSourcePrompt = i18n.Msg("feature.backup.wizard.sources.prompt")
+	msgWizardOutputTitle  = i18n.Msg("feature.backup.wizard.output.title")
+	msgWizardOutputPrompt = i18n.Msg("feature.backup.wizard.output.prompt")
+	msgWizardOutputHint   = i18n.Msg("feature.backup.wizard.output.hint")
+)
+
 const (
-	msgTitle   = "데이터 백업"
-	msgSummary = "선택한 데이터 볼륨·호스트 연결 폴더·이미지를 로컬 폴더에 백업. 볼륨·폴더는 서비스를 잠시 멈추고, 이미지는 docker save만 수행."
-	msgUsage   = `dcraft backup --volume <볼륨 키> --bind <호스트 폴더> --image <서비스> --output <폴더> [--path <스택 폴더>]
-
-선택한 스택의 이름 있는 데이터 볼륨, Compose가 선언한 호스트 연결 폴더, 선택한 서비스의 이미지만 백업.
-이미지·로그·환경 변수·비밀 파일을 무차별로 모으지 않음. 소비 서비스를 확인해
-도구가 중지한 서비스만 백업 후 다시 시작하며 다른 스택의 컨테이너는 중지하지 않음.
-이미지 저장(docker save)은 읽기 전용이라 서비스를 중지하지 않음.`
-
 	msgNoBackend       = "백업 기능이 데이터 경계와 연결되지 않았음."
 	msgNoBackendAction = "dcraft를 다시 빌드하거나 설치한 뒤 실행."
 
@@ -195,7 +221,7 @@ const (
 )
 
 // Exported user-facing text for the registration unit.
-const (
+var (
 	MsgTitle           = msgTitle
 	MsgSummary         = msgSummary
 	MsgUsage           = msgUsage
@@ -204,12 +230,6 @@ const (
 )
 
 const (
-	msgWizardTitle          = "데이터 백업 설정"
-	msgWizardSourceTitle    = "백업할 데이터 선택"
-	msgWizardSourcePrompt   = "현재 스택의 이름 있는 볼륨, Compose가 선언한 호스트 연결 폴더, 서비스 이미지. Space로 여러 항목을 함께 선택하고 Enter로 확정."
-	msgWizardOutputTitle    = "백업 저장 폴더"
-	msgWizardOutputPrompt   = "백업 파일을 저장할 호스트 폴더 입력. dcraft는 숨은 기본 위치를 선택하지 않음."
-	msgWizardOutputHint     = "예: ./dcraft-backups (상대 경로는 현재 작업 폴더 기준, 연결 폴더 안은 사용할 수 없음)"
 	msgWizardOutputDefault  = "./dcraft-backups"
 	msgWizardRecheck        = "실행 직전에 볼륨·연결 폴더·이미지·소비자·서비스 상태를 다시 확인. 선택이 바뀌면 백업하지 않음."
 	msgWizardImagePrefix    = "이미지 "

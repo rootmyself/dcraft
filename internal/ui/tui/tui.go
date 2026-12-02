@@ -1805,7 +1805,7 @@ func (m *Model) serviceTable(compact bool) core.Table {
 		if m.serviceCursor == i+1 {
 			marker = m.theme.Glyphs.Sel
 		}
-		state := present.StateLabelValue(svc.State)
+		state := present.StateLabelValue(svc.State, core.DefaultCatalog())
 		stateBadge := present.StateBadgeValue(svc.State)
 		stateEmphasis := present.StateEmphasisValue(svc.State)
 		if compact {
@@ -1820,7 +1820,7 @@ func (m *Model) serviceTable(compact bool) core.Table {
 				{Text: svc.Name, Detail: svc.Name},
 				{Text: state, Badge: stateBadge, Emphasis: stateEmphasis},
 				{Text: fmt.Sprintf("%d", svc.Instances)},
-				{Text: present.HealthLabelValue(svc.Health), Badge: present.HealthBadgeValue(svc.Health)},
+				{Text: present.HealthLabelValue(svc.Health, core.DefaultCatalog()), Badge: present.HealthBadgeValue(svc.Health)},
 				{Text: serviceImageLabel(svc), Detail: svc.Image},
 				{Text: servicePortLabel(svc), Detail: svc.Ports},
 			},
@@ -1996,7 +1996,7 @@ func (m *Model) followServiceCursor() {
 func serviceFoldedHealth(health string) (string, bool) {
 	switch stack.Health(health) {
 	case stack.HealthUnhealthy, stack.HealthStarting:
-		return present.HealthLabelValue(health), true
+		return present.HealthLabelValue(health, core.DefaultCatalog()), true
 	default:
 		return "", false
 	}

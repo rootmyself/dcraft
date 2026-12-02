@@ -53,17 +53,62 @@ type copyClass struct {
 	markers []string
 	ceiling int
 	period  bool
+	// perLine measures each line instead of the whole value. Help prose is
+	// wrapped by the terminal, so a paragraph is judged one line at a time.
+	perLine bool
 }
 
-// classify picks the class named by the key prefix.
+// helpProse is a flag description or usage note. Unlike a label it may end with
+// a period, and its ceiling applies per line because that is the unit a terminal
+// wraps. The ceiling is generous: the matrix tops out at 200 columns and a line
+// is allowed to fill most of it.
+var helpProse = copyClass{name: "help prose", ceiling: 220, period: true, perLine: true}
+
+// labelClass is a short label outside the menu: an approval kind or a wizard
+// title. It is held to a noun phrase but not to the 18-column sidebar width.
+var labelClass = copyClass{name: "label", ceiling: 30}
+
+// classify picks the class named by the key shape. The trailing segment wins
+// because a key that names its area (`menu`) and its shape (`summary`) is a
+// summary: the ceiling and punctuation rule are about the shape.
 func classify(key string) copyClass {
-	for _, segment := range strings.Split(key, ".") {
+	segments := strings.Split(key, ".")
+	switch segments[len(segments)-1] {
+	case "label":
+		// A menu row has the tight 18-character ceiling; an approval label or
+		// a wizard title is a label too, but the menu width does not govern it.
+		for _, segment := range segments {
+			if segment == "menu" {
+				return classNamed("menu label")
+			}
+		}
+		return labelClass
+	case "summary":
+		return classNamed("one-line summary")
+	case "usage", "note", "prompt":
+		return helpProse
+	}
+	if strings.HasPrefix(segments[len(segments)-1], "help") {
+		return helpProse
+	}
+	for _, segment := range segments {
 		for _, class := range copyClasses {
 			for _, marker := range class.markers {
 				if segment == marker || strings.HasPrefix(segment, marker+"_") {
 					return class
 				}
 			}
+		}
+	}
+	return defaultClass
+}
+
+// classNamed returns a class from the table by name, so a trailing shape and a
+// key prefix agree on the same ceiling.
+func classNamed(name string) copyClass {
+	for _, class := range copyClasses {
+		if class.name == name {
+			return class
 		}
 	}
 	return defaultClass
@@ -104,22 +149,28 @@ func checkEnglish(entry catalogText) []violation {
 			text: entry.key + "." + entry.field + ": " + rule + ": " + strings.TrimSpace(entry.text),
 		})
 	}
-	switch {
-	case strings.Contains(entry.text, "!"):
-		add("no exclamation mark")
-	case strings.Contains(entry.text, "  "):
-		add("no double space")
-	case strings.HasSuffix(entry.text, " ") || strings.HasSuffix(entry.text, "\t"):
-		add("no trailing space")
+	lines := []string{entry.text}
+	if class.perLine {
+		lines = strings.Split(entry.text, "\n")
+	}
+	for _, line := range lines {
+		switch {
+		case strings.Contains(line, "!"):
+			add("no exclamation mark")
+		case strings.Contains(strings.TrimLeft(line, " \t"), "  "):
+			add("no double space")
+		case strings.HasSuffix(line, " ") || strings.HasSuffix(line, "\t"):
+			add("no trailing space")
+		}
+		if length := utf8.RuneCountInString(line); length > class.ceiling {
+			add("over the " + strconv.Itoa(class.ceiling) + "-character " + class.name + " ceiling")
+		}
 	}
 	if !class.period && strings.HasSuffix(entry.text, ".") {
 		add("no trailing period on a " + class.name)
 	}
 	if !class.period && strings.HasSuffix(entry.text, "?") {
 		add("no trailing question mark on a " + class.name)
-	}
-	if length := utf8.RuneCountInString(entry.text); length > class.ceiling {
-		add("over the " + strconv.Itoa(class.ceiling) + "-character " + class.name + " ceiling")
 	}
 	return out
 }

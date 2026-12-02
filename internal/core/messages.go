@@ -1,6 +1,9 @@
 package core
 
 // Korean user-facing messages owned by the shared operation seam.
+
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 const (
 	msgStageResolveTarget   = "대상 확인"
 	msgStagePreflight       = "환경 확인"
@@ -62,11 +65,14 @@ const (
 	msgServiceCatalogUnavailableAction = "dcraft status로 스택 상태를 확인한 뒤 다시 시도."
 )
 
-func approvalRequiredMessage(kind ApprovalKind) string {
+// approvalRequiredMessage is the one diagnostic the engine composes from a
+// catalog entry plus the approval's own label, so the sentence and the label
+// follow the reader's language together.
+func approvalRequiredMessage(c *i18n.Catalog, kind ApprovalKind) string {
 	if kind == ApprovalInstall {
-		return "Compose 설치에는 별도 승인이 필요. 승인 없이는 내려받거나 파일을 만들지 않음."
+		return i18n.Msg(msgApprovalRequiredInstall).String(c)
 	}
-	return "이 작업에는 " + kind.KoreanLabel() + " 승인이 필요."
+	return i18n.Msg(msgApprovalRequired, c.Text(kind.MsgID())).String(c)
 }
 
 func approvalRequiredActions(kind ApprovalKind) []string {

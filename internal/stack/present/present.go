@@ -10,28 +10,29 @@ package present
 
 import (
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
 
-// StateLabel is the Korean label of one aggregate service state. An unknown
-// machine value is shown as-is: inventing a Korean word for a state this build
-// does not know would hide the fact.
-func StateLabel(state stack.ServiceState) string {
+// StateLabel is the label of one aggregate service state, resolved through the
+// catalog the caller passes. An unknown machine value is shown as-is: inventing
+// a word for a state this build does not know would hide the fact.
+func StateLabel(state stack.ServiceState, c *i18n.Catalog) string {
 	switch state {
 	case stack.StateRunning:
-		return msgStateRunning
+		return c.Text(MsgStateRunning)
 	case stack.StateExited:
-		return msgStateExited
+		return c.Text(MsgStateExited)
 	case stack.StatePaused:
-		return msgStatePaused
+		return c.Text(MsgStatePaused)
 	case stack.StateRestarting:
-		return msgStateRestarting
+		return c.Text(MsgStateRestarting)
 	case stack.StateCreated:
-		return msgStateCreated
+		return c.Text(MsgStateCreated)
 	case stack.StateNotCreated:
-		return msgStateNotCreated
+		return c.Text(MsgStateNotCreated)
 	case "":
-		return msgStateUnknown
+		return c.Text(MsgStateUnknown)
 	default:
 		return string(state)
 	}
@@ -39,7 +40,9 @@ func StateLabel(state stack.ServiceState) string {
 
 // StateLabelValue is StateLabel for the raw machine value published by
 // core.ServiceStatus, which mirrors stack.ServiceState as a string.
-func StateLabelValue(state string) string { return StateLabel(stack.ServiceState(state)) }
+func StateLabelValue(state string, c *i18n.Catalog) string {
+	return StateLabel(stack.ServiceState(state), c)
+}
 
 // StateBadge pairs a state with its semantic icon. Paused deliberately has no
 // badge: `■ 일시정지됨` is one cell wider than the approved state column, and
@@ -80,26 +83,28 @@ func StateEmphasis(state stack.ServiceState) core.Emphasis {
 // StateEmphasisValue is StateEmphasis for the raw value of core.ServiceStatus.
 func StateEmphasisValue(state string) core.Emphasis { return StateEmphasis(stack.ServiceState(state)) }
 
-// HealthLabel is the TUI wording of one healthcheck result. Its sentences are
-// deliberately short: the column is eight cells, and the icon carries the same
-// meaning as a second channel.
-func HealthLabel(health stack.Health) string {
+// HealthLabel is the wording of one healthcheck result, resolved through the
+// catalog the caller passes. Its sentences are deliberately short: the column is
+// eight cells, and the icon carries the same meaning as a second channel.
+func HealthLabel(health stack.Health, c *i18n.Catalog) string {
 	switch health {
 	case stack.HealthNone, "":
-		return msgHealthNone
+		return c.Text(MsgHealthNone)
 	case stack.HealthHealthy:
-		return msgHealthHealthy
+		return c.Text(MsgHealthHealthy)
 	case stack.HealthStarting:
-		return msgHealthStarting
+		return c.Text(MsgHealthStarting)
 	case stack.HealthUnhealthy:
-		return msgHealthUnhealthy
+		return c.Text(MsgHealthUnhealthy)
 	default:
 		return string(health)
 	}
 }
 
 // HealthLabelValue is HealthLabel for the raw value of core.ServiceStatus.
-func HealthLabelValue(health string) string { return HealthLabel(stack.Health(health)) }
+func HealthLabelValue(health string, c *i18n.Catalog) string {
+	return HealthLabel(stack.Health(health), c)
+}
 
 // HealthBadge pairs a healthcheck result with its semantic icon. None carries
 // no badge: a missing healthcheck is not a state of the container.

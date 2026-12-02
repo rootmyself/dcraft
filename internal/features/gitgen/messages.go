@@ -1,21 +1,60 @@
 package gitgen
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing registration text owned by the Git generator. Command
 // names, flag names and machine values stay English.
+// Descriptor and wizard text is owned by the catalog; the Korean values are
+// byte-identical to the literals they replaced.
+var (
+	msgTitle       = i18n.Msg("feature.gitgen.title")
+	msgSummary     = i18n.Msg("feature.gitgen.summary")
+	msgMenuLabel   = i18n.Msg("feature.gitgen.menu.run.label")
+	msgMenuSummary = i18n.Msg("feature.gitgen.menu.run.summary")
+	msgUsage       = core.Usage{
+		Segments: []core.UsageSegment{
+			{Literal: "dcraft generate-git-hook --repo <"},
+			{Arg: core.UsageArgRepo},
+			{Literal: "> --ref <"},
+			{Arg: core.UsageArgRef},
+			{Literal: "> --dest <"},
+			{Arg: core.UsageArgDest},
+			{Literal: "> --output <"},
+			{Arg: core.UsageArgScriptPath},
+			{Literal: "> [--stage pre|post] --approve file_overwrite\n\n"},
+		},
+		Note: i18n.Msg("feature.gitgen.usage.note"),
+	}
+
+	msgFlagRepo  = i18n.Msg("feature.gitgen.flag.repo.usage")
+	msgFlagRef   = i18n.Msg("feature.gitgen.flag.ref.usage")
+	msgFlagDest  = i18n.Msg("feature.gitgen.flag.dest.usage")
+	msgFlagOut   = i18n.Msg("feature.gitgen.flag.output.usage")
+	msgFlagStage = i18n.Msg("feature.gitgen.flag.stage.usage")
+
+	msgWizardTitle       = i18n.Msg("feature.gitgen.wizard.title")
+	msgWizardRepoTitle   = i18n.Msg("feature.gitgen.wizard.repo.title")
+	msgWizardRepoPrompt  = i18n.Msg("feature.gitgen.wizard.repo.prompt")
+	msgWizardRepoHint    = i18n.Msg("feature.gitgen.wizard.repo.hint")
+	msgWizardRefTitle    = i18n.Msg("feature.gitgen.wizard.ref.title")
+	msgWizardRefPrompt   = i18n.Msg("feature.gitgen.wizard.ref.prompt")
+	msgWizardRefHint     = i18n.Msg("feature.gitgen.wizard.ref.hint")
+	msgWizardDestTitle   = i18n.Msg("feature.gitgen.wizard.dest.title")
+	msgWizardDestPrompt  = i18n.Msg("feature.gitgen.wizard.dest.prompt")
+	msgWizardDestHint    = i18n.Msg("feature.gitgen.wizard.dest.hint")
+	msgWizardOutTitle    = i18n.Msg("feature.gitgen.wizard.output.title")
+	msgWizardOutPrompt   = i18n.Msg("feature.gitgen.wizard.output.prompt")
+	msgWizardOutHint     = i18n.Msg("feature.gitgen.wizard.output.hint")
+	msgWizardStageTitle  = i18n.Msg("feature.gitgen.wizard.stage.title")
+	msgWizardStagePrompt = i18n.Msg("feature.gitgen.wizard.stage.prompt")
+	msgWizardPreLabel    = i18n.Msg("feature.gitgen.wizard.stage.pre")
+	msgWizardPostLabel   = i18n.Msg("feature.gitgen.wizard.stage.post")
+)
+
 const (
-	msgTitle       = "Git 호스트 스크립트 생성"
-	msgSummary     = "저장소·ref·받을 폴더를 물어 보고 검토할 수 있는 Git 갱신 스크립트를 만듦. 생성은 등록·실행·신뢰 승인이 아니며 원격에 접속하지 않음."
-	msgMenuLabel   = "Git"
-	msgMenuSummary = "저장소를 받아 오는 스크립트를 생성."
-	msgUsage       = "dcraft generate-git-hook --repo <저장소> --ref <branch|tag|전체 SHA> --dest <받을 폴더> --output <스크립트 경로> [--stage pre|post] --approve file_overwrite\n\n" +
-		"생성한 스크립트는 자동 등록·자동 실행되지 않음. 출력에 표시되는 dcraft hooks --add 명령으로 직접 등록하고 첫 실행에는 별도의 script_trust 승인이 필요."
-
-	msgFlagRepo  = "Git 저장소 URL 또는 로컬 경로. 인증 정보가 들어간 URL은 거부."
-	msgFlagRef   = "branch, tag 또는 40/64자 전체 SHA. refs/heads/..., refs/tags/... 형식도 허용."
-	msgFlagDest  = "받을 폴더. 프로젝트 폴더 안이어야 하며 프로젝트 루트·스크립트 폴더와 같을 수 없음."
-	msgFlagOut   = "생성할 스크립트 파일 경로. 부모 폴더가 없으면 만들고 0755로 저장."
-	msgFlagStage = "실행 시점: pre(up/update 전, 실패 시 본 작업 차단) 또는 post(본 작업 후, 실패는 경고)."
-
 	msgStageValidate = "입력 검증"
 	msgStageWrite    = "스크립트 저장"
 
@@ -68,22 +107,4 @@ const (
 	msgDoneNotRun     = "아직 등록하거나 실행하지 않았음. 다음 명령으로 직접 등록."
 	msgDoneTrust      = "첫 실행 또는 내용 변경 후에는 별도의 script_trust 승인이 필요."
 	msgDoneGeneration = "생성 시 원격 저장소에 접속하지 않았음."
-
-	msgWizardTitle       = "Git 호스트 스크립트 생성"
-	msgWizardRepoTitle   = "저장소"
-	msgWizardRepoPrompt  = "Git 저장소 URL 또는 로컬 경로 입력."
-	msgWizardRepoHint    = "예: https://github.com/acme/web.git · git@github.com:acme/api.git (인증 정보가 든 URL은 거부)"
-	msgWizardRefTitle    = "ref"
-	msgWizardRefPrompt   = "branch, tag 또는 전체 SHA를 입력."
-	msgWizardRefHint     = "예: main · v1.2.0 · refs/tags/v1.2.0 (40자 전체 SHA 가능, 짧은 SHA는 지원하지 않음)"
-	msgWizardDestTitle   = "받을 폴더"
-	msgWizardDestPrompt  = "프로젝트 폴더 안에서 소스를 받을 폴더 입력."
-	msgWizardDestHint    = "예: src · services/api · vendor/web (프로젝트 루트나 스크립트 폴더와 같을 수 없음)"
-	msgWizardOutTitle    = "스크립트 경로"
-	msgWizardOutPrompt   = "생성할 스크립트 파일 경로 입력."
-	msgWizardOutHint     = "예: scripts/git-sync.sh · scripts/fetch-api.sh · deploy/update-web.sh"
-	msgWizardStageTitle  = "실행 시점"
-	msgWizardStagePrompt = "up/update의 어느 시점에 실행할지 선택."
-	msgWizardPreLabel    = "사전 (본 작업 전, 실패 시 차단)"
-	msgWizardPostLabel   = "사후 (본 작업 완료 후, 실패는 경고)"
 )

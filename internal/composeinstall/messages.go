@@ -1,12 +1,21 @@
 package composeinstall
 
+import (
+	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
+
 // Korean user-facing text owned by the Compose install feature. Commands,
 // flags, JSON keys and machine values stay English.
-const (
-	msgTitle   = "Compose 설치"
-	msgSummary = "누락된 Docker Compose를 공식 배포물로 설치하고 다시 확인."
-	msgUsage   = "dcraft install-compose [--approve install] [--json]"
+// Descriptor text is owned by the catalog; the Korean values are byte-identical
+// to the literals they replaced.
+var (
+	msgTitle   = i18n.Msg("feature.install_compose.title")
+	msgSummary = i18n.Msg("feature.install_compose.summary")
+	msgUsage   = core.Usage{Segments: []core.UsageSegment{{Literal: "dcraft install-compose [--approve install] [--json]"}}}
+)
 
+const (
 	msgPlanTitle = "Compose 설치 계획"
 
 	msgStagePlan     = "설치 계획"
