@@ -16,6 +16,9 @@ import (
 // references and shares all validation with the CLI action path and the TUI
 // wizard's apply path.
 type Feature struct {
+	// catalog is the language the run started in (decision D2).
+	// Present, Document and the wizard preview resolve their text in it.
+	catalog *i18n.Catalog
 	identity stack.Identity
 	runtime  *secretref.Runtime
 	builds   []BuildModelReader
@@ -99,6 +102,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // "apply" saves the answers collected by the TUI; otherwise the explicit CLI
 // flags choose list/add/remove.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	switch in.Option("wizard") {
 	case "steps":
 		return f.wizardSteps(ctx, in)
@@ -113,7 +117,7 @@ func (f *Feature) runFlags(ctx context.Context, in core.Invocation) (any, error)
 	remove := in.BoolOption("remove")
 	list := in.BoolOption("list")
 	if countTrue(add, remove, list) > 1 {
-		return nil, inputError(msgActionConflict, "")
+		return nil, inputError(text(f.catalog, msgActionConflict), "", f.catalog)
 	}
 	switch {
 	case add:
@@ -163,10 +167,10 @@ func (f *Feature) add(ctx context.Context, in core.Invocation, ref secretref.Ref
 	if ref.Phase == secretref.PhaseBuild && ref.Delivery == "" {
 		ref.Delivery = secretref.DeliveryFile
 	}
-	if err := requireAddInput(ref); err != nil {
+	if err := requireAddInput(ref, f.catalog); err != nil {
 		return nil, err
 	}
-	err = core.RunStage(in.Reporter, "validate", msgStageValidate, func() error {
+	err = core.RunStage(in.Reporter, "validate", text(f.catalog, msgStageValidate), func() error {
 		if err := secretref.ValidateReference(ref); err != nil {
 			return err
 		}
@@ -174,8 +178,8 @@ func (f *Feature) add(ctx context.Context, in core.Invocation, ref secretref.Ref
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategoryInternal,
 				Severity:    core.SeverityError,
-				Message:     msgNoCompose,
-				NextActions: []string{msgNoComposeAction},
+				Message:     text(f.catalog, msgNoCompose),
+				NextActions: []string{text(f.catalog, msgNoComposeAction)},
 			})
 		}
 		cfg, err := f.identity.ConfigInfo(ctx, in.Target)
@@ -191,18 +195,18 @@ func (f *Feature) add(ctx context.Context, in core.Invocation, ref secretref.Ref
 	if err != nil {
 		return nil, err
 	}
-	cat, err := core.RunStageValue(in.Reporter, "save", msgStageSave, func() (secretref.Catalog, error) {
+	cat, err := core.RunStageValue(in.Reporter, "save", text(f.catalog, msgStageSave), func() (secretref.Catalog, error) {
 		return secretref.Add(in.Target.ProjectDir, ref)
 	})
 	if err != nil {
 		return nil, err
 	}
-	if err := core.RunStage(in.Reporter, "regenerate", msgStageRegenerate, func() error {
+	if err := core.RunStage(in.Reporter, "regenerate", text(f.catalog, msgStageRegenerate), func() error {
 		return f.regenerate(in.Target)
 	}); err != nil {
 		return nil, err
 	}
-	return f.buildReport(in, "add", cat, []string{msgAdded})
+	return f.buildReport(in, "add", cat, []string{text(f.catalog, msgAdded)})
 }
 
 func (f *Feature) remove(ctx context.Context, in core.Invocation, services []string) (any, error) {
@@ -213,7 +217,7 @@ func (f *Feature) remove(ctx context.Context, in core.Invocation, services []str
 	delivery := secretref.Delivery(strings.TrimSpace(in.Option("delivery")))
 	target := strings.TrimSpace(in.Option("target"))
 	if delivery == "" || target == "" {
-		return nil, inputError(msgRemoveNeeds, "delivery,target")
+		return nil, inputError(text(f.catalog, msgRemoveNeeds), "delivery,target", f.catalog)
 	}
 	before, err := secretref.Load(in.Target.ProjectDir)
 	if err != nil {
@@ -228,30 +232,30 @@ func (f *Feature) remove(ctx context.Context, in core.Invocation, services []str
 		}
 	}
 	if removed == nil {
-		return nil, inputError(fmt.Sprintf(msgRemoveMissing, service, string(delivery), target), "")
+		return nil, inputError(fmt.Sprintf(text(f.catalog, msgRemoveMissing), service, string(delivery), target), "", f.catalog)
 	}
-	cat, err := core.RunStageValue(in.Reporter, "remove", msgStageRemove, func() (secretref.Catalog, error) {
+	cat, err := core.RunStageValue(in.Reporter, "remove", text(f.catalog, msgStageRemove), func() (secretref.Catalog, error) {
 		return secretref.Remove(in.Target.ProjectDir, service, delivery, target)
 	})
 	if err != nil {
 		return nil, err
 	}
-	if err := core.RunStage(in.Reporter, "regenerate", msgStageRegenerate, func() error {
+	if err := core.RunStage(in.Reporter, "regenerate", text(f.catalog, msgStageRegenerate), func() error {
 		return f.regenerate(in.Target)
 	}); err != nil {
 		return nil, err
 	}
-	notices := []string{msgRemoved}
+	notices := []string{text(f.catalog, msgRemoved)}
 	if removed.Phase == secretref.PhaseBuild {
-		notices = append(notices, msgRemovedBuildNotice)
+		notices = append(notices, text(f.catalog, msgRemovedBuildNotice))
 	} else if removed.Delivery == secretref.DeliveryFile {
-		notices = append(notices, msgRemovedFileNotice)
+		notices = append(notices, text(f.catalog, msgRemovedFileNotice))
 	}
 	return f.buildReport(in, "remove", cat, notices)
 }
 
 func (f *Feature) list(in core.Invocation, action string, notices []string) (any, error) {
-	cat, err := core.RunStageValue(in.Reporter, "list", msgStageList, func() (secretref.Catalog, error) {
+	cat, err := core.RunStageValue(in.Reporter, "list", text(f.catalog, msgStageList), func() (secretref.Catalog, error) {
 		return secretref.Load(in.Target.ProjectDir)
 	})
 	if err != nil {
@@ -268,8 +272,8 @@ func (f *Feature) regenerate(target core.Target) error {
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategorySecretApplyFailed,
 			Severity:    core.SeverityError,
-			Message:     msgOverrideFailed,
-			NextActions: []string{msgOverrideAction},
+			Message:     text(f.catalog, msgOverrideFailed),
+			NextActions: []string{text(f.catalog, msgOverrideAction)},
 		})
 	}
 	return nil
@@ -286,8 +290,8 @@ func (f *Feature) validateBuildService(ctx context.Context, in core.Invocation, 
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgBuildModelUnavailable,
-			NextActions: []string{msgNoComposeAction},
+			Message:     text(f.catalog, msgBuildModelUnavailable),
+			NextActions: []string{text(f.catalog, msgNoComposeAction)},
 		})
 	}
 	model, err := f.builds[0].UpdateModel(ctx, in.Target)
@@ -302,8 +306,8 @@ func (f *Feature) validateBuildService(ctx context.Context, in core.Invocation, 
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategoryBuildServiceInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgBuildServiceMissing, ref.Service),
-				NextActions: []string{msgBuildServiceAction},
+				Message:     fmt.Sprintf(text(f.catalog, msgBuildServiceMissing), ref.Service),
+				NextActions: []string{text(f.catalog, msgBuildServiceAction)},
 			})
 		}
 		return nil
@@ -311,8 +315,8 @@ func (f *Feature) validateBuildService(ctx context.Context, in core.Invocation, 
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgBuildServiceUnknown, ref.Service),
-		NextActions: []string{msgUnknownServiceAction},
+		Message:     fmt.Sprintf(text(f.catalog, msgBuildServiceUnknown), ref.Service),
+		NextActions: []string{text(f.catalog, msgUnknownServiceAction)},
 	})
 }
 
@@ -330,7 +334,7 @@ func (f *Feature) buildReport(in core.Invocation, action string, cat secretref.C
 			Field:      ref.Field,
 			Region:     ref.Region,
 			Profile:    ref.Profile,
-			Effect:     effectText(ref),
+			Effect:     effectText(ref, in.Catalog),
 		})
 	}
 	report := Report{
@@ -352,9 +356,9 @@ func (f *Feature) buildReport(in core.Invocation, action string, cat secretref.C
 		}
 	}
 	if len(views) > 0 {
-		report.Notices = append(report.Notices, disclosureMessages(views)...)
+		report.Notices = append(report.Notices, disclosureMessages(views, in.Catalog)...)
 	}
-	report.Notices = append(report.Notices, msgMigrationGuide)
+	report.Notices = append(report.Notices, text(f.catalog, msgMigrationGuide))
 	if report.Notices == nil {
 		report.Notices = []string{}
 	}
@@ -362,13 +366,13 @@ func (f *Feature) buildReport(in core.Invocation, action string, cat secretref.C
 }
 
 func (f *Feature) wizardSteps(ctx context.Context, in core.Invocation) (any, error) {
-	cfg, err := core.RunStageValue(in.Reporter, "prepare_wizard", msgStageWizard, func() (stack.ConfigInfo, error) {
+	cfg, err := core.RunStageValue(in.Reporter, "prepare_wizard", text(f.catalog, msgStageWizard), func() (stack.ConfigInfo, error) {
 		if f.identity == nil {
 			return stack.ConfigInfo{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryInternal,
 				Severity:    core.SeverityError,
-				Message:     msgNoCompose,
-				NextActions: []string{msgNoComposeAction},
+				Message:     text(f.catalog, msgNoCompose),
+				NextActions: []string{text(f.catalog, msgNoComposeAction)},
 			})
 		}
 		return f.identity.ConfigInfo(ctx, in.Target)
@@ -380,8 +384,8 @@ func (f *Feature) wizardSteps(ctx context.Context, in core.Invocation) (any, err
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryServiceUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgNoServices,
-			NextActions: []string{msgNoServicesAction},
+			Message:     text(f.catalog, msgNoServices),
+			NextActions: []string{text(f.catalog, msgNoServicesAction)},
 		})
 	}
 	serviceOptions := make([]core.WizardOption, 0, len(cfg.Services))
@@ -475,42 +479,42 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 		return "", err
 	}
 	var b strings.Builder
-	b.WriteString(msgPreviewTitle)
+	b.WriteString(text(f.catalog, msgPreviewTitle))
 	b.WriteString("\n")
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewService, ref.Service)
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewPhase, phaseLabel(ref.Phase))
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewDelivery, deliveryLabel(ref.Phase, ref.Delivery, ref.EffectiveTarget()))
-	fmt.Fprintf(&b, "%s: %s (%s)\n", msgPreviewSource, sourceLabel(ref.Source), ref.Ref)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewService), ref.Service)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewPhase), phaseLabel(ref.Phase, f.catalog))
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewDelivery), deliveryLabel(ref.Phase, ref.Delivery, ref.EffectiveTarget(), f.catalog))
+	fmt.Fprintf(&b, "%s: %s (%s)\n", text(f.catalog, msgPreviewSource), sourceLabel(ref.Source, f.catalog), ref.Ref)
 	if ref.Source == secretref.SourceAWS {
 		if ref.Field != "" {
-			fmt.Fprintf(&b, "%s: %s\n", msgPreviewField, ref.Field)
+			fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewField), ref.Field)
 		}
 		if ref.Region != "" {
-			fmt.Fprintf(&b, "%s: %s\n", msgPreviewRegion, ref.Region)
+			fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewRegion), ref.Region)
 		}
 		if ref.Profile != "" {
-			fmt.Fprintf(&b, "%s: %s\n", msgPreviewProfile, ref.Profile)
+			fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewProfile), ref.Profile)
 		}
 	}
-	fmt.Fprintf(&b, "%s: %s\n", msgPreviewEffect, effectText(ref))
-	b.WriteString(msgPreviewNote)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPreviewEffect), effectText(ref, f.catalog))
+	b.WriteString(text(f.catalog, msgPreviewNote))
 	if ref.Source == secretref.SourceAWS {
 		b.WriteString("\n")
-		b.WriteString(msgPreviewAWS)
+		b.WriteString(text(f.catalog, msgPreviewAWS))
 	}
 	if ref.Phase == secretref.PhaseBuild {
 		b.WriteString("\n")
-		b.WriteString(msgPreviewBuildFixed)
+		b.WriteString(text(f.catalog, msgPreviewBuildFixed))
 		b.WriteString("\n")
-		b.WriteString(msgPreviewBuildDockerfile)
+		b.WriteString(text(f.catalog, msgPreviewBuildDockerfile))
 		b.WriteString("\n")
-		b.WriteString(msgPreviewBuildCache)
+		b.WriteString(text(f.catalog, msgPreviewBuildCache))
 	} else if ref.Delivery == secretref.DeliveryEnvironment {
 		b.WriteString("\n")
-		b.WriteString(msgPreviewEnvVisible)
+		b.WriteString(text(f.catalog, msgPreviewEnvVisible))
 	} else {
 		b.WriteString("\n")
-		b.WriteString(msgPreviewFileApp)
+		b.WriteString(text(f.catalog, msgPreviewFileApp))
 	}
 	return b.String(), nil
 }
@@ -542,17 +546,17 @@ func singleService(in core.Invocation, fromOption string) (string, error) {
 	}
 	if fromOption != "" {
 		if len(services) > 0 && (len(services) > 1 || services[0] != fromOption) {
-			return "", inputError(msgOneService, "")
+			return "", inputError(text(in.Catalog, msgOneService), "", in.Catalog)
 		}
 		return fromOption, nil
 	}
 	if len(services) != 1 {
-		return "", inputError(msgOneService, "")
+		return "", inputError(text(in.Catalog, msgOneService), "", in.Catalog)
 	}
 	return services[0], nil
 }
 
-func requireAddInput(ref secretref.Reference) error {
+func requireAddInput(ref secretref.Reference, cat *i18n.Catalog) error {
 	var missing []string
 	if ref.Delivery == "" {
 		missing = append(missing, "delivery")
@@ -564,27 +568,27 @@ func requireAddInput(ref secretref.Reference) error {
 		missing = append(missing, "ref")
 	}
 	if len(missing) > 0 {
-		return inputError(fmt.Sprintf(msgMissingInput, strings.Join(missing, ", ")), strings.Join(missing, ","))
+		return inputError(fmt.Sprintf(text(cat, msgMissingInput), strings.Join(missing, ", ")), strings.Join(missing, ","), cat)
 	}
 	return nil
 }
 
-func effectText(ref secretref.Reference) string {
+func effectText(ref secretref.Reference, cat *i18n.Catalog) string {
 	target := ref.EffectiveTarget()
 	if ref.Phase == secretref.PhaseBuild {
-		return fmt.Sprintf(msgEffectBuild, target, "/run/secrets/"+target)
+		return fmt.Sprintf(text(cat, msgEffectBuild), target, "/run/secrets/"+target)
 	}
 	switch ref.Delivery {
 	case secretref.DeliveryEnvironment:
-		return fmt.Sprintf(msgEffectEnv, target)
+		return fmt.Sprintf(text(cat, msgEffectEnv), target)
 	case secretref.DeliveryFile:
-		return fmt.Sprintf(msgEffectFile, ref.TargetPath())
+		return fmt.Sprintf(text(cat, msgEffectFile), ref.TargetPath())
 	default:
-		return msgEffectUnknown
+		return text(cat, msgEffectUnknown)
 	}
 }
 
-func disclosureMessages(views []ReferenceView) []string {
+func disclosureMessages(views []ReferenceView, cat *i18n.Catalog) []string {
 	var notices []string
 	hasEnv, hasFile, hasBuild, hasAWS := false, false, false, false
 	for _, view := range views {
@@ -603,65 +607,65 @@ func disclosureMessages(views []ReferenceView) []string {
 		}
 	}
 	if hasEnv {
-		notices = append(notices, msgEnvVisible)
+		notices = append(notices, text(cat, msgEnvVisible))
 	}
 	if hasFile {
-		notices = append(notices, msgFileApp)
+		notices = append(notices, text(cat, msgFileApp))
 	}
 	if hasBuild {
-		notices = append(notices, msgBuildFixed, msgBuildDockerfile, msgBuildCache, msgBuildNoFallback)
+		notices = append(notices, text(cat, msgBuildFixed), text(cat, msgBuildDockerfile), text(cat, msgBuildCache), text(cat, msgBuildNoFallback))
 	}
 	if hasAWS {
-		notices = append(notices, msgAWSCredentialDisclosure, msgAWSFetchPolicy)
+		notices = append(notices, text(cat, msgAWSCredentialDisclosure), text(cat, msgAWSFetchPolicy))
 	}
 	return notices
 }
 
-func phaseLabel(phase secretref.Phase) string {
+func phaseLabel(phase secretref.Phase, cat *i18n.Catalog) string {
 	switch phase {
 	case secretref.PhaseRuntime:
-		return msgPhaseRuntime
+		return text(cat, msgPhaseRuntime)
 	case secretref.PhaseBuild:
-		return msgPhaseBuild
+		return text(cat, msgPhaseBuild)
 	default:
 		return string(phase)
 	}
 }
 
-func deliveryLabel(phase secretref.Phase, delivery secretref.Delivery, target string) string {
+func deliveryLabel(phase secretref.Phase, delivery secretref.Delivery, target string, cat *i18n.Catalog) string {
 	if phase == secretref.PhaseBuild {
-		return fmt.Sprintf(msgDeliveryBuildLabel, "/run/secrets/"+target)
+		return fmt.Sprintf(text(cat, msgDeliveryBuildLabel), "/run/secrets/"+target)
 	}
 	switch delivery {
 	case secretref.DeliveryEnvironment:
-		return fmt.Sprintf(msgDeliveryEnvLabel, target)
+		return fmt.Sprintf(text(cat, msgDeliveryEnvLabel), target)
 	case secretref.DeliveryFile:
-		return fmt.Sprintf(msgDeliveryFileLabel, "/run/secrets/"+target)
+		return fmt.Sprintf(text(cat, msgDeliveryFileLabel), "/run/secrets/"+target)
 	default:
 		return string(delivery)
 	}
 }
 
-func sourceLabel(source secretref.SourceType) string {
+func sourceLabel(source secretref.SourceType, cat *i18n.Catalog) string {
 	switch source {
 	case secretref.SourceEnv:
-		return msgSourceEnv
+		return text(cat, msgSourceEnv)
 	case secretref.SourceFile:
-		return msgSourceFile
+		return text(cat, msgSourceFile)
 	case secretref.SourceAWS:
-		return msgSourceAWS
+		return text(cat, msgSourceAWS)
 	default:
 		return string(source)
 	}
 }
 
-func inputError(message, detail string) *core.Error {
+func inputError(message, detail string, cat *i18n.Catalog) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategorySecretInputInvalid,
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgInputActionOne, msgInputActionTwo},
+		NextActions: []string{text(cat, msgInputActionOne), text(cat, msgInputActionTwo)},
 	})
 }
 

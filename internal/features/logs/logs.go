@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/selector"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -24,6 +25,9 @@ const (
 
 // Feature is the registered logs command.
 type Feature struct {
+	// catalog is the language the run started in (decision D2).
+	// Present, Document and the wizard preview resolve their text in it.
+	catalog *i18n.Catalog
 	backend  stack.Backend
 	streamer stack.Streamer
 }
@@ -90,22 +94,23 @@ func (f *Feature) CanceledDiagnostic() core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryCanceled,
 		Severity:    core.SeverityWarning,
-		Message:     msgCanceled,
-		NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+		Message:     text(f.catalog, msgCanceled),
+		NextActions: []string{text(f.catalog, msgCanceledActionOne), text(f.catalog, msgCanceledActionTwo)},
 	}
 }
 
 // Run implements core.Feature.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.backend == nil || f.streamer == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(f.catalog, msgNoBackend),
+			NextActions: []string{text(f.catalog, msgNoBackendAction)},
 		})
 	}
-	index, err := parseIndex(in.Option("index"))
+	index, err := parseIndex(in.Option("index"), f.catalog)
 	if err != nil {
 		return nil, err
 	}
@@ -116,13 +121,13 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgServiceRequired,
-			NextActions: []string{msgServiceRequiredActionOne, msgServiceRequiredActionTwo},
+			Message:     text(f.catalog, msgServiceRequired),
+			NextActions: []string{text(f.catalog, msgServiceRequiredActionOne), text(f.catalog, msgServiceRequiredActionTwo)},
 		})
 	}
 	streams := in.IO.WithDefaults()
 
-	targets, err := core.RunStageValue(in.Reporter, stageSelect, msgStageSelect, func() (selector.LogTargetsResult, error) {
+	targets, err := core.RunStageValue(in.Reporter, stageSelect, text(f.catalog, msgStageSelect), func() (selector.LogTargetsResult, error) {
 		snap, inspectErr := f.backend.Inspect(ctx, in.Target)
 		if inspectErr != nil {
 			return selector.LogTargetsResult{}, inspectErr
@@ -159,17 +164,17 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		report.Instance = targets.Picked.Chosen.Name
 	}
 
-	in.Reporter.Begin(stageStream, msgStageStream)
+	in.Reporter.Begin(stageStream, text(f.catalog, msgStageStream))
 	streamErr := f.stream(ctx, in, req, streams)
 	switch {
 	case streamErr == nil:
 		in.Reporter.End(stageStream, core.StageSucceeded, "")
 	case errors.Is(streamErr, context.Canceled), errors.Is(streamErr, context.DeadlineExceeded), ctx.Err() != nil:
-		in.Reporter.End(stageStream, core.StageCanceled, msgStreamDetached)
+		in.Reporter.End(stageStream, core.StageCanceled, text(f.catalog, msgStreamDetached))
 		return nil, ctx.Err()
 	default:
 		in.Reporter.End(stageStream, core.StageFailed, "")
-		return nil, logsFailure(streamErr)
+		return nil, logsFailure(streamErr, f.catalog)
 	}
 	return Payload{Logs: report}, nil
 }
@@ -215,26 +220,26 @@ func (f *Feature) stream(ctx context.Context, in core.Invocation, req stack.Logs
 func (f *Feature) Present(res core.Result, width int) string {
 	payload, ok := res.Data.(Payload)
 	if !ok {
-		return msgNoPayload
+		return text(f.catalog, msgNoPayload)
 	}
 	report := payload.Logs
 	var b strings.Builder
-	b.WriteString(msgFinished)
+	b.WriteString(text(f.catalog, msgFinished))
 	target := strings.Join(report.Services, ", ")
 	if target == "" {
-		target = msgWholeStack
+		target = text(f.catalog, msgWholeStack)
 	}
-	fmt.Fprintf(&b, "\n%s: %s", msgTargetLabel, target)
+	fmt.Fprintf(&b, "\n%s: %s", text(f.catalog, msgTargetLabel), target)
 	if report.Instance != "" {
 		fmt.Fprintf(&b, " · %s #%d", report.Instance, report.Index)
 	}
 	if !report.Follow {
-		fmt.Fprintf(&b, "\n%s", msgNoFollowDone)
+		fmt.Fprintf(&b, "\n%s", text(f.catalog, msgNoFollowDone))
 	}
 	return strings.TrimRight(b.String(), "\n")
 }
 
-func parseIndex(raw string) (int, error) {
+func parseIndex(raw string, cat *i18n.Catalog) (int, error) {
 	value := strings.TrimSpace(raw)
 	if value == "" {
 		return -1, nil
@@ -244,14 +249,14 @@ func parseIndex(raw string) (int, error) {
 		return -1, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgInvalidIndex, raw),
-			NextActions: []string{msgInvalidIndexActionOne, msgInvalidIndexActionTwo},
+			Message:     fmt.Sprintf(text(cat, msgInvalidIndex), raw),
+			NextActions: []string{text(cat, msgInvalidIndexActionOne), text(cat, msgInvalidIndexActionTwo)},
 		})
 	}
 	return index, nil
 }
 
-func logsFailure(err error) error {
+func logsFailure(err error, cat *i18n.Catalog) error {
 	cause := err
 	var cmdErr *stack.CommandError
 	if errors.As(err, &cmdErr) {
@@ -260,9 +265,9 @@ func logsFailure(err error) error {
 	return core.FailCause(cause, core.Diagnostic{
 		Category:    core.CategoryLogsFailed,
 		Severity:    core.SeverityError,
-		Message:     msgFailure,
+		Message:     text(cat, msgFailure),
 		Detail:      detailOf(err),
-		NextActions: []string{msgFailureActionOne, msgFailureActionTwo},
+		NextActions: []string{text(cat, msgFailureActionOne), text(cat, msgFailureActionTwo)},
 	})
 }
 

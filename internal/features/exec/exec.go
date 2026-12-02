@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/selector"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -25,6 +26,9 @@ const (
 
 // Feature is the registered exec command.
 type Feature struct {
+	// catalog is the language the run started in (decision D2).
+	// Present, Document and the wizard preview resolve their text in it.
+	catalog  *i18n.Catalog
 	backend  stack.Backend
 	streamer stack.Streamer
 }
@@ -88,36 +92,37 @@ func (f *Feature) CanceledDiagnostic() core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryCanceled,
 		Severity:    core.SeverityWarning,
-		Message:     msgCanceled,
-		NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+		Message:     text(f.catalog, msgCanceled),
+		NextActions: []string{text(f.catalog, msgCanceledActionOne), text(f.catalog, msgCanceledActionTwo)},
 	}
 }
 
 // Run implements core.Feature.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	// Forgetting a remembered command is a local store edit: it never inspects
 	// the stack and never attaches, so it works with the engine stopped.
 	if forget := strings.TrimSpace(in.Option("forget")); forget != "" {
-		return forgetCommand(in.Target.ProjectDir, forget)
+		return forgetCommand(in.Target.ProjectDir, forget, in.Catalog)
 	}
 	if f.backend == nil || f.streamer == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(f.catalog, msgNoBackend),
+			NextActions: []string{text(f.catalog, msgNoBackendAction)},
 		})
 	}
-	command, err := commandArgv(in.Args)
+	command, err := commandArgv(in.Args, in.Catalog)
 	if err != nil {
 		return nil, err
 	}
-	index, err := parseIndex(in.Option("index"))
+	index, err := parseIndex(in.Option("index"), in.Catalog)
 	if err != nil {
 		return nil, err
 	}
 
-	selection, err := core.RunStageValue(in.Reporter, stageSelect, msgStageSelect, func() (selector.Selection, error) {
+	selection, err := core.RunStageValue(in.Reporter, stageSelect, text(f.catalog, msgStageSelect), func() (selector.Selection, error) {
 		snap, inspectErr := f.backend.Inspect(ctx, in.Target)
 		if inspectErr != nil {
 			return selector.Selection{}, inspectErr
@@ -154,7 +159,7 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 		TTY:      attach,
 	}
 
-	in.Reporter.Begin(stageAttach, msgStageAttach)
+	in.Reporter.Begin(stageAttach, text(f.catalog, msgStageAttach))
 	// An interactive attach that starts with bash asks the target first, so the
 	// OCI "no such file" error never reaches the screen. The probe is one
 	// non-interactive exec with discarded streams: it is not a stage and prints
@@ -163,14 +168,14 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	if attach && isBashCommand(req.Command) {
 		probe, probeErr := f.probeBash(ctx, in.Target, req)
 		if probeErr != nil {
-			in.Reporter.End(stageAttach, core.StageCanceled, msgTerminalRestored)
+			in.Reporter.End(stageAttach, core.StageCanceled, text(f.catalog, msgTerminalRestored))
 			return nil, probeErr
 		}
 		if probe == probeBashAbsent {
 			req.Command = append([]string{shellSh}, req.Command[1:]...)
 			report.Command = append([]string{}, req.Command...)
 			report.Substituted = true
-			report.Notices = append(report.Notices, msgBashAbsent)
+			report.Notices = append(report.Notices, text(f.catalog, msgBashAbsent))
 		}
 	}
 	result, streamErr := f.streamer.Exec(ctx, in.Target, req, streams)
@@ -179,20 +184,20 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	if substituted, ok := substitutionRetry(req.Command, result.Output); ok && streamErr == nil && result.ExitCode != 0 {
 		req.Command = substituted
 		report.Command = append([]string{}, substituted...)
-		in.Reporter.Begin(stageAttach, msgStageAttach)
+		in.Reporter.Begin(stageAttach, text(f.catalog, msgStageAttach))
 		result, streamErr = f.streamer.Exec(ctx, in.Target, req, streams)
 		report.Substituted = true
 	}
 	switch {
 	case errors.Is(streamErr, context.Canceled), errors.Is(streamErr, context.DeadlineExceeded), ctx.Err() != nil:
-		in.Reporter.End(stageAttach, core.StageCanceled, msgTerminalRestored)
+		in.Reporter.End(stageAttach, core.StageCanceled, text(f.catalog, msgTerminalRestored))
 		return nil, ctx.Err()
 	case streamErr != nil:
 		in.Reporter.End(stageAttach, core.StageFailed, "")
-		return nil, execFailure(streamErr)
+		return nil, execFailure(streamErr, in.Catalog)
 	case result.ExitCode != 0:
 		in.Reporter.End(stageAttach, core.StageFailed, "")
-		return nil, remoteFailure(report, result)
+		return nil, remoteFailure(report, result, in.Catalog)
 	}
 	in.Reporter.End(stageAttach, core.StageSucceeded, "")
 	if in.JSON {
@@ -205,13 +210,13 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	if looksLikeCredential(strings.Join(report.Command, " ")) {
 		// Conditional, so it names the actual command's risk rather than
 		// warning every reader about a value they did not type.
-		report.Notices = append(report.Notices, msgCredentialRisk)
+		report.Notices = append(report.Notices, text(in.Catalog, msgCredentialRisk))
 	} else {
-		remember := rememberCommand(in.Target.ProjectDir, report.Command)
+		remember := rememberCommand(in.Target.ProjectDir, report.Command, in.Catalog)
 		if remember.Created {
 			// The file exists for the first time, so this is the one place the
 			// ignore rule can be stated.
-			report.Notices = append(report.Notices, fmt.Sprintf(msgHistoryIgnore, historyIgnoreLine))
+			report.Notices = append(report.Notices, fmt.Sprintf(text(f.catalog, msgHistoryIgnore), historyIgnoreLine))
 		}
 	}
 	return Payload{Exec: report}, nil
@@ -219,38 +224,38 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 
 // Present implements core.Presenter for successful results.
 func (f *Feature) Present(res core.Result, width int) string {
-	return core.ValueLinesText(presentLines(res))
+	return core.ValueLinesText(f.presentLines(res))
 }
 
 // Document implements core.ViewPresenter. The service and the command are
 // declared kinds, so the TUI can paint them while the CLI text stays byte for
 // byte the same.
 func (f *Feature) Document(res core.Result) core.Document {
-	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: presentLines(res)}}}
+	return core.Document{Blocks: []core.Block{{Kind: core.BlockValueLines, Lines: f.presentLines(res)}}}
 }
 
-func presentLines(res core.Result) []core.ValueLine {
+func (f *Feature) presentLines(res core.Result) []core.ValueLine {
 	payload, ok := res.Data.(Payload)
 	if !ok {
-		return []core.ValueLine{{{Text: msgNoPayload}}}
+		return []core.ValueLine{{{Text: text(f.catalog, msgNoPayload)}}}
 	}
 	report := payload.Exec
-	finished := msgFinished
+	finished := text(f.catalog, msgFinished)
 	if report.Substituted {
-		finished += " " + msgSubstituted
+		finished += " " + text(f.catalog, msgSubstituted)
 	}
 	return []core.ValueLine{
 		{{Text: finished}},
 		{
-			{Text: msgServiceLabel + ": "},
+			{Text: text(f.catalog, msgServiceLabel) + ": "},
 			{Text: report.Service, Kind: core.ValueService},
 			{Text: fmt.Sprintf(" · %s #%d", report.Instance, report.Index)},
 		},
 		{
-			{Text: msgCommandLabel + ": "},
+			{Text: text(f.catalog, msgCommandLabel) + ": "},
 			{Text: strings.Join(report.Command, " "), Kind: core.ValueCommand},
 		},
-		{{Text: fmt.Sprintf("%s: %d · %s", msgExitLabel, report.ExitCode, msgServicesRunning)}},
+		{{Text: fmt.Sprintf("%s: %d · %s", text(f.catalog, msgExitLabel), report.ExitCode, text(f.catalog, msgServicesRunning))}},
 	}
 }
 
@@ -264,19 +269,19 @@ func composeIndex(selection selector.Selection) int {
 	return selection.Chosen.Index
 }
 
-func commandArgv(args []string) ([]string, error) {
+func commandArgv(args []string, cat *i18n.Catalog) ([]string, error) {
 	if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgCommandRequired,
-			NextActions: []string{msgCommandRequiredActionOne, msgCommandRequiredActionTwo},
+			Message:     text(cat, msgCommandRequired),
+			NextActions: []string{text(cat, msgCommandRequiredActionOne), text(cat, msgCommandRequiredActionTwo)},
 		})
 	}
 	return append([]string{}, args...), nil
 }
 
-func parseIndex(raw string) (int, error) {
+func parseIndex(raw string, cat *i18n.Catalog) (int, error) {
 	value := strings.TrimSpace(raw)
 	if value == "" {
 		return -1, nil
@@ -286,15 +291,15 @@ func parseIndex(raw string) (int, error) {
 		return -1, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf(msgInvalidIndex, raw),
-			NextActions: []string{msgInvalidIndexActionOne, msgInvalidIndexActionTwo},
+			Message:     fmt.Sprintf(text(cat, msgInvalidIndex), raw),
+			NextActions: []string{text(cat, msgInvalidIndexActionOne), text(cat, msgInvalidIndexActionTwo)},
 		})
 	}
 	return index, nil
 }
 
 // execFailure is a boundary/start failure before the command ran.
-func execFailure(err error) error {
+func execFailure(err error, cat *i18n.Catalog) error {
 	cause := err
 	var dockerErr *core.Error
 	if errors.As(err, &dockerErr) {
@@ -303,9 +308,9 @@ func execFailure(err error) error {
 	return core.FailCause(cause, core.Diagnostic{
 		Category:    core.CategoryExecFailed,
 		Severity:    core.SeverityError,
-		Message:     msgNotStarted,
+		Message:     text(cat, msgNotStarted),
 		Detail:      detailOf(err),
-		NextActions: []string{msgNotStartedActionOne, msgNotStartedActionTwo},
+		NextActions: []string{text(cat, msgNotStartedActionOne), text(cat, msgNotStartedActionTwo)},
 	})
 }
 
@@ -313,28 +318,28 @@ func execFailure(err error) error {
 // own exit stays 1 (operation failure); the remote code is carried in the
 // diagnostic's machine-readable exit_code field so a tool exit 2 is never
 // confused with dcraft's usage exit 2.
-func remoteFailure(report Report, result stack.ExecResult) error {
+func remoteFailure(report Report, result stack.ExecResult, cat *i18n.Catalog) error {
 	code := result.ExitCode
-	message := fmt.Sprintf(msgRemoteFailed, code)
+	message := fmt.Sprintf(text(cat, msgRemoteFailed), code)
 	if looksLikeMissingCommand(result.Output) {
-		message = fmt.Sprintf(msgCommandMissing, report.Command[0])
+		message = fmt.Sprintf(text(cat, msgCommandMissing), report.Command[0])
 	}
 	if looksLikeNotRunning(result.Output) {
-		message = fmt.Sprintf(msgServiceStopped, report.Service)
+		message = fmt.Sprintf(text(cat, msgServiceStopped), report.Service)
 	}
 	diag := core.Diagnostic{
 		Category:    core.CategoryExecFailed,
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      truncate(result.Output, 800),
-		NextActions: []string{msgRemoteFailedActionOne, msgRemoteFailedActionTwo},
+		NextActions: []string{text(cat, msgRemoteFailedActionOne), text(cat, msgRemoteFailedActionTwo)},
 		ExitCode:    &code,
 	}
 	if looksLikeMissingCommand(result.Output) {
-		diag.NextActions = []string{msgCommandMissingActionOne, msgCommandMissingActionTwo}
+		diag.NextActions = []string{text(cat, msgCommandMissingActionOne), text(cat, msgCommandMissingActionTwo)}
 	}
 	if looksLikeNotRunning(result.Output) {
-		diag.NextActions = []string{msgServiceStoppedActionOne, msgServiceStoppedActionTwo}
+		diag.NextActions = []string{text(cat, msgServiceStoppedActionOne), text(cat, msgServiceStoppedActionTwo)}
 	}
 	return core.Fail(diag)
 }

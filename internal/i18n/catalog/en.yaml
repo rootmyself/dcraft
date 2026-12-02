@@ -4214,3 +4214,833 @@ messages:
     en: "TODO %s"
   - id: domain.rollback.inline.plan_pin_line
     en: "TODO %s %s %s"
+  - id: feature.logs.stage_select
+    en: "TODO"
+  - id: feature.logs.stage_stream
+    en: "TODO"
+  - id: feature.logs.diagnostic.service_required
+    en: "TODO"
+  - id: feature.logs.next_action.service_required_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.service_required_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.logs.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.logs.diagnostic.invalid_index
+    en: "TODO %s"
+  - id: feature.logs.next_action.invalid_index_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.invalid_index_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.stream_detached
+    en: "TODO"
+  - id: feature.logs.diagnostic.canceled
+    en: "TODO"
+  - id: feature.logs.next_action.canceled_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.canceled_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.failure
+    en: "TODO"
+  - id: feature.logs.next_action.failure_action_one
+    en: "TODO"
+  - id: feature.logs.next_action.failure_action_two
+    en: "TODO"
+  - id: feature.logs.diagnostic.finished
+    en: "TODO"
+  - id: feature.logs.diagnostic.whole_stack
+    en: "TODO"
+  - id: feature.logs.diagnostic.target_label
+    en: "TODO"
+  - id: feature.logs.diagnostic.no_follow_done
+    en: "TODO"
+  - id: feature.status.stage_inspect
+    en: "TODO"
+  - id: feature.status.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.status.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.status.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.status.diagnostic.no_services
+    en: "TODO"
+  - id: feature.status.diagnostic.unknown_project
+    en: "TODO"
+  - id: feature.status.diagnostic.none
+    en: "TODO"
+  - id: feature.status.diagnostic.local_connection
+    en: "TODO"
+  - id: feature.status.diagnostic.no_instances
+    en: "TODO"
+  - id: feature.status.diagnostic.unconfigured
+    en: "TODO"
+  - id: feature.status.diagnostic.local_build
+    en: "TODO"
+  - id: feature.status.diagnostic.all_interfaces
+    en: "TODO"
+  - id: feature.status.diagnostic.dynamic_port
+    en: "TODO"
+  - id: feature.status.diagnostic.configured_port
+    en: "TODO"
+  - id: feature.status.diagnostic.no_healthcheck
+    en: "TODO"
+  - id: feature.status.diagnostic.healthcheck_configured
+    en: "TODO"
+  - id: feature.status.diagnostic.health_missing
+    en: "TODO"
+  - id: feature.status.diagnostic.health_starting
+    en: "TODO"
+  - id: feature.status.diagnostic.healthy_verified
+    en: "TODO"
+  - id: feature.status.diagnostic.healthy_unverified
+    en: "TODO"
+  - id: feature.status.diagnostic.health_unhealthy
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_no_check
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_starting
+    en: "TODO"
+  - id: feature.status.diagnostic.health_reason_partial
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_refresh_interactive
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_pending
+    en: "TODO"
+  - id: feature.status.diagnostic.guide_secrets
+    en: "TODO"
+  - id: feature.status.diagnostic.badge_services
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_running
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_instances
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_unhealthy
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_unverified
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_stopped
+    en: "TODO %d"
+  - id: feature.status.diagnostic.badge_not_created
+    en: "TODO %d"
+  - id: feature.status.diagnostic.pair_observed
+    en: "TODO"
+  - id: feature.status.diagnostic.pair_compose_file
+    en: "TODO"
+  - id: feature.status.diagnostic.pair_project
+    en: "TODO"
+  - id: feature.status.diagnostic.column_service
+    en: "TODO"
+  - id: feature.status.diagnostic.column_state
+    en: "TODO"
+  - id: feature.status.diagnostic.column_instances
+    en: "TODO"
+  - id: feature.status.diagnostic.column_health
+    en: "TODO"
+  - id: feature.status.diagnostic.column_image
+    en: "TODO"
+  - id: feature.status.diagnostic.column_port
+    en: "TODO"
+  - id: feature.status.diagnostic.empty_stack
+    en: "TODO"
+  - id: feature.status.diagnostic.no_port
+    en: "TODO"
+  - id: feature.status.diagnostic.empty_badge
+    en: "TODO"
+  - id: feature.secrets.diagnostic.no_compose
+    en: "TODO"
+  - id: feature.secrets.next_action.no_compose_action
+    en: "TODO"
+  - id: feature.secrets.diagnostic.no_services
+    en: "TODO"
+  - id: feature.secrets.next_action.no_services_action
+    en: "TODO"
+  - id: feature.secrets.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.secrets.diagnostic.one_service
+    en: "TODO"
+  - id: feature.secrets.diagnostic.missing_input
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.remove_needs
+    en: "TODO"
+  - id: feature.secrets.diagnostic.remove_missing
+    en: "TODO %s %s %s"
+  - id: feature.secrets.diagnostic.added
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed_file_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.removed_build_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.override_failed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_model_unavailable
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_service_missing
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.build_service_unknown
+    en: "TODO %s"
+  - id: feature.secrets.next_action.build_service_action
+    en: "TODO"
+  - id: feature.secrets.next_action.unknown_service_action
+    en: "TODO"
+  - id: feature.secrets.next_action.override_action
+    en: "TODO"
+  - id: feature.secrets.next_action.input_action_one
+    en: "TODO"
+  - id: feature.secrets.next_action.input_action_two
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_title
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_service
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_phase
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_delivery
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_source
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_field
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_region
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_profile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_effect
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_note
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_env_visible
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_file_app
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_fixed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_dockerfile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_build_cache
+    en: "TODO"
+  - id: feature.secrets.diagnostic.preview_a_w_s
+    en: "TODO"
+  - id: feature.secrets.diagnostic.phase_runtime
+    en: "TODO"
+  - id: feature.secrets.diagnostic.phase_build
+    en: "TODO"
+  - id: feature.secrets.diagnostic.delivery_env_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.delivery_file_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.delivery_build_label
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.source_env
+    en: "TODO"
+  - id: feature.secrets.diagnostic.source_file
+    en: "TODO"
+  - id: feature.secrets.diagnostic.source_a_w_s
+    en: "TODO"
+  - id: feature.secrets.diagnostic.effect_env
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.effect_file
+    en: "TODO %s"
+  - id: feature.secrets.diagnostic.effect_build
+    en: "TODO %s %s"
+  - id: feature.secrets.diagnostic.effect_unknown
+    en: "TODO"
+  - id: feature.secrets.diagnostic.env_visible
+    en: "TODO"
+  - id: feature.secrets.diagnostic.file_app
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_fixed
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_dockerfile
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_cache
+    en: "TODO"
+  - id: feature.secrets.diagnostic.build_no_fallback
+    en: "TODO"
+  - id: feature.secrets.diagnostic.a_w_s_credential_disclosure
+    en: "TODO"
+  - id: feature.secrets.diagnostic.a_w_s_fetch_policy
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_title
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_empty
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_config
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_override
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_build_override
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_source
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_effect
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_notice
+    en: "TODO"
+  - id: feature.secrets.diagnostic.list_add_hint
+    en: "TODO"
+  - id: feature.secrets.diagnostic.migration_guide
+    en: "TODO"
+  - id: feature.secrets.stage_validate
+    en: "TODO"
+  - id: feature.secrets.stage_save
+    en: "TODO"
+  - id: feature.secrets.stage_remove
+    en: "TODO"
+  - id: feature.secrets.stage_list
+    en: "TODO"
+  - id: feature.secrets.stage_regenerate
+    en: "TODO"
+  - id: feature.secrets.stage_wizard
+    en: "TODO"
+  - id: feature.exec.stage_select
+    en: "TODO"
+  - id: feature.exec.stage_attach
+    en: "TODO"
+  - id: feature.exec.diagnostic.forgot_command
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.forget_no_project
+    en: "TODO"
+  - id: feature.exec.next_action.forget_no_project_action
+    en: "TODO"
+  - id: feature.exec.next_action.forget_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.no_backend
+    en: "TODO"
+  - id: feature.exec.next_action.no_backend_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_required
+    en: "TODO"
+  - id: feature.exec.next_action.command_required_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.command_required_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.invalid_index
+    en: "TODO %s"
+  - id: feature.exec.next_action.invalid_index_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.invalid_index_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.terminal_restored
+    en: "TODO"
+  - id: feature.exec.diagnostic.canceled
+    en: "TODO"
+  - id: feature.exec.next_action.canceled_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.canceled_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.not_started
+    en: "TODO"
+  - id: feature.exec.next_action.not_started_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.not_started_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.remote_failed
+    en: "TODO %d"
+  - id: feature.exec.next_action.remote_failed_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.remote_failed_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_missing
+    en: "TODO %s"
+  - id: feature.exec.next_action.command_missing_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.command_missing_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.service_stopped
+    en: "TODO %s"
+  - id: feature.exec.next_action.service_stopped_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.service_stopped_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.nothing_running
+    en: "TODO"
+  - id: feature.exec.next_action.nothing_running_action_one
+    en: "TODO"
+  - id: feature.exec.next_action.nothing_running_action_two
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_unreadable
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_ignore
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.pick_instance
+    en: "TODO"
+  - id: feature.exec.next_action.pick_instance_action
+    en: "TODO"
+  - id: feature.exec.diagnostic.invalid_command
+    en: "TODO"
+  - id: feature.exec.next_action.invalid_command_action
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.finished
+    en: "TODO"
+  - id: feature.exec.diagnostic.substituted
+    en: "TODO"
+  - id: feature.exec.diagnostic.bash_absent
+    en: "TODO"
+  - id: feature.exec.diagnostic.service_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.exit_label
+    en: "TODO"
+  - id: feature.exec.diagnostic.services_running
+    en: "TODO"
+  - id: feature.hooks.stage_register
+    en: "TODO"
+  - id: feature.hooks.stage_remove
+    en: "TODO"
+  - id: feature.hooks.stage_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.hooks.diagnostic.missing_input
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.unknown_stage
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.no_service
+    en: "TODO"
+  - id: feature.hooks.next_action.no_service_action
+    en: "TODO"
+  - id: feature.hooks.next_action.input_action_one
+    en: "TODO"
+  - id: feature.hooks.next_action.input_action_two
+    en: "TODO"
+  - id: feature.hooks.diagnostic.added
+    en: "TODO"
+  - id: feature.hooks.diagnostic.removed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.no_hooks
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_pending
+    en: "TODO"
+  - id: feature.hooks.diagnostic.disclosure
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_preview_title
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_workdir_prefix
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_workdir
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_missing
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_directory
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_not_executable
+    en: "TODO"
+  - id: feature.hooks.diagnostic.wizard_not_registered
+    en: "TODO %s %s"
+  - id: feature.hooks.diagnostic.partial_scripts
+    en: "TODO %d %s"
+  - id: feature.hooks.stage_pre_label
+    en: "TODO"
+  - id: feature.hooks.stage_post_label
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_config
+    en: "TODO"
+  - id: feature.hooks.next_action.present_action
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_action_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_list
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_effective
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_content
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_trust
+    en: "TODO"
+  - id: feature.hooks.diagnostic.present_problem
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_trusted
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_changed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_needed
+    en: "TODO"
+  - id: feature.hooks.diagnostic.trust_unavailable
+    en: "TODO"
+  - id: feature.environments.diagnostic.action_required
+    en: "TODO"
+  - id: feature.environments.diagnostic.action_conflict
+    en: "TODO"
+  - id: feature.environments.diagnostic.missing_name
+    en: "TODO"
+  - id: feature.environments.stage_save
+    en: "TODO"
+  - id: feature.environments.stage_remove
+    en: "TODO"
+  - id: feature.environments.stage_list
+    en: "TODO"
+  - id: feature.environments.next_action.input_action_one
+    en: "TODO"
+  - id: feature.environments.next_action.input_action_two
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_preview_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_config_prefix
+    en: "TODO"
+  - id: feature.environments.diagnostic.wizard_preview_confirm
+    en: "TODO"
+  - id: feature.environments.diagnostic.disclosure
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_config
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_added
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_removed
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_list_title
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_empty
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_files
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_env_files
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_profiles
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_none
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_add_hint
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_t_u_i_hint
+    en: "TODO"
+  - id: feature.environments.diagnostic.present_limits
+    en: "TODO"
+  - id: feature.gitgen.stage_validate
+    en: "TODO"
+  - id: feature.gitgen.stage_write
+    en: "TODO"
+  - id: feature.gitgen.next_action.input_action_one
+    en: "TODO"
+  - id: feature.gitgen.next_action.input_action_two
+    en: "TODO"
+  - id: feature.gitgen.next_action.write_action_one
+    en: "TODO"
+  - id: feature.gitgen.next_action.write_action_two
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_header
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_no_network
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_no_register
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_inputs
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_execution
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_effects
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_prereq
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_failure
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_edit
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_approval
+    en: "TODO"
+  - id: feature.gitgen.next_action.plan_next
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_new_file
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_replace_file
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_auto
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_branch
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_tag
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_kind_commit
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_effects_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_prereq_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_failure_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.plan_edit_body
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_header
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_script
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_dest
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_ref
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_save
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_s_h_a
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_not_run
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_trust
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.done_generation
+    en: "TODO"
+  - id: feature.s3gen.stage_validate
+    en: "TODO"
+  - id: feature.s3gen.stage_write
+    en: "TODO"
+  - id: feature.s3gen.next_action.input_action_one
+    en: "TODO"
+  - id: feature.s3gen.next_action.input_action_two
+    en: "TODO"
+  - id: feature.s3gen.next_action.write_action_one
+    en: "TODO"
+  - id: feature.s3gen.next_action.write_action_two
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_header
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_no_network
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_no_register
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_inputs
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_execution
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_effects
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_prereq
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_failure
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_edit
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_approval
+    en: "TODO"
+  - id: feature.s3gen.next_action.plan_next
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_new_file
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_replace_file
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_prereq_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_failure_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.plan_edit_body
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_header
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_script
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_dest
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_source
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_mode
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_save
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_s_h_a
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_not_run
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_trust
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_generation
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_no_delete
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_tar_safe
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_a_w_s
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.done_outside
+    en: "TODO"
+  - id: domain.status.inline.headerproject
+    en: "TODO %s"
+  - id: domain.status.inline.headerfolder
+    en: "TODO %s"
+  - id: domain.status.inline.headercomposefiles
+    en: "TODO"
+  - id: domain.status.inline.headerenvfile
+    en: "TODO %s"
+  - id: domain.status.inline.headerenvfileauto
+    en: "TODO %s"
+  - id: domain.status.inline.headerprofile
+    en: "TODO %s"
+  - id: domain.status.inline.headerenvironment
+    en: "TODO %s"
+  - id: domain.status.inline.stateservicecount
+    en: "TODO %d"
+  - id: domain.status.inline.staterunningcount
+    en: "TODO %d"
+  - id: domain.status.inline.stateinstancecount
+    en: "TODO %d %s"
+  - id: domain.status.inline.statehealthycount
+    en: "TODO %d"
+  - id: domain.status.inline.stateunverifiedcount
+    en: "TODO %d"
+  - id: domain.status.inline.stateunhealthycount
+    en: "TODO %d"
+  - id: domain.status.inline.statestoppedcount
+    en: "TODO %d"
+  - id: domain.status.inline.statenotcreatedcount
+    en: "TODO %d"
+  - id: domain.status.inline.servicestate
+    en: "TODO %s"
+  - id: domain.status.inline.serviceconfig
+    en: "TODO %s"
+  - id: domain.status.inline.serviceimage
+    en: "TODO %s"
+  - id: domain.status.inline.serviceimagelocal
+    en: "TODO %s %s"
+  - id: domain.status.inline.serviceinstances
+    en: "TODO %d"
+  - id: domain.status.inline.serviceconnections
+    en: "TODO %s"
+  - id: domain.status.inline.serviceconnectionsheading
+    en: "TODO"
+  - id: domain.status.inline.compactinstances
+    en: "TODO %d %s"
+  - id: domain.status.inline.connectionprefix
+    en: "TODO"
+  - id: domain.status.inline.exitcode
+    en: "TODO %d"
+  - id: domain.status.inline.nextactionsheading
+    en: "TODO"
+  - id: domain.gitgen.inline.poststagelabel
+    en: "TODO"
+  - id: domain.gitgen.inline.prestagelabel
+    en: "TODO"
+  - id: domain.gitgen.inline.nextcommandsheading
+    en: "TODO"
+  - id: domain.gitgen.inline.savereplaced
+    en: "TODO"
+  - id: domain.gitgen.inline.savecreated
+    en: "TODO"
+  - id: domain.gitgen.inline.trustnotice
+    en: "TODO"
+  - id: domain.gitgen.inline.previewapprovalnote
+    en: "TODO"
+  - id: domain.gitgen.inline.previewoverwritenote
+    en: "TODO"
+  - id: domain.gitgen.inline.previewapprovalseparate
+    en: "TODO"
+  - id: domain.gitgen.inline.previewrepo
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewstage
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewdest
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewprojectrel
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewscript
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewprojectfolder
+    en: "TODO %s"
+  - id: domain.gitgen.inline.previewruns
+    en: "TODO"
+  - id: domain.gitgen.inline.previewmode
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.input_invalid
+    en: "TODO"
+  - id: feature.gitgen.diagnostic.no_payload
+    en: "TODO"
+  - id: domain.s3gen.inline.previewapprovalnote
+    en: "TODO"
+  - id: domain.s3gen.inline.previewoverwritenote
+    en: "TODO"
+  - id: domain.s3gen.inline.previewapprovalseparate
+    en: "TODO"
+  - id: domain.s3gen.inline.previewsource
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewmode
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewdest
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprojectrel
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewscript
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprojectfolder
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewprofile
+    en: "TODO %s"
+  - id: domain.s3gen.inline.previewruns
+    en: "TODO"
+  - id: domain.s3gen.inline.previewmodeline
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepintro
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepdownload
+    en: "TODO %s %s"
+  - id: domain.s3gen.inline.tarstepgzip
+    en: "TODO"
+  - id: domain.s3gen.inline.tarsteplist
+    en: "TODO"
+  - id: domain.s3gen.inline.tarsteplistverbose
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepextract
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepcopy
+    en: "TODO %s"
+  - id: domain.s3gen.inline.tarstepreject
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepstage
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepkeep
+    en: "TODO"
+  - id: domain.s3gen.inline.tarstepcleanup
+    en: "TODO"
+  - id: domain.s3gen.inline.syncstepintro
+    en: "TODO"
+  - id: domain.s3gen.inline.syncsteprun
+    en: "TODO %s %s %s"
+  - id: domain.s3gen.inline.syncstepnodelete
+    en: "TODO"
+  - id: domain.s3gen.inline.syncstepkeep
+    en: "TODO"
+  - id: domain.s3gen.inline.modelabeltar
+    en: "TODO"
+  - id: domain.s3gen.inline.modelabelsync
+    en: "TODO"
+  - id: domain.s3gen.inline.nextcommandsheading
+    en: "TODO"
+  - id: domain.s3gen.inline.savereplaced
+    en: "TODO"
+  - id: domain.s3gen.inline.savecreated
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.save_failed
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.no_payload
+    en: "TODO"
+  - id: feature.s3gen.diagnostic.input_invalid
+    en: "TODO"
+  - id: feature.exec.diagnostic.history_read_failed
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.history_create_failed
+    en: "TODO %s"
+  - id: feature.exec.diagnostic.command_trailing_backslash
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_unclosed_quote
+    en: "TODO"
+  - id: feature.exec.diagnostic.command_empty
+    en: "TODO"
+  - id: feature.exec.diagnostic.credential_risk
+    en: "The command looks like it carries a secret. It still runs, but it is not stored in the recent commands."
+  - id: feature.hooks.diagnostic.wizard_action_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_stage_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_script_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_resolved_line
+    en: "TODO %s"
+  - id: feature.hooks.diagnostic.wizard_sha256_line
+    en: "TODO %s"

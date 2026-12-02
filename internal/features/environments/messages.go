@@ -58,32 +58,32 @@ var (
 )
 
 const (
-	msgActionRequired = "동작 명시 필요: --add, --list, --remove"
-	msgActionConflict = "한 번에 하나의 동작만 지정: --add, --list, --remove"
-	msgMissingName    = "필요한 입력이 없음: --name <별칭>"
-	msgStageSave      = "별칭 저장"
-	msgStageRemove    = "별칭 제거"
-	msgStageList      = "별칭 확인"
+msgActionRequired = i18n.MsgID("feature.environments.diagnostic.action_required")
+msgActionConflict = i18n.MsgID("feature.environments.diagnostic.action_conflict")
+msgMissingName = i18n.MsgID("feature.environments.diagnostic.missing_name")
+msgStageSave = i18n.MsgID("feature.environments.stage_save")
+msgStageRemove = i18n.MsgID("feature.environments.stage_remove")
+msgStageList = i18n.MsgID("feature.environments.stage_list")
 
-	msgInputActionOne = "dcraft environments --help로 입력 형식 확인."
-	msgInputActionTwo = "별칭 이름과 Compose 파일·환경 파일 경로 확인."
+msgInputActionOne = i18n.MsgID("feature.environments.next_action.input_action_one")
+msgInputActionTwo = i18n.MsgID("feature.environments.next_action.input_action_two")
 
-	msgWizardPreviewTitle   = "실행환경 별칭 저장 확인"
-	msgWizardConfigPrefix   = "저장 위치: "
-	msgWizardPreviewConfirm = "enter 저장 · left 이전 단계 · esc 취소"
-	msgDisclosure           = "주의: 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 실행환경끼리 공유될 수 있음."
+msgWizardPreviewTitle = i18n.MsgID("feature.environments.diagnostic.wizard_preview_title")
+msgWizardConfigPrefix = i18n.MsgID("feature.environments.diagnostic.wizard_config_prefix")
+msgWizardPreviewConfirm = i18n.MsgID("feature.environments.diagnostic.wizard_preview_confirm")
+msgDisclosure = i18n.MsgID("feature.environments.diagnostic.disclosure")
 
-	msgPresentTitle     = "실행환경 별칭"
-	msgPresentConfig    = "설정 파일"
-	msgPresentAdded     = "별칭 저장."
-	msgPresentRemoved   = "별칭 제거. 실행 중인 스택과 데이터는 그대로 둠."
-	msgPresentListTitle = "등록된 별칭:"
-	msgPresentEmpty     = "등록된 실행환경 별칭이 없음. 이 폴더는 표준 Compose 입력 사용."
-	msgPresentFiles     = "Compose 파일"
-	msgPresentEnvFiles  = "환경 파일"
-	msgPresentProfiles  = "프로필"
-	msgPresentNone      = "(없음)"
-	msgPresentAddHint   = "추가: dcraft environments --add --name <별칭> [--file ...] [--env-file ...] [--profile ...]"
-	msgPresentTUIHint   = "대화형 화면에서는 같은 내용을 단계별로 입력하고 저장 전에 미리 볼 수 있음."
-	msgPresentLimits    = "실행환경은 Compose 입력과 dcraft 상태·이력을 구분하지만 외부 볼륨·bind mount·네트워크·고정 호스트 포트는 격리하지 않음."
+msgPresentTitle = i18n.MsgID("feature.environments.diagnostic.present_title")
+msgPresentConfig = i18n.MsgID("feature.environments.diagnostic.present_config")
+msgPresentAdded = i18n.MsgID("feature.environments.diagnostic.present_added")
+msgPresentRemoved = i18n.MsgID("feature.environments.diagnostic.present_removed")
+msgPresentListTitle = i18n.MsgID("feature.environments.diagnostic.present_list_title")
+msgPresentEmpty = i18n.MsgID("feature.environments.diagnostic.present_empty")
+msgPresentFiles = i18n.MsgID("feature.environments.diagnostic.present_files")
+msgPresentEnvFiles = i18n.MsgID("feature.environments.diagnostic.present_env_files")
+msgPresentProfiles = i18n.MsgID("feature.environments.diagnostic.present_profiles")
+msgPresentNone = i18n.MsgID("feature.environments.diagnostic.present_none")
+msgPresentAddHint = i18n.MsgID("feature.environments.diagnostic.present_add_hint")
+msgPresentTUIHint = i18n.MsgID("feature.environments.diagnostic.present_t_u_i_hint")
+msgPresentLimits = i18n.MsgID("feature.environments.diagnostic.present_limits")
 )
