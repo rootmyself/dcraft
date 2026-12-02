@@ -37,19 +37,20 @@ func (f *Feature) Descriptor() core.Descriptor {
 
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 	f.catalog = in.Catalog
+	cat := i18n.OrKorean(in.Catalog)
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoController,
-			NextActions: []string{msgNoControllerNext},
+			Message:     i18n.Msg(msgNoController).String(cat),
+			NextActions: []string{i18n.Msg(msgNoControllerNext).String(cat)},
 		})
 	}
 	return f.control.Run(ctx, in, lifecycle.ActionDown)
 }
 
 func (f *Feature) Present(res core.Result, width int) string {
-	return lifecycle.Present(res, width)
+	return lifecycle.Present(res, width, f.catalog)
 }
 
 // Document implements core.ViewPresenter. The TUI renders the structured

@@ -1410,3 +1410,241 @@ messages:
     en: "%s %d개"
   - id: ui.tui.environment.local_endpoint
     en: "로컬"
+  - id: domain.lifecycle.stage.resolve_project
+    en: "Checking the project"
+  - id: domain.lifecycle.stage.allocate_name
+    en: "Checking the project name"
+  - id: domain.lifecycle.stage.coordinate
+    en: "Checking for a same-stack operation"
+  - id: domain.lifecycle.stage.observe
+    en: "Observing the current state"
+  - id: domain.lifecycle.stage.up
+    en: "Starting the stack"
+  - id: domain.lifecycle.stage.stop
+    en: "Stopping the stack"
+  - id: domain.lifecycle.stage.down
+    en: "Removing the stack"
+  - id: domain.lifecycle.stage.restart
+    en: "Restarting the stack"
+  - id: domain.lifecycle.stage.unknown
+    en: "Stack operation"
+  - id: domain.lifecycle.action.start
+    en: "start"
+  - id: domain.lifecycle.action.stop
+    en: "stop"
+  - id: domain.lifecycle.action.remove
+    en: "remove"
+  - id: domain.lifecycle.action.restart
+    en: "restart"
+  - id: domain.lifecycle.diagnostic.unsupported_action
+    en: "Unsupported stack lifecycle operation."
+  - id: domain.lifecycle.diagnostic.unsupported_action_next
+    en: "Run dcraft --help to list the available commands."
+  - id: domain.lifecycle.diagnostic.not_wired
+    en: "The stack lifecycle operation is not wired."
+  - id: domain.lifecycle.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide
+    en: "down applies to the whole stack only."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide_next
+    en: "Run it again without a service."
+  - id: domain.lifecycle.diagnostic.empty_service
+    en: "An empty service name cannot be selected."
+  - id: domain.lifecycle.diagnostic.empty_service_next
+    en: "Name a Compose service with -s/--service."
+  - id: domain.lifecycle.diagnostic.unknown_service
+    en: "The selected service is not in the Compose configuration: %s"
+  - id: domain.lifecycle.diagnostic.available_services
+    en: "Available services: %s"
+  - id: domain.lifecycle.diagnostic.unknown_service_next_status
+    en: "Run dcraft status to check the service names."
+  - id: domain.lifecycle.diagnostic.unknown_service_next_specify
+    en: "Use a service name from the current Compose configuration."
+  - id: domain.lifecycle.diagnostic.name_conflict
+    en: "Project name '%s' is used by another stack."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_name
+    en: "Choose another name with -p/--project-name."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_cleanup
+    en: "If that folder is no longer needed, run dcraft down there and clean the local name record."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_no_rename
+    en: "dcraft does not rename or operate another stack."
+  - id: domain.lifecycle.diagnostic.stack_busy
+    en: "Another operation is running on the same stack."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_wait
+    en: "Run it again after the running operation finishes."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_no_concurrent
+    en: "dcraft does not run two changing operations on one stack at once."
+  - id: domain.lifecycle.diagnostic.state_failed
+    en: "Reading or writing the local state failed."
+  - id: domain.lifecycle.diagnostic.state_failed_next_permissions
+    en: "Check write permission and free space in DCRAFT_STATE_DIR."
+  - id: domain.lifecycle.diagnostic.state_failed_next_status
+    en: "Run dcraft status to check the current stack state."
+  - id: domain.lifecycle.diagnostic.lifecycle_failed
+    en: "Stack %s failed. %s"
+  - id: domain.lifecycle.diagnostic.state_prefix
+    en: "Current state: %s"
+  - id: domain.lifecycle.diagnostic.state_unreadable
+    en: "Current state: check failed."
+  - id: domain.lifecycle.state.empty
+    en: "No services"
+  - id: domain.lifecycle.diagnostic.observe_failed
+    en: "Observing the current state failed. Check again with dcraft status."
+  - id: domain.lifecycle.diagnostic.rename_notice
+    en: "This target was named '%s' before and '%s' now. Previous project containers may stay outside dcraft."
+  - id: domain.lifecycle.detail.owner_environment
+    en: " (environment %s)"
+  - id: domain.lifecycle.detail.owner_external
+    en: " (existing Compose project outside dcraft)"
+  - id: domain.lifecycle.detail.owner_folders
+    en: "Requested folder: %s; folder in use: %s"
+  - id: domain.lifecycle.detail.busy_holder
+    en: "Running operation: %s (PID %d)"
+  - id: domain.lifecycle.next_action.recover_up_status
+    en: "Run dcraft status to check the current state."
+  - id: domain.lifecycle.next_action.recover_up_logs
+    en: "Check the service logs with docker compose logs."
+  - id: domain.lifecycle.next_action.recover_up_fix
+    en: "Fix the cause, then run dcraft up again."
+  - id: domain.lifecycle.next_action.recover_stop_status
+    en: "Run dcraft status to check the remaining containers."
+  - id: domain.lifecycle.next_action.recover_stop_again
+    en: "Run dcraft stop again if needed."
+  - id: domain.lifecycle.next_action.recover_down_status
+    en: "Run dcraft status to check the remaining containers."
+  - id: domain.lifecycle.next_action.recover_down_again
+    en: "Run dcraft down again if needed."
+  - id: domain.lifecycle.next_action.recover_down_volumes
+    en: "dcraft down does not delete data volumes."
+  - id: domain.lifecycle.next_action.recover_restart_status
+    en: "Run dcraft status to check the container state."
+  - id: domain.lifecycle.next_action.recover_restart_logs
+    en: "Use docker compose logs to see the cause."
+  - id: domain.lifecycle.next_action.recover_generic
+    en: "Run dcraft status to check the current state."
+  - id: domain.lifecycle.state.service_count
+    en: "Services: %d"
+  - id: domain.lifecycle.state.running_count
+    en: "Running: %d"
+  - id: domain.lifecycle.state.stopped_count
+    en: "Stopped: %d"
+  - id: domain.lifecycle.state.not_created_count
+    en: "No container: %d"
+  - id: domain.lifecycle.state.healthy_count
+    en: "Healthy: %d"
+  - id: domain.lifecycle.state.unverified_count
+    en: "App unverified: %d"
+  - id: domain.lifecycle.state.unhealthy_count
+    en: "Unhealthy: %d"
+  - id: domain.lifecycle.done.up
+    en: "Stack started"
+  - id: domain.lifecycle.done.stop
+    en: "Stack stopped"
+  - id: domain.lifecycle.done.down
+    en: "Stack removed"
+  - id: domain.lifecycle.done.restart
+    en: "Stack restarted"
+  - id: domain.lifecycle.help_effect_up
+    en: "Applies the current Compose configuration and starts containers. A short interruption is possible; not fully atomic."
+  - id: domain.lifecycle.help_effect_stop
+    en: "Stops containers. Containers and data stay; dcraft up starts them again."
+  - id: domain.lifecycle.help_effect_down
+    en: "Removes containers and the default network. Data volumes were not deleted."
+  - id: domain.lifecycle.help_effect_restart
+    en: "Restarts containers. No new configuration or image was applied."
+  - id: domain.lifecycle.project.label
+    en: "Project"
+  - id: domain.lifecycle.folder.label
+    en: "Folder"
+  - id: domain.lifecycle.scope.label
+    en: "Scope"
+  - id: domain.lifecycle.effect.label
+    en: "Effect"
+  - id: domain.lifecycle.state.label
+    en: "Current state"
+  - id: domain.lifecycle.notices.label
+    en: "Notices"
+  - id: domain.lifecycle.next_actions.label
+    en: "Next actions"
+  - id: domain.lifecycle.scope.stack
+    en: "Whole stack"
+  - id: domain.lifecycle.scope.services
+    en: "Selected services"
+  - id: domain.lifecycle.state.missing
+    en: "unavailable"
+  - id: domain.lifecycle.diagnostic.no_payload
+    en: "The result cannot be shown."
+  - id: domain.lifecycle.name_source.auto
+    en: "Allocated"
+  - id: domain.lifecycle.name_source.explicit
+    en: "Explicit (-p)"
+  - id: domain.lifecycle.name_source.configured
+    en: "Compose configuration name"
+  - id: domain.lifecycle.name_source.existing
+    en: "Existing project reused"
+  - id: domain.lifecycle.name_source.unknown
+    en: "Name unknown"
+  - id: domain.lifecycle.next_action.status
+    en: "Check state: dcraft status"
+  - id: domain.lifecycle.next_action.stop
+    en: "Stop: dcraft stop (containers and data kept)"
+  - id: domain.lifecycle.next_action.down
+    en: "Remove: dcraft down (data volumes kept)"
+  - id: domain.lifecycle.next_action.up
+    en: "Start again: dcraft up"
+  - id: domain.lifecycle.next_action.restart_to_apply
+    en: "Run dcraft up to apply the configuration. restart does not update configuration or images."
+  - id: domain.lifecycle.next_action.volumes_kept
+    en: "Data volumes were not deleted automatically."
+  - id: domain.lifecycle.next_action.observe_failed
+    en: "Run dcraft status to see the current state."
+  - id: domain.lifecycle.next_action.doc_status
+    en: "Check state: select Stack status in the menu."
+  - id: domain.lifecycle.next_action.doc_stop
+    en: "Stop: select Stack stop in the menu (containers and data kept)."
+  - id: domain.lifecycle.next_action.doc_down
+    en: "Remove: select Stack remove in the menu (data volumes kept)."
+  - id: domain.lifecycle.next_action.doc_up
+    en: "Start again: select Stack start in the menu."
+  - id: domain.lifecycle.next_action.doc_restart_to_apply
+    en: "Run update from the menu to apply the configuration. Restart does not update configuration or images."
+  - id: domain.lifecycle.next_action.doc_observe_failed
+    en: "Select Stack status in the menu to see the current state."
+  - id: domain.lifecycle.title
+    en: "Stack operation"
+  - id: domain.lifecycle.column.service
+    en: "Service"
+  - id: domain.lifecycle.column.state
+    en: "State"
+  - id: domain.lifecycle.column.instances
+    en: "Instances"
+  - id: domain.lifecycle.column.health
+    en: "health"
+  - id: domain.lifecycle.column.image
+    en: "Image"
+  - id: domain.lifecycle.column.port
+    en: "Port"
+  - id: domain.lifecycle.port.all_interfaces
+    en: "all interfaces"
+  - id: domain.lifecycle.port.dynamic
+    en: "dynamic host port"
+  - id: domain.lifecycle.port.configured
+    en: " (configured)"
+  - id: domain.lifecycle.badge.notices
+    en: "Notices %d"
+  - id: feature.up.diagnostic.not_wired
+    en: "The stack start wiring is not ready."
+  - id: feature.up.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.down.diagnostic.not_wired
+    en: "The stack removal wiring is not ready."
+  - id: feature.down.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.stop.diagnostic.not_wired
+    en: "The stack stop wiring is not ready."
+  - id: feature.stop.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."
+  - id: feature.restart.diagnostic.not_wired
+    en: "The stack restart wiring is not ready."
+  - id: feature.restart.diagnostic.not_wired_next
+    en: "Reinstall or rebuild dcraft, then run it again."

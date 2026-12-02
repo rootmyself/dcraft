@@ -29,6 +29,6 @@ var (
 )
 
 const (
-	msgNoController     = "스택 시작 연결이 준비되지 않았음."
-	msgNoControllerNext = "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+	msgNoController     = i18n.MsgID("feature.up.diagnostic.not_wired")
+	msgNoControllerNext = i18n.MsgID("feature.up.diagnostic.not_wired_next")
 )

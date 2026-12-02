@@ -1463,3 +1463,258 @@ messages:
     ko: "%s %d개"
   - id: ui.tui.environment.local_endpoint
     ko: "로컬"
+  - id: domain.lifecycle.stage.resolve_project
+    ko: "프로젝트 확인"
+  - id: domain.lifecycle.stage.allocate_name
+    ko: "프로젝트 이름 확인"
+  - id: domain.lifecycle.stage.coordinate
+    ko: "같은 스택 작업 확인"
+  - id: domain.lifecycle.stage.observe
+    ko: "현재 상태 확인"
+  - id: domain.lifecycle.stage.up
+    ko: "스택 시작"
+  - id: domain.lifecycle.stage.stop
+    ko: "스택 중지"
+  - id: domain.lifecycle.stage.down
+    ko: "스택 제거"
+  - id: domain.lifecycle.stage.restart
+    ko: "스택 재시작"
+  - id: domain.lifecycle.stage.unknown
+    ko: "스택 작업"
+  - id: domain.lifecycle.action.start
+    ko: "시작"
+  - id: domain.lifecycle.action.stop
+    ko: "중지"
+  - id: domain.lifecycle.action.remove
+    ko: "제거"
+  - id: domain.lifecycle.action.restart
+    ko: "재시작"
+  - id: domain.lifecycle.diagnostic.unsupported_action
+    ko: "지원하지 않는 스택 수명 작업."
+  - id: domain.lifecycle.diagnostic.unsupported_action_next
+    ko: "dcraft --help로 사용 가능한 명령 확인."
+  - id: domain.lifecycle.diagnostic.not_wired
+    ko: "스택 수명 작업 연결이 준비되지 않았음."
+  - id: domain.lifecycle.diagnostic.not_wired_next
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide
+    ko: "down은 스택 전체에만 적용됨."
+  - id: domain.lifecycle.diagnostic.down_is_project_wide_next
+    ko: "서비스를 지정하지 말고 다시 실행."
+  - id: domain.lifecycle.diagnostic.empty_service
+    ko: "빈 서비스 이름은 선택 불가."
+  - id: domain.lifecycle.diagnostic.empty_service_next
+    ko: "-s/--service에 Compose 서비스 이름 지정."
+  - id: domain.lifecycle.diagnostic.unknown_service
+    args: [services:string]
+    ko: "선택한 서비스가 Compose 설정에 없음: %s"
+  - id: domain.lifecycle.diagnostic.available_services
+    args: [services:string]
+    ko: "사용 가능한 서비스: %s"
+  - id: domain.lifecycle.diagnostic.unknown_service_next_status
+    ko: "dcraft status로 서비스 이름 확인."
+  - id: domain.lifecycle.diagnostic.unknown_service_next_specify
+    ko: "-s/--service에는 현재 Compose 설정에 있는 서비스 이름 지정."
+  - id: domain.lifecycle.diagnostic.name_conflict
+    args: [name:string]
+    ko: "프로젝트 이름 '%s'을(를) 다른 스택이 사용 중."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_name
+    ko: "다른 이름을 -p/--project-name으로 지정."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_cleanup
+    ko: "그 폴더가 더 이상 필요 없으면 해당 폴더에서 dcraft down 후 로컬 상태의 이름 기록을 정리."
+  - id: domain.lifecycle.diagnostic.name_conflict_next_no_rename
+    ko: "dcraft는 다른 스택의 이름을 바꾸거나 해당 스택을 조작하지 않음."
+  - id: domain.lifecycle.diagnostic.stack_busy
+    ko: "같은 스택에서 다른 작업이 진행 중."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_wait
+    ko: "진행 중인 작업이 끝난 뒤 다시 실행."
+  - id: domain.lifecycle.diagnostic.stack_busy_next_no_concurrent
+    ko: "dcraft는 같은 스택의 변경 작업을 동시에 실행하지 않음."
+  - id: domain.lifecycle.diagnostic.state_failed
+    ko: "로컬 상태를 읽거나 저장 실패."
+  - id: domain.lifecycle.diagnostic.state_failed_next_permissions
+    ko: "DCRAFT_STATE_DIR 폴더의 쓰기 권한과 여유 공간 확인."
+  - id: domain.lifecycle.diagnostic.state_failed_next_status
+    ko: "dcraft status로 현재 스택 상태 확인."
+  - id: domain.lifecycle.diagnostic.lifecycle_failed
+    args: [action:string, state:string]
+    ko: "스택 %s에 실패. %s"
+  - id: domain.lifecycle.diagnostic.state_prefix
+    args: [state:string]
+    ko: "현재 상태: %s"
+  - id: domain.lifecycle.diagnostic.state_unreadable
+    ko: "현재 상태: 확인 실패."
+  - id: domain.lifecycle.state.empty
+    ko: "서비스 없음"
+  - id: domain.lifecycle.diagnostic.observe_failed
+    ko: "현재 상태 확인 실패. dcraft status로 다시 확인."
+  - id: domain.lifecycle.diagnostic.rename_notice
+    args: [previous:string, current:string]
+    ko: "이 대상은 이전에 '%s' 이름 사용. 이제 '%s' 이름 사용. 이전 프로젝트의 컨테이너는 dcraft 관리 밖에 남을 수 있음."
+  - id: domain.lifecycle.detail.owner_environment
+    args: [environment:string]
+    ko: " (환경 %s)"
+  - id: domain.lifecycle.detail.owner_external
+    ko: " (dcraft 관리 밖의 기존 Compose 프로젝트)"
+  - id: domain.lifecycle.detail.owner_folders
+    args: [requested:string, owner:string]
+    ko: "요청한 폴더: %s; 사용 중인 폴더: %s"
+  - id: domain.lifecycle.detail.busy_holder
+    args: [action:string, pid:int]
+    ko: "진행 중인 작업: %s (PID %d)"
+  - id: domain.lifecycle.next_action.recover_up_status
+    ko: "dcraft status로 현재 상태 확인."
+  - id: domain.lifecycle.next_action.recover_up_logs
+    ko: "docker compose logs로 서비스 로그 확인."
+  - id: domain.lifecycle.next_action.recover_up_fix
+    ko: "원인을 해결한 뒤 dcraft up을 다시 실행."
+  - id: domain.lifecycle.next_action.recover_stop_status
+    ko: "dcraft status로 남은 컨테이너 상태 확인."
+  - id: domain.lifecycle.next_action.recover_stop_again
+    ko: "필요하면 dcraft stop을 다시 실행."
+  - id: domain.lifecycle.next_action.recover_down_status
+    ko: "dcraft status로 남은 컨테이너 확인."
+  - id: domain.lifecycle.next_action.recover_down_again
+    ko: "필요하면 dcraft down을 다시 실행."
+  - id: domain.lifecycle.next_action.recover_down_volumes
+    ko: "dcraft의 down은 데이터 볼륨을 삭제하지 않음."
+  - id: domain.lifecycle.next_action.recover_restart_status
+    ko: "dcraft status로 컨테이너 상태 확인."
+  - id: domain.lifecycle.next_action.recover_restart_logs
+    ko: "원인을 확인하려면 docker compose logs를 사용."
+  - id: domain.lifecycle.next_action.recover_generic
+    ko: "dcraft status로 현재 상태 확인."
+  - id: domain.lifecycle.state.service_count
+    args: [count:int]
+    ko: "서비스 %d개"
+  - id: domain.lifecycle.state.running_count
+    args: [count:int]
+    ko: "실행 중 %d개"
+  - id: domain.lifecycle.state.stopped_count
+    args: [count:int]
+    ko: "중지 %d개"
+  - id: domain.lifecycle.state.not_created_count
+    args: [count:int]
+    ko: "컨테이너 없음 %d개"
+  - id: domain.lifecycle.state.healthy_count
+    args: [count:int]
+    ko: "healthy %d개"
+  - id: domain.lifecycle.state.unverified_count
+    args: [count:int]
+    ko: "앱 확인 안 됨 %d개"
+  - id: domain.lifecycle.state.unhealthy_count
+    args: [count:int]
+    ko: "unhealthy %d개"
+  - id: domain.lifecycle.done.up
+    ko: "스택 시작."
+  - id: domain.lifecycle.done.stop
+    ko: "스택 중지."
+  - id: domain.lifecycle.done.down
+    ko: "스택 제거."
+  - id: domain.lifecycle.done.restart
+    ko: "스택 재시작."
+  - id: domain.lifecycle.help_effect_up
+    ko: "현재 Compose 설정을 적용해 컨테이너 시작. 짧은 중단이 있을 수 있으며 전체 원자성을 보장하지 않음."
+  - id: domain.lifecycle.help_effect_stop
+    ko: "컨테이너 중지. 컨테이너와 데이터는 유지되며 dcraft up으로 다시 시작 가능."
+  - id: domain.lifecycle.help_effect_down
+    ko: "컨테이너와 기본 네트워크 제거. 데이터 볼륨은 삭제하지 않았음."
+  - id: domain.lifecycle.help_effect_restart
+    ko: "컨테이너를 다시 시작. 새 설정이나 새 이미지는 적용하지 않았음."
+  - id: domain.lifecycle.project.label
+    ko: "프로젝트"
+  - id: domain.lifecycle.folder.label
+    ko: "폴더"
+  - id: domain.lifecycle.scope.label
+    ko: "범위"
+  - id: domain.lifecycle.effect.label
+    ko: "효과"
+  - id: domain.lifecycle.state.label
+    ko: "현재 상태"
+  - id: domain.lifecycle.notices.label
+    ko: "알림"
+  - id: domain.lifecycle.next_actions.label
+    ko: "다음 행동"
+  - id: domain.lifecycle.scope.stack
+    ko: "스택 전체"
+  - id: domain.lifecycle.scope.services
+    ko: "선택한 서비스"
+  - id: domain.lifecycle.state.missing
+    ko: "확인 실패."
+  - id: domain.lifecycle.diagnostic.no_payload
+    ko: "작업 결과 표시 불가."
+  - id: domain.lifecycle.name_source.auto
+    ko: "자동 배정"
+  - id: domain.lifecycle.name_source.explicit
+    ko: "직접 지정 (-p)"
+  - id: domain.lifecycle.name_source.configured
+    ko: "Compose 설정 이름"
+  - id: domain.lifecycle.name_source.existing
+    ko: "기존 프로젝트 재사용"
+  - id: domain.lifecycle.name_source.unknown
+    ko: "이름 확인 안 됨"
+  - id: domain.lifecycle.next_action.status
+    ko: "상태 확인: dcraft status"
+  - id: domain.lifecycle.next_action.stop
+    ko: "중지: dcraft stop (컨테이너·데이터 유지)"
+  - id: domain.lifecycle.next_action.down
+    ko: "제거: dcraft down (데이터 볼륨 유지)"
+  - id: domain.lifecycle.next_action.up
+    ko: "다시 시작: dcraft up"
+  - id: domain.lifecycle.next_action.restart_to_apply
+    ko: "설정을 적용하려면 dcraft up을 실행. restart는 설정·이미지를 갱신하지 않음."
+  - id: domain.lifecycle.next_action.volumes_kept
+    ko: "데이터 볼륨은 자동으로 삭제되지 않았음."
+  - id: domain.lifecycle.next_action.observe_failed
+    ko: "현재 상태를 보려면 dcraft status를 실행."
+  - id: domain.lifecycle.next_action.doc_status
+    ko: "상태 확인: 메뉴에서 스택 상태 선택."
+  - id: domain.lifecycle.next_action.doc_stop
+    ko: "중지: 메뉴에서 스택 중지 선택 (컨테이너·데이터 유지)."
+  - id: domain.lifecycle.next_action.doc_down
+    ko: "제거: 메뉴에서 스택 제거 선택 (데이터 볼륨 유지)."
+  - id: domain.lifecycle.next_action.doc_up
+    ko: "다시 시작: 메뉴에서 스택 시작 선택."
+  - id: domain.lifecycle.next_action.doc_restart_to_apply
+    ko: "설정을 적용하려면 메뉴에서 갱신을 실행. 재시작은 설정·이미지를 갱신하지 않음."
+  - id: domain.lifecycle.next_action.doc_observe_failed
+    ko: "현재 상태를 보려면 메뉴에서 스택 상태 선택."
+  - id: domain.lifecycle.title
+    ko: "스택 작업"
+  - id: domain.lifecycle.column.service
+    ko: "서비스"
+  - id: domain.lifecycle.column.state
+    ko: "상태"
+  - id: domain.lifecycle.column.instances
+    ko: "인스턴스"
+  - id: domain.lifecycle.column.health
+    ko: "health"
+  - id: domain.lifecycle.column.image
+    ko: "이미지"
+  - id: domain.lifecycle.column.port
+    ko: "포트"
+  - id: domain.lifecycle.port.all_interfaces
+    ko: "모든 인터페이스"
+  - id: domain.lifecycle.port.dynamic
+    ko: "동적 호스트 포트"
+  - id: domain.lifecycle.port.configured
+    ko: " (설정값)"
+  - id: domain.lifecycle.badge.notices
+    args: [count:int]
+    ko: "알림 %d"
+  - id: feature.up.diagnostic.not_wired
+    ko: "스택 시작 연결이 준비되지 않았음."
+  - id: feature.up.diagnostic.not_wired_next
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+  - id: feature.down.diagnostic.not_wired
+    ko: "스택 제거 연결이 준비되지 않았음."
+  - id: feature.down.diagnostic.not_wired_next
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+  - id: feature.stop.diagnostic.not_wired
+    ko: "스택 중지 연결이 준비되지 않았음."
+  - id: feature.stop.diagnostic.not_wired_next
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."
+  - id: feature.restart.diagnostic.not_wired
+    ko: "스택 재시작 연결이 준비되지 않았음."
+  - id: feature.restart.diagnostic.not_wired_next
+    ko: "dcraft를 다시 설치하거나 빌드한 뒤 실행."

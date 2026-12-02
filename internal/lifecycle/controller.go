@@ -11,11 +11,11 @@ package lifecycle
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 	"github.com/rootmyself/dcraft/internal/state"
 )
@@ -40,20 +40,27 @@ func (a Action) Valid() bool {
 	}
 }
 
-// Korean returns the Korean action name used in guidance.
-func (a Action) Korean() string {
+// MsgID returns the catalog key of the action name used in guidance.
+func (a Action) MsgID() i18n.MsgID {
 	switch a {
 	case ActionUp:
-		return "시작"
+		return msgActionUp
 	case ActionStop:
-		return "중지"
+		return msgActionStop
 	case ActionDown:
-		return "제거"
+		return msgActionDown
 	case ActionRestart:
-		return "재시작"
+		return msgActionRestart
 	default:
-		return string(a)
+		return i18n.MsgID("")
 	}
+}
+
+// text resolves one lifecycle message through the catalog. Only Run and the
+// presenters call it, and each has already resolved a non-nil catalog; a nil
+// catalog therefore returns the key, which a test sees immediately.
+func text(c *i18n.Catalog, id i18n.MsgID, args ...any) string {
+	return i18n.Msg(id, args...).String(c)
 }
 
 // Stable stage names published for both interfaces and machine consumers.
@@ -111,20 +118,26 @@ func New(life stack.Lifecycle, identity stack.Identity, backend stack.Backend, s
 // resolve_project, coordinate, allocate_name, <action>, observe. The change
 // lock is taken before the name claim so a blocked operation changes nothing.
 func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action) (Payload, error) {
+	cat := in.Catalog
+	if cat == nil {
+		// A directly constructed controller in a test has no resolved locale;
+		// Korean is the migration default and keeps its output identical.
+		cat = i18n.NewIn(i18n.LocaleKO)
+	}
 	if !action.Valid() {
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUnknownAction,
-			NextActions: []string{msgUnknownActionNext},
+			Message:     text(cat, msgUnknownAction),
+			NextActions: []string{text(cat, msgUnknownActionNext)},
 		})
 	}
 	if c.life == nil || c.identity == nil || c.backend == nil || c.store == nil {
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoLifecycle,
-			NextActions: []string{msgNoLifecycleNext},
+			Message:     text(cat, msgNoLifecycle),
+			NextActions: []string{text(cat, msgNoLifecycleNext)},
 		})
 	}
 	clock := c.clock
@@ -134,7 +147,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	target := in.Target
 	var notices []string
 
-	services, err := normalizeServices(in.Services)
+	services, err := normalizeServices(in.Services, cat)
 	if err != nil {
 		return Payload{}, err
 	}
@@ -142,8 +155,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgDownIsProjectWide,
-			NextActions: []string{msgDownIsProjectWideNext},
+			Message:     text(cat, msgDownIsProjectWide),
+			NextActions: []string{text(cat, msgDownIsProjectWideNext)},
 		})
 	}
 
@@ -152,12 +165,12 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	base := ""
 	var allocation state.NameAllocation
 
-	err = core.RunStage(in.Reporter, StageResolveProject, msgStageResolveProject, func() error {
+	err = core.RunStage(in.Reporter, StageResolveProject, text(cat, msgStageResolveProject), func() error {
 		cfg, err := c.identity.ConfigInfo(ctx, target)
 		if err != nil {
 			return err
 		}
-		if err := validateServices(services, cfg.Services); err != nil {
+		if err := validateServices(services, cfg.Services, cat); err != nil {
 			return err
 		}
 		explicit := strings.TrimSpace(target.ProjectName) != ""
@@ -192,7 +205,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	// stack_busy without persisting a rename claim that the next run would
 	// adopt as a second project.
 	var lock *state.StackLock
-	err = core.RunStage(in.Reporter, StageCoordinate, msgStageCoordinate, func() error {
+	err = core.RunStage(in.Reporter, StageCoordinate, text(cat, msgStageCoordinate), func() error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -205,7 +218,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 		}
 		var busy *state.BusyError
 		if errors.As(err, &busy) {
-			return core.Fail(busyDiagnostic(busy))
+			return core.Fail(busyDiagnostic(busy, cat))
 		}
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			if ctxErr := ctx.Err(); ctxErr != nil {
@@ -216,14 +229,14 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
-		return core.FailCause(err, stateFailedDiagnostic(err))
+		return core.FailCause(err, stateFailedDiagnostic(err, cat))
 	})
 	if err != nil {
 		return Payload{}, err
 	}
 	defer func() { _ = lock.Release() }()
 
-	err = core.RunStage(in.Reporter, StageAllocateName, msgStageAllocateName, func() error {
+	err = core.RunStage(in.Reporter, StageAllocateName, text(cat, msgStageAllocateName), func() error {
 		projects, err := c.identity.Projects(ctx)
 		if err != nil {
 			return err
@@ -240,10 +253,10 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 			External:       external,
 		})
 		if err != nil {
-			return translateNameError(err, target)
+			return translateNameError(err, target, cat)
 		}
 		if allocation.PreviousName != "" && allocation.PreviousName != allocation.Name {
-			notices = append(notices, fmt.Sprintf(msgRenameNotice, allocation.PreviousName, allocation.Name))
+			notices = append(notices, text(cat, msgRenameNotice, allocation.PreviousName, allocation.Name))
 		}
 		return nil
 	})
@@ -254,7 +267,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	opTarget := target
 	opTarget.ProjectName = allocation.Name
 
-	actionTitle := stageTitle(action)
+	actionTitle := stageTitle(action, cat)
 	var opResult stack.OpResult
 	err = core.RunStage(in.Reporter, string(action), actionTitle, func() error {
 		var callErr error
@@ -283,7 +296,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 		if ctx.Err() != nil || errors.Is(callErr, context.Canceled) || errors.Is(callErr, context.DeadlineExceeded) {
 			return callErr
 		}
-		return core.FailCause(callErr, c.failureDiagnostic(ctx, opTarget, action, opResult, callErr))
+		return core.FailCause(callErr, c.failureDiagnostic(ctx, opTarget, action, opResult, callErr, cat))
 	})
 	if err != nil {
 		return Payload{}, err
@@ -291,13 +304,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	notices = append(notices, opResult.Notices...)
 
 	var snapshot *stack.Snapshot
-	observeErr := core.RunStage(in.Reporter, StageObserve, msgStageObserve, func() error {
+	observeErr := core.RunStage(in.Reporter, StageObserve, text(cat, msgStageObserve), func() error {
 		snap, inspectErr := c.backend.Inspect(ctx, opTarget)
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return ctxErr
 		}
 		if inspectErr != nil {
-			notices = append(notices, msgObserveFailed)
+			notices = append(notices, text(cat, msgObserveFailed))
 			return inspectErr
 		}
 		snapshot = &snap
@@ -333,7 +346,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, action Action)
 	}}, nil
 }
 
-func normalizeServices(raw []string) ([]string, error) {
+func normalizeServices(raw []string, cat *i18n.Catalog) ([]string, error) {
 	out := make([]string, 0, len(raw))
 	seen := map[string]bool{}
 	for _, value := range raw {
@@ -342,8 +355,8 @@ func normalizeServices(raw []string) ([]string, error) {
 			return nil, core.Fail(core.Diagnostic{
 				Category:    core.CategoryServiceUnknown,
 				Severity:    core.SeverityError,
-				Message:     msgEmptyService,
-				NextActions: []string{msgEmptyServiceNext},
+				Message:     text(cat, msgEmptyService),
+				NextActions: []string{text(cat, msgEmptyServiceNext)},
 			})
 		}
 		if seen[name] {
@@ -355,7 +368,7 @@ func normalizeServices(raw []string) ([]string, error) {
 	return out, nil
 }
 
-func validateServices(selected, configured []string) error {
+func validateServices(selected, configured []string, cat *i18n.Catalog) error {
 	if len(selected) == 0 {
 		return nil
 	}
@@ -375,78 +388,78 @@ func validateServices(selected, configured []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgUnknownService, strings.Join(unknown, ", ")),
-		Detail:      msgAvailableServices + strings.Join(configured, ", "),
-		NextActions: []string{msgUnknownServiceNextOne, msgUnknownServiceNextTwo},
+		Message:     text(cat, msgUnknownService, strings.Join(unknown, ", ")),
+		Detail:      text(cat, msgAvailableServices, strings.Join(configured, ", ")),
+		NextActions: []string{text(cat, msgUnknownServiceNextOne), text(cat, msgUnknownServiceNextTwo)},
 	})
 }
 
-func translateNameError(err error, target core.Target) error {
+func translateNameError(err error, target core.Target, cat *i18n.Catalog) error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}
 	var conflict *state.NameConflictError
 	if errors.As(err, &conflict) {
-		return core.Fail(nameConflictDiagnostic(conflict))
+		return core.Fail(nameConflictDiagnostic(conflict, cat))
 	}
-	return core.FailCause(err, stateFailedDiagnostic(err))
+	return core.FailCause(err, stateFailedDiagnostic(err, cat))
 }
 
-func nameConflictDiagnostic(conflict *state.NameConflictError) core.Diagnostic {
+func nameConflictDiagnostic(conflict *state.NameConflictError, cat *i18n.Catalog) core.Diagnostic {
 	owner := conflict.OwnerDir
 	if conflict.OwnerEnvironment != "" {
-		owner += " (환경 " + conflict.OwnerEnvironment + ")"
+		owner += text(cat, msgOwnerEnvironmentSuffix, conflict.OwnerEnvironment)
 	}
 	if conflict.External {
-		owner += " (dcraft 관리 밖의 기존 Compose 프로젝트)"
+		owner += text(cat, msgOwnerExternalSuffix)
 	}
 	diag := core.Diagnostic{
 		Category: core.CategoryProjectNameConflict,
 		Severity: core.SeverityError,
-		Message:  fmt.Sprintf(msgNameConflict, conflict.Name),
+		Message:  text(cat, msgNameConflict, conflict.Name),
 		Detail:   owner,
 		NextActions: []string{
-			msgNameConflictNextOne,
-			msgNameConflictNextTwo,
-			msgNameConflictNextThree,
+			text(cat, msgNameConflictNextOne),
+			text(cat, msgNameConflictNextTwo),
+			text(cat, msgNameConflictNextThree),
 		},
 	}
 	if conflict.Target.ProjectDir != "" {
-		diag.Detail = fmt.Sprintf("요청한 폴더: %s; 사용 중인 폴더: %s", conflict.Target.ProjectDir, owner)
+		diag.Detail = text(cat, msgOwnerFolders, conflict.Target.ProjectDir, owner)
 	}
 	return diag
 }
 
-func busyDiagnostic(busy *state.BusyError) core.Diagnostic {
+func busyDiagnostic(busy *state.BusyError, cat *i18n.Catalog) core.Diagnostic {
 	detail := busy.Error()
 	if busy.HasHolder && busy.Holder.StartedAt.IsZero() {
-		detail = fmt.Sprintf("진행 중인 작업: %s (PID %d)", busy.Holder.Action, busy.Holder.PID)
+		detail = text(cat, msgBusyHolder, busy.Holder.Action, busy.Holder.PID)
 	}
 	return core.Diagnostic{
 		Category:    core.CategoryStackBusy,
 		Severity:    core.SeverityError,
-		Message:     msgStackBusy,
+		Message:     text(cat, msgStackBusy),
 		Detail:      detail,
-		NextActions: []string{msgStackBusyNextOne, msgStackBusyNextTwo},
+		NextActions: []string{text(cat, msgStackBusyNextOne), text(cat, msgStackBusyNextTwo)},
 	}
 }
 
-func stateFailedDiagnostic(err error) core.Diagnostic {
+func stateFailedDiagnostic(err error, cat *i18n.Catalog) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     msgStateFailed,
+		Message:     text(cat, msgStateFailed),
 		Detail:      truncate(err.Error(), 500),
-		NextActions: []string{msgStateFailedNextOne, msgStateFailedNextTwo},
+		NextActions: []string{text(cat, msgStateFailedNextOne), text(cat, msgStateFailedNextTwo)},
 	}
 }
 
-func (c *Controller) failureDiagnostic(ctx context.Context, target core.Target, action Action, result stack.OpResult, cause error) core.Diagnostic {
+func (c *Controller) failureDiagnostic(ctx context.Context, target core.Target, action Action, result stack.OpResult, cause error, cat *i18n.Catalog) core.Diagnostic {
 	output := result.Output
 	notices := result.Notices
-	stateLine := msgStateUnreadable
+	stateLine := text(cat, msgStateUnreadable)
 	if snap, err := c.backend.Inspect(ctx, target); err == nil && ctx.Err() == nil {
-		stateLine = msgStateLed + summarizeState(snap)
+		stateLine = text(cat, msgStateLed, summarizeState(snap, cat))
 	}
 	detail := strings.TrimSpace(output)
 	if detail == "" {
@@ -458,65 +471,65 @@ func (c *Controller) failureDiagnostic(ctx context.Context, target core.Target, 
 	return core.Diagnostic{
 		Category:    core.CategoryLifecycleFailed,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgLifecycleFailed, action.Korean(), stateLine),
+		Message:     text(cat, msgLifecycleFailed, text(cat, action.MsgID()), stateLine),
 		Detail:      truncate(detail, 800),
-		NextActions: recoveryActions(action),
+		NextActions: recoveryActions(action, cat),
 	}
 }
 
-func stageTitle(action Action) string {
+func stageTitle(action Action, cat *i18n.Catalog) string {
 	switch action {
 	case ActionUp:
-		return "스택 시작"
+		return text(cat, msgStageUp)
 	case ActionStop:
-		return "스택 중지"
+		return text(cat, msgStageStop)
 	case ActionDown:
-		return "스택 제거"
+		return text(cat, msgStageDown)
 	case ActionRestart:
-		return "스택 재시작"
+		return text(cat, msgStageRestart)
 	default:
-		return "스택 작업"
+		return text(cat, msgStageUnknown)
 	}
 }
 
-func recoveryActions(action Action) []string {
+func recoveryActions(action Action, cat *i18n.Catalog) []string {
 	switch action {
 	case ActionUp:
-		return []string{msgRecoverUpOne, msgRecoverUpTwo, msgRecoverUpThree}
+		return []string{text(cat, msgRecoverUpOne), text(cat, msgRecoverUpTwo), text(cat, msgRecoverUpThree)}
 	case ActionStop:
-		return []string{msgRecoverStopOne, msgRecoverStopTwo}
+		return []string{text(cat, msgRecoverStopOne), text(cat, msgRecoverStopTwo)}
 	case ActionDown:
-		return []string{msgRecoverDownOne, msgRecoverDownTwo, msgRecoverDownThree}
+		return []string{text(cat, msgRecoverDownOne), text(cat, msgRecoverDownTwo), text(cat, msgRecoverDownThree)}
 	case ActionRestart:
-		return []string{msgRecoverRestartOne, msgRecoverRestartTwo}
+		return []string{text(cat, msgRecoverRestartOne), text(cat, msgRecoverRestartTwo)}
 	default:
-		return []string{msgRecoverGeneric}
+		return []string{text(cat, msgRecoverGeneric)}
 	}
 }
 
-func summarizeState(snap stack.Snapshot) string {
+func summarizeState(snap stack.Snapshot, cat *i18n.Catalog) string {
 	s := snap.Summary
 	if s.Services == 0 && s.Instances == 0 {
-		return msgStateEmpty
+		return text(cat, msgStateEmpty)
 	}
 	parts := []string{
-		fmt.Sprintf("서비스 %d개", s.Services),
-		fmt.Sprintf("실행 중 %d개", s.Running),
+		text(cat, msgStateServiceCount, s.Services),
+		text(cat, msgStateRunningCount, s.Running),
 	}
 	if s.Stopped > 0 {
-		parts = append(parts, fmt.Sprintf("중지 %d개", s.Stopped))
+		parts = append(parts, text(cat, msgStateStoppedCount, s.Stopped))
 	}
 	if s.NotCreated > 0 {
-		parts = append(parts, fmt.Sprintf("컨테이너 없음 %d개", s.NotCreated))
+		parts = append(parts, text(cat, msgStateNotCreatedCount, s.NotCreated))
 	}
 	if s.Healthy > 0 {
-		parts = append(parts, fmt.Sprintf("healthy %d개", s.Healthy))
+		parts = append(parts, text(cat, msgStateHealthyCount, s.Healthy))
 	}
 	if s.Unverified > 0 {
-		parts = append(parts, fmt.Sprintf("앱 확인 안 됨 %d개", s.Unverified))
+		parts = append(parts, text(cat, msgStateUnverifiedCount, s.Unverified))
 	}
 	if s.Unhealthy > 0 {
-		parts = append(parts, fmt.Sprintf("unhealthy %d개", s.Unhealthy))
+		parts = append(parts, text(cat, msgStateUnhealthyCount, s.Unhealthy))
 	}
 	return strings.Join(parts, " · ")
 }

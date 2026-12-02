@@ -84,6 +84,18 @@ func NewIn(locale Locale) *Catalog {
 	return cat
 }
 
+// OrKorean returns c, or a fresh Korean catalog when c is nil. A nil catalog
+// means the object was built outside a run: a directly constructed feature in a
+// test, or a document built from a result without a captured catalog. Korean is
+// the migration default, so that output stays byte-identical while English is
+// not shipping; production code always injects the resolved catalog.
+func OrKorean(c *Catalog) *Catalog {
+	if c != nil {
+		return c
+	}
+	return NewIn(LocaleKO)
+}
+
 // NewFromFS loads ko.yaml and en.yaml from the root of fsys. It is also the
 // fixture seam the catalog tests use.
 func NewFromFS(fsys fs.FS) (*Catalog, error) {
