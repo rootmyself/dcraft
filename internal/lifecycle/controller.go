@@ -56,9 +56,9 @@ func (a Action) MsgID() i18n.MsgID {
 	}
 }
 
-// text resolves one lifecycle message through the catalog. Only Run and the
-// presenters call it, and each has already resolved a non-nil catalog; a nil
-// catalog therefore returns the key, which a test sees immediately.
+// text resolves one lifecycle message through the catalog. Run and the
+// presenters pass the catalog the run started in; a nil catalog is only a
+// directly constructed object in a test, and i18n.Resolve then uses Korean.
 func text(c *i18n.Catalog, id i18n.MsgID, args ...any) string {
 	return i18n.Msg(id, args...).String(c)
 }
