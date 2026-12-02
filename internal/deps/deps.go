@@ -60,4 +60,8 @@ type LanguageService interface {
 	Report() core.Language
 	// SetLanguage validates the value, stores it and swaps the active catalog.
 	SetLanguage(value string) (core.Language, error)
+	// EnglishAvailable reports whether English may be offered. The feature
+	// builds its option list from this answer; the TUI never reads the
+	// readiness gate itself (docs/i18n.md §5.2).
+	EnglishAvailable() bool
 }

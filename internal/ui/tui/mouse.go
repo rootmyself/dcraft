@@ -227,6 +227,9 @@ func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 		if m.form == nil || hit.index < 0 || hit.index >= len(m.form.fields) {
 			return nil
 		}
+		if !m.form.fields[hit.index].Collectable() {
+			return nil
+		}
 		m.form.focus = hit.index
 		m.form.notice = ""
 		m.form.noticeField = -1

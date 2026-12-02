@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
@@ -14,11 +15,14 @@ type fakeService struct {
 	report    core.Language
 	setReport core.Language
 	setErr    error
+	english   bool
 	got       string
 	calls     int
 }
 
 func (f *fakeService) Report() core.Language { return f.report }
+
+func (f *fakeService) EnglishAvailable() bool { return f.english }
 
 func (f *fakeService) SetLanguage(value string) (core.Language, error) {
 	f.calls++
@@ -85,6 +89,105 @@ func TestRunWithoutSetReports(t *testing.T) {
 	if feature.catalog != cat {
 		t.Fatal("the feature did not capture the invocation catalog")
 	}
+}
+
+// The interactive form states the fact the choice starts from: the effective
+// value and the source it won from. Both are notes; the feature declares them,
+// so the TUI needs no language-specific screen.
+func TestInputsShowTheEffectiveValueAndItsSource(t *testing.T) {
+	service := &fakeService{report: core.Language{Effective: "ko", Source: "config", Stored: "ko"}}
+	feature := New(service)
+	cat := catalog()
+	fields, err := feature.Inputs(context.Background(), invocation(cat, nil))
+	if err != nil {
+		t.Fatalf("Inputs: %v", err)
+	}
+	if len(fields) != 3 {
+		t.Fatalf("fields = %d, want two notes and one choice", len(fields))
+	}
+	for i, want := range []string{"ko", "config"} {
+		field := fields[i]
+		if field.Kind != core.InputNote || field.Value != want {
+			t.Fatalf("field %d = %+v, want the note %q", i, field, want)
+		}
+		if field.Label.String(cat) == "" || field.Required {
+			t.Fatalf("note %d has no label or claims to be required: %+v", i, field)
+		}
+	}
+	choice := fields[2]
+	if choice.Kind != core.InputChoice || !choice.Required || choice.Default != "ko" {
+		t.Fatalf("choice = %+v", choice)
+	}
+	if got := optionValues(choice); strings.Join(got, ",") != "auto,ko" {
+		t.Fatalf("options = %v, want auto and ko while English is not ready", got)
+	}
+}
+
+// English is absent from the option list until the service says it is ready:
+// the reader is never offered a language that would resolve back to Korean.
+func TestInputsOfferEnglishOnlyWhenReady(t *testing.T) {
+	service := &fakeService{report: core.Language{Effective: "ko", Source: "default"}, english: true}
+	fields, err := New(service).Inputs(context.Background(), invocation(catalog(), nil))
+	if err != nil {
+		t.Fatalf("Inputs: %v", err)
+	}
+	if got := optionValues(fields[2]); strings.Join(got, ",") != "auto,ko,en" {
+		t.Fatalf("options = %v, want auto, ko and en", got)
+	}
+}
+
+// A stored value is the row the form starts on. Nothing stored means auto:
+// following the system locale is what "no request" already does.
+func TestInputsStartOnTheStoredValueOrAuto(t *testing.T) {
+	cases := []struct {
+		stored string
+		want   string
+	}{
+		{"", "auto"},
+		{"auto", "auto"},
+		{"ko", "ko"},
+		// A value this build cannot offer (English before it ships) falls
+		// back to auto instead of selecting a row that is not drawn.
+		{"en", "auto"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.stored, func(t *testing.T) {
+			service := &fakeService{report: core.Language{Effective: "ko", Source: "config", Stored: tc.stored}}
+			fields, err := New(service).Inputs(context.Background(), invocation(catalog(), nil))
+			if err != nil {
+				t.Fatalf("Inputs: %v", err)
+			}
+			if got := fields[2].Default; got != tc.want {
+				t.Fatalf("default = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// The chosen row becomes the same --set option the CLI uses, so one write path
+// serves both interfaces.
+func TestWithInputsSendsTheChoiceAsSet(t *testing.T) {
+	feature := New(&fakeService{})
+	req, err := feature.WithInputs(core.Request{}, map[string]string{"language": "ko"})
+	if err != nil {
+		t.Fatalf("WithInputs: %v", err)
+	}
+	if got := req.Options["set"]; got != "ko" {
+		t.Fatalf("--set = %q, want the chosen value", got)
+	}
+	_, err = feature.WithInputs(core.Request{}, map[string]string{})
+	diags := diagnostics(t, err)
+	if diags[0].Category != core.CategoryInvalidOption {
+		t.Fatalf("missing choice category = %q", diags[0].Category)
+	}
+}
+
+func optionValues(field core.InputField) []string {
+	out := make([]string, 0, len(field.Options))
+	for _, option := range field.Options {
+		out = append(out, option.Value)
+	}
+	return out
 }
 
 func TestRunWithSetStoresThroughTheService(t *testing.T) {
@@ -173,6 +276,28 @@ func TestPresentRendersTheReport(t *testing.T) {
 		if !contains(out, want) {
 			t.Fatalf("report missing %q:\n%s", want, out)
 		}
+	}
+}
+
+// A language save swaps the shared catalog while the run is in flight. The
+// report was resolved in the language the run started in, so it must not be
+// retranslated by that swap (docs/i18n.md §6.2).
+func TestPresentKeepsTheLanguageTheRunStartedIn(t *testing.T) {
+	cat := catalog()
+	feature := New(&fakeService{setReport: core.Language{Effective: "en", Source: "config", Stored: "en"}})
+	payload, err := feature.Run(context.Background(), invocation(cat, map[string]string{"set": "en"}))
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	cat.SetLocale(i18n.LocaleEN)
+	out := feature.Present(core.Result{Locale: string(i18n.LocaleKO), Data: payload}, 0)
+	for _, want := range []string{"언어 설정", "적용: en", "저장: en"} {
+		if !contains(out, want) {
+			t.Fatalf("Korean run report missing %q after the switch:\n%s", want, out)
+		}
+	}
+	if contains(out, "Language") || contains(out, "Effective:") {
+		t.Fatalf("the switch retranslated the finished report:\n%s", out)
 	}
 }
 

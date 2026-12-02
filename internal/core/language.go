@@ -47,6 +47,11 @@ var (
 	ErrLanguageUnavailable = errors.New("language: preference store is not configured")
 )
 
+// EnglishAvailable reports whether English may be selected. It is the seam the
+// language feature reads to build its option list, so no screen reads the
+// release gate itself.
+func (e *Engine) EnglishAvailable() bool { return e != nil && e.EnglishReady }
+
 // Report returns the language in effect without changing anything.
 func (e *Engine) Report() Language {
 	report := Language{}
