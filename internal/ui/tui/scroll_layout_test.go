@@ -141,7 +141,7 @@ func TestWideShortFrameNeverCountsAnUndrawnRow(t *testing.T) {
 // matrix: eight services, of which the short frames can only show a few.
 func statusResultModel(t *testing.T) *Model {
 	t.Helper()
-	f := goldenStatusFeature(goldenSnapshot())
+	f := goldenStatusFeature(goldenSnapshot(), goldenKorean())
 	return newPlainModel(t, f, &stubFeature{desc: descriptor("logs", false), body: "로그 본문"})
 }
 

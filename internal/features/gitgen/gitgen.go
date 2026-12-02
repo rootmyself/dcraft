@@ -275,18 +275,18 @@ func previewText(gen gitgen.Generated, cat *i18n.Catalog) string {
 	b.WriteString(text(cat, msgPreviewApprovalSeparate))
 
 	fmt.Fprintf(&b, "%s\n", text(cat, msgPlanInputs))
-	fmt.Fprintf(&b, text(cat, msgPreviewRepo), gen.Repository)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewRepo, gen.Repository))
 	fmt.Fprintf(&b, "  ref: %s (%s)\n", gen.RefShort, kind)
-	fmt.Fprintf(&b, text(cat, msgPreviewStage), stageLabel(gen.Stage, cat))
-	fmt.Fprintf(&b, text(cat, msgPreviewDest), layout.Destination)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewStage, stageLabel(gen.Stage, cat)))
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewDest, layout.Destination))
 	if layout.DestinationRel != layout.Destination {
-		fmt.Fprintf(&b, text(cat, msgPreviewProjectRel), layout.DestinationRel)
+		fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectRel, layout.DestinationRel))
 	}
-	fmt.Fprintf(&b, text(cat, msgPreviewScript), layout.ScriptPath)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewScript, layout.ScriptPath))
 	if layout.ScriptRel != layout.ScriptPath {
-		fmt.Fprintf(&b, text(cat, msgPreviewProjectRel), layout.ScriptRel)
+		fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectRel, layout.ScriptRel))
 	}
-	fmt.Fprintf(&b, text(cat, msgPreviewProjectFolder), layout.ProjectDir)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectFolder, layout.ProjectDir))
 	b.WriteString("\n")
 
 	fmt.Fprintf(&b, "%s\n", text(cat, msgPlanExecution))

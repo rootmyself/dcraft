@@ -67,10 +67,50 @@ func goldenThemeSets() []goldenThemeSet {
 	}
 }
 
+// goldenLanguage is one language of the committed matrix. catalog renders the
+// model's own chrome; ready is threaded into the engine exactly as the
+// application wiring threads i18n.EnglishReady, so the English set is produced
+// without a test mutating the package global.
+//
+// The fixtures below carry their own copy tables instead of resolving every
+// descriptor through i18n.Msg: this fixture is an approximation of the real
+// registry, not the registry itself, so a parallel table states the rendered
+// words directly and keeps the Korean snapshots byte-identical.
+type goldenLanguage struct {
+	name    string
+	locale  i18n.Locale
+	dir     string // subdirectory below testdata/golden; empty is Korean
+	catalog *i18n.Catalog
+	ready   bool
+}
+
+func goldenLanguages() []goldenLanguage {
+	ko := i18n.MustNew()
+	return []goldenLanguage{
+		{name: "ko", locale: i18n.LocaleKO, catalog: ko},
+		{name: "en", locale: i18n.LocaleEN, dir: "en", catalog: ko.For(i18n.LocaleEN), ready: true},
+	}
+}
+
+// goldenKorean is the language every fixture reached by another test uses.
+func goldenKorean() goldenLanguage { return goldenLanguages()[0] }
+
+// localized picks the copy of the language being photographed.
+func localized(lang goldenLanguage, ko, en string) string {
+	if lang.locale == i18n.LocaleEN {
+		return en
+	}
+	return ko
+}
+
+func localizedText(lang goldenLanguage, ko, en string) i18n.Text {
+	return i18n.Raw(localized(lang, ko, en))
+}
+
 // goldenScreen is one entry of the matrix. Adding a screen is one entry here.
 type goldenScreen struct {
 	name  string
-	build func(t *testing.T) *Model
+	build func(t *testing.T, lang goldenLanguage) *Model
 }
 
 func goldenScreens() []goldenScreen {
@@ -93,7 +133,7 @@ func goldenScreens() []goldenScreen {
 	}
 }
 
-func goldenWizardExamples(t *testing.T) *Model {
+func goldenWizardExamples(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	feature := environments.New()
 	payload, err := feature.Run(context.Background(), core.Invocation{
@@ -103,9 +143,9 @@ func goldenWizardExamples(t *testing.T) *Model {
 	if err != nil {
 		t.Fatal(err)
 	}
-	desc := core.Descriptor{Name: "secrets", Title: text("실행환경 별칭"), Summary: text("실행환경 별칭을 만듦."), Usage: usage("dcraft environments"), Section: core.SectionConfig, Wizard: true}
+	desc := core.Descriptor{Name: "secrets", Title: localizedText(lang, "실행환경 별칭", "Environment aliases"), Summary: localizedText(lang, "실행환경 별칭을 만듦.", "Create or remove an environment alias."), Usage: usage("dcraft environments"), Section: core.SectionConfig, Wizard: true}
 	stub := &wizardStub{desc: desc, steps: payload.(core.WizardSpec)}
-	m := newGoldenModel(t, replaceFeature(goldenBaseFeatures(), "secrets", stub)...)
+	m := newGoldenModel(t, lang, replaceFeature(goldenBaseFeatures(lang), "secrets", stub)...)
 	if err := chooseFeatureNamed(t, m, "secrets"); err != nil {
 		t.Fatal(err)
 	}
@@ -113,35 +153,38 @@ func goldenWizardExamples(t *testing.T) *Model {
 }
 
 func TestGoldenMatrix(t *testing.T) {
-	for _, screen := range goldenScreens() {
-		screen := screen
-		t.Run(screen.name, func(t *testing.T) {
-			for _, set := range goldenThemeSets() {
-				set := set
-				m := screen.build(t)
-				var b strings.Builder
-				fmt.Fprintf(&b, "# dcraft TUI golden snapshot\n")
-				fmt.Fprintf(&b, "# screen: %s\n", screen.name)
-				fmt.Fprintf(&b, "# theme: %s\n", set.key)
-				fmt.Fprintf(&b, "# regenerate: %s\n", goldenRegenCommand)
-				for _, size := range goldenSizes {
-					resize(t, m, size[0], size[1])
-					m.theme = set.theme
-					frame := m.View()
-					assertGoldenFrame(t, frame, size[0], size[1])
-					// The committed text is the frame a reader sees: the color
-					// set is stripped so a snapshot diff shows layout, not ANSI
-					// bytes. TestGoldenStructureDoesNotDependOnPaint proves the
-					// two sets differ only in paint.
-					visible := ansi.Strip(frame)
-					fmt.Fprintf(&b, "\n=== %dx%d ===\n", size[0], size[1])
-					b.WriteString(strings.Join(trimRightLines(strings.Split(visible, "\n")), "\n"))
-					b.WriteString("\n")
+	for _, lang := range goldenLanguages() {
+		lang := lang
+		for _, screen := range goldenScreens() {
+			screen := screen
+			t.Run(lang.name+"/"+screen.name, func(t *testing.T) {
+				for _, set := range goldenThemeSets() {
+					set := set
+					m := screen.build(t, lang)
+					var b strings.Builder
+					fmt.Fprintf(&b, "# dcraft TUI golden snapshot\n")
+					fmt.Fprintf(&b, "# screen: %s\n", screen.name)
+					fmt.Fprintf(&b, "# theme: %s\n", set.key)
+					fmt.Fprintf(&b, "# regenerate: %s\n", goldenRegenCommand)
+					for _, size := range goldenSizes {
+						resize(t, m, size[0], size[1])
+						m.theme = set.theme
+						frame := m.View()
+						assertGoldenFrame(t, frame, size[0], size[1])
+						// The committed text is the frame a reader sees: the color
+						// set is stripped so a snapshot diff shows layout, not ANSI
+						// bytes. TestGoldenStructureDoesNotDependOnPaint proves the
+						// two sets differ only in paint.
+						visible := ansi.Strip(frame)
+						fmt.Fprintf(&b, "\n=== %dx%d ===\n", size[0], size[1])
+						b.WriteString(strings.Join(trimRightLines(strings.Split(visible, "\n")), "\n"))
+						b.WriteString("\n")
+					}
+					path := filepath.Join("testdata", "golden", lang.dir, set.key, screen.name+".txt")
+					compareGolden(t, path, b.String())
 				}
-				path := filepath.Join("testdata", "golden", set.key, screen.name+".txt")
-				compareGolden(t, path, b.String())
-			}
-		})
+			})
+		}
 	}
 }
 
@@ -152,26 +195,29 @@ func TestGoldenMatrix(t *testing.T) {
 func TestGoldenStructureDoesNotDependOnPaint(t *testing.T) {
 	painted := goldenThemeSets()[0].theme
 	plain := visual.Plain()
-	for _, screen := range goldenScreens() {
-		screen := screen
-		t.Run(screen.name, func(t *testing.T) {
-			m := screen.build(t)
-			resize(t, m, 120, 30)
-			m.theme = painted
-			colored := m.View()
-			m.theme = plain
-			colorless := m.View()
+	for _, lang := range goldenLanguages() {
+		lang := lang
+		for _, screen := range goldenScreens() {
+			screen := screen
+			t.Run(lang.name+"/"+screen.name, func(t *testing.T) {
+				m := screen.build(t, lang)
+				resize(t, m, 120, 30)
+				m.theme = painted
+				colored := m.View()
+				m.theme = plain
+				colorless := m.View()
 
-			if !strings.Contains(colored, ";38;2;") {
-				t.Fatalf("the painted frame carries no truecolor sequence; the color set would prove nothing")
-			}
-			if strings.Contains(colorless, "\x1b[") {
-				t.Fatalf("the colorless frame carries an escape sequence:\n%q", colorless)
-			}
-			if got := ansi.Strip(colored); got != colorless {
-				t.Fatalf("structure depends on paint:\n--- stripped color ---\n%s\n--- colorless ---\n%s", got, colorless)
-			}
-		})
+				if !strings.Contains(colored, ";38;2;") {
+					t.Fatalf("the painted frame carries no truecolor sequence; the color set would prove nothing")
+				}
+				if strings.Contains(colorless, "\x1b[") {
+					t.Fatalf("the colorless frame carries an escape sequence:\n%q", colorless)
+				}
+				if got := ansi.Strip(colored); got != colorless {
+					t.Fatalf("structure depends on paint:\n--- stripped color ---\n%s\n--- colorless ---\n%s", got, colorless)
+				}
+			})
+		}
 	}
 }
 
@@ -268,13 +314,13 @@ func goldenTarget() core.TargetRequest {
 	}
 }
 
-func goldenFacts() visual.Facts {
+func goldenFacts(lang goldenLanguage) visual.Facts {
 	return visual.Facts{
 		Project:     goldenProject,
 		Environment: "staging",
 		Docker:      "29.10.0",
 		Compose:     "2.39.1",
-		Local:       "로컬",
+		Local:       lang.catalog.Text(msgLocalEndpoint),
 	}
 }
 
@@ -306,7 +352,7 @@ func (goldenResolver) SetActiveEnvironment(context.Context, core.TargetRequest, 
 	return nil
 }
 
-func newGoldenModel(t *testing.T, features ...core.Feature) *Model {
+func newGoldenModel(t *testing.T, lang goldenLanguage, features ...core.Feature) *Model {
 	t.Helper()
 	th := visual.Plain()
 	reg := core.NewRegistry()
@@ -318,8 +364,12 @@ func newGoldenModel(t *testing.T, features ...core.Feature) *Model {
 	engine := core.NewEngine(reg, goldenResolver{}, stubPreflight{}, stubState{}, stubClock{})
 	engine.CWD = func() (string, error) { return goldenDir, nil }
 	engine.NewOperationID = func() string { return "op_golden" }
+	// EnglishReady is injected, never read from the package global. The catalog
+	// makes every chrome lookup English; the flag makes the engine agree with
+	// the released wiring.
+	engine.EnglishReady = lang.ready
 	m := NewModel(context.Background(), Options{
-		Engine: engine, Registry: reg, Target: goldenTarget(),
+		Engine: engine, Registry: reg, Target: goldenTarget(), Catalog: lang.catalog,
 		// A 1ms tick keeps the command pump moving: the spinner command is part
 		// of every run/plan batch, and a real interval would make the fixture
 		// wait for the wall clock.
@@ -327,7 +377,7 @@ func newGoldenModel(t *testing.T, features ...core.Feature) *Model {
 	})
 	initModel(t, m)
 	m.spinnerFrame = 0
-	m.facts = goldenFacts()
+	m.facts = goldenFacts(lang)
 	return m
 }
 
@@ -357,7 +407,7 @@ type goldenMenu struct {
 	Order   int
 }
 
-var goldenRegistryOrder = []goldenDescriptorSpec{
+var goldenRegistryOrderKO = []goldenDescriptorSpec{
 	{name: "backup", title: "데이터 백업", summary: "볼륨과 폴더 백업.", section: core.SectionData},
 	{name: "down", title: "스택 제거", summary: "컨테이너와 네트워크 제거.", section: core.SectionOperate, destructive: true},
 	{name: "environments", title: "실행환경 별칭", summary: "이름 붙은 실행환경을 관리.", section: core.SectionConfig,
@@ -388,6 +438,48 @@ var goldenRegistryOrder = []goldenDescriptorSpec{
 	{name: "init", title: "최초 구성", summary: "Compose 파일과 .env를 생성.", section: core.SectionConfig},
 }
 
+// goldenRegistryOrderEN mirrors the Korean table: the same features in the same
+// registration order, with the copy a reader sees in English. The Korean table
+// stays a rendered-words fixture rather than a catalog lookup, so these entries
+// are short summaries of the approved catalog text.
+var goldenRegistryOrderEN = []goldenDescriptorSpec{
+	{name: "backup", title: "Data backup", summary: "Back up volumes and folders.", section: core.SectionData},
+	{name: "down", title: "Remove stack", summary: "Remove containers and networks.", section: core.SectionOperate, destructive: true},
+	{name: "environments", title: "Environment aliases", summary: "Manage named environments.", section: core.SectionConfig,
+		menu: []goldenMenu{
+			{Kind: core.MenuRun, Feature: "environments", Label: "Create environment", Summary: "Create or remove an environment alias."},
+			{Kind: core.MenuSwitchEnvironment, Feature: "environments", Label: "Switch environment", Summary: "Pick the environment to work in.", Order: 1},
+		}},
+	{name: "exec", title: "Service shell", summary: "Connect to a running service.", section: core.SectionInspect, readOnly: true},
+	{name: "generate-git-hook", title: "Generate Git host script", summary: "Generate a Git hook script.", section: core.SectionConfig,
+		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-git-hook", Label: "Git", Summary: "Generate a script that fetches a repository.", Parent: "hooks", Order: 1}}},
+	{name: "hooks", title: "Host scripts", summary: "Register host scripts.", section: core.SectionConfig,
+		menu: []goldenMenu{
+			{Kind: core.MenuGroup, Feature: "hooks", Label: "Host scripts", Summary: "Scripts to run before or after up/update."},
+			{Kind: core.MenuRun, Feature: "hooks", Label: "Custom", Summary: "Register an existing script by path.", Parent: "hooks"},
+		}},
+	{name: "install-compose", title: "Install Compose", summary: "Install the Compose binary.", section: core.SectionConfig},
+	{name: "logs", title: "Service logs", summary: "Follow service logs.", section: core.SectionInspect, readOnly: true},
+	{name: "restart", title: "Restart stack", summary: "Start the stack again.", section: core.SectionOperate},
+	{name: "restore", title: "Data restore", summary: "Restore data from a backup.", section: core.SectionData, destructive: true},
+	{name: "rollback", title: "Previous version restore", summary: "Return to the last good version.", section: core.SectionData, destructive: true},
+	{name: "generate-s3-hook", title: "Generate S3 host script", summary: "Generate an S3 hook script.", section: core.SectionConfig,
+		menu: []goldenMenu{{Kind: core.MenuRun, Feature: "generate-s3-hook", Label: "S3", Summary: "Generate a script that fetches from S3.", Parent: "hooks", Order: 2}}},
+	{name: "secrets", title: "Secrets", summary: "Register secret references.", section: core.SectionConfig},
+	{name: "status", title: "Stack status", summary: "Show the current stack and service state.", section: core.SectionInspect, readOnly: true},
+	{name: "stop", title: "Stop stack", summary: "Stop selected services or the stack.", section: core.SectionOperate},
+	{name: "up", title: "Start stack", summary: "Start the stack in the current folder.", section: core.SectionOperate},
+	{name: "update", title: "Update", summary: "Update images and apply changes.", section: core.SectionOperate},
+	{name: "init", title: "First setup", summary: "Create a Compose file and .env.", section: core.SectionConfig},
+}
+
+func goldenRegistryOrder(lang goldenLanguage) []goldenDescriptorSpec {
+	if lang.locale == i18n.LocaleEN {
+		return goldenRegistryOrderEN
+	}
+	return goldenRegistryOrderKO
+}
+
 func goldenDescriptor(spec goldenDescriptorSpec, primary bool) core.Descriptor {
 	menu := make([]core.MenuEntry, len(spec.menu))
 	for i, entry := range spec.menu {
@@ -407,11 +499,12 @@ func goldenDescriptor(spec goldenDescriptorSpec, primary bool) core.Descriptor {
 }
 
 // goldenBaseFeatures is the full 18-feature registry with stub bodies.
-func goldenBaseFeatures() []core.Feature {
-	out := make([]core.Feature, 0, len(goldenRegistryOrder))
-	for _, spec := range goldenRegistryOrder {
+func goldenBaseFeatures(lang goldenLanguage) []core.Feature {
+	order := goldenRegistryOrder(lang)
+	out := make([]core.Feature, 0, len(order))
+	for _, spec := range order {
 		d := goldenDescriptor(spec, spec.name == "status")
-		out = append(out, &stubFeature{desc: d, body: spec.title + " 결과"})
+		out = append(out, &stubFeature{desc: d, body: localized(lang, spec.title+" 결과", spec.title+" result")})
 	}
 	return out
 }
@@ -440,13 +533,30 @@ func featureNamed(t *testing.T, list []core.Feature, name string) core.Feature {
 	return nil
 }
 
-func goldenStatusDescriptor() core.Descriptor {
-	for _, spec := range goldenRegistryOrder {
-		if spec.name == "status" {
-			return goldenDescriptor(spec, true)
+func goldenDescriptorSpecFor(lang goldenLanguage, name string) goldenDescriptorSpec {
+	for _, spec := range goldenRegistryOrder(lang) {
+		if spec.name == name {
+			return spec
 		}
 	}
-	return core.Descriptor{}
+	return goldenDescriptorSpec{name: name}
+}
+
+func goldenStatusDescriptor(lang goldenLanguage) core.Descriptor {
+	return goldenDescriptor(goldenDescriptorSpecFor(lang, "status"), true)
+}
+
+// goldenServiceDescriptor keeps the service-capture fixture's Korean title
+// exactly as another test built it, and gives the English matrix the same
+// feature's English label.
+func goldenServiceDescriptor(lang goldenLanguage, name string) core.Descriptor {
+	d := serviceDescriptor(name)
+	if lang.locale == i18n.LocaleEN {
+		spec := goldenDescriptorSpecFor(lang, name)
+		d.Title = i18n.Raw(spec.title)
+		d.Summary = i18n.Raw(spec.summary)
+	}
+	return d
 }
 
 // goldenSnapshot is a representative stack: a healthy service, an unhealthy one,
@@ -500,9 +610,10 @@ func goldenSnapshot() stack.Snapshot {
 	}
 }
 
-func goldenStatusResult(snap stack.Snapshot) core.Result {
+func goldenStatusResult(snap stack.Snapshot, lang goldenLanguage) core.Result {
 	return core.Result{
 		SchemaVersion: core.SchemaVersion,
+		Locale:        string(lang.locale),
 		Action:        "status",
 		Outcome:       core.OutcomeSuccess,
 		Target: core.Target{
@@ -516,23 +627,23 @@ func goldenStatusResult(snap stack.Snapshot) core.Result {
 	}
 }
 
-func goldenStatusFeature(snap stack.Snapshot) *documentOnlyFeature {
+func goldenStatusFeature(snap stack.Snapshot, lang goldenLanguage) *documentOnlyFeature {
 	return &documentOnlyFeature{
-		desc: goldenStatusDescriptor(),
-		doc:  status.New(nil).Document(goldenStatusResult(snap)),
+		desc: goldenStatusDescriptor(lang),
+		doc:  status.New(nil).Document(goldenStatusResult(snap, lang)),
 	}
 }
 
 // goldenMenuStatus is the opening screen: the last status result plus the
 // sectioned navigation.
-func goldenMenuStatus(t *testing.T) *Model {
+func goldenMenuStatus(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	features := replaceFeature(goldenBaseFeatures(), "status", goldenStatusFeature(goldenSnapshot()))
-	return newGoldenModel(t, features...)
+	features := replaceFeature(goldenBaseFeatures(lang), "status", goldenStatusFeature(goldenSnapshot(), lang))
+	return newGoldenModel(t, lang, features...)
 }
 
-func goldenEnvironmentSwitch(t *testing.T) *Model {
-	m := goldenMenuStatus(t)
+func goldenEnvironmentSwitch(t *testing.T, lang goldenLanguage) *Model {
+	m := goldenMenuStatus(t, lang)
 	m.phase = phaseSelectingEnvironment
 	m.envScreen = envScreenSwitch
 	m.envs = []core.Environment{{Name: "staging"}, {Name: "production"}}
@@ -542,16 +653,16 @@ func goldenEnvironmentSwitch(t *testing.T) *Model {
 
 // goldenServiceSelection pins a scope table with more rows than any approved
 // window can show, one checked service and the cursor on another.
-func goldenServiceSelection(t *testing.T) *Model {
+func goldenServiceSelection(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	catalog := &catalogStatus{
-		stubFeature: &stubFeature{desc: goldenStatusDescriptor(), body: "상태 결과"},
+		stubFeature: &stubFeature{desc: goldenStatusDescriptor(lang), body: localized(lang, "상태 결과", "Status result")},
 		services:    goldenServiceCatalog(25),
 	}
-	stop := &serviceCaptureFeature{desc: serviceDescriptor("stop"), body: "중지 결과"}
-	features := replaceFeature(goldenBaseFeatures(), "status", catalog)
+	stop := &serviceCaptureFeature{desc: goldenServiceDescriptor(lang, "stop"), body: localized(lang, "중지 결과", "Stop result")}
+	features := replaceFeature(goldenBaseFeatures(lang), "status", catalog)
 	features = replaceFeature(features, "stop", stop)
-	m := newGoldenModel(t, features...)
+	m := newGoldenModel(t, lang, features...)
 	if err := chooseFeatureNamed(t, m, "stop"); err != nil {
 		t.Fatal(err)
 	}
@@ -610,30 +721,31 @@ func goldenServiceCatalog(n int) []core.ServiceStatus {
 // confirmation panel with a plan body and one independent approval.
 type goldenApprovalPlanner struct {
 	*stubFeature
+	lang goldenLanguage
 }
 
 func (f *goldenApprovalPlanner) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
 	return core.Plan{Text: i18n.Raw(strings.Join([]string{
-		"출처: https://github.com/docker/compose/releases",
-		"버전: v2.39.1",
-		"대상 경로: /Users/me/.docker/cli-plugins/docker-compose",
-		"무결성: sha256 확인 후 원자적으로 교체.",
+		localized(f.lang, "출처: https://github.com/docker/compose/releases", "Source: https://github.com/docker/compose/releases"),
+		localized(f.lang, "버전: v2.39.1", "Version: v2.39.1"),
+		localized(f.lang, "대상 경로: /Users/me/.docker/cli-plugins/docker-compose", "Destination: /Users/me/.docker/cli-plugins/docker-compose"),
+		localized(f.lang, "무결성: sha256 확인 후 원자적으로 교체.", "Integrity: verify sha256, then replace atomically."),
 	}, "\n"))}, nil
 }
 
-func goldenConfirmModal(t *testing.T) *Model {
+func goldenConfirmModal(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	spec := goldenDescriptorSpec{
-		name: "install-compose", title: "Compose 설치",
-		summary: "dcraft가 Docker Compose 실행 파일 설치.",
+		name: "install-compose", title: localized(lang, "Compose 설치", "Install Compose"),
+		summary: localized(lang, "dcraft가 Docker Compose 실행 파일 설치.", "Install the Docker Compose binary with dcraft."),
 		section: core.SectionConfig,
 	}
 	d := goldenDescriptor(spec, false)
 	d.Requires = core.Requirements{core.RequirementDockerCLI}
 	d.Approval = core.ApprovalInstall
-	planner := &goldenApprovalPlanner{stubFeature: &stubFeature{desc: d, body: "설치 결과"}}
-	features := replaceFeature(goldenBaseFeatures(), "install-compose", planner)
-	m := newGoldenModel(t, features...)
+	planner := &goldenApprovalPlanner{stubFeature: &stubFeature{desc: d, body: localized(lang, "설치 결과", "Install result")}, lang: lang}
+	features := replaceFeature(goldenBaseFeatures(lang), "install-compose", planner)
+	m := newGoldenModel(t, lang, features...)
 	if err := chooseFeatureNamed(t, m, "install-compose"); err != nil {
 		t.Fatal(err)
 	}
@@ -648,21 +760,21 @@ func goldenConfirmModal(t *testing.T) *Model {
 // stages are done, and the execute stage is running. The rows are fed through
 // the model's own stage observer, so the timeline is built exactly as it is
 // during a real run.
-func goldenProgress(t *testing.T) *Model {
+func goldenProgress(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	up := featureNamed(t, goldenBaseFeatures(), "up")
+	up := featureNamed(t, goldenBaseFeatures(lang), "up")
 	d := up.Descriptor()
 	d.Hooks = core.HookUpUpdate
 	d.RecordsHistory = true
-	up = &stubFeature{desc: d, body: "시작 결과"}
-	features := replaceFeature(goldenBaseFeatures(), "up", up)
-	m := newGoldenModel(t, features...)
+	up = &stubFeature{desc: d, body: localized(lang, "시작 결과", "Start result")}
+	features := replaceFeature(goldenBaseFeatures(lang), "up", up)
+	m := newGoldenModel(t, lang, features...)
 	m.active = up
 	m.phase = phaseLoading
 	// The primary feature already ran during construction; its stages belong to
 	// a different operation and must not appear in this timeline.
 	m.stages = nil
-	plan := core.PlannedStages(up, testCopy)
+	plan := core.PlannedStages(up, lang.catalog)
 	if len(plan) < 5 {
 		t.Fatalf("planned stages = %d, want the full run sequence", len(plan))
 	}
@@ -678,9 +790,9 @@ func goldenProgress(t *testing.T) *Model {
 
 // goldenProgressLogs is the split running screen: the stage timeline keeps its
 // third and the compose progress lines fill the rest in a tail viewport.
-func goldenProgressLogs(t *testing.T) *Model {
+func goldenProgressLogs(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	m := goldenProgress(t)
+	m := goldenProgress(t, lang)
 	lines := []string{
 		"web-1  | Pulling nginx:alpine",
 		"web-1  | 9a0f2d3c4b5a Pulling fs layer",
@@ -717,15 +829,15 @@ func goldenProgressLogs(t *testing.T) *Model {
 
 // goldenWizard is the first question of the guided flow: a choice step rendered
 // as selectable cards.
-func goldenWizard(t *testing.T) *Model {
+func goldenWizard(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	desc := core.Descriptor{
-		Name: "secrets", Title: text("비밀값 연결"), Summary: text("비밀값 참조 등록."),
+		Name: "secrets", Title: localizedText(lang, "비밀값 연결", "Secret references"), Summary: localizedText(lang, "비밀값 참조 등록.", "Register secret references."),
 		Usage: usage("dcraft secrets"), Section: core.SectionConfig, Wizard: true,
 	}
-	stub := &wizardStub{desc: desc, steps: goldenWizardSpec(), preview: goldenWizardPreviewText()}
-	features := replaceFeature(goldenBaseFeatures(), "secrets", stub)
-	m := newGoldenModel(t, features...)
+	stub := &wizardStub{desc: desc, steps: goldenWizardSpec(lang), preview: goldenWizardPreviewText(lang)}
+	features := replaceFeature(goldenBaseFeatures(lang), "secrets", stub)
+	m := newGoldenModel(t, lang, features...)
 	if err := chooseFeatureNamed(t, m, "secrets"); err != nil {
 		t.Fatal(err)
 	}
@@ -736,12 +848,12 @@ func goldenWizard(t *testing.T) *Model {
 	return m
 }
 
-func goldenWizardList(t *testing.T) *Model {
+func goldenWizardList(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	m := goldenWizard(t)
-	m.wizardSpec = core.WizardSpec{Title: text("설정"), Steps: []core.WizardStep{{
-		Name: "volume", Title: text("볼륨"), Prompt: text("볼륨 입력"), AllowCustom: true, List: true, Optional: true,
-		CustomHint: text("한 줄에 하나"),
+	m := goldenWizard(t, lang)
+	m.wizardSpec = core.WizardSpec{Title: localizedText(lang, "설정", "Settings"), Steps: []core.WizardStep{{
+		Name: "volume", Title: localizedText(lang, "볼륨", "Volumes"), Prompt: localizedText(lang, "볼륨 입력", "Enter a volume"), AllowCustom: true, List: true, Optional: true,
+		CustomHint: localizedText(lang, "한 줄에 하나", "One per line"),
 	}}}
 	m.wizardStep = 0
 	m.initWizardStep()
@@ -752,12 +864,12 @@ func goldenWizardList(t *testing.T) *Model {
 	return m
 }
 
-func goldenWizardSpec() core.WizardSpec {
+func goldenWizardSpec(lang goldenLanguage) core.WizardSpec {
 	return core.WizardSpec{
-		Title: text("비밀값 연결 설정"),
+		Title: localizedText(lang, "비밀값 연결 설정", "Secret reference setup"),
 		Steps: []core.WizardStep{
 			{
-				Name: "service", Title: text("서비스 선택"), Prompt: text("비밀값을 연결할 서비스 선택."),
+				Name: "service", Title: localizedText(lang, "서비스 선택", "Select service"), Prompt: localizedText(lang, "비밀값을 연결할 서비스 선택.", "Select the service to connect the secret to."),
 				Options: []core.WizardOption{
 					{Value: "api", Label: text("api · platform-api")},
 					{Value: "worker", Label: text("worker · platform-worker")},
@@ -765,44 +877,44 @@ func goldenWizardSpec() core.WizardSpec {
 				},
 			},
 			{
-				Name: "delivery", Title: text("전달 방식"), Prompt: text("실행 시점에 값을 어떻게 전달 확인"), Default: "environment",
+				Name: "delivery", Title: localizedText(lang, "전달 방식", "Delivery"), Prompt: localizedText(lang, "실행 시점에 값을 어떻게 전달 확인", "Choose how the value is delivered at run time."), Default: "environment",
 				Options: []core.WizardOption{
-					{Value: "environment", Label: text("환경변수")},
-					{Value: "file", Label: text("파일")},
+					{Value: "environment", Label: localizedText(lang, "환경변수", "Environment variable")},
+					{Value: "file", Label: localizedText(lang, "파일", "File")},
 				},
 			},
-			{Name: "ref", Title: text("원본 참조"), Prompt: text("원본 참조 입력."), AllowCustom: true, CustomHint: text("환경변수 이름 또는 파일 경로")},
+			{Name: "ref", Title: localizedText(lang, "원본 참조", "Source reference"), Prompt: localizedText(lang, "원본 참조 입력.", "Enter the source reference."), AllowCustom: true, CustomHint: localizedText(lang, "환경변수 이름 또는 파일 경로", "Environment variable name or file path")},
 		},
 	}
 }
 
-func goldenWizardPreviewText() string {
+func goldenWizardPreviewText(lang goldenLanguage) string {
 	return strings.Join([]string{
-		"저장할 비밀값 설정",
-		"서비스: api",
-		"전달: 환경변수 (실행 시점)",
-		"효과: dcraft up 시 컨테이너 환경변수로 전달.",
+		localized(lang, "저장할 비밀값 설정", "Secret settings to save"),
+		localized(lang, "서비스: api", "Service: api"),
+		localized(lang, "전달: 환경변수 (실행 시점)", "Delivery: environment variable (runtime)"),
+		localized(lang, "효과: dcraft up 시 컨테이너 환경변수로 전달.", "Effect: passed as a container environment variable on dcraft up."),
 	}, "\n")
 }
 
 // goldenFailure is a failed run: the shared Korean failure text, its diagnostics
 // and the stage timeline, including the stages that never ran.
-func goldenFailure(t *testing.T) *Model {
+func goldenFailure(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	d := goldenDescriptor(goldenDescriptorSpec{
-		name: "up", title: "스택 시작", summary: "현재 폴더 스택 시작.",
+		name: "up", title: localized(lang, "스택 시작", "Start stack"), summary: localized(lang, "현재 폴더 스택 시작.", "Start the stack in the current folder."),
 		section: core.SectionOperate,
 	}, false)
 	d.Hooks = core.HookUpUpdate
 	d.RecordsHistory = true
 	failing := &stubFeature{desc: d, outcome: core.OutcomeFailure}
-	features := replaceFeature(goldenBaseFeatures(), "up", failing)
-	m := newGoldenModel(t, features...)
+	features := replaceFeature(goldenBaseFeatures(lang), "up", failing)
+	m := newGoldenModel(t, lang, features...)
 
 	// The run sequence the engine planned, with the execute stage failed and
 	// the rows after it never reached.
-	plan := core.PlannedStages(failing, testCopy)
-	m.setPlan(core.PlannedStages(failing, testCopy))
+	plan := core.PlannedStages(failing, lang.catalog)
+	m.setPlan(core.PlannedStages(failing, lang.catalog))
 	m.active = failing
 	// The primary feature already ran during construction; its stages belong to
 	// a different operation.
@@ -832,11 +944,11 @@ func goldenFailure(t *testing.T) *Model {
 		Stages: observed,
 		Diagnostics: []core.Diagnostic{{
 			Category: core.CategoryLifecycleFailed, Severity: core.SeverityError,
-			Message: "스택을 시작 실패.",
+			Message: localized(lang, "스택을 시작 실패.", "Stack start failed."),
 			Detail:  "Container acme-platform-api-1 exited with code 1",
 			NextActions: []string{
-				"dcraft logs -s api로 서비스 로그 확인.",
-				"Docker Desktop이 실행 중인지 확인한 뒤 다시 시도.",
+				localized(lang, "dcraft logs -s api로 서비스 로그 확인.", "Check the service logs with dcraft logs -s api."),
+				localized(lang, "Docker Desktop이 실행 중인지 확인한 뒤 다시 시도.", "Make sure Docker Desktop is running, then try again."),
 			},
 		}},
 	}
@@ -846,15 +958,15 @@ func goldenFailure(t *testing.T) *Model {
 
 // goldenEmptyStack is a stack with no services: an explained empty state, not a
 // blank panel and not a failure.
-func goldenEmptyStack(t *testing.T) *Model {
+func goldenEmptyStack(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
 	snap := stack.Snapshot{
 		Backend: "compose", ProjectName: goldenProject, ProjectDir: goldenDir,
 		Environment: "staging", Summary: stack.Summary{},
 	}
-	features := replaceFeature(goldenBaseFeatures(), "status", goldenStatusFeature(snap))
+	features := replaceFeature(goldenBaseFeatures(lang), "status", goldenStatusFeature(snap, lang))
 	// mark .env so the empty-stack key-values show a resolved environment
-	return newGoldenModel(t, features...)
+	return newGoldenModel(t, lang, features...)
 }
 
 // goldenLiveHostileModel draws a live log whose lines carry the control
@@ -865,10 +977,10 @@ func goldenEmptyStack(t *testing.T) *Model {
 // It carries no colour SGR on purpose: a colourless snapshot must not contain an
 // escape sequence, and the child's own paint is not the theme's. Survival of a
 // colour SGR is asserted on the live screen.
-func goldenLiveHostileModel(t *testing.T) *Model {
+func goldenLiveHostileModel(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	features := goldenBaseFeatures()
-	m := newGoldenModel(t, features...)
+	features := goldenBaseFeatures(lang)
+	m := newGoldenModel(t, lang, features...)
 	logs := featureNamed(t, features, "logs")
 	lines := []string{
 		"api-1  | \x1b[2A\x1b[K100%\r90%\tdone\x1b]0;title\x07",
@@ -891,10 +1003,10 @@ func goldenLiveHostileModel(t *testing.T) *Model {
 
 // goldenLogs is a live log screen with more output than the window can show, so
 // the pinned header, the scrolling band and the position row are all visible.
-func goldenLogs(t *testing.T) *Model {
+func goldenLogs(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	features := goldenBaseFeatures()
-	m := newGoldenModel(t, features...)
+	features := goldenBaseFeatures(lang)
+	m := newGoldenModel(t, lang, features...)
 	logs := featureNamed(t, features, "logs")
 	lines := make([]string, 0, 60)
 	for i := 0; i < 60; i++ {
@@ -919,9 +1031,9 @@ func goldenLogs(t *testing.T) *Model {
 // goldenDetailView is the full-value screen: the status table's cut cells shown
 // whole with a hanging indent. It reuses the menu fixture and opens the view the
 // `d` key opens, so the snapshot photographs the screen a reader reaches.
-func goldenDetailView(t *testing.T) *Model {
+func goldenDetailView(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	m := goldenMenuStatus(t)
+	m := goldenMenuStatus(t, lang)
 	if !m.hasDetail() {
 		t.Fatal("the fixture result has nothing cut; the detail view would be empty")
 	}
@@ -933,16 +1045,24 @@ func goldenDetailView(t *testing.T) *Model {
 // across rows instead of being cut, which is the pair to the table's explicit
 // ellipsis. The template is the status feature's own callout text, repeated so
 // it cannot fit one row at any approved width.
-func goldenLongValue(t *testing.T) *Model {
+func goldenLongValue(t *testing.T, lang goldenLanguage) *Model {
 	t.Helper()
-	long := "Compose 파일의 services 항목과 .env 값을 확인한 뒤 같은 작업을 다시 실행. "
+	long := localized(lang,
+		"Compose 파일의 services 항목과 .env 값을 확인한 뒤 같은 작업을 다시 실행. ",
+		"Check the Compose services and .env values, then run the same operation again. ")
 	doc := core.Document{
-		Title: "긴 값",
+		Title: localized(lang, "긴 값", "Long value"),
 		Blocks: []core.Block{
 			{Kind: core.BlockParagraph, Text: strings.TrimSpace(strings.Repeat(long, 6))},
 			{Kind: core.BlockCallout, Callout: core.CalloutInfo, Text: strings.TrimSpace(strings.Repeat(long, 3))},
 		},
 	}
-	f := &documentOnlyFeature{desc: descriptor("status", true), doc: doc}
-	return newGoldenModel(t, f)
+	d := descriptor("status", true)
+	if lang.locale == i18n.LocaleEN {
+		spec := goldenDescriptorSpecFor(lang, "status")
+		d.Title = i18n.Raw(spec.title)
+		d.Summary = i18n.Raw(spec.summary)
+	}
+	f := &documentOnlyFeature{desc: d, doc: doc}
+	return newGoldenModel(t, lang, f)
 }

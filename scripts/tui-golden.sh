@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the TUI golden snapshots under internal/ui/tui/testdata/golden.
+# Regenerate both TUI golden sets under internal/ui/tui/testdata/golden.
 #
 # Usage:
 #   scripts/tui-golden.sh            # rewrite every snapshot and report the diff
@@ -10,12 +10,13 @@
 # the same command the snapshots name in their own header.
 #
 # Snapshots live in:
-#   internal/ui/tui/testdata/golden/color/<screen>.txt     painted theme
-#   internal/ui/tui/testdata/golden/nocolor/<screen>.txt   NO_COLOR theme
+#   internal/ui/tui/testdata/golden/{color,nocolor}/<screen>.txt       Korean
+#   internal/ui/tui/testdata/golden/en/{color,nocolor}/<screen>.txt    English
 #
-# Both sets contain the visible text (escape sequences stripped), so a diff is a
+# Every set contains the visible text (escape sequences stripped), so a diff is a
 # layout change, not an ANSI byte change. TestGoldenStructureDoesNotDependOnPaint
-# proves the two sets differ only in paint.
+# proves the painted and colorless sets differ only in paint; the Korean set stays
+# byte-identical while the English set is generated with EnglishReady injected.
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -39,4 +40,4 @@ if [ "$check_only" = 1 ]; then
 fi
 
 ( cd "$ROOT" && "$GO" test "$PKG" -run 'TestGolden' -count=1 -update )
-echo "tui-golden: rewritten under internal/ui/tui/testdata/golden"
+echo "tui-golden: rewrote the Korean and English sets under internal/ui/tui/testdata/golden"

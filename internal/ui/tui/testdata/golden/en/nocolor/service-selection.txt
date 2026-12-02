@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: service-selection
+# theme: nocolor
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Stop stack                        1-6/25
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+ [ ] All (whole stack)
+Pick Service                 State
+ [x] svc-01                  ✓ running
+▸[ ] svc-02                  ■ stopped
+ [ ] svc-03                  ▲ unhealthy
+ [ ] svc-04                  ◐ starting
+ [ ] svc-05                  ✓ running
+ [ ] svc-06                  ■ stopped
+               19 more below · PgUp/PgDn
+Not in the current config: svc-25
+[enter] run  [esc] cancel  [q] quit
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Stop stack                       1-18/25
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+ [ ] All (whole stack)
+Pick Service                 State
+ [x] svc-01                  ✓ running
+▸[ ] svc-02                  ■ stopped
+ [ ] svc-03                  ▲ unhealthy
+ [ ] svc-04                  ◐ starting
+ [ ] svc-05                  ✓ running
+ [ ] svc-06                  ■ stopped
+ [ ] svc-07                  ▲ unhealthy
+ [ ] svc-08                  ◐ starting
+ [ ] svc-09                  ✓ running
+ [ ] svc-10                  ■ stopped
+ [ ] svc-11                  ▲ unhealthy
+ [ ] svc-12                  ◐ starting
+ [ ] svc-13                  ✓ running
+ [ ] svc-14                  ■ stopped
+ [ ] svc-15                  ▲ unhealthy
+ [ ] svc-16                  ◐ starting
+ [ ] svc-17                  ✓ running
+ [ ] svc-18                  ■ stopped
+                7 more below · PgUp/PgDn
+Not in the current config: svc-25
+[enter] run  [esc] cancel  [q] quit
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Stop stack
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+ [ ] All (whole stack)
+Pick Service                 State
+ [x] svc-01                  ✓ running
+▸[ ] svc-02                  ■ stopped
+ [ ] svc-03                  ▲ unhealthy
+ [ ] svc-04                  ◐ starting
+ [ ] svc-05                  ✓ running
+ [ ] svc-06                  ■ stopped
+ [ ] svc-07                  ▲ unhealthy
+ [ ] svc-08                  ◐ starting
+ [ ] svc-09                  ✓ running
+ [ ] svc-10                  ■ stopped
+ [ ] svc-11                  ▲ unhealthy
+ [ ] svc-12                  ◐ starting
+ [ ] svc-13                  ✓ running
+ [ ] svc-14                  ■ stopped
+ [ ] svc-15                  ▲ unhealthy
+ [ ] svc-16                  ◐ starting
+ [ ] svc-17                  ✓ running
+ [ ] svc-18                  ■ stopped
+ [ ] svc-19                  ▲ unhealthy
+ [ ] svc-20                  ◐ starting
+ [ ] svc-21                  ✓ running
+ [ ] svc-22                  ■ stopped
+ [ ] svc-23                  ▲ unhealthy
+ [ ] svc-24                  ◐ starting
+ [ ] svc-25                  ✓ running
+Not in the current config: svc-25
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] run  [esc] cancel  [q] quit
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stop stack                                                                1-4/25
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+Pick the scope. Select all applies to the whole stack.
+
+ [ ] All (whole stack)
+Pick Service      State       Instanc… health   Image              Port
+ [x] svc-01       ✓ running          1 healthy  ghcr.io/acme/plat… 9000→8080
+▸[ ] svc-02       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-03       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-04       ○ created          0 ◐        ghcr.io/acme/plat… 9003→8080
+                                                       21 more below · PgUp/PgDn
+Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stop stack                                                               1-16/25
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+Pick the scope. Select all applies to the whole stack.
+
+ [ ] All (whole stack)
+Pick Service      State       Instanc… health   Image              Port
+ [x] svc-01       ✓ running          1 healthy  ghcr.io/acme/plat… 9000→8080
+▸[ ] svc-02       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-03       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-04       ○ created          0 ◐        ghcr.io/acme/plat… 9003→8080
+ [ ] svc-05       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-06       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-07       ◐ starting         1 ▲        ghcr.io/acme/plat… 9006→8080
+ [ ] svc-08       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-09       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-10       ■ stopped          0 none     ghcr.io/acme/plat… 9009→8080
+ [ ] svc-11       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-12       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-13       ✓ running          1 healthy  ghcr.io/acme/plat… 9012→8080
+ [ ] svc-14       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-15       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-16       ○ created          0 ◐        ghcr.io/acme/plat… 9015→8080
+                                                        9 more below · PgUp/PgDn
+Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stop stack
+
+Select services
+Target: /work/acme-platform
+Environment: staging
+
+Pick the scope. Select all applies to the whole stack.
+
+ [ ] All (whole stack)
+Pick Service      State       Instanc… health   Image              Port
+ [x] svc-01       ✓ running          1 healthy  ghcr.io/acme/plat… 9000→8080
+▸[ ] svc-02       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-03       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-04       ○ created          0 ◐        ghcr.io/acme/plat… 9003→8080
+ [ ] svc-05       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-06       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-07       ◐ starting         1 ▲        ghcr.io/acme/plat… 9006→8080
+ [ ] svc-08       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-09       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-10       ■ stopped          0 none     ghcr.io/acme/plat… 9009→8080
+ [ ] svc-11       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-12       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-13       ✓ running          1 healthy  ghcr.io/acme/plat… 9012→8080
+ [ ] svc-14       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-15       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-16       ○ created          0 ◐        ghcr.io/acme/plat… 9015→8080
+ [ ] svc-17       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-18       ■ stopped          0 none     ghcr.io/acme/plat… -
+ [ ] svc-19       ◐ starting         1 ▲        ghcr.io/acme/plat… 9018→8080
+ [ ] svc-20       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-21       ✓ running          1 healthy  ghcr.io/acme/plat… -
+ [ ] svc-22       ■ stopped          0 none     ghcr.io/acme/plat… 9021→8080
+ [ ] svc-23       ◐ starting         1 ▲        ghcr.io/acme/plat… -
+ [ ] svc-24       ○ created          0 ◐        ghcr.io/acme/plat… -
+ [ ] svc-25       ✓ running          1 healthy  ghcr.io/acme/plat… 9024→8080
+Not in the current config: svc-25
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stop stack                                                                             1-4/25
+│Inspect                 │
+│  Service shell         │ Select services
+│  Service logs          │ Target: /work/acme-platform
+│  Stack status          │ Environment: staging
+│▸ Stop stack            │
+│                        │ Pick the scope. Select all applies to the whole stack.
+│Operate                 │
+│  Remov… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack         │ Pick Service            State       Instanc… health   Image                     Port
+│  Start stack           │  [x] svc-01             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9000→8080
+│  Update                │ ▸[ ] svc-02             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-03             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│Data                    │  [ ] svc-04             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9003→8080
+│  Data backup           │                                                                     21 more below · PgUp/PgDn
+╰────────────────────────╯ Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stop stack                                                                            1-16/25
+│Inspect                 │
+│  Service shell         │ Select services
+│  Service logs          │ Target: /work/acme-platform
+│  Stack status          │ Environment: staging
+│▸ Stop stack            │
+│                        │ Pick the scope. Select all applies to the whole stack.
+│Operate                 │
+│  Remov… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack         │ Pick Service            State       Instanc… health   Image                     Port
+│  Start stack           │  [x] svc-01             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9000→8080
+│  Update                │ ▸[ ] svc-02             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-03             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│Data                    │  [ ] svc-04             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9003→8080
+│  Data backup           │  [ ] svc-05             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│  Data … ▲ destructive  │  [ ] svc-06             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│  Previ… ▲ destructive  │  [ ] svc-07             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9006→8080
+│                        │  [ ] svc-08             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│Settings                │  [ ] svc-09             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│  Create environment    │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
+│  Host scripts          │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│    Custom              │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│    Git                 │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
+│    S3                  │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│────────────────────────│  [ ] svc-15             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│ ▸ Stop stack           │  [ ] svc-16             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9015→8080
+│ Stop selected services │                                                                      9 more below · PgUp/PgDn
+╰────────────────────────╯ Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stop stack
+│Inspect                 │
+│  Service shell         │ Select services
+│  Service logs          │ Target: /work/acme-platform
+│  Stack status          │ Environment: staging
+│▸ Stop stack            │
+│                        │ Pick the scope. Select all applies to the whole stack.
+│Operate                 │
+│  Remov… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack         │ Pick Service            State       Instanc… health   Image                     Port
+│  Start stack           │  [x] svc-01             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9000→8080
+│  Update                │ ▸[ ] svc-02             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-03             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│Data                    │  [ ] svc-04             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9003→8080
+│  Data backup           │  [ ] svc-05             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│  Data … ▲ destructive  │  [ ] svc-06             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│  Previ… ▲ destructive  │  [ ] svc-07             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9006→8080
+│                        │  [ ] svc-08             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│Settings                │  [ ] svc-09             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│  Create environment    │  [ ] svc-10             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9009→8080
+│  Host scripts          │  [ ] svc-11             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│    Custom              │  [ ] svc-12             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│    Git                 │  [ ] svc-13             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9012→8080
+│    S3                  │  [ ] svc-14             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│  Install Compose       │  [ ] svc-15             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│  Secrets               │  [ ] svc-16             ○ created          0 ◐        ghcr.io/acme/platform-sv… 9015→8080
+│  First setup           │  [ ] svc-17             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│  Switch environment    │  [ ] svc-18             ■ stopped          0 none     ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-19             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… 9018→8080
+│                        │  [ ] svc-20             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-21             ✓ running          1 healthy  ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-22             ■ stopped          0 none     ghcr.io/acme/platform-sv… 9021→8080
+│                        │  [ ] svc-23             ◐ starting         1 ▲        ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-24             ○ created          0 ◐        ghcr.io/acme/platform-sv… -
+│                        │  [ ] svc-25             ✓ running          1 healthy  ghcr.io/acme/platform-sv… 9024→8080
+│                        │ Not in the current config: svc-25
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stop stack           │
+│ Stop selected services │
+╰────────────────────────╯
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stop stack                                                                                                                                                         1-4/25
+│Inspect                     │
+│  Service shell             │ Select services
+│  Service logs              │ Target: /work/acme-platform
+│  Stack status              │ Environment: staging
+│▸ Stop stack                │
+│                            │ Pick the scope. Select all applies to the whole stack.
+│Operate                     │
+│  Remove st… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack             │ Pick Service                  State       Instanc… health   Image                              Port
+│  Start stack               │  [x] svc-01                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-01:2026… 9000→8080
+│  Update                    │ ▸[ ] svc-02                   ■ stopped          0 none     ghcr.io/acme/platform-svc-02:2026… -
+│                            │  [ ] svc-03                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-03:2026… -
+│Data                        │  [ ] svc-04                   ○ created          0 ◐        ghcr.io/acme/platform-svc-04:2026… 9003→8080
+│  Data backup               │                                                                                                                                                 21 more below · PgUp/PgDn
+╰────────────────────────────╯ Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stop stack                                                                                                                                                        1-16/25
+│Inspect                     │
+│  Service shell             │ Select services
+│  Service logs              │ Target: /work/acme-platform
+│  Stack status              │ Environment: staging
+│▸ Stop stack                │
+│                            │ Pick the scope. Select all applies to the whole stack.
+│Operate                     │
+│  Remove st… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack             │ Pick Service                  State       Instanc… health   Image                              Port
+│  Start stack               │  [x] svc-01                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-01:2026… 9000→8080
+│  Update                    │ ▸[ ] svc-02                   ■ stopped          0 none     ghcr.io/acme/platform-svc-02:2026… -
+│                            │  [ ] svc-03                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-03:2026… -
+│Data                        │  [ ] svc-04                   ○ created          0 ◐        ghcr.io/acme/platform-svc-04:2026… 9003→8080
+│  Data backup               │  [ ] svc-05                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-05:2026… -
+│  Data rest… ▲ destructive  │  [ ] svc-06                   ■ stopped          0 none     ghcr.io/acme/platform-svc-06:2026… -
+│  Previous … ▲ destructive  │  [ ] svc-07                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-07:2026… 9006→8080
+│                            │  [ ] svc-08                   ○ created          0 ◐        ghcr.io/acme/platform-svc-08:2026… -
+│Settings                    │  [ ] svc-09                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-09:2026… -
+│  Create environment        │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
+│  Host scripts              │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
+│    Custom                  │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
+│    Git                     │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
+│    S3                      │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
+│────────────────────────────│  [ ] svc-15                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-15:2026… -
+│ ▸ Stop stack               │  [ ] svc-16                   ○ created          0 ◐        ghcr.io/acme/platform-svc-16:2026… 9015→8080
+│ Stop selected services or  │                                                                                                                                                  9 more below · PgUp/PgDn
+╰────────────────────────────╯ Not in the current config: svc-25
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stop stack
+│Inspect                     │
+│  Service shell             │ Select services
+│  Service logs              │ Target: /work/acme-platform
+│  Stack status              │ Environment: staging
+│▸ Stop stack                │
+│                            │ Pick the scope. Select all applies to the whole stack.
+│Operate                     │
+│  Remove st… ▲ destructive  │  [ ] All (whole stack)
+│  Restart stack             │ Pick Service                  State       Instanc… health   Image                              Port
+│  Start stack               │  [x] svc-01                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-01:2026… 9000→8080
+│  Update                    │ ▸[ ] svc-02                   ■ stopped          0 none     ghcr.io/acme/platform-svc-02:2026… -
+│                            │  [ ] svc-03                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-03:2026… -
+│Data                        │  [ ] svc-04                   ○ created          0 ◐        ghcr.io/acme/platform-svc-04:2026… 9003→8080
+│  Data backup               │  [ ] svc-05                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-05:2026… -
+│  Data rest… ▲ destructive  │  [ ] svc-06                   ■ stopped          0 none     ghcr.io/acme/platform-svc-06:2026… -
+│  Previous … ▲ destructive  │  [ ] svc-07                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-07:2026… 9006→8080
+│                            │  [ ] svc-08                   ○ created          0 ◐        ghcr.io/acme/platform-svc-08:2026… -
+│Settings                    │  [ ] svc-09                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-09:2026… -
+│  Create environment        │  [ ] svc-10                   ■ stopped          0 none     ghcr.io/acme/platform-svc-10:2026… 9009→8080
+│  Host scripts              │  [ ] svc-11                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-11:2026… -
+│    Custom                  │  [ ] svc-12                   ○ created          0 ◐        ghcr.io/acme/platform-svc-12:2026… -
+│    Git                     │  [ ] svc-13                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-13:2026… 9012→8080
+│    S3                      │  [ ] svc-14                   ■ stopped          0 none     ghcr.io/acme/platform-svc-14:2026… -
+│  Install Compose           │  [ ] svc-15                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-15:2026… -
+│  Secrets                   │  [ ] svc-16                   ○ created          0 ◐        ghcr.io/acme/platform-svc-16:2026… 9015→8080
+│  First setup               │  [ ] svc-17                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-17:2026… -
+│  Switch environment        │  [ ] svc-18                   ■ stopped          0 none     ghcr.io/acme/platform-svc-18:2026… -
+│                            │  [ ] svc-19                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-19:2026… 9018→8080
+│                            │  [ ] svc-20                   ○ created          0 ◐        ghcr.io/acme/platform-svc-20:2026… -
+│                            │  [ ] svc-21                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-21:2026… -
+│                            │  [ ] svc-22                   ■ stopped          0 none     ghcr.io/acme/platform-svc-22:2026… 9021→8080
+│                            │  [ ] svc-23                   ◐ starting         1 ▲        ghcr.io/acme/platform-svc-23:2026… -
+│                            │  [ ] svc-24                   ○ created          0 ◐        ghcr.io/acme/platform-svc-24:2026… -
+│                            │  [ ] svc-25                   ✓ running          1 healthy  ghcr.io/acme/platform-svc-25:2026… 9024→8080
+│                            │ Not in the current config: svc-25
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stop stack               │
+│ Stop selected services or  │
+╰────────────────────────────╯
+[↑↓] move  [space] toggle  [enter] run  [esc] cancel  [q] quit  [?] help

@@ -401,7 +401,7 @@ func presentLinesWith(res core.Result, guidance string) []core.ValueLine {
 			lines = append(lines, core.ValueLine{{Text: text(msgPlanIntegrityVerified)}})
 		}
 		if info.RecheckOutput != "" {
-			lines = append(lines, core.ValueLine{{Text: fmt.Sprintf(text(msgPlanRecheck), info.RecheckOutput)}})
+			lines = append(lines, core.ValueLine{{Text: text(msgPlanRecheck, info.RecheckOutput)}})
 		}
 	}
 	lines = append(lines, nil)

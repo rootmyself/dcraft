@@ -45,12 +45,11 @@ func mustLoad(t *testing.T, ko, en string) *i18n.Catalog {
 	return cat
 }
 
-// English copy is drafted and approved by a human before the gate opens. The
-// default must stay closed so a release binary cannot offer a half-translated
-// screen; ticket 7 flips the default after review.
-func TestEnglishReadyIsDisabledByDefault(t *testing.T) {
-	if i18n.EnglishReady {
-		t.Fatal("EnglishReady = true; the English catalog is not approved yet")
+// English copy is approved and shipping (ticket 7). The gate must stay open:
+// closing it would silently return every English locale to Korean.
+func TestEnglishReadyIsEnabled(t *testing.T) {
+	if !i18n.EnglishReady {
+		t.Fatal("EnglishReady = false; the approved English catalog is gated")
 	}
 }
 

@@ -5219,11 +5219,11 @@ messages:
     args: [arg1:int]
     ko: "실행 중 %d개"
   - id: domain.status.inline.stateinstancecount
-    args: [arg1:int, arg2:string]
-    ko: "인스턴스 %d개: %s"
+    args: [arg1:int]
+    ko: "인스턴스 %d개"
   - id: domain.status.inline.statehealthycount
     args: [arg1:int]
-    ko: "unhealthy %d개"
+    ko: "healthy %d개"
   - id: domain.status.inline.stateunverifiedcount
     args: [arg1:int]
     ko: "앱 확인 안 됨 %d개"

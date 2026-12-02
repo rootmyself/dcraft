@@ -265,19 +265,19 @@ func previewText(gen s3gen.Generated, cat *i18n.Catalog) string {
 	b.WriteString(text(cat, msgPreviewApprovalSeparate))
 
 	fmt.Fprintf(&b, "%s\n", text(cat, msgPlanInputs))
-	fmt.Fprintf(&b, text(cat, msgPreviewSource), gen.Source)
-	fmt.Fprintf(&b, text(cat, msgPreviewMode), modeLabel(gen.Mode, cat))
-	fmt.Fprintf(&b, text(cat, msgPreviewDest), layout.Destination)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewSource, gen.Source))
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewMode, modeLabel(gen.Mode, cat)))
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewDest, layout.Destination))
 	if layout.DestinationRel != layout.Destination {
-		fmt.Fprintf(&b, text(cat, msgPreviewProjectRel), layout.DestinationRel)
+		fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectRel, layout.DestinationRel))
 	}
-	fmt.Fprintf(&b, text(cat, msgPreviewScript), layout.ScriptPath)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewScript, layout.ScriptPath))
 	if layout.ScriptRel != layout.ScriptPath {
-		fmt.Fprintf(&b, text(cat, msgPreviewProjectRel), layout.ScriptRel)
+		fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectRel, layout.ScriptRel))
 	}
-	fmt.Fprintf(&b, text(cat, msgPreviewProjectFolder), layout.ProjectDir)
+	fmt.Fprintf(&b, "%s", text(cat, msgPreviewProjectFolder, layout.ProjectDir))
 	if gen.Profile != "" {
-		fmt.Fprintf(&b, text(cat, msgPreviewProfile), gen.Profile)
+		fmt.Fprintf(&b, "%s", text(cat, msgPreviewProfile, gen.Profile))
 	}
 	b.WriteString("\n")
 
@@ -314,12 +314,12 @@ func commandPreview(gen s3gen.Generated, cat *i18n.Catalog) string {
 	var b strings.Builder
 	if gen.Mode == s3gen.ModeTar {
 		b.WriteString(text(cat, msgTarStepIntro))
-		fmt.Fprintf(&b, text(cat, msgTarStepDownload), source, profile)
+		fmt.Fprintf(&b, "%s", text(cat, msgTarStepDownload, source, profile))
 		b.WriteString(text(cat, msgTarStepGzip))
 		b.WriteString(text(cat, msgTarStepList))
 		b.WriteString(text(cat, msgTarStepListVerbose))
 		b.WriteString(text(cat, msgTarStepExtract))
-		fmt.Fprintf(&b, text(cat, msgTarStepCopy), dest)
+		fmt.Fprintf(&b, "%s", text(cat, msgTarStepCopy, dest))
 		b.WriteString(text(cat, msgTarStepReject))
 		b.WriteString(text(cat, msgTarStepStage))
 		b.WriteString(text(cat, msgTarStepKeep))
@@ -327,7 +327,7 @@ func commandPreview(gen s3gen.Generated, cat *i18n.Catalog) string {
 		return b.String()
 	}
 	b.WriteString(text(cat, msgSyncStepIntro))
-	fmt.Fprintf(&b, text(cat, msgSyncStepRun), source, dest, profile)
+	fmt.Fprintf(&b, "%s", text(cat, msgSyncStepRun, source, dest, profile))
 	b.WriteString(text(cat, msgSyncStepNoDelete))
 	b.WriteString(text(cat, msgSyncStepKeep))
 	return b.String()

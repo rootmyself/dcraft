@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: detail
+# theme: nocolor
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Full value
+
+Compose file
+  /work/acme-platform/compose.yaml,
+  /work/acme-
+  platform/compose.staging.yaml
+
+
+
+
+
+
+
+
+
+
+[esc] close  [↑↓] move  [q] quit
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Full value
+
+Compose file
+  /work/acme-platform/compose.yaml,
+  /work/acme-
+  platform/compose.staging.yaml
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[esc] close  [↑↓] move  [q] quit
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Full value
+
+Compose file
+  /work/acme-platform/compose.yaml,
+  /work/acme-
+  platform/compose.staging.yaml
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[esc] close  [↑↓] move  [q] quit
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Full value                                                               1-12/22
+
+Compose file
+  /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+api · Health
+  no healthcheck
+api · Image
+  ghcr.io/acme/platform-api:2026.11.20
+worker · Health
+  no healthcheck
+worker · Image
+  ghcr.io/acme/platform-worker:2026.11.20
+web · Health
+  no healthcheck
+                                                       10 more below · PgUp/PgDn
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Full value
+
+Compose file
+  /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+api · Health
+  no healthcheck
+api · Image
+  ghcr.io/acme/platform-api:2026.11.20
+worker · Health
+  no healthcheck
+worker · Image
+  ghcr.io/acme/platform-worker:2026.11.20
+web · Health
+  no healthcheck
+scheduler · Image
+  ghcr.io/acme/platform-scheduler:2026.11.20
+db · Health
+  no healthcheck
+migrate · Image
+  ghcr.io/acme/platform-api:2026.11.20 (local build)
+legacy · Health
+  no healthcheck
+legacy · Image
+  ghcr.io/acme/legacy:1.0
+
+
+
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Full value
+
+Compose file
+  /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+api · Health
+  no healthcheck
+api · Image
+  ghcr.io/acme/platform-api:2026.11.20
+worker · Health
+  no healthcheck
+worker · Image
+  ghcr.io/acme/platform-worker:2026.11.20
+web · Health
+  no healthcheck
+scheduler · Image
+  ghcr.io/acme/platform-scheduler:2026.11.20
+db · Health
+  no healthcheck
+migrate · Image
+  ghcr.io/acme/platform-api:2026.11.20 (local build)
+legacy · Health
+  no healthcheck
+legacy · Image
+  ghcr.io/acme/legacy:1.0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Full value                                                                            1-13/18
+│Inspect                 │
+│  Service shell         │ api · Health
+│  Service logs          │   no healthcheck
+│▸ Stack status          │ api · Image
+│                        │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                 │ worker · Health
+│  Remov… ▲ destructive  │   no healthcheck
+│  Restart stack         │ worker · Image
+│  Stop stack            │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack           │ web · Health
+│  Update                │   no healthcheck
+│                        │ scheduler · Image
+│Data                    │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup           │ db · Health
+╰────────────────────────╯                                                                      5 more below · PgUp/PgDn
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Full value
+│Inspect                 │
+│  Service shell         │ api · Health
+│  Service logs          │   no healthcheck
+│▸ Stack status          │ api · Image
+│                        │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                 │ worker · Health
+│  Remov… ▲ destructive  │   no healthcheck
+│  Restart stack         │ worker · Image
+│  Stop stack            │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack           │ web · Health
+│  Update                │   no healthcheck
+│                        │ scheduler · Image
+│Data                    │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup           │ db · Health
+│  Data … ▲ destructive  │   no healthcheck
+│  Previ… ▲ destructive  │ migrate · Image
+│                        │   ghcr.io/acme/platform-api:2026.11.20 (local build)
+│Settings                │ legacy · Health
+│  Create environment    │   no healthcheck
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Full value
+│Inspect                 │
+│  Service shell         │ api · Health
+│  Service logs          │   no healthcheck
+│▸ Stack status          │ api · Image
+│                        │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                 │ worker · Health
+│  Remov… ▲ destructive  │   no healthcheck
+│  Restart stack         │ worker · Image
+│  Stop stack            │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack           │ web · Health
+│  Update                │   no healthcheck
+│                        │ scheduler · Image
+│Data                    │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup           │ db · Health
+│  Data … ▲ destructive  │   no healthcheck
+│  Previ… ▲ destructive  │ migrate · Image
+│                        │   ghcr.io/acme/platform-api:2026.11.20 (local build)
+│Settings                │ legacy · Health
+│  Create environment    │   no healthcheck
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│  Secrets               │
+│  First setup           │
+│  Switch environment    │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Full value                                                                                                                                                        1-13/18
+│Inspect                     │
+│  Service shell             │ api · Health
+│  Service logs              │   no healthcheck
+│▸ Stack status              │ api · Image
+│                            │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                     │ worker · Health
+│  Remove st… ▲ destructive  │   no healthcheck
+│  Restart stack             │ worker · Image
+│  Stop stack                │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack               │ web · Health
+│  Update                    │   no healthcheck
+│                            │ scheduler · Image
+│Data                        │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup               │ db · Health
+╰────────────────────────────╯                                                                                                                                                  5 more below · PgUp/PgDn
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Full value
+│Inspect                     │
+│  Service shell             │ api · Health
+│  Service logs              │   no healthcheck
+│▸ Stack status              │ api · Image
+│                            │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                     │ worker · Health
+│  Remove st… ▲ destructive  │   no healthcheck
+│  Restart stack             │ worker · Image
+│  Stop stack                │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack               │ web · Health
+│  Update                    │   no healthcheck
+│                            │ scheduler · Image
+│Data                        │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup               │ db · Health
+│  Data rest… ▲ destructive  │   no healthcheck
+│  Previous … ▲ destructive  │ migrate · Image
+│                            │   ghcr.io/acme/platform-api:2026.11.20 (local build)
+│Settings                    │ legacy · Health
+│  Create environment        │   no healthcheck
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Full value
+│Inspect                     │
+│  Service shell             │ api · Health
+│  Service logs              │   no healthcheck
+│▸ Stack status              │ api · Image
+│                            │   ghcr.io/acme/platform-api:2026.11.20
+│Operate                     │ worker · Health
+│  Remove st… ▲ destructive  │   no healthcheck
+│  Restart stack             │ worker · Image
+│  Stop stack                │   ghcr.io/acme/platform-worker:2026.11.20
+│  Start stack               │ web · Health
+│  Update                    │   no healthcheck
+│                            │ scheduler · Image
+│Data                        │   ghcr.io/acme/platform-scheduler:2026.11.20
+│  Data backup               │ db · Health
+│  Data rest… ▲ destructive  │   no healthcheck
+│  Previous … ▲ destructive  │ migrate · Image
+│                            │   ghcr.io/acme/platform-api:2026.11.20 (local build)
+│Settings                    │ legacy · Health
+│  Create environment        │   no healthcheck
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│  Secrets                   │
+│  First setup               │
+│  Switch environment        │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[esc] close  [↑↓] move  [PgUp/PgDn] page  [g/G] start/end  [q] quit

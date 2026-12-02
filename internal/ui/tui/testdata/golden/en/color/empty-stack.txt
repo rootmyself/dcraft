@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: empty-stack
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-
+               platform/compose.yaml,
+               /work/acme-
+               platform/compose.staging.
+               yaml
+Project        acme-platform
+
+No services. Check that the Compose fil…
+Tasks
+  Service logs
+▸ Stack status
+[↑↓] move  [enter] run  [q] quit
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-
+               platform/compose.yaml,
+               /work/acme-
+               platform/compose.staging.
+               yaml
+Project        acme-platform
+
+No services. Check that the Compose fil…
+Tasks
+Inspect
+  Service shell
+  Service logs
+▸ Stack status
+
+Operate
+  Remove stack ▲ destructive
+  Restart stack
+  Stop stack
+  Start stack
+  Update
+
+Data
+  Data backup
+[↑↓] move  [enter] run  [q] quit
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-
+               platform/compose.yaml,
+               /work/acme-
+               platform/compose.staging.
+               yaml
+Project        acme-platform
+
+No services. Check that the Compose fil…
+Tasks
+Inspect
+  Service shell
+  Service logs
+▸ Stack status
+
+Operate
+  Remove stack ▲ destructive
+  Restart stack
+  Stop stack
+  Start stack
+  Update
+
+Data
+  Data backup
+  Data restore ▲ destructive
+  Previous version restore ▲ destructive
+
+Settings
+  Create environment
+  Host scripts
+    Custom
+    Git
+    S3
+  Install Compose
+  Secrets
+  First setup
+  Switch environment
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-platform/compose.yaml, /work/acme-
+               platform/compose.staging.yaml
+Project        acme-platform
+
+No services. Check that the Compose file has a services entry.
+Tasks
+Inspect
+  Service shell (exec) · Connect to a running service.
+  Service logs (logs) · Follow service logs.
+▸ Stack status (status) · Show the current stack and service state.
+[↑↓] move  [enter] run  [q] quit  [?] help  [d] detail
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-platform/compose.yaml, /work/acme-
+               platform/compose.staging.yaml
+Project        acme-platform
+
+No services. Check that the Compose file has a services entry.
+Tasks
+Inspect
+  Service shell (exec) · Connect to a running service.
+  Service logs (logs) · Follow service logs.
+▸ Stack status (status) · Show the current stack and service state.
+
+Operate
+  Remove stack ▲ destructive (down) · Remove containers and networks.
+  Restart stack (restart) · Start the stack again.
+  Stop stack (stop) · Stop selected services or the stack.
+  Start stack (up) · Start the stack in the current folder.
+  Update (update) · Update images and apply changes.
+
+Data
+  Data backup (backup) · Back up volumes and folders.
+  Data restore ▲ destructive (restore) · Restore data from a backup.
+  Previous version restore ▲ destructive (rollback) · Return to the last good v…
+[↑↓] move  [enter] run  [q] quit  [?] help  [d] detail
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Stack status · 19 items                                      tab expand
+Stack status
+
+○ No services
+
+Last observed  09:14:05
+Compose file   /work/acme-platform/compose.yaml, /work/acme-
+               platform/compose.staging.yaml
+Project        acme-platform
+
+No services. Check that the Compose file has a services entry.
+Tasks
+Inspect
+  Service shell (exec) · Connect to a running service.
+  Service logs (logs) · Follow service logs.
+▸ Stack status (status) · Show the current stack and service state.
+
+Operate
+  Remove stack ▲ destructive (down) · Remove containers and networks.
+  Restart stack (restart) · Start the stack again.
+  Stop stack (stop) · Stop selected services or the stack.
+  Start stack (up) · Start the stack in the current folder.
+  Update (update) · Update images and apply changes.
+
+Data
+  Data backup (backup) · Back up volumes and folders.
+  Data restore ▲ destructive (restore) · Restore data from a backup.
+  Previous version restore ▲ destructive (rollback) · Return to the last good v…
+
+Settings
+  Create environment (environments) · Create or remove an environment alias.
+  Host scripts · Scripts to run before or after up/update.
+    Custom (hooks) · Register an existing script by path.
+    Git (generate-git-hook) · Generate a script that fetches a repository.
+    S3 (generate-s3-hook) · Generate a script that fetches from S3.
+  Install Compose (install-compose) · Install the Compose binary.
+  Secrets (secrets) · Register secret references.
+  First setup (init) · Create a Compose file and .env.
+  Switch environment (environments) · Pick the environment to work in.
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [?] help  [d] detail
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ ○ No services
+│  Service logs          │
+│▸ Stack status          │ Last observed  09:14:05
+│                        │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                 │ Project        acme-platform
+│  Remov… ▲ destructive  │
+│  Restart stack         │ No services. Check that the Compose file has a services entry.
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+╰────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ ○ No services
+│  Service logs          │
+│▸ Stack status          │ Last observed  09:14:05
+│                        │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                 │ Project        acme-platform
+│  Remov… ▲ destructive  │
+│  Restart stack         │ No services. Check that the Compose file has a services entry.
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ ○ No services
+│  Service logs          │
+│▸ Stack status          │ Last observed  09:14:05
+│                        │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                 │ Project        acme-platform
+│  Remov… ▲ destructive  │
+│  Restart stack         │ No services. Check that the Compose file has a services entry.
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Create environment    │
+│  Host scripts          │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│  Secrets               │
+│  First setup           │
+│  Switch environment    │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show the current stack │
+╰────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ ○ No services
+│  Service logs              │
+│▸ Stack status              │ Last observed  09:14:05
+│                            │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                     │ Project        acme-platform
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ No services. Check that the Compose file has a services entry.
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+╰────────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ ○ No services
+│  Service logs              │
+│▸ Stack status              │ Last observed  09:14:05
+│                            │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                     │ Project        acme-platform
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ No services. Check that the Compose file has a services entry.
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ ○ No services
+│  Service logs              │
+│▸ Stack status              │ Last observed  09:14:05
+│                            │ Compose file   /work/acme-platform/compose.yaml, /work/acme-platform/compose.staging.yaml
+│Operate                     │ Project        acme-platform
+│  Remove st… ▲ destructive  │
+│  Restart stack             │ No services. Check that the Compose file has a services entry.
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Create environment        │
+│  Host scripts              │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│  Secrets                   │
+│  First setup               │
+│  Switch environment        │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show the current stack and │
+╰────────────────────────────╯
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
