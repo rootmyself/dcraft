@@ -5,20 +5,21 @@ fork these types or recreate these rules in a feature or UI package. Shared
 interface changes go to the integration owner as a change request (see the end
 of this file).
 
-Scope of this version: one working binary, eighteen registered features
+Scope of this version: one working binary, twenty registered features
 (`status`, `install-compose`, `up`, `stop`, `down`, `restart`, `update`,
-`secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`, `rollback`,
-`generate-git-hook`, `generate-s3-hook`, `environments`, `init`), the common
-operation seam, target resolution, named environments with explicit CLI/TUI
-creation, automatic project-name allocation, same-stack coordination,
+`upgrade`, `secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`, `rollback`,
+`generate-git-hook`, `generate-s3-hook`, `environments`, `language`, `init`),
+the common operation seam, target resolution, named environments with explicit
+CLI/TUI creation, automatic project-name allocation, same-stack coordination,
 runtime and build-time secret references, explicit host scripts with
 independent script trust, the guided Git and S3 host-script generators,
 service/instance selection, live terminal attach, versioned volume and declared
 bind-folder backup, safe volume and bind-folder restore, AWS Secrets Manager
 secret references, first-run Compose generation, diagnostics, CLI/TUI assembly,
 state layout, machine-readable results, the approval/plan preview flow, explicit
-update with bounded readiness, the previous-good record, previous-good rollback,
-and tests.
+update with bounded readiness, self-upgrade with release checksum verification
+and atomic executable replacement, the previous-good record, previous-good
+rollback, and tests.
 
 ---
 
@@ -42,6 +43,8 @@ cmd/dcraft                 process entry, signal context, TTY check, exit codes
         +-- internal/lifecycle       shared up/stop/down/restart controller
         +-- internal/update          explicit update: preview, build/pull/apply,
         |                            bounded readiness, previous-good record
+        +-- internal/upgrade         self-upgrade: release resolution, checksum
+        |                            verification, atomic executable replacement
         +-- internal/identity        read-only name/identity readout
         +-- internal/features/status reference read-only feature
         +-- internal/features/up     \
@@ -1173,8 +1176,9 @@ opt-in (`DCRAFT_INTEGRATION=1`) and are not part of CI.
 
 No feature action is selectable unless it is registered. The current build
 registers `status` (primary), `install-compose`, `up`, `stop`, `down`,
-`restart`, `update`, `secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`,
-`rollback`, `generate-git-hook`, `generate-s3-hook`, `environments` and `init`.
+`restart`, `update`, `upgrade`, `secrets`, `hooks`, `logs`, `exec`, `backup`,
+`restore`, `rollback`, `generate-git-hook`, `generate-s3-hook`, `environments`,
+`language` and `init`.
 
 ---
 
