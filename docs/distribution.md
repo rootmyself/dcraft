@@ -17,6 +17,7 @@ VERSION=v0.1.0 scripts/build.sh
 | `DIST_DIR` | `<repo>/dist` | 출력 폴더. 비어 있어야 함 |
 | `TARGETS` | 네 대상 전체 | 공백으로 구분한 부분 집합 |
 | `GO` | `go` | 사용할 Go 도구 |
+| `COPY_UNVERSIONED` | `0`(꺼짐) | `1`이면 각 산출물과 바이트가 같은 버전 없는 복사본 `dcraft_<os>_<arch>`를 추가로 만듦 |
 
 대상은 `darwin/amd64`, `darwin/arm64`, `linux/amd64`, `linux/arm64` 네 가지입니다. Windows 네이티브 대상은
 없으며 WSL2는 Linux 실행 파일을 사용하는 경로로만 지원합니다.
@@ -32,6 +33,10 @@ dist/
   SHA256SUMS        # `<sha256>  <파일 이름>` 네 줄
   build-info.json   # version, commit, build_date, go_version, 파일별 플랫폼/해시
 ```
+
+`COPY_UNVERSIONED=1`로 빌드하면 같은 폴더에 버전 없는 복사본 `dcraft_darwin_amd64`,
+`dcraft_darwin_arm64`, `dcraft_linux_amd64`, `dcraft_linux_arm64`가 하나씩 더 생깁니다. 복사본은 대응
+산출물과 바이트가 같고, `SHA256SUMS`와 `build-info.json`에는 들어가지 않습니다.
 
 `scripts/build.sh`는 macOS와 Linux에서 같은 방식으로 실행됩니다. Windows에서는 WSL2 안에서 실행하세요.
 검증 명령과 다른 점은 없습니다.
@@ -87,7 +92,10 @@ go test -count=1 ./test/dist
 - `TestBuildProducesFourArtifactsWithIntegrityMetadata` — 네 산출물, Mach-O/ELF 헤더와 CPU, `go version -m`의
   모듈/`-trimpath`/`CGO_ENABLED=0`/GOOS/GOARCH, 바이너리에 박힌 버전/커밋/날짜, `SHA256SUMS`,
   `build-info.json`, darwin/arm64 산출물의 `--help`/`--version`/빈 폴더 `status`/비대화형 무명령/TUI 실행
+- `TestBuildCreatesVersionlessCopiesWhenRequested` — `COPY_UNVERSIONED=1`에서 산출물 8개, 복사본 바이트
+  동일, 체크섬/메타데이터는 버전 포함 산출물 4개만 유지
 - `TestRebuildProducesIdenticalArtifactsAndIdentification` — 같은 입력으로 두 번 빌드해 체크섬과 메타데이터 동일
+- `TestRebuildWithVersionlessCopiesProducesIdenticalOutput` — 복사본을 켠 두 빌드의 산출물·복사본·체크섬·메타데이터 동일
 - `TestPlainBuildKeepsDevelopmentDefaults` — ldflags 없는 빌드가 `dev`/`none`/`unknown`으로 식별
 
 Docker 실행 검사(명시적으로 켜고 Docker가 있을 때만):
