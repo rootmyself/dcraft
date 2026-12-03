@@ -2,105 +2,160 @@
 
 # Installing and running dcraft
 
-This document is the minimum guidance for running the executable you received for
-the first time. It is not a full user manual.
-This distribution is a development-stage artifact that verified the status
-inspection flow, and it does not mean the whole product is complete or formally
-released.
+This document is the minimum guidance for installing dcraft and running it for the first time.
+It is not a full user manual.
+This distribution is a development-stage artifact that verified the status inspection flow, and it
+does not mean the whole product is complete or formally released.
 
-## 1. Choose the file for your computer
+## 1. Install
 
-| Environment | File to download |
+Download the install script, inspect it, then run it. These two steps are the default install path.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rootmyself/dcraft/main/scripts/install.sh -o dcraft-install.sh
+less dcraft-install.sh   # inspect the downloaded script
+sh dcraft-install.sh
+```
+
+If `curl` is unavailable, use
+`wget -qO dcraft-install.sh https://raw.githubusercontent.com/rootmyself/dcraft/main/scripts/install.sh`.
+You can inspect the script with an editor or `cat` instead of `less`.
+
+The script works in this order.
+
+1. It downloads `SHA256SUMS` and finds the checksum for this platform.
+2. It downloads the versionless executable `dcraft_<os>_<arch>` and compares it with the checksum.
+3. It checks that the downloaded file runs with `--version`, then replaces an existing `dcraft` in
+   place.
+
+Checksum verification is mandatory. If `SHA256SUMS` is missing, has no entry for this platform, or
+has a different value, the script installs nothing and stops.
+
+### Install location and options
+
+- The script does not use `sudo`. It installs to `/usr/local/bin` when that directory is writable,
+  otherwise to `~/.local/bin`.
+- Change the install folder with `--dir <path>` or `DCRAFT_INSTALL_DIR`.
+- Select a specific release with `--version <tag>` or `DCRAFT_INSTALL_VERSION`. The default is the
+  latest stable release.
+- Change the system directory tried first with `DCRAFT_INSTALL_SYSTEM_DIR`.
+- `sh dcraft-install.sh --help` lists the same options and environment variables.
+
+If the install folder is not on `PATH`, the script prints the line to add to your shell profile. Add
+it to `~/.zshrc`, `~/.bashrc` or `~/.profile`, open a new terminal, then check `dcraft --version`.
+
+### Supported platforms
+
+| Environment | Executable |
 |---|---|
-| macOS Apple Silicon (M1 or later) | `dcraft_<version>_darwin_arm64` |
-| macOS Intel | `dcraft_<version>_darwin_amd64` |
-| Linux x86_64 | `dcraft_<version>_linux_amd64` |
-| Linux arm64 | `dcraft_<version>_linux_arm64` |
-| WSL2 | Use the Linux file above inside WSL2 |
+| macOS Apple Silicon (M1 or later) | `dcraft_darwin_arm64` |
+| macOS Intel | `dcraft_darwin_amd64` |
+| Linux x86_64 | `dcraft_linux_amd64` |
+| Linux arm64 | `dcraft_linux_arm64` |
+| WSL2 | `dcraft_linux_amd64` or `dcraft_linux_arm64` inside WSL2 |
 
-Native Windows execution is not supported. WSL2 is a supported path, but this
-verification environment did not run it in practice. Check `<version>` from the
-received file name and the `version` value in `build-info.json`.
+Native Windows execution is not supported. The script selects the platform with `uname`, so you do
+not need to choose the file name yourself. The names in this table are the versionless assets the
+install script selects; a manual download uses the versioned `dcraft_<tag>_<os>_<arch>`.
 
-## 2. Verify integrity
+### Restricted networks
 
-Download the executable, `SHA256SUMS` and `build-info.json` into the same folder.
+If you cannot download the script, get `dcraft_<tag>_<os>_<arch>` and `SHA256SUMS` from the
+[release page](https://github.com/rootmyself/dcraft/releases), compare its SHA-256 hash with the
+matching entry in `SHA256SUMS`, make it executable, then run it.
 
-macOS:
+## 2. Upgrade
 
-```sh
-shasum -a 256 dcraft_<version>_darwin_arm64
-# Compare the printed hash with the hash of the same file name in SHA256SUMS
-```
+`dcraft upgrade` replaces the running dcraft with a new release. It replaces only the executable and
+leaves the state folder, settings and rollback records in place.
 
-Linux:
-
-```sh
-sha256sum -c SHA256SUMS --ignore-missing
-```
-
-`build-info.json` holds the version, commit, build time, Go tool version, target
-platform and a SHA-256 for each file.
-This check reports only whether a file is damaged; there is no signature
-verification yet.
-
-## 3. Prepare to run
+To check whether a change is available, run the following. `--check` runs without approval and reads
+only the checksum list. It does not download or change the executable.
 
 ```sh
-mv dcraft_<version>_darwin_arm64 dcraft   # Match the name to the file you received
-chmod +x dcraft
-./dcraft --version
+dcraft upgrade --check
+dcraft upgrade --check --json   # Machine-readable
 ```
 
-`--version` prints one line: `dcraft <version> (commit ..., built ..., <os>/<arch>, <go version>)`.
-Python, Node.js and Go runtimes are not required; one executable is enough.
-
-On macOS, if an "unidentified developer" warning blocks it, verify the hash
-yourself and only then run the following.
+To upgrade to the latest stable release, pass the executable-replacement approval.
 
 ```sh
-xattr -d com.apple.quarantine ./dcraft
+dcraft upgrade --approve tool_upgrade
 ```
 
-## 4. Start and check status
+To switch to a specific release or roll the tool itself back, name the tag with `--to`. Replace
+`<tag>` with a release tag such as `v0.2.0`.
+
+```sh
+dcraft upgrade --to <tag> --approve tool_upgrade
+```
+
+In the TUI, run `dcraft` without a command, choose `Tool upgrade`, review the plan and approve it.
+
+dcraft does not update itself in the background. An upgrade happens only when you run the command
+above.
+
+## 3. Start and check status
 
 Go to the project folder that holds the Compose file.
 
 ```sh
 cd ~/my-stack
-./dcraft          # Interactive screen (TUI). q quit, r refresh
-./dcraft status   # Print the same status once
-./dcraft status --json
-./dcraft --help
+dcraft          # Interactive screen (TUI). q quit, r refresh
+dcraft status   # Print the same status once
+dcraft status --json
+dcraft --help
 ```
 
-When run with no command in a place without an interactive terminal, such as a
-pipe or CI, dcraft does not open the TUI and fails.
-Name a command such as `dcraft status` instead. Exit codes: 0 success, 1 run
-failure, 2 usage error, 130 interrupted.
+When run with no command in a place without an interactive terminal, such as a pipe or CI, dcraft
+does not open the TUI and fails.
+Name a command such as `dcraft status` instead. Exit codes: 0 success, 1 run failure, 2 usage error,
+130 interrupted.
 
-## 5. External requirements
+## 4. External requirements
 
-- **Docker and Compose are required.** `docker --version` and
-  `docker compose version` must succeed.
+- **Docker and Compose are required.** `docker --version` and `docker compose version` must succeed.
   Only `--help` and `--version` work without Docker.
-- **Only a local Docker Engine is supported.** `tcp://`, `ssh://` and
-  `http(s)://` remote endpoints are refused.
+- **Only a local Docker Engine is supported.** `tcp://`, `ssh://` and `http(s)://` remote endpoints
+  are refused.
   Docker Desktop's local VM socket counts as local.
-- **An AWS Secrets Manager source needs AWS CLI v2 and existing AWS
-  authentication.** `aws secretsmanager get-secret-value` must work, and dcraft
-  does not store credentials or run `aws configure` for you.
-  Without an AWS source, the AWS CLI is not required. Git is needed for
-  `generate-git-hook` (host Git script generation), and generating an S3
-  deployment script (`generate-s3-hook`) needs AWS CLI v2 and existing AWS
-  authentication when the generated script runs.
-- dcraft does not install Docker and does not update itself. Download and replace
-  new files yourself.
+- **An AWS Secrets Manager source needs AWS CLI v2 and existing AWS authentication.**
+  `aws secretsmanager get-secret-value` must work, and dcraft does not store credentials or run
+  `aws configure` for you.
+  Without an AWS source, the AWS CLI is not required. Git is needed for `generate-git-hook` (host Git
+  script generation), and generating an S3 deployment script (`generate-s3-hook`) needs AWS CLI v2 and
+  existing AWS authentication when the generated script runs.
+- dcraft does not install Docker. Run tool upgrades yourself with `dcraft upgrade`; there is no
+  background auto-update.
 - Helper state is stored under `DCRAFT_STATE_DIR` or, by default, macOS
-  `~/Library/Application Support/dcraft` and Linux `~/.config/dcraft`. Status
-  inspection does not modify the project's Compose files.
+  `~/Library/Application Support/dcraft` and Linux `~/.config/dcraft`. Status inspection does not
+  modify the project's Compose files.
 
-## 6. When an error occurs
+## 5. When an error occurs
+
+Install-script errors:
+
+| On-screen message | Next action |
+|---|---|
+| `install: missing required tools: ...` | Install the missing curl/wget, sha256sum/shasum or install tool with your package manager, then run again |
+| `install: unsupported operating system: ...` | Run on macOS or Linux. On Windows, run inside WSL2 |
+| `install: unsupported CPU architecture: ...` | Run on x86_64/amd64 or arm64/aarch64 |
+| `install: could not download the checksum list: ...` | Check that `SHA256SUMS` is published and that the network works. Nothing is installed without the list |
+| `install: SHA256SUMS has no ... entry` | Check that the release has an asset for this platform. Nothing is installed |
+| `install: SHA-256 checksum mismatch for ...` | Do not trust the downloaded file; run again. If it continues, check the release assets |
+| `install: cannot write to ...` | Choose a writable path with `--dir`. No sudo is used |
+
+Upgrade errors:
+
+| On-screen message | Next action |
+|---|---|
+| `Could not read the release information.` | Check the network and release address, then run `dcraft upgrade --check` again. The existing executable is not changed |
+| `Cannot write to the install location: ...` | Check write permission on the install folder. dcraft does not request administrator rights for you |
+| `The downloaded file checksum does not match the published value.` | Download again, or republish the release asset. Nothing is replaced |
+| `The new executable did not pass the --version check, so it was not installed.` | Check the release asset and run the same command again. The existing executable stays |
+| `The new executable replaced the old one but did not pass the --version check.` | Check the current state with `dcraft --version`. Reinstall the previous tag with `--to` if needed |
+
+Runtime errors:
 
 | On-screen message | Next action |
 |---|---|
@@ -112,17 +167,18 @@ failure, 2 usage error, 130 interrupted.
 | `No Compose settings were found in the target folder.` | Add `compose.yaml`/`docker-compose.yml` to the folder or pass `--path`. dcraft does not search parent folders |
 | `no interactive terminal` | Name a command such as `dcraft status`; add `--json` for machine-readable output |
 
-## 7. Scope of this verification
+## 6. Scope of this verification
 
-| Target | Verification method |
-|---|---|
-| darwin/arm64 | Real run: `--help`, `--version`, `status` in an empty folder, failure with no command in a non-interactive terminal, open and close the TUI |
-| linux/amd64 | Real run: the same commands and `status` in a Docker `alpine:3` container (no Python/Node/Go) |
-| linux/arm64 | Real run: the same container verification as linux/amd64 |
-| darwin/amd64 | Cross build and format/metadata checks only; not run for real |
-| WSL2 | Guidance as a supported path only; not run in this verification |
-| Native Windows | Not supported |
+The install-script contract tests use a fake release to check platform selection, download, checksum
+and install for the darwin/amd64, darwin/arm64, linux/amd64 and linux/arm64 combinations, plus the
+main error paths. That does not mean a real dcraft executable was run on every one of those
+platforms.
 
-The Linux container verification assumed Docker Engine outside the container.
-Docker was not installed in or connected from the container. Full product
-features and a formal release are outside this ticket's scope.
+Real execution of the executable follows the
+[distribution build and platform verification](distribution.md#검증-매트릭스) (Korean). darwin/arm64,
+linux/amd64 and linux/arm64 were run for real; darwin/amd64 received only a cross build and
+format/metadata checks, and WSL2 was not run in this verification. Native Windows is not supported.
+
+The Linux container verification assumed Docker Engine outside the container. Docker was not
+installed in or connected from the container. This verification does not mean the whole product is
+complete or a formally released product.
