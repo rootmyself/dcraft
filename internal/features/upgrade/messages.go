@@ -22,12 +22,6 @@ const (
 	msgPresentVersion   = i18n.MsgID("feature.upgrade.present.version_line")
 	msgPresentNext      = i18n.MsgID("feature.upgrade.present.next_line")
 
-	msgPlanCurrent     = i18n.MsgID("feature.upgrade.plan.current_line")
-	msgPlanTarget      = i18n.MsgID("feature.upgrade.plan.target_line")
-	msgPlanDestination = i18n.MsgID("feature.upgrade.plan.destination_line")
-	msgPlanCheckNote   = i18n.MsgID("feature.upgrade.plan.check_note")
-	msgPlanHeader      = i18n.MsgID("feature.upgrade.plan.header")
-
 	msgNotWired     = i18n.MsgID("feature.upgrade.diagnostic.not_wired")
 	msgNotWiredNext = i18n.MsgID("feature.upgrade.next_action.not_wired")
 )

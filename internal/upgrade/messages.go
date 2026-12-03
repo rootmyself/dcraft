@@ -36,15 +36,22 @@ const (
 	msgFailedNextCheck   = i18n.MsgID("feature.upgrade.next_action.failed_check")
 	msgFailedNextRetry   = i18n.MsgID("feature.upgrade.next_action.failed_retry")
 
-	msgPlanHeader      = i18n.MsgID("feature.upgrade.plan.header")
-	msgPlanHeaderCheck = i18n.MsgID("feature.upgrade.plan.header_check")
-	msgPlanCurrent     = i18n.MsgID("feature.upgrade.plan.current_line")
-	msgPlanTarget      = i18n.MsgID("feature.upgrade.plan.target_line")
-	msgPlanDestination = i18n.MsgID("feature.upgrade.plan.destination_line")
-	msgPlanChange      = i18n.MsgID("feature.upgrade.plan.change_line")
-	msgPlanNoChange    = i18n.MsgID("feature.upgrade.plan.no_change_line")
-	msgPlanCheckNote   = i18n.MsgID("feature.upgrade.plan.check_note")
-	msgPlanEffect      = i18n.MsgID("feature.upgrade.plan.effect")
+	// Plan message IDs are owned by this package. The registration unit and its
+	// presenter reuse them so the plan text and the CLI/TUI report never drift.
+	MsgPlanHeader      = i18n.MsgID("feature.upgrade.plan.header")
+	MsgPlanHeaderCheck = i18n.MsgID("feature.upgrade.plan.header_check")
+	MsgPlanSource      = i18n.MsgID("feature.upgrade.plan.source_line")
+	MsgPlanCurrent     = i18n.MsgID("feature.upgrade.plan.current_line")
+	MsgPlanTarget      = i18n.MsgID("feature.upgrade.plan.target_line")
+	MsgPlanDestination = i18n.MsgID("feature.upgrade.plan.destination_line")
+	MsgPlanPermission  = i18n.MsgID("feature.upgrade.plan.permission_line")
+	MsgPlanChange      = i18n.MsgID("feature.upgrade.plan.change_line")
+	MsgPlanNoChange    = i18n.MsgID("feature.upgrade.plan.no_change_line")
+	MsgPlanCheckChange = i18n.MsgID("feature.upgrade.plan.check_change_line")
+	MsgPlanCheckSame   = i18n.MsgID("feature.upgrade.plan.check_same_line")
+	MsgPlanCheckNote   = i18n.MsgID("feature.upgrade.plan.check_note")
+	MsgPlanCheckEffect = i18n.MsgID("feature.upgrade.plan.check_effect")
+	MsgPlanEffect      = i18n.MsgID("feature.upgrade.plan.effect")
 )
 
 // text resolves one upgrade message in the run's catalog. A nil catalog falls

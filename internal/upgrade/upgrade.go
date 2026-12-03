@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/rootmyself/dcraft/internal/artifacts"
 	"github.com/rootmyself/dcraft/internal/buildinfo"
@@ -47,7 +48,9 @@ type Config struct {
 	Installer  artifacts.Installer
 	Runner     execx.Runner
 	// ReleaseBaseURL overrides the public release host. It is a test seam;
-	// production reads DCRAFT_RELEASE_BASE_URL in the registration unit.
+	// production uses DefaultReleaseBaseURL and never reads an environment
+	// variable for it. The dcraft_e2e build may pass an override for process
+	// tests, but that tag is never part of a release build.
 	ReleaseBaseURL string
 	GOOS           string
 	GOARCH         string
@@ -68,6 +71,20 @@ type Feature struct {
 	goarch         string
 	currentVersion string
 	executable     func() (string, error)
+
+	// planned pins the release the last Plan showed. Run consumes it once so
+	// the confirmation and the replacement name the same tag even when a newer
+	// release is published while the confirmation screen is open.
+	plannedMu sync.Mutex
+	planned   *plannedDecision
+}
+
+// plannedDecision is the one-shot state a plan hands to its matching run.
+// latest records whether the plan was for the latest channel (no --to) or an
+// explicit tag, because the two have different change semantics.
+type plannedDecision struct {
+	tag    string
+	latest bool
 }
 
 // New builds the behavior with production defaults for anything the caller left
@@ -132,13 +149,14 @@ type resolved struct {
 	info     Info
 	assetURL string
 	checksum string
+	tag      string
 }
 
 // Run implements core.Feature. It resolves first; --check and an already-latest
 // release stop there without downloading or writing. Any failure before replace
 // leaves the original executable untouched.
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
-	decision, err := f.resolve(ctx, in)
+	decision, err := f.resolve(ctx, in, f.takePlan())
 	if err != nil {
 		return nil, err
 	}
@@ -152,20 +170,55 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // target without downloading the binary or writing. It is the screen the CLI
 // and TUI show before the tool_upgrade approval.
 func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
-	decision, err := f.resolve(ctx, in)
+	decision, err := f.resolve(ctx, in, nil)
 	if err != nil {
 		return core.Plan{}, err
 	}
+	f.rememberPlan(plannedDecision{
+		tag:    decision.tag,
+		latest: strings.TrimSpace(in.Option("to")) == "",
+	})
 	return core.Plan{Text: i18n.Raw(planText(in.Catalog, decision))}, nil
 }
 
+// rememberPlan stores the decision the next Run must use. A later plan replaces
+// an earlier one; a direct run without a plan never sees this state.
+func (f *Feature) rememberPlan(decision plannedDecision) {
+	f.plannedMu.Lock()
+	defer f.plannedMu.Unlock()
+	f.planned = &decision
+}
+
+// takePlan consumes the one-shot plan decision. It returns nil for a direct
+// JSON or scripted run that never displayed a plan.
+func (f *Feature) takePlan() *plannedDecision {
+	f.plannedMu.Lock()
+	defer f.plannedMu.Unlock()
+	decision := f.planned
+	f.planned = nil
+	return decision
+}
+
 // resolve validates --to, fetches the checksum list, derives the target tag and
-// compares it with the running version. It never writes.
-func (f *Feature) resolve(ctx context.Context, in core.Invocation) (resolved, error) {
+// compares it with the running version. It never writes. A pinned decision
+// resolves the exact tag the plan showed through the fixed tag path; the pin
+// also carries the change semantics the plan used.
+func (f *Feature) resolve(ctx context.Context, in core.Invocation, pin *plannedDecision) (resolved, error) {
 	cat := in.Catalog
-	tag, err := requestedTag(cat, in)
+	requested, err := requestedTag(cat, in)
 	if err != nil {
 		return resolved{}, err
+	}
+	latest := requested == ""
+	tag := requested
+	if pin != nil {
+		latest = pin.latest
+		tag = pin.tag
+	}
+	// A pinned tag comes from remote checksum metadata rather than --to, so it
+	// must not be able to escape the fixed release path.
+	if tag != "" && !tagRe.MatchString(tag) {
+		return resolved{}, integrityUnavailable(cat, fmt.Errorf("release tag is not a safe URL path: %q", tag))
 	}
 	destination, err := f.executablePath()
 	if err != nil {
@@ -205,7 +258,7 @@ func (f *Feature) resolve(ctx context.Context, in core.Invocation) (resolved, er
 
 	check := in.BoolOption("check")
 	changed := !sameTag(f.currentVersion, target)
-	if tag == "" {
+	if latest {
 		changed = newerThan(f.currentVersion, target)
 	}
 	return resolved{
@@ -218,6 +271,7 @@ func (f *Feature) resolve(ctx context.Context, in core.Invocation) (resolved, er
 		},
 		assetURL: assetURL,
 		checksum: checksum,
+		tag:      target,
 	}, nil
 }
 
@@ -410,10 +464,12 @@ func findChecksum(listing []byte, tag, goos, goarch string) (string, string, err
 		if !strings.HasPrefix(name, "dcraft_") || !strings.HasSuffix(name, suffix) {
 			continue
 		}
-		entryTag := strings.TrimSuffix(strings.TrimPrefix(name, "dcraft_"), suffix)
-		if entryTag == "" {
+		rest := strings.TrimPrefix(name, "dcraft_")
+		entryTag := strings.TrimSuffix(rest, suffix)
+		if entryTag == rest || entryTag == "" {
 			// The versionless copy is never listed by the build; skip it if a
-			// future listing adds it rather than treating it as a tag.
+			// listing built with a glob includes it rather than treating its
+			// platform suffix as a tag.
 			continue
 		}
 		if tag != "" && name != wantName {
@@ -615,24 +671,31 @@ func verifyInstalledFailure(cat *i18n.Catalog, detail string) error {
 // planText is the read-only preview. It states the same target and effect the
 // run will use and never claims the check downloaded or changed anything.
 func planText(cat *i18n.Catalog, decision resolved) string {
-	header := msgPlanHeader
+	header := MsgPlanHeader
 	if decision.info.Check {
-		header = msgPlanHeaderCheck
+		header = MsgPlanHeaderCheck
 	}
 	lines := []string{
 		text(cat, header),
-		text(cat, msgPlanCurrent, decision.info.CurrentVersion),
-		text(cat, msgPlanTarget, decision.info.TargetVersion),
-		text(cat, msgPlanDestination, decision.info.Destination),
+		text(cat, MsgPlanSource, decision.assetURL),
+		text(cat, MsgPlanCurrent, decision.info.CurrentVersion),
+		text(cat, MsgPlanTarget, decision.info.TargetVersion),
+		text(cat, MsgPlanDestination, decision.info.Destination),
+		text(cat, MsgPlanPermission, filepath.Dir(decision.info.Destination)),
+	}
+	if decision.info.Check {
+		if decision.info.Changed {
+			lines = append(lines, text(cat, MsgPlanCheckChange))
+		} else {
+			lines = append(lines, text(cat, MsgPlanCheckSame))
+		}
+		lines = append(lines, text(cat, MsgPlanCheckEffect))
+		return strings.Join(lines, "\n")
 	}
 	if decision.info.Changed {
-		lines = append(lines, text(cat, msgPlanChange))
+		lines = append(lines, text(cat, MsgPlanChange), text(cat, MsgPlanEffect))
 	} else {
-		lines = append(lines, text(cat, msgPlanNoChange))
-	}
-	lines = append(lines, text(cat, msgPlanEffect))
-	if decision.info.Check {
-		lines = append(lines, text(cat, msgPlanCheckNote))
+		lines = append(lines, text(cat, MsgPlanNoChange))
 	}
 	return strings.Join(lines, "\n")
 }

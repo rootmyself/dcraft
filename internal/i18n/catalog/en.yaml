@@ -471,26 +471,36 @@ messages:
     en: "Tool upgrade plan"
   - id: feature.upgrade.plan.header_check
     en: "Tool upgrade check"
+  - id: feature.upgrade.plan.source_line
+    en: "Source: %s"
   - id: feature.upgrade.plan.current_line
     en: "Current version: %s"
   - id: feature.upgrade.plan.target_line
     en: "Target version: %s"
   - id: feature.upgrade.plan.destination_line
     en: "Install path: %s"
+  - id: feature.upgrade.plan.permission_line
+    en: "Permission: %s must be writable; otherwise nothing is changed"
   - id: feature.upgrade.plan.change_line
     en: "Planned change: replace the executable"
   - id: feature.upgrade.plan.no_change_line
     en: "No change: already the latest version"
+  - id: feature.upgrade.plan.check_change_line
+    en: "Result: differs from the target version; nothing is changed"
+  - id: feature.upgrade.plan.check_same_line
+    en: "Result: already the target version; nothing is changed"
   - id: feature.upgrade.plan.check_note
     en: "--check reads only the checksum list and does not download or change the executable"
+  - id: feature.upgrade.plan.check_effect
+    en: "Change: none. --check reads only the checksum list and changes no file"
   - id: feature.upgrade.plan.effect
     en: "Change: replace only the executable; state, settings and rollback records stay"
   - id: feature.upgrade.present.changed_header
-    en: "Tool upgrade complete: %s → %s"
+    en: "Tool version changed: %s → %s"
   - id: feature.upgrade.present.up_to_date_header
     en: "Already the latest version: %s"
   - id: feature.upgrade.present.check_change_header
-    en: "Update available: %s → %s"
+    en: "Change available: %s → %s"
   - id: feature.upgrade.present.check_same_header
     en: "No change: already the latest version %s"
   - id: feature.upgrade.present.checksum_line

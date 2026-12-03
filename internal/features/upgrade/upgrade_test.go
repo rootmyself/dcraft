@@ -95,6 +95,12 @@ func TestCheckNeedsNoApprovalAndNormalRunNeedsToolUpgrade(t *testing.T) {
 	if err != nil || check != core.ApprovalNone {
 		t.Fatalf("--check approval = %q, %v; want none", check, err)
 	}
+	// BoolOption also accepts "1"; the approval gate must agree with the
+	// behavior's check resolution.
+	checkOne, err := f.RequiredApproval(context.Background(), core.Invocation{Options: map[string]string{"check": "1"}})
+	if err != nil || checkOne != core.ApprovalNone {
+		t.Fatalf("--check=1 approval = %q, %v; want none", checkOne, err)
+	}
 	normal, err := f.RequiredApproval(context.Background(), core.Invocation{Options: map[string]string{}})
 	if err != nil || normal != core.ApprovalToolUpgrade {
 		t.Fatalf("normal approval = %q, %v; want tool_upgrade", normal, err)
@@ -172,11 +178,11 @@ func TestPresentAndDocumentFollowTheResultLanguage(t *testing.T) {
 	}}
 
 	korean := f.Present(core.Result{Data: data, Locale: "ko"}, 0)
-	if !strings.Contains(korean, "도구 갱신 완료") || !strings.Contains(korean, "체크섬 확인함") {
+	if !strings.Contains(korean, "도구 버전 변경 완료") || !strings.Contains(korean, "체크섬 확인함") {
 		t.Fatalf("Korean presentation:\n%s", korean)
 	}
 	english := f.Present(core.Result{Data: data, Locale: "en"}, 0)
-	if !strings.Contains(english, "Tool upgrade complete") || !strings.Contains(english, "Checksum verified") {
+	if !strings.Contains(english, "Tool version changed") || !strings.Contains(english, "Checksum verified") {
 		t.Fatalf("English presentation:\n%s", english)
 	}
 	if strings.Contains(english, "도구 갱신") {
@@ -186,8 +192,30 @@ func TestPresentAndDocumentFollowTheResultLanguage(t *testing.T) {
 	if len(document.Blocks) != 1 || document.Blocks[0].Kind != core.BlockValueLines {
 		t.Fatalf("document = %+v, want one value-lines block", document)
 	}
-	if !strings.Contains(core.ValueLinesText(document.Blocks[0].Lines), "Tool upgrade complete") {
+	if !strings.Contains(core.ValueLinesText(document.Blocks[0].Lines), "Tool version changed") {
 		t.Fatalf("English document:\n%s", core.ValueLinesText(document.Blocks[0].Lines))
+	}
+}
+
+// A --check --to <older tag> is a direction-neutral "change available", not an
+// "update available" claim.
+func TestCheckPresentationIsDirectionNeutral(t *testing.T) {
+	f := newFeature(t, &fakeDownloader{}, "v2.0.0", "/usr/local/bin/dcraft")
+	data := behavior.Payload{Upgrade: behavior.Info{
+		Check:          true,
+		Changed:        true,
+		CurrentVersion: "v2.0.0",
+		TargetVersion:  "v1.5.0",
+		Destination:    "/usr/local/bin/dcraft",
+	}}
+
+	korean := f.Present(core.Result{Data: data, Locale: "ko"}, 0)
+	if !strings.Contains(korean, "변경 가능: v2.0.0 → v1.5.0") {
+		t.Fatalf("Korean check presentation:\n%s", korean)
+	}
+	english := f.Present(core.Result{Data: data, Locale: "en"}, 0)
+	if !strings.Contains(english, "Change available: v2.0.0 → v1.5.0") {
+		t.Fatalf("English check presentation:\n%s", english)
 	}
 }
 

@@ -47,7 +47,7 @@ func (f *Feature) Descriptor() core.Descriptor {
 // real replacement of the running executable always needs tool_upgrade. The
 // feature is targetless, so the decision uses Options only.
 func (f *Feature) RequiredApproval(ctx context.Context, in core.Invocation) (core.ApprovalKind, error) {
-	if in.Option("check") == "true" {
+	if in.BoolOption("check") {
 		return core.ApprovalNone, nil
 	}
 	return core.ApprovalToolUpgrade, nil
@@ -107,14 +107,14 @@ func (f *Feature) reportCatalog(res core.Result) *i18n.Catalog {
 func presentLines(cat *i18n.Catalog, res core.Result) []core.ValueLine {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return []core.ValueLine{{{Text: i18n.Resolve(cat, msgPlanHeader)}}}
+		return []core.ValueLine{{{Text: i18n.Resolve(cat, behavior.MsgPlanHeader)}}}
 	}
 	info := payload.Upgrade
 	lines := []core.ValueLine{{{Text: headerText(cat, info)}}}
 	lines = append(lines,
-		core.ValueLine{{Text: i18n.Resolve(cat, msgPlanCurrent, info.CurrentVersion)}},
-		core.ValueLine{{Text: i18n.Resolve(cat, msgPlanTarget, info.TargetVersion)}},
-		core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPlanDestination, info.Destination)}},
+		core.ValueLine{{Text: i18n.Resolve(cat, behavior.MsgPlanCurrent, info.CurrentVersion)}},
+		core.ValueLine{{Text: i18n.Resolve(cat, behavior.MsgPlanTarget, info.TargetVersion)}},
+		core.ValueLine{{Text: "- " + i18n.Resolve(cat, behavior.MsgPlanDestination, info.Destination)}},
 	)
 	if info.ChecksumVerified {
 		lines = append(lines, core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPresentChecksum)}})
@@ -123,7 +123,7 @@ func presentLines(cat *i18n.Catalog, res core.Result) []core.ValueLine {
 		lines = append(lines, core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPresentVersion, info.VersionOutput)}})
 	}
 	if info.Check {
-		lines = append(lines, core.ValueLine{{Text: i18n.Resolve(cat, msgPlanCheckNote)}})
+		lines = append(lines, core.ValueLine{{Text: i18n.Resolve(cat, behavior.MsgPlanCheckNote)}})
 	}
 	lines = append(lines, core.ValueLine{{Text: i18n.Resolve(cat, msgPresentNext)}})
 	return lines
