@@ -309,22 +309,27 @@ if ! install -m 0755 "$tmp/dcraft" "$staged"; then
   printf 'install: check the directory ownership and permissions, or choose another location with --dir <path>. Nothing was installed.\n' >&2
   exit 1
 fi
+# Validate the exact file that will be renamed into place. A failure removes
+# only the staged file, so an existing install keeps running.
+if ! staged_version=$("$staged" --version 2>&1); then
+  failed_staged=$staged
+  rm -f "$staged"
+  staged=
+  die "the staged binary failed to run: $failed_staged --version; existing install was not changed"
+fi
+if [ -z "$staged_version" ]; then
+  failed_staged=$staged
+  rm -f "$staged"
+  staged=
+  die "the staged binary did not print a version; existing install was not changed ($failed_staged)"
+fi
 if ! mv -f "$staged" "$dir/dcraft"; then
   die "could not replace $dir/dcraft"
 fi
 staged=
 
-if ! installed_version=$("$dir/dcraft" --version 2>&1); then
-  rm -f "$dir/dcraft"
-  die "the installed binary failed to run: $dir/dcraft --version; removed it"
-fi
-if [ -z "$installed_version" ]; then
-  rm -f "$dir/dcraft"
-  die "the installed binary did not print a version; removed $dir/dcraft"
-fi
-
 printf 'install: installed dcraft to %s\n' "$dir/dcraft"
-printf '%s\n' "$installed_version"
+printf '%s\n' "$staged_version"
 
 case ":${PATH:-}:" in
   *":$dir:"*) ;;
