@@ -1,0 +1,80 @@
+[한국어](README.md) | English
+
+# dcraft
+
+dcraft is a single-binary tool that inspects, runs, stops, updates and backs up the Docker Compose stack in the current folder.
+Run it without a command to open the interactive screen (TUI); with a command it prints only the result.
+
+> **In development.** dcraft has not been released yet and there are no public releases. Release builds are planned.
+
+## Features
+
+| Area | Commands | What they do |
+|---|---|---|
+| Inspect | `status`, `logs`, `exec` | Show service state and connection details, read logs, run a command in a running instance |
+| Operate | `up`, `stop`, `restart`, `down` | Start, stop, restart and remove the stack |
+| Update | `update`, `rollback` | Build and fetch images and apply only changed containers; return to the last good update |
+| Data | `backup`, `restore` | Back up volumes, bind folders and images; restore from a verified backup |
+| Settings | `init`, `environments`, `secrets`, `hooks` | Create a Compose file, environment aliases, secret source references, scripts around up/update |
+| Script generation | `generate-git-hook`, `generate-s3-hook` | Generate reviewable Git and S3 deployment scripts |
+| Tools | `install-compose`, `language` | Install a missing Docker Compose; show and change the interface language |
+
+Installing Compose, trusting a script, returning to a previous version, restoring data and overwriting files need explicit approval (`--approve`).
+
+## Usage
+
+Run dcraft in a project folder that has a Compose file.
+
+```sh
+cd ~/my-stack
+dcraft                 # Interactive screen (TUI)
+dcraft status          # Print the state once
+dcraft status --json   # Machine-readable JSON
+dcraft --help          # All commands and flags
+```
+
+Exit codes: 0 success, 1 run failure, 2 usage error, 130 interrupted.
+
+## Requirements
+
+- macOS (Apple Silicon, Intel), Linux (x86_64, arm64) or WSL2. Native Windows is not supported.
+- Docker and Docker Compose. Only a local Docker Engine is supported.
+- AWS CLI v2, only for AWS Secrets Manager sources or S3 deployment scripts.
+
+## Language
+
+dcraft speaks Korean and English. It applies the `--lang` flag, then the `DCRAFT_LANG` environment variable, then the stored setting, then the system locale.
+
+```sh
+dcraft --lang en status    # English for this run only
+dcraft language            # Show the active language and why it won
+dcraft language --set ko   # Store Korean
+```
+
+## Documentation
+
+- [Install and get started](docs/install.en.md): verify the download, first run, troubleshooting
+- [Secret references](docs/secrets.en.md): environment variable, file and AWS Secrets Manager sources
+
+## Development
+
+Requires Go 1.27.4 or later.
+
+```sh
+go build ./cmd/dcraft            # Binary for the current platform
+go test ./...                    # All tests, including process-level tests
+scripts/tui-golden.sh -check     # Check that the TUI snapshots are current
+```
+
+Use `scripts/build.sh` for release builds. See [Distribution builds](docs/distribution.md) (Korean).
+
+Design documents:
+
+- [Architecture and feature contract](docs/architecture.md)
+- [Internationalization contract](docs/i18n.md)
+- [Host-script generator contract](docs/host-script-generators.md)
+- [Copy tone guide](docs/copy-tone.en.md)
+
+## License
+
+No license has been chosen yet.
