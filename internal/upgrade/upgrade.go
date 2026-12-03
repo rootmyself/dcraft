@@ -82,7 +82,8 @@ func New(cfg Config) *Feature {
 	if cfg.Runner == nil {
 		cfg.Runner = execx.NewOSRunner()
 	}
-	if strings.TrimSpace(cfg.ReleaseBaseURL) == "" {
+	cfg.ReleaseBaseURL = strings.TrimRight(strings.TrimSpace(cfg.ReleaseBaseURL), "/")
+	if cfg.ReleaseBaseURL == "" {
 		cfg.ReleaseBaseURL = DefaultReleaseBaseURL
 	}
 	if cfg.GOOS == "" {
@@ -101,7 +102,7 @@ func New(cfg Config) *Feature {
 		downloader:     cfg.Downloader,
 		installer:      cfg.Installer,
 		runner:         cfg.Runner,
-		baseURL:        strings.TrimRight(cfg.ReleaseBaseURL, "/"),
+		baseURL:        cfg.ReleaseBaseURL,
 		goos:           cfg.GOOS,
 		goarch:         cfg.GOARCH,
 		currentVersion: cfg.CurrentVersion,
@@ -128,10 +129,9 @@ type Payload struct {
 // solved is one resolved upgrade decision: what the published release says and
 // whether this run should replace anything. It is produced without writing.
 type resolved struct {
-	info         Info
-	checksumsURL string
-	assetURL     string
-	checksum     string
+	info     Info
+	assetURL string
+	checksum string
 }
 
 // Run implements core.Feature. It resolves first; --check and an already-latest
@@ -216,9 +216,8 @@ func (f *Feature) resolve(ctx context.Context, in core.Invocation) (resolved, er
 			TargetVersion:  target,
 			Destination:    destination,
 		},
-		checksumsURL: checksumsURL,
-		assetURL:     assetURL,
-		checksum:     checksum,
+		assetURL: assetURL,
+		checksum: checksum,
 	}, nil
 }
 

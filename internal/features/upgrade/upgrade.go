@@ -114,7 +114,7 @@ func presentLines(cat *i18n.Catalog, res core.Result) []core.ValueLine {
 	lines = append(lines,
 		core.ValueLine{{Text: i18n.Resolve(cat, msgPlanCurrent, info.CurrentVersion)}},
 		core.ValueLine{{Text: i18n.Resolve(cat, msgPlanTarget, info.TargetVersion)}},
-		core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPlanDestination, info.Destination), Kind: core.ValuePath}},
+		core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPlanDestination, info.Destination)}},
 	)
 	if info.ChecksumVerified {
 		lines = append(lines, core.ValueLine{{Text: "- " + i18n.Resolve(cat, msgPresentChecksum)}})
