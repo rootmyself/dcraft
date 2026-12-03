@@ -5,7 +5,7 @@
 
 `.github/workflows/release.yml`은 `v*` 태그 push에서 이 파일이 있으면 `gh release create
 --notes-file`로 그 내용을 릴리스 본문으로 쓰고, 없으면 `--generate-notes`의 자동 생성 노트로
-대체합니다.
+대체합니다. 노트 파일은 태그가 가리키는 커밋에 포함되어 있어야 합니다.
 
 태그에 `v` 뒤 하이픈이 있으면(예: `v0.1.0-rc.1`) 사전 릴리스로 게시됩니다. 사전 릴리스는 최신 정식
 릴리스가 아니며 `releases/latest` 조회에 잡히지 않습니다.
