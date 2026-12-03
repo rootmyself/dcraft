@@ -55,13 +55,14 @@ it to `~/.zshrc`, `~/.bashrc` or `~/.profile`, open a new terminal, then check `
 | WSL2 | `dcraft_linux_amd64` or `dcraft_linux_arm64` inside WSL2 |
 
 Native Windows execution is not supported. The script selects the platform with `uname`, so you do
-not need to choose the file name yourself.
+not need to choose the file name yourself. The names in this table are the versionless assets the
+install script selects; a manual download uses the versioned `dcraft_<tag>_<os>_<arch>`.
 
 ### Restricted networks
 
-If you cannot download the script, download `dcraft_<os>_<arch>` directly from the
-[release page](https://github.com/rootmyself/dcraft/releases) and compare it with `SHA256SUMS` on the
-same page.
+If you cannot download the script, get `dcraft_<tag>_<os>_<arch>` and `SHA256SUMS` from the
+[release page](https://github.com/rootmyself/dcraft/releases), compare its SHA-256 hash with the
+matching entry in `SHA256SUMS`, make it executable, then run it.
 
 ## 2. Upgrade
 
@@ -179,5 +180,5 @@ linux/amd64 and linux/arm64 were run for real; darwin/amd64 received only a cros
 format/metadata checks, and WSL2 was not run in this verification. Native Windows is not supported.
 
 The Linux container verification assumed Docker Engine outside the container. Docker was not
-installed in or connected from the container. Full product features and a formal release are outside
-this ticket's scope.
+installed in or connected from the container. This verification does not mean the whole product is
+complete or a formally released product.
