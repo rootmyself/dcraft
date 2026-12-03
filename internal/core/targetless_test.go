@@ -202,6 +202,10 @@ func TestTargetlessConditionalApprovalIsEnforcedInRun(t *testing.T) {
 	if res.ExitCode() != 2 {
 		t.Fatalf("exit = %d, want 2", res.ExitCode())
 	}
+	actions := strings.Join(res.Diagnostics[0].NextActions, " ")
+	if len(res.Diagnostics[0].NextActions) != 3 || !strings.Contains(actions, "--approve tool_upgrade") {
+		t.Fatalf("approval actions = %v, want the three tool_upgrade help messages", res.Diagnostics[0].NextActions)
+	}
 	if feature.ran {
 		t.Fatal("targetless feature ran without its conditional approval")
 	}
