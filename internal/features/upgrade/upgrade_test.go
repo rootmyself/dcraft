@@ -191,6 +191,26 @@ func TestPresentAndDocumentFollowTheResultLanguage(t *testing.T) {
 	}
 }
 
+func TestCheckPlanListsNoApproval(t *testing.T) {
+	downloader := &fakeDownloader{metadata: checksumAsset("v1.0.0")}
+	executable := "/tmp/dcraft-check-plan"
+	engine := engineFor(t, newFeature(t, downloader, "v1.0.0", executable))
+
+	report := engine.Plan(context.Background(), core.Request{
+		Feature: "upgrade",
+		Options: map[string]string{"check": "true"},
+	}, nil)
+	if report.Failed() {
+		t.Fatalf("plan failed: %+v", report.Diagnostics)
+	}
+	if len(report.RequiredApprovals) != 0 {
+		t.Fatalf("check plan approvals = %v, want none", report.RequiredApprovals)
+	}
+	if !strings.Contains(report.Text, "도구 갱신 확인") {
+		t.Fatalf("plan text = %q", report.Text)
+	}
+}
+
 func TestPlanListsTheToolUpgradeApproval(t *testing.T) {
 	downloader := &fakeDownloader{metadata: checksumAsset("v1.0.0")}
 	executable := "/tmp/dcraft-plan"
