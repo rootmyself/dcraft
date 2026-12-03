@@ -25,8 +25,9 @@ The script works in this order.
 
 1. It downloads `SHA256SUMS` and finds the checksum for this platform.
 2. It downloads the versionless executable `dcraft_<os>_<arch>` and compares it with the checksum.
-3. It checks that the downloaded file runs with `--version`, then replaces an existing `dcraft` in
-   place.
+3. It copies the download to a temporary file in the install folder, checks that file with
+   `--version`, and then replaces an existing `dcraft` in place atomically. A failed check removes
+   only the temporary file and leaves the existing install untouched.
 
 Checksum verification is mandatory. If `SHA256SUMS` is missing, has no entry for this platform, or
 has a different value, the script installs nothing and stops.
@@ -60,9 +61,31 @@ install script selects; a manual download uses the versioned `dcraft_<tag>_<os>_
 
 ### Restricted networks
 
-If you cannot download the script, get `dcraft_<tag>_<os>_<arch>` and `SHA256SUMS` from the
-[release page](https://github.com/rootmyself/dcraft/releases), compare its SHA-256 hash with the
-matching entry in `SHA256SUMS`, make it executable, then run it.
+If you cannot download the install script, you can download the release asset directly. Replace `tag`,
+`os` and `arch` with the release tag and platform (for example `v0.2.0`, `darwin`, `arm64`).
+
+```sh
+tag=v0.2.0
+os=darwin
+arch=arm64
+base="https://github.com/rootmyself/dcraft/releases/download/$tag"
+curl -fL -O "$base/dcraft_${tag}_${os}_${arch}"
+curl -fL -O "$base/SHA256SUMS"
+awk -v name="dcraft_${tag}_${os}_${arch}" '$2 == name' SHA256SUMS > dcraft.sha256
+shasum -a 256 -c dcraft.sha256   # Linux: sha256sum -c dcraft.sha256
+chmod +x "dcraft_${tag}_${os}_${arch}"
+./dcraft_${tag}_${os}_${arch} --version
+```
+
+`curl` does not set the macOS quarantine attribute. If you downloaded the file from the release page
+in a browser, verify the checksum first, then use the following only when macOS blocks it. This
+distribution is not code-signed or notarized.
+
+```sh
+xattr -d com.apple.quarantine ./dcraft_<tag>_<os>_<arch>
+```
+
+If the checksum does not match, do not run the file; download it again.
 
 ## 2. Upgrade
 
@@ -143,6 +166,7 @@ Install-script errors:
 | `install: could not download the checksum list: ...` | Check that `SHA256SUMS` is published and that the network works. Nothing is installed without the list |
 | `install: SHA256SUMS has no ... entry` | Check that the release has an asset for this platform. Nothing is installed |
 | `install: SHA-256 checksum mismatch for ...` | Do not trust the downloaded file; run again. If it continues, check the release assets |
+| `install: the staged binary failed to run: ...` | The copy in the install folder did not run. The existing install is unchanged. Check disk and permissions, then run again |
 | `install: cannot write to ...` | Choose a writable path with `--dir`. No sudo is used |
 
 Upgrade errors:
@@ -175,9 +199,12 @@ main error paths. That does not mean a real dcraft executable was run on every o
 platforms.
 
 Real execution of the executable follows the
-[distribution build and platform verification](distribution.md#검증-매트릭스) (Korean). darwin/arm64,
-linux/amd64 and linux/arm64 were run for real; darwin/amd64 received only a cross build and
-format/metadata checks, and WSL2 was not run in this verification. Native Windows is not supported.
+[distribution build and platform verification](distribution.md#검증-매트릭스) (Korean). In this
+repository's local verification, darwin/arm64, linux/amd64 and linux/arm64 were run for real;
+darwin/amd64 received only a cross build and format/metadata checks. The tag release workflow is
+configured to run darwin/arm64 on `macos-15` (Apple Silicon) and darwin/amd64 on `macos-15-intel`
+(Intel), but this verification did not push a tag, so that execution was not observed (ticket #48).
+WSL2 was not run in this verification. Native Windows is not supported.
 
 The Linux container verification assumed Docker Engine outside the container. Docker was not
 installed in or connected from the container. This verification does not mean the whole product is

@@ -229,8 +229,29 @@ func TestUpgradeWithApprovalReplacesTheExecutable(t *testing.T) {
 	}
 	release := newFakeRelease(t, "v9.9.9")
 	binary := copyExecutable(t)
+	stateDir := t.TempDir()
+	workDir := t.TempDir()
+	env := buildEnv(map[string]string{
+		"PATH":                    "/usr/bin:/bin",
+		"DCRAFT_STATE_DIR":        stateDir,
+		"DCRAFT_RELEASE_BASE_URL": release.server.URL,
+		"DCRAFT_LANG":             "ko",
+	})
 
-	res := runCopied(t, binary, t.TempDir(), upgradeEnv(t, release.server.URL), "upgrade", "--approve", "tool_upgrade", "--json")
+	// Ticket #46: the upgrade replaces only the executable. A sentinel in the
+	// state folder and a project config must survive byte for byte.
+	sentinelPath := filepath.Join(stateDir, "sentinel.txt")
+	sentinel := []byte("state sentinel\n")
+	if err := os.WriteFile(sentinelPath, sentinel, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	configPath := filepath.Join(workDir, ".dcraft.yaml")
+	config := []byte("# keep this file\nenvironment: local\n")
+	if err := os.WriteFile(configPath, config, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	res := runCopied(t, binary, workDir, env, "upgrade", "--approve", "tool_upgrade", "--json")
 	if res.code != 0 {
 		t.Fatalf("exit = %d, stderr=%q stdout=%q", res.code, res.stderr, res.stdout)
 	}
@@ -248,5 +269,19 @@ func TestUpgradeWithApprovalReplacesTheExecutable(t *testing.T) {
 	version := runCopied(t, binary, t.TempDir(), buildEnv(nil), "--version")
 	if version.code != 0 || !strings.Contains(version.stdout, "v9.9.9") {
 		t.Fatalf("installed --version = code %d, %q", version.code, version.stdout)
+	}
+
+	assertFileBytes(t, sentinelPath, sentinel)
+	assertFileBytes(t, configPath, config)
+}
+
+func assertFileBytes(t *testing.T, path string, want []byte) {
+	t.Helper()
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("%s changed: got %q, want %q", path, got, want)
 	}
 }

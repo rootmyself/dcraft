@@ -65,8 +65,19 @@ jobs:
 
   macos-verify:
     needs: build
-    # macos-15 is an arm64 standard runner. Do not use macos-14 (retired).
-    runs-on: macos-15
+    name: macos-verify (${{ matrix.arch }})
+    # Both published darwin architectures are executed: arm64 on the standard
+    # Apple Silicon runner and amd64 on the standard Intel runner. Do not use
+    # macos-14 (retired) or an architecture the runner does not match.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -75,24 +86,29 @@ jobs:
       - name: Select the runner architecture
         env:
           VERSION: ${{ github.ref_name }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -eu
           case "$(uname -m)" in
-            arm64) arch=arm64 ;;
-            x86_64) arch=amd64 ;;
+            arm64) actual=arm64 ;;
+            x86_64) actual=amd64 ;;
             *)
               echo "unsupported macOS runner architecture: $(uname -m)" >&2
               exit 1
               ;;
           esac
-          binary="dist/dcraft_${VERSION}_darwin_${arch}"
+          if [ "$actual" != "$EXPECTED_ARCH" ]; then
+            echo "runner architecture is ${actual}, matrix expects ${EXPECTED_ARCH}" >&2
+            exit 1
+          fi
+          binary="dist/dcraft_${VERSION}_darwin_${EXPECTED_ARCH}"
           if [ ! -f "$binary" ]; then
-            echo "missing macOS artifact for ${arch}: $binary" >&2
+            echo "missing macOS artifact for ${EXPECTED_ARCH}: $binary" >&2
             exit 1
           fi
           chmod +x "$binary"
           echo "DCRAFT_BINARY=$binary" >> "$GITHUB_ENV"
-          echo "verifying darwin/${arch}: $binary"
+          echo "verifying darwin/${EXPECTED_ARCH}: $binary"
       - name: Run the macOS artifact
         env:
           VERSION: ${{ github.ref_name }}

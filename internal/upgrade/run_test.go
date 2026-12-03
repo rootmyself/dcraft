@@ -351,6 +351,26 @@ func TestMissingChecksumEntryIsIntegrityUnavailable(t *testing.T) {
 	}
 }
 
+// A checksum list built with `sha256sum dcraft_*` includes the versionless
+// copy. It is not a tag and must not make the list ambiguous.
+func TestFindChecksumSkipsTheVersionlessCopy(t *testing.T) {
+	asset := []byte("#!/bin/sh\necho dcraft v2.0.0\n")
+	listing := checksums(map[string][]byte{
+		"dcraft_v2.0.0_darwin_arm64": asset,
+		"dcraft_darwin_arm64":        asset,
+	})
+
+	for _, tag := range []string{"", "v2.0.0"} {
+		gotTag, _, err := findChecksum(listing, tag, "darwin", "arm64")
+		if err != nil {
+			t.Fatalf("findChecksum(tag=%q): %v", tag, err)
+		}
+		if gotTag != "v2.0.0" {
+			t.Fatalf("findChecksum(tag=%q) tag = %q, want v2.0.0", tag, gotTag)
+		}
+	}
+}
+
 func TestReplacePermissionFailureKeepsTheOriginal(t *testing.T) {
 	asset := []byte("#!/bin/sh\necho dcraft v2.0.0\n")
 	downloader := &fakeDownloader{

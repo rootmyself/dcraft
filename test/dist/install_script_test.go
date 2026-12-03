@@ -642,23 +642,36 @@ func TestInstallScriptReportsMissingTools(t *testing.T) {
 	}
 }
 
-func TestInstallScriptRemovesBinaryWhenInstalledVersionFails(t *testing.T) {
+func TestInstallScriptKeepsTheExistingBinaryWhenTheStagedCheckFails(t *testing.T) {
 	release := newInstallRelease(t, installLatestTag)
-	release.assets[installLatestTag]["dcraft_darwin_arm64"] = []byte(
-		"#!/bin/sh\n" +
-			"case \"$0\" in\n" +
-			"  */installed/dcraft) exit 7 ;;\n" +
-			"esac\n" +
-			"printf '%s\\n' 'dcraft " + installLatestTag + " (fake darwin/arm64)'\n",
-	)
 	srv := release.start(t)
 	f := newInstallFixture(t, srv.URL)
 	dir := filepath.Join(f.home, "installed")
 
+	first := runInstall(t, f, "--dir", dir)
+	requireSuccess(t, first)
+	before := readInstalled(t, dir)
+
+	// The pre-install check of $tmp/dcraft passes; only the staged copy in the
+	// install directory fails. A failed re-install must keep the old binary.
+	release.assets[installLatestTag]["dcraft_darwin_arm64"] = []byte(
+		"#!/bin/sh\n" +
+			"case \"$0\" in\n" +
+			"  */.dcraft-install.*) exit 7 ;;\n" +
+			"esac\n" +
+			"printf '%s\\n' 'dcraft " + installLatestTag + " (fake darwin/arm64)'\n",
+	)
+
 	res := runInstall(t, f, "--dir", dir)
 	requireFailure(t, res)
-	requireText(t, res.stderr, "removed", "stderr")
-	assertNoInstallArtifacts(t, dir)
+	requireText(t, res.stderr, "existing install was not changed", "stderr")
+	if strings.Contains(res.stderr, "removed") {
+		t.Errorf("the install script removed the installed binary:\n%s", res.stderr)
+	}
+	if got := readInstalled(t, dir); !bytes.Equal(got, before) {
+		t.Error("a failed staged check changed the installed binary")
+	}
+	assertNoStagedArtifacts(t, dir)
 }
 
 func TestInstallScriptHelp(t *testing.T) {
