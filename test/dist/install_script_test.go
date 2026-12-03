@@ -77,8 +77,12 @@ func (r *installRelease) checksums(tag string) []byte {
 	var b strings.Builder
 	for _, p := range installPlatforms {
 		versionless := "dcraft_" + p.goos + "_" + p.goarch
+		body, ok := r.assets[tag][versionless]
+		if !ok {
+			continue
+		}
 		versioned := "dcraft_" + tag + "_" + p.goos + "_" + p.goarch
-		sum := sha256.Sum256(r.assets[tag][versionless])
+		sum := sha256.Sum256(body)
 		fmt.Fprintf(&b, "%s  %s\n", hex.EncodeToString(sum[:]), versioned)
 	}
 	return []byte(b.String())
@@ -184,8 +188,6 @@ type installFixture struct {
 	env       installEnv
 	home      string
 	systemDir string
-	tmpDir    string
-	toolsDir  string
 }
 
 // newInstallFixture isolates every path the script can touch: HOME, TMPDIR,
@@ -221,8 +223,6 @@ func newInstallFixture(t *testing.T, releaseURL string) *installFixture {
 		},
 		home:      home,
 		systemDir: systemDir,
-		tmpDir:    tmpDir,
-		toolsDir:  toolsDir,
 	}
 }
 
@@ -268,9 +268,25 @@ func assertNoInstallArtifacts(t *testing.T, dir string) {
 		t.Fatalf("read %s: %v", dir, err)
 	}
 	for _, entry := range entries {
-		name := entry.Name()
-		if name == "dcraft" || strings.HasPrefix(name, ".dcraft-install.") {
-			t.Errorf("unexpected install artifact left behind: %s", filepath.Join(dir, name))
+		if entry.Name() == "dcraft" {
+			t.Errorf("unexpected install artifact left behind: %s", filepath.Join(dir, entry.Name()))
+		}
+	}
+	assertNoStagedArtifacts(t, dir)
+}
+
+func assertNoStagedArtifacts(t *testing.T, dir string) {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return
+	}
+	if err != nil {
+		t.Fatalf("read %s: %v", dir, err)
+	}
+	for _, entry := range entries {
+		if strings.HasPrefix(entry.Name(), ".dcraft-install.") {
+			t.Errorf("unexpected staged install file left behind: %s", filepath.Join(dir, entry.Name()))
 		}
 	}
 }
@@ -449,7 +465,7 @@ func TestInstallScriptRejectsChecksumListWithoutPlatform(t *testing.T) {
 
 	res := runInstall(t, f, "--dir", dir)
 	requireFailure(t, res)
-	requireText(t, res.stderr, "dcraft_"+installLatestTag+"_darwin_arm64", "stderr")
+	requireText(t, res.stderr, "dcraft_*_darwin_arm64", "stderr")
 	assertNoInstallArtifacts(t, dir)
 }
 
@@ -479,7 +495,7 @@ func TestInstallScriptRerunReplacesInPlace(t *testing.T) {
 	if got := info.Mode().Perm(); got != 0o755 {
 		t.Errorf("installed mode = %o, want 755", got)
 	}
-	assertNoInstallArtifacts(t, dir)
+	assertNoStagedArtifacts(t, dir)
 }
 
 func TestInstallScriptExplicitDirectoryAndVersion(t *testing.T) {
