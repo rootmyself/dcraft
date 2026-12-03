@@ -1,7 +1,8 @@
 # 배포 산출물 빌드와 플랫폼 검증
 
 이 문서는 dcraft 실행 파일을 만드는 사람과 검증하는 사람을 위한 기록입니다. 사용자 시작 안내는
-[install.md](install.md)에 있습니다. 이 산출물은 외부 릴리스로 게시되지 않았고 자동 업데이트도 없습니다.
+[install.md](install.md)에 있습니다. `v*` 태그를 push하면 검증을 통과한 산출물이 GitHub Release로
+게시됩니다.
 
 ## 빌드
 
@@ -126,6 +127,21 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
 
 ## CI
 
-`.github/workflows/dist-artifacts.yml`은 `v*` 태그 push에서 네 산출물을 빌드해 워크플로 아티팩트로
-올립니다. GitHub Release를 만들지 않고 게시하거나 배포하지 않으며 저장소 비밀값을 쓰지 않습니다.
-자동 업데이트와 자동 릴리스는 없습니다.
+`.github/workflows/release.yml`은 `v*` 태그 push에서 다음 순서로 실행됩니다. 어느 단계든 실패하면
+릴리스가 만들어지지 않습니다.
+
+1. `test` — gofmt, vet, build, `go test ./internal/...`, TUI 골든 검사, `go test ./test/dist`
+2. `build` — `VERSION=<태그>`, `COPY_UNVERSIONED=1`로 `scripts/build.sh`를 실행하고 `dist/`를 워크플로
+   아티팩트로 올림
+3. `macos-verify` — macOS 러너에서 실행 가능한 darwin 산출물을 내려받아 `--version`, `--help`, 빈 폴더
+   `status --json`의 `no_configuration` 진단을 실제 실행으로 확인
+4. `release` — `gh release create`로 공개 릴리스 게시
+
+게시 자산은 버전 포함 산출물 4개, 같은 바이트의 버전 없는 복사본 4개, `SHA256SUMS`,
+`build-info.json`입니다. 릴리스 본문은 `docs/releases/<태그>.md`가 있으면 그 파일을 쓰고, 없으면
+자동 생성 노트로 대체합니다. 태그에 `-`가 있으면(예: `v0.1.0-rc.1`) 사전 릴리스로 게시되어 최신 정식
+릴리스 조회에 잡히지 않습니다. 게시는 저장소 기본 토큰(`permissions: contents: write`)만 쓰며 별도
+비밀값을 만들지 않습니다.
+
+`.github/workflows/test.yml`은 브랜치 push와 pull request에서 같은 테스트를 실행합니다. Docker를 쓰는
+e2e 검사는 태그 워크플로에 넣지 않았습니다.
