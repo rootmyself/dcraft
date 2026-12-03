@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: long-value
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Stack status                     1-13/22
+
+Check the Compose services and .env
+values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again.
+                9 more below · PgUp/PgDn
+[↑↓] move  [enter] run  [q] quit
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Stack status
+
+Check the Compose services and .env
+values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again.
+
+Notice
+  Check the Compose services and .env
+  values, then run the same operation
+  again. Check the Compose services and
+  .env values, then run the same
+  operation again. Check the Compose
+  services and .env values, then run the
+  same operation again.
+
+
+
+
+[↑↓] move  [enter] run  [q] quit
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Stack status
+
+Check the Compose services and .env
+values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again. Check the Compose services and
+.env values, then run the same operation
+again.
+
+Notice
+  Check the Compose services and .env
+  values, then run the same operation
+  again. Check the Compose services and
+  .env values, then run the same
+  operation again. Check the Compose
+  services and .env values, then run the
+  same operation again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+  Check the Compose services and .env values, then run the same operation again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and
+.env values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+  again.
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and
+.env values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+  again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and
+.env values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again. Check the Compose services and .env values, then run the same operation
+  again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again.
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again.
+Check the Compose services and .env values, then run the same operation again.
+
+Notice
+  Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env values, then run the same operation again. Check the Compose services and .env
+  values, then run the same operation again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] move  [enter] run  [q] quit  [/] find  [tab] menu  [r] refresh  [?] help

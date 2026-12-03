@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -38,18 +39,40 @@ func newFormState(feature core.Feature, fields []core.InputField, base core.Requ
 		noticeField: -1,
 	}
 	for _, field := range fields {
-		if field.Kind == core.InputChoice && len(field.Options) > 0 {
-			form.choices[field.Key] = 0
+		switch field.Kind {
+		case core.InputChoice:
+			if len(field.Options) > 0 {
+				form.choices[field.Key] = choiceIndex(field)
+			}
+		case core.InputNote:
+			// A note's value is declared by the feature; it never changes.
+			form.values[field.Key] = field.Value
+		default:
+			// A text field with a dependency starts empty and hidden; the
+			// choice it depends on decides whether it is collected.
+			form.values[field.Key] = field.Default
 		}
-		// A text field with a dependency starts empty and hidden; the choice it
-		// depends on decides whether it is collected.
-		form.values[field.Key] = ""
 	}
 	// The focus starts on the first field that is actually drawn.
 	if visible := form.visibleFields(); len(visible) > 0 {
 		form.focus = visible[0]
 	}
 	return form
+}
+
+// choiceIndex is the row a choice starts on: the declared default, or the
+// first row when the feature declared none or named a value this field does not
+// offer.
+func choiceIndex(field core.InputField) int {
+	if field.Default == "" {
+		return 0
+	}
+	for i, option := range field.Options {
+		if option.Value == field.Default {
+			return i
+		}
+	}
+	return 0
 }
 
 // formFocusIsText reports whether the focused field accepts typed text, which
@@ -83,12 +106,13 @@ func (f *formState) answer(key string) string {
 	return f.values[key]
 }
 
-// visibleFields is the drawn and collected fields in declaration order. A field
-// whose dependency is unmet is not drawn, not focused and not submitted.
+// visibleFields is the collectable fields in declaration order, which is also
+// the tab order. A note is drawn but never takes focus; a field whose
+// dependency is unmet is not drawn, not focused and not submitted.
 func (f *formState) visibleFields() []int {
 	out := make([]int, 0, len(f.fields))
 	for i, field := range f.fields {
-		if field.Visible(f.answer) {
+		if field.Collectable() && field.Visible(f.answer) {
 			out = append(out, i)
 		}
 	}
@@ -131,6 +155,12 @@ func (m *Model) updateFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	field := form.fields[form.focus]
+	if !field.Collectable() {
+		// A note is information, not an answer. Focus never lands here, but a
+		// click or a direct state change must not turn the note into input.
+		form.nextVisible(1)
+		return m, nil
+	}
 	if msg.String() == "?" && m.helpAvailable() && field.Kind != core.InputText {
 		// A text field accepts "?" as input; only choice fields let it open
 		// the keymap.
@@ -141,7 +171,7 @@ func (m *Model) updateFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "esc", "ctrl+c":
 		m.form = nil
 		m.phase = phaseReady
-		m.notice = msgFormCanceled
+		m.notice = m.text(msgFormCanceled)
 		return m, nil
 	case "tab":
 		form.nextVisible(1)
@@ -216,8 +246,9 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 	values := map[string]string{}
 	for i, field := range form.fields {
 		// A hidden field is not part of the request: the feature would
-		// otherwise receive a value the reader cannot see or correct.
-		if !field.Visible(form.answer) {
+		// otherwise receive a value the reader cannot see or correct. A note
+		// is never collected: it is a fact the feature already knows.
+		if !field.Collectable() || !field.Visible(form.answer) {
 			continue
 		}
 		value := strings.TrimSpace(form.values[field.Key])
@@ -229,7 +260,7 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 		}
 		if field.Required && value == "" {
 			form.focus = i
-			form.notice = fmt.Sprintf(msgFormRequired, field.Label)
+			form.notice = m.text(msgFormRequired, field.Label.String(m.catalog))
 			form.noticeField = i
 			return m, nil
 		}
@@ -239,7 +270,7 @@ func (m *Model) submitForm() (tea.Model, tea.Cmd) {
 	if !ok {
 		m.form = nil
 		m.phase = phaseReady
-		m.notice = msgFormUnsupported
+		m.notice = m.text(msgFormUnsupported)
 		return m, nil
 	}
 	req, err := provider.WithInputs(form.base, values)
@@ -270,19 +301,19 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 	var lines []string
 	var hits []bodyHit
 	add := func(s string) { lines = append(lines, s) }
-	add(m.title(msgFormTitle))
+	add(m.title(m.text(msgFormTitle)))
 	add("")
 	if form.feature != nil {
 		desc := form.feature.Descriptor()
-		add(fmt.Sprintf("%s: %s (%s)", msgFormAction, desc.Title, desc.Name))
+		add(fmt.Sprintf("%s: %s (%s)", m.text(msgFormAction), desc.Title.String(m.catalog), desc.Name))
 	}
 	dir := m.target.Path
 	if dir == "" {
-		dir = msgConfirmTargetNow
+		dir = m.text(msgConfirmTargetNow)
 	}
-	add(fmt.Sprintf("%s: %s", msgConfirmTargetLabel, dir))
+	add(fmt.Sprintf("%s: %s", m.text(msgConfirmTargetLabel), dir))
 	if m.target.Environment != "" {
-		add(fmt.Sprintf("%s: %s", msgConfirmEnvironment, m.target.Environment))
+		add(fmt.Sprintf("%s: %s", m.text(msgConfirmEnvironment), m.target.Environment))
 	}
 	add("")
 	for i, field := range form.fields {
@@ -302,11 +333,17 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 			marker = "> "
 		}
 		switch field.Kind {
+		case core.InputNote:
+			// A note states a fact the choice depends on. It has no cursor and
+			// no click target, so nothing on screen suggests it can be edited.
+			add("  " + m.sectionLabel(field.Label.String(m.catalog)))
+			add("  " + form.values[field.Key])
+			lines = append(lines, m.helpLines(field.Help.String(m.catalog))...)
 		case core.InputChoice:
 			hits = append(hits, bodyHit{row: len(lines), kind: hitFormField, index: i})
-			add(marker + m.sectionLabel(field.Label))
+			add(marker + m.sectionLabel(field.Label.String(m.catalog)))
 			lines = append(lines, m.formNoticeLines(form, i)...)
-			lines = append(lines, m.helpLines(field.Help)...)
+			lines = append(lines, m.helpLines(field.Help.String(m.catalog))...)
 			if i == form.focus {
 				// The open list already marks the selected row, so repeating it
 				// above the list would say the same value twice.
@@ -316,13 +353,13 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 						pointer = " ◉ "
 					}
 					hits = append(hits, bodyHit{row: len(lines), kind: hitFormChoice, index: i, aux: j})
-					add("  " + pointer + m.valueText(j == form.choices[field.Key], option.Label))
+					add("  " + pointer + m.valueText(j == form.choices[field.Key], option.Label.String(m.catalog)))
 				}
 				break
 			}
 			selected := ""
 			if len(field.Options) > 0 {
-				selected = field.Options[form.choices[field.Key]].Label
+				selected = field.Options[form.choices[field.Key]].Label.String(m.catalog)
 			}
 			add("  " + m.valueText(true, selected))
 		default:
@@ -331,23 +368,23 @@ func (m *Model) formLines() ([]string, []bodyHit) {
 				cursor = cursorGlyph
 			}
 			hits = append(hits, bodyHit{row: len(lines), kind: hitFormField, index: i})
-			add(marker + m.sectionLabel(field.Label))
+			add(marker + m.sectionLabel(field.Label.String(m.catalog)))
 			add("  " + m.valueText(true, form.values[field.Key]) + cursor)
 			lines = append(lines, m.formNoticeLines(form, i)...)
-			lines = append(lines, m.helpLines(field.Help)...)
+			lines = append(lines, m.helpLines(field.Help.String(m.catalog))...)
 		}
 	}
 	add("")
-	add(m.title(msgFormRunTitle))
+	add(m.title(m.text(msgFormRunTitle)))
 	for _, field := range form.fields {
 		if !field.Visible(form.answer) {
 			continue
 		}
-		value := form.reviewValue(field)
+		value := form.reviewValue(field, m.catalog)
 		if value == "" {
-			value = msgFormEmpty
+			value = m.text(msgFormEmpty)
 		}
-		add(fmt.Sprintf("  %s: %s", field.Label, value))
+		add(fmt.Sprintf("  %s: %s", field.Label.String(m.catalog), value))
 	}
 	if form.notice != "" && form.noticeField < 0 {
 		add("")
@@ -403,16 +440,20 @@ func (m *Model) helpLines(help string) []string {
 // choice with an empty machine value (a row that means "something else") is
 // named by its label instead, so the review never reads as "nothing chosen"
 // while a row is plainly selected.
-func (f *formState) reviewValue(field core.InputField) string {
+func (f *formState) reviewValue(field core.InputField, cat *i18n.Catalog) string {
+	if field.Kind == core.InputNote {
+		return field.Value
+	}
 	if field.Kind == core.InputChoice && len(field.Options) > 0 {
 		option := field.Options[f.choices[field.Key]]
+		label := option.Label.String(cat)
 		if option.Value == "" {
-			return option.Label
+			return label
 		}
-		if option.Label == option.Value || strings.Contains(option.Label, option.Value) {
+		if label == option.Value {
 			return option.Value
 		}
-		return option.Value + " (" + option.Label + ")"
+		return option.Value + " (" + label + ")"
 	}
 	return strings.TrimSpace(f.values[field.Key])
 }

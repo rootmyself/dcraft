@@ -68,7 +68,7 @@ func TestInvariantFailureWordingMatchesTheSharedKoreanText(t *testing.T) {
 	}
 
 	// The CLI's text, produced by the shared package the CLI itself calls.
-	cliText := view.Failure(res)
+	cliText := view.Failure(res, testCopy)
 
 	// The TUI's text for the same result.
 	d := goldenDescriptor(goldenDescriptorSpec{
@@ -78,8 +78,9 @@ func TestInvariantFailureWordingMatchesTheSharedKoreanText(t *testing.T) {
 	d.Hooks = core.HookUpUpdate
 	d.RecordsHistory = true
 	failing := &stubFeature{desc: d, outcome: core.OutcomeFailure}
-	features := replaceFeature(goldenBaseFeatures(), "up", failing)
-	m := newGoldenModel(t, features...)
+	lang := goldenKorean()
+	features := replaceFeature(goldenBaseFeatures(lang), "up", failing)
+	m := newGoldenModel(t, lang, features...)
 	m.active = failing
 	m.result = &res
 	m.stages = nil
@@ -109,7 +110,7 @@ func TestInvariantFailureWordingMatchesTheSharedKoreanText(t *testing.T) {
 }
 
 // Declining an approval runs nothing and says so. The wording is the existing
-// msgApprovalDeclined constant; the redesign only changed where it is drawn.
+// copyOf(msgApprovalDeclined) constant; the redesign only changed where it is drawn.
 // An ordinary confirmation has no approval to decline, so this uses an
 // approval-gated planner: the screen the user returns to is the canceled
 // result.
@@ -137,7 +138,7 @@ func TestInvariantDecliningAnApprovalRunsNothingAndSaysSo(t *testing.T) {
 	}
 	// The sentence wraps, so compare on the text with whitespace removed.
 	flat := strings.Join(strings.Fields(ansi.Strip(m.View())), " ")
-	for _, want := range []string{msgApprovalDeclined, msgApprovalDeclinedAction} {
+	for _, want := range []string{copyOf(msgApprovalDeclined), copyOf(msgApprovalDeclinedAction)} {
 		if !strings.Contains(flat, strings.Join(strings.Fields(want), " ")) {
 			t.Fatalf("decline screen missing %q:\n%s", want, flat)
 		}
@@ -275,7 +276,7 @@ func TestInvariantNoEscapeSequencesInColorlessTheme(t *testing.T) {
 	for _, screen := range goldenScreens() {
 		screen := screen
 		t.Run(screen.name, func(t *testing.T) {
-			m := screen.build(t)
+			m := screen.build(t, goldenKorean())
 			m.theme = visual.Plain()
 			for _, size := range goldenSizes {
 				resize(t, m, size[0], size[1])
@@ -291,8 +292,8 @@ func TestInvariantNoEscapeSequencesInColorlessTheme(t *testing.T) {
 // Every state badge keeps an icon and a Korean label, so no state is encoded by
 // color alone. This is the accessibility invariant on the real status document.
 func TestInvariantEveryStateBadgeCarriesIconAndLabel(t *testing.T) {
-	doc := status.New(nil).Document(goldenStatusResult(goldenSnapshot()))
-	lines := visual.RenderDocument(visual.Plain(), doc, 120)
+	doc := status.New(nil).Document(goldenStatusResult(goldenSnapshot(), goldenKorean()))
+	lines := visual.RenderDocument(visual.Plain(), visual.ResolveWords(testCopy), doc, 120)
 	joined := strings.Join(lines, "\n")
 	for _, want := range []string{
 		"✓ 실행 중", "◐ 재시작 중", "■ 중지됨", "○ 미생성",

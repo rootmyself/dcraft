@@ -8,6 +8,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/features/status"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
 
@@ -127,7 +128,7 @@ func TestDescriptorPublishesStatusAsPrimaryReadOnlyFeature(t *testing.T) {
 	if d.RecordsHistory {
 		t.Fatal("status must not record history")
 	}
-	for _, text := range []string{d.Title, d.Summary, d.Usage} {
+	for _, text := range []string{d.Title.String(i18n.MustNew()), d.Summary.String(i18n.MustNew()), d.Usage.String(i18n.MustNew())} {
 		if strings.TrimSpace(text) == "" {
 			t.Fatalf("descriptor text missing: %+v", d)
 		}

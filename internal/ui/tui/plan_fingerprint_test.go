@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type tuiFlipState struct {
@@ -32,7 +33,7 @@ func (f *tuiPlanFeature) Descriptor() core.Descriptor { return f.desc }
 
 func (f *tuiPlanFeature) Plan(context.Context, core.Invocation) (core.Plan, error) {
 	f.plans++
-	return core.Plan{Text: "설치 계획"}, nil
+	return core.Plan{Text: i18n.Raw("설치 계획")}, nil
 }
 
 func (f *tuiPlanFeature) Run(context.Context, core.Invocation) (any, error) {
@@ -42,7 +43,7 @@ func (f *tuiPlanFeature) Run(context.Context, core.Invocation) (any, error) {
 
 func TestTUIBindsTheRunToTheApprovedPlanFingerprint(t *testing.T) {
 	feature := &tuiPlanFeature{desc: core.Descriptor{
-		Name: "install-compose", Title: "설치", Summary: "설치.", Usage: "dcraft install-compose",
+		Name: "install-compose", Title: text("설치"), Summary: text("설치."), Usage: usage("dcraft install-compose"),
 		Section: core.SectionConfig,
 		Primary: true, Approval: core.ApprovalInstall,
 	}}

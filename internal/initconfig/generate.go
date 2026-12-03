@@ -99,7 +99,7 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 				abs := filepath.Clean(filepath.Join(projectDir, volume.Source))
 				rel, relErr := relativePath(dest.Dir, abs)
 				if relErr != nil {
-					return nil, inputErrDetail(msgVolumeInvalid, fmt.Sprintf("볼륨: %q (저장 위치 기준 상대 경로를 만들 수 없음)", raw))
+					return nil, inputErrDetail(text(msgVolumeInvalid), text(msgVolumeRelative, raw))
 				}
 				bind.HostPath = abs
 				emitted = joinVolume(rel, volume.Target, volume.Mode)
@@ -111,7 +111,7 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 		}
 		if volume.Source == "" {
 			spec.Resources = append(spec.Resources, Resource{
-				Kind: "anonymous_volume", Name: volume.Target, Detail: "dcraft up 시 Compose가 익명 볼륨을 만들 수 있음",
+				Kind: "anonymous_volume", Name: volume.Target, Detail: text(msgAnonymousVolumeNotice),
 			})
 		}
 		service.Volumes = append(service.Volumes, emitted)
@@ -135,10 +135,10 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 		contextAbs := resolvePath(projectDir, input.Context)
 		info, statErr := os.Stat(contextAbs)
 		if statErr != nil {
-			return nil, inputErrDetail(msgContextMissing, fmt.Sprintf("빌드 컨텍스트: %s", contextAbs))
+			return nil, inputErrDetail(text(msgContextMissing), text(msgBuildContextLine, contextAbs))
 		}
 		if !info.IsDir() {
-			return nil, inputErrDetail(msgContextNotDir, contextAbs)
+			return nil, inputErrDetail(text(msgContextNotDir), contextAbs)
 		}
 		dockerfileAbs := input.Dockerfile
 		if !filepath.IsAbs(dockerfileAbs) {
@@ -147,10 +147,10 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 		dockerfileAbs = filepath.Clean(dockerfileAbs)
 		info, statErr = os.Stat(dockerfileAbs)
 		if statErr != nil {
-			return nil, inputErrDetail(msgDockerfileMiss, fmt.Sprintf("Dockerfile: %s", dockerfileAbs))
+			return nil, inputErrDetail(text(msgDockerfileMiss), fmt.Sprintf("Dockerfile: %s", dockerfileAbs))
 		}
 		if !info.Mode().IsRegular() {
-			return nil, inputErrDetail(msgDockerfileNotReg, dockerfileAbs)
+			return nil, inputErrDetail(text(msgDockerfileNotReg), dockerfileAbs)
 		}
 		contextRel, relErr := relativePath(dest.Dir, contextAbs)
 		if relErr != nil {
@@ -165,44 +165,44 @@ func buildSpec(projectDir string, input Input, dest Destination) (*Spec, error) 
 			Dockerfile: filepath.ToSlash(dockerfileRel),
 		}
 		document.Services = map[string]composeService{input.Service: service}
-		spec.Notices = append(spec.Notices, msgNoticeExpose)
+		spec.Notices = append(spec.Notices, text(msgNoticeExpose))
 	case ModeImage:
 		service.Image = input.Image
 		document.Services = map[string]composeService{input.Service: service}
 	default:
-		return nil, inputErr(msgModeInvalid)
+		return nil, inputErr(text(msgModeInvalid))
 	}
 
 	content, err := renderCompose(document)
 	if err != nil {
-		return nil, inputErrDetail(msgOutputInvalid, err.Error())
+		return nil, inputErrDetail(text(msgOutputInvalid), err.Error())
 	}
 	spec.Content = content
 
 	spec.Resources = append(spec.Resources, Resource{
-		Kind: "file", Name: dest.Path, Detail: "dcraft가 저장하는 파일",
+		Kind: "file", Name: dest.Path, Detail: text(msgSavedByDcraft),
 	})
 	for _, name := range spec.NamedVolumes {
 		spec.Resources = append(spec.Resources, Resource{
-			Kind: "named_volume", Name: name, Detail: "dcraft up 시 Compose가 생성할 수 있으며 dcraft init은 만들지 않음",
+			Kind: "named_volume", Name: name, Detail: text(msgCreatedByCompose),
 		})
 	}
 	for _, bind := range spec.Binds {
-		detail := "호스트 경로를 사용하며 dcraft는 만들지 않음. 없으면 Compose/Docker가 실행 시 만들 수 있음"
+		detail := text(msgHostPathNotice)
 		if bind.Home {
-			detail = "~ 경로는 Compose가 홈 디렉터리로 확장하며 dcraft는 만들지 않음"
+			detail = text(msgHomePathNotice)
 		}
 		spec.Resources = append(spec.Resources, Resource{
 			Kind: "bind", Name: bind.HostPath, Detail: detail,
 		})
 	}
 	if len(env) > 0 {
-		spec.Notices = append(spec.Notices, msgNoticeEnvPlain)
+		spec.Notices = append(spec.Notices, text(msgNoticeEnvPlain))
 	}
 	if dest.Outside {
-		spec.Notices = append(spec.Notices, msgNoticeOutside)
+		spec.Notices = append(spec.Notices, text(msgNoticeOutside))
 	}
-	spec.Notices = append(spec.Notices, msgNoticeEditable)
+	spec.Notices = append(spec.Notices, text(msgNoticeEditable))
 	return spec, nil
 }
 

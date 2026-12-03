@@ -58,9 +58,9 @@ func (f *stubFeature) Present(res core.Result, width int) string { return f.body
 
 func descriptor(name string, primary bool) core.Descriptor {
 	return core.Descriptor{
-		Name: name, Title: "제목 " + name, Summary: "요약 " + name,
+		Name: name, Title: text("제목 " + name), Summary: text("요약 " + name),
 		Section: core.SectionInspect,
-		Usage:   "dcraft " + name, ReadOnly: true, Primary: primary,
+		Usage:   usage("dcraft " + name), ReadOnly: true, Primary: primary,
 	}
 }
 
@@ -354,8 +354,8 @@ func envResolver() *stubEnvResolver {
 // they do not need a wizard or a config file.
 func envMenuEntries(name string) []core.MenuEntry {
 	return []core.MenuEntry{
-		{Kind: core.MenuRun, Feature: name, Label: "실행환경 생성", Summary: "별칭을 만들거나 제거."},
-		{Kind: core.MenuSwitchEnvironment, Feature: name, Label: "실행환경 전환", Summary: "작업할 실행환경으로 전환.", Order: 1},
+		{Kind: core.MenuRun, Feature: name, Label: text("실행환경 생성"), Summary: text("별칭을 만들거나 제거.")},
+		{Kind: core.MenuSwitchEnvironment, Feature: name, Label: text("실행환경 전환"), Summary: text("작업할 실행환경으로 전환."), Order: 1},
 	}
 }
 
@@ -464,9 +464,9 @@ func TestEnvironmentIssuanceSelectsNewAlias(t *testing.T) {
 	adminDesc.Wizard = true
 	adminDesc.Menu = envMenuEntries("aliases")
 	admin := &wizardStub{desc: adminDesc, steps: core.WizardSpec{
-		Title:             "별칭 발급",
+		Title:             text("별칭 발급"),
 		EnvironmentAnswer: "name",
-		Steps:             []core.WizardStep{{Name: "name", Title: "이름", AllowCustom: true}},
+		Steps:             []core.WizardStep{{Name: "name", Title: text("이름"), AllowCustom: true}},
 	}}
 	resolver := envResolver()
 	reg := core.NewRegistry()
@@ -514,9 +514,9 @@ func TestEnvironmentIssuanceSelectsDeclaredAnswerStep(t *testing.T) {
 	adminDesc.Wizard = true
 	adminDesc.Menu = envMenuEntries("aliases")
 	admin := &wizardStub{desc: adminDesc, steps: core.WizardSpec{
-		Title:             "별칭 발급",
+		Title:             text("별칭 발급"),
 		EnvironmentAnswer: "alias",
-		Steps:             []core.WizardStep{{Name: "alias", Title: "별칭", AllowCustom: true}},
+		Steps:             []core.WizardStep{{Name: "alias", Title: text("별칭"), AllowCustom: true}},
 	}}
 	resolver := envResolver()
 	reg := core.NewRegistry()
@@ -686,7 +686,7 @@ func TestMutatingFeatureConfirmsTargetAndEffectBeforeRunning(t *testing.T) {
 	nm, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = nm.(*Model)
 	view := m.View()
-	for _, want := range []string{msgConfirmTitle, "제목 up", "대상", "범위", "스택 전체", "효과", "요약 up", "변경", "[enter] 실행", "[esc] 취소"} {
+	for _, want := range []string{copyOf(msgConfirmTitle), "제목 up", "대상", "범위", "스택 전체", "효과", "요약 up", "변경", "[enter] 실행", "[esc] 취소"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("confirmation missing %q:\n%s", want, view)
 		}
@@ -756,7 +756,7 @@ func TestEscapeCancelsConfirmationWithoutRunning(t *testing.T) {
 	if up.runs != 0 {
 		t.Fatalf("escaped confirmation ran the feature: %d", up.runs)
 	}
-	if strings.Contains(m.View(), msgConfirmTitle) {
+	if strings.Contains(m.View(), copyOf(msgConfirmTitle)) {
 		t.Fatalf("confirmation still visible:\n%s", m.View())
 	}
 	if !strings.Contains(m.View(), "body") {
@@ -858,7 +858,7 @@ func TestRefreshOfAMutatingFeatureAlsoConfirms(t *testing.T) {
 	if up.runs != 1 {
 		t.Fatalf("r reran a mutating feature without confirmation: %d", up.runs)
 	}
-	if !strings.Contains(m.View(), msgConfirmTitle) {
+	if !strings.Contains(m.View(), copyOf(msgConfirmTitle)) {
 		t.Fatalf("refresh did not ask for confirmation:\n%s", m.View())
 	}
 }

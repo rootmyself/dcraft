@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"sort"
 	"strings"
 
@@ -48,8 +47,8 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 		return Validation{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     "Compose 검증기 준비 실패.",
-			NextActions: []string{"dcraft를 다시 빌드하거나 설치한 뒤 실행."},
+			Message:     text(msgValidatorNotReady),
+			NextActions: []string{text(msgRebuildAction)},
 		})
 	}
 	if err := ctx.Err(); err != nil {
@@ -71,28 +70,28 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 		return Validation{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryDockerMissing,
 			Severity:    core.SeverityError,
-			Message:     msgToolMissing,
+			Message:     text(msgToolMissing),
 			Detail:      err.Error(),
-			NextActions: []string{msgToolAction},
+			NextActions: []string{text(msgToolAction)},
 		})
 	}
 	if !res.Succeeded() {
-		text := res.Combined()
-		if looksLikeMissingCompose(text) {
+		output := res.Combined()
+		if looksLikeMissingCompose(output) {
 			return Validation{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryComposeMissing,
 				Severity:    core.SeverityError,
-				Message:     msgComposeMissing,
-				Detail:      truncateText(text, 800),
-				NextActions: []string{msgComposeMissingAct, "생성한 파일은 저장하지 않았음."},
+				Message:     text(msgComposeMissing),
+				Detail:      truncateText(output, 800),
+				NextActions: []string{text(msgComposeMissingAct), text(msgComposeNoFile)},
 			})
 		}
 		return Validation{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInitInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgComposeRejected,
-			Detail:      truncateText(text, 800),
-			NextActions: []string{msgComposeRejectedAct, msgComposeNoFile},
+			Message:     text(msgComposeRejected),
+			Detail:      truncateText(output, 800),
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 
@@ -110,18 +109,18 @@ func (v ComposeValidator) Validate(ctx context.Context, destinationDir string, c
 		return Validation{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInitInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgComposeOutput,
+			Message:     text(msgComposeOutput),
 			Detail:      truncateText(string(res.Stdout)+"\n"+err.Error(), 800),
-			NextActions: []string{msgComposeRejectedAct, msgComposeNoFile},
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 	if strings.TrimSpace(parsed.Name) == "" {
 		return Validation{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInitInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgComposeNameMiss,
+			Message:     text(msgComposeNameMiss),
 			Detail:      truncateText(string(res.Stdout), 800),
-			NextActions: []string{msgComposeRejectedAct, msgComposeNoFile},
+			NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 		})
 	}
 	services := make([]string, 0, len(parsed.Services))
@@ -177,8 +176,8 @@ func validationError(validation Validation, service string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryInitInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgComposeServiceMiss,
-		Detail:      fmt.Sprintf("서비스: %s (Compose 결과: %s)", service, strings.Join(validation.Services, ", ")),
-		NextActions: []string{msgComposeRejectedAct, msgComposeNoFile},
+		Message:     text(msgComposeServiceMiss),
+		Detail:      text(msgServiceResult, service, strings.Join(validation.Services, ", ")),
+		NextActions: []string{text(msgComposeRejectedAct), text(msgComposeUnchanged)},
 	})
 }

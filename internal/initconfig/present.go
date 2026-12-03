@@ -26,7 +26,7 @@ func Document(res core.Result) core.Document {
 func documentLines(res core.Result) []core.ValueLine {
 	lines := presentLines(res)
 	for i, line := range lines {
-		if len(line) == 0 || line[0].Text != msgPreviewNext+": " {
+		if len(line) == 0 || line[0].Text != text(msgPreviewNext)+": " {
 			continue
 		}
 		return lines[:i]
@@ -38,49 +38,49 @@ func presentLines(res core.Result) []core.ValueLine {
 	report, ok := payloadReport(res.Data)
 	if !ok {
 		return []core.ValueLine{
-			{{Text: msgSaved}},
-			{{Text: msgPreviewNext + ": "}, {Text: msgNextCommand, Kind: core.ValueCommand}},
+			{{Text: text(msgSaved)}},
+			{{Text: text(msgPreviewNext) + ": "}, {Text: text(msgNextCommand), Kind: core.ValueCommand}},
 		}
 	}
 	lines := []core.ValueLine{
-		{{Text: msgSaved}},
-		{{Text: msgSavedPath + ": "}, {Text: report.Path, Kind: core.ValuePath}},
-		{{Text: msgSavedService + ": "}, {Text: report.Service, Kind: core.ValueService}},
+		{{Text: text(msgSaved)}},
+		{{Text: text(msgSavedPath) + ": "}, {Text: report.Path, Kind: core.ValuePath}},
+		{{Text: text(msgSavedService) + ": "}, {Text: report.Service, Kind: core.ValueService}},
 	}
 	if report.Mode == string(ModeDockerfile) {
-		lines[len(lines)-1] = append(lines[len(lines)-1], core.TextRun{Text: " (Dockerfile 빌드)"})
+		lines[len(lines)-1] = append(lines[len(lines)-1], core.TextRun{Text: text(msgModeBuildNote)})
 	} else {
-		lines[len(lines)-1] = append(lines[len(lines)-1], core.TextRun{Text: " (이미지)"})
+		lines[len(lines)-1] = append(lines[len(lines)-1], core.TextRun{Text: text(msgModeImageNote)})
 	}
 	if report.ProjectName != "" {
 		lines = append(lines, core.ValueLine{
-			{Text: "프로젝트 이름(Compose 파생): "},
+			{Text: text(msgProjectNameLabel)},
 			{Text: report.ProjectName, Kind: core.ValueProject},
 		})
 	}
 	if report.Validation.Command != "" {
 		lines = append(lines, core.ValueLine{
-			{Text: msgSavedCheck + ": "},
+			{Text: text(msgSavedCheck) + ": "},
 			{Text: report.Validation.Command, Kind: core.ValueCommand},
-			{Text: " 통과"},
+			{Text: text(msgVerifyPassed)},
 		})
 	}
 	if report.Overwritten {
-		lines = append(lines, core.ValueLine{{Text: msgSavedChanged + ": " + msgSavedReplace}})
+		lines = append(lines, core.ValueLine{{Text: text(msgSavedChanged) + ": " + text(msgSavedReplace)}})
 	} else {
-		lines = append(lines, core.ValueLine{{Text: msgSavedChanged + ": " + msgSavedNew}})
+		lines = append(lines, core.ValueLine{{Text: text(msgSavedChanged) + ": " + text(msgSavedNew)}})
 	}
 	for _, notice := range report.Notices {
 		lines = append(lines, core.ValueLine{{Text: "- " + notice}})
 	}
 	lines = append(lines, nil, core.ValueLine{
-		{Text: msgPreviewNext + ": "},
+		{Text: text(msgPreviewNext) + ": "},
 		{Text: report.NextCommand, Kind: core.ValueCommand},
 	})
-	if report.NextCommand == msgNextCommand {
-		lines = append(lines, core.ValueLine{{Text: msgPreviewInDir}})
+	if report.NextCommand == text(msgNextCommand) {
+		lines = append(lines, core.ValueLine{{Text: text(msgPreviewInDir)}})
 	}
-	lines = append(lines, core.ValueLine{{Text: msgNoRun}}, core.ValueLine{{Text: msgSavedNoOther}})
+	lines = append(lines, core.ValueLine{{Text: text(msgNoRun)}}, core.ValueLine{{Text: text(msgSavedNoOther)}})
 	return lines
 }
 
@@ -116,7 +116,7 @@ func CanceledDiagnostic() core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryCanceled,
 		Severity:    core.SeverityWarning,
-		Message:     msgCanceled,
-		NextActions: []string{msgCanceledAct, "dcraft status로 기존 Compose 설정 확인."},
+		Message:     text(msgCanceled),
+		NextActions: []string{text(msgCanceledAct), text(msgExistingConfigAction)},
 	}
 }

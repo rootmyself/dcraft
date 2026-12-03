@@ -24,18 +24,18 @@ func openExecShellForm(t *testing.T) execShellFormModel {
 		desc: inputDescriptor("attach"),
 		mode: core.LiveAttach,
 	}, fields: []core.InputField{
-		{Key: "instance", Label: "서비스 인스턴스",
+		{Key: "instance", Label: text("서비스 인스턴스"),
 			Kind: core.InputChoice, Required: true,
-			Options: []core.InputOption{{Value: "web|0", Label: "web · proj-web-1"}}},
-		{Key: "command-choice", Label: "명령 선택",
+			Options: []core.InputOption{{Value: "web|0", Label: text("web · proj-web-1")}}},
+		{Key: "command-choice", Label: text("명령 선택"),
 			Kind: core.InputChoice,
 			Options: []core.InputOption{
-				{Value: "/bin/bash", Label: "/bin/bash (기본)"},
-				{Value: "/bin/sh", Label: "/bin/sh"},
-				{Value: "psql -U postgres", Label: "최근: psql -U postgres"},
-				{Value: "", Label: "새 명령 직접 입력"},
+				{Value: "/bin/bash", Label: text("/bin/bash (기본)")},
+				{Value: "/bin/sh", Label: text("/bin/sh")},
+				{Value: "psql -U postgres", Label: text("최근: psql -U postgres")},
+				{Value: "", Label: text("새 명령 직접 입력")},
 			}},
-		{Key: "command", Label: "명령", Help: "이미지 안의 명령과 인자.",
+		{Key: "command", Label: text("명령"), Help: text("이미지 안의 명령과 인자."),
 			Kind: core.InputText, Required: true,
 			DependsOn: "command-choice", DependsValue: ""},
 	}}
@@ -234,7 +234,7 @@ func reviewSection(t *testing.T, m *Model) string {
 	t.Helper()
 	lines := viewLines(t, m)
 	for i, line := range lines {
-		if strings.Contains(line, msgFormRunTitle) {
+		if strings.Contains(line, copyOf(msgFormRunTitle)) {
 			return strings.Join(lines[i:], "\n")
 		}
 	}

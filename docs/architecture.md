@@ -66,7 +66,7 @@ Dependency rules:
 
 - UI packages never call Docker, Compose or the filesystem for stack state. They
   build a `core.Request`, call `core.Engine.Run`, and render the `core.Result`.
-- Features never import Cobra or Bubble Tea. They own behavior, Korean text,
+- Features never import Cobra or Bubble Tea. They own behavior, message IDs,
   stages and an optional human presenter.
 - `internal/core` knows neither Docker nor Compose. It defines the boundaries.
 - `internal/compose` knows `internal/stack` and `internal/execx`, not the UI.
@@ -551,7 +551,7 @@ type core.Feature interface {
 | field | purpose |
 |---|---|
 | `Name` | English command/machine name, `^[a-z][a-z0-9-]*$`, globally unique |
-| `Title`, `Summary`, `Usage` | Korean user-facing text |
+| `Title`, `Summary`, `Usage` | catalog message IDs (`i18n.Text`, `core.Usage`) resolved in the active language |
 | `Section` | TUI navigation group: `inspect`, `operate`, `data`, `config`; required, the TUI derives the menu from it |
 | `ReadOnly` | no stack change; cannot require approval |
 | `Approval` | required `core.ApprovalKind` |
@@ -568,8 +568,9 @@ type core.Feature interface {
 | `Hooks` | registered host-script scope; `HookUpUpdate` only on `up`/`update`, rejected on read-only features |
 | `Destructive` | irreversibly destroys or replaces user data or a running stack; independent of `Approval`, rejected on read-only features |
 
-Registry validation rejects duplicate names, invalid names, missing Korean text,
-a missing or unknown section, read-only+approval combinations,
+Registry validation rejects duplicate names, invalid names, a message ID the
+catalog cannot resolve, a missing or unknown section, read-only+approval
+combinations,
 read-only+history combinations, read-only+hooks combinations,
 read-only+destructive combinations, a mutating primary feature without an
 independent approval (the TUI would otherwise run it as soon as it opens), a
@@ -842,7 +843,7 @@ the command and returning it under `data.exec`; it never attaches a TTY then.
 `logs --json` therefore fails before any Docker call.
 
 The CLI never prompts. An approval-gated command without `--approve <kind>`
-returns the engine's approval failure (exit 2) with Korean text describing the
+returns the engine's approval failure (exit 2) with catalog text describing the
 effect; non-interactive and interactive terminals behave identically. For any
 feature that implements `core.Planner`, human mode calls `Engine.Plan` and
 prints the plan to stderr before `Engine.Run`: `install-compose` shows the

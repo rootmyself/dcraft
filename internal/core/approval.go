@@ -1,6 +1,10 @@
 package core
 
-import "context"
+import (
+	"context"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
+)
 
 // ApprovalKind identifies a distinct approval that cannot be reused for a
 // different kind of risk. The engine refuses to run a feature without the
@@ -21,21 +25,23 @@ const (
 	ApprovalFileOverwrite ApprovalKind = "file_overwrite"
 )
 
-// KoreanLabel is used in Korean guidance. Machine values stay English.
-func (a ApprovalKind) KoreanLabel() string {
+// MsgID is the message that names this approval in user-facing guidance. The
+// caller resolves it through the active catalog; the machine values above stay
+// English and are never translated.
+func (a ApprovalKind) MsgID() i18n.MsgID {
 	switch a {
 	case ApprovalInstall:
-		return "설치"
+		return msgApprovalInstall
 	case ApprovalScriptTrust:
-		return "스크립트 신뢰"
+		return msgApprovalScriptTrust
 	case ApprovalPreviousGood:
-		return "이전 버전 복원"
+		return msgApprovalPreviousGood
 	case ApprovalDataRestore:
-		return "데이터 복원"
+		return msgApprovalDataRestore
 	case ApprovalFileOverwrite:
-		return "파일 덮어쓰기"
+		return msgApprovalFileOverwrite
 	default:
-		return "추가"
+		return msgApprovalExtra
 	}
 }
 

@@ -64,14 +64,25 @@ func moduleRoot(t *testing.T) string {
 
 // buildEnv returns the current environment with toolchain overrides removed so
 // the build script, not the developer shell, decides target and flags.
+// koreanLocale pins the suite language so a Korean assertion does not depend on
+// the machine locale, and DCRAFT_LANG never leaks in from the developer shell
+// (docs/i18n.md §9.4).
+const koreanLocale = "ko_KR.UTF-8"
+
 func buildEnv(overrides map[string]string) []string {
 	drop := map[string]bool{
 		"VERSION": true, "COMMIT": true, "BUILD_DATE": true, "DIST_DIR": true,
 		"TARGETS": true, "SOURCE_DATE_EPOCH": true, "GOOS": true, "GOARCH": true,
 		"CGO_ENABLED": true, "GOFLAGS": true, "GO": true, "TERM": true,
+		"LANG": true, "LC_ALL": true, "LC_CTYPE": true, "DCRAFT_LANG": true,
 	}
 	for key := range overrides {
 		drop[key] = true
+	}
+	// dcraft requires a private state root. Go's t.TempDir is not 0700 on
+	// every platform, so make the test root private at the environment seam.
+	if dir := overrides["DCRAFT_STATE_DIR"]; dir != "" {
+		_ = os.Chmod(dir, 0o700)
 	}
 	out := make([]string, 0, len(os.Environ())+len(overrides))
 	for _, kv := range os.Environ() {
@@ -79,6 +90,9 @@ func buildEnv(overrides map[string]string) []string {
 		if !drop[key] {
 			out = append(out, kv)
 		}
+	}
+	if _, overridden := overrides["LANG"]; !overridden {
+		out = append(out, "LANG="+koreanLocale)
 	}
 	for key, value := range overrides {
 		out = append(out, key+"="+value)

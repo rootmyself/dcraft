@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/selector"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -30,11 +31,11 @@ const (
 // then the row that asks for a typed command.
 func commandChoices(history History) []core.InputOption {
 	options := []core.InputOption{
-		{Value: shellBash, Label: shellBash + msgShellDefault},
-		{Value: shellSh, Label: shellSh + msgShellFallback},
+		{Value: shellBash, Label: i18n.Msg(msgShellDefault, shellBash)},
+		{Value: shellSh, Label: i18n.Msg(msgShellFallback, shellSh)},
 	}
 	for _, command := range history.Commands {
-		options = append(options, core.InputOption{Value: command, Label: msgRecentPrefix + command})
+		options = append(options, core.InputOption{Value: command, Label: i18n.Msg(msgRecentPrefix, command)})
 	}
 	options = append(options, core.InputOption{Value: commandNew, Label: msgNewCommand})
 	return options
@@ -47,11 +48,11 @@ func commandChoices(history History) []core.InputOption {
 // opening the form leaves the project untouched. The screen still states the
 // ignore rule on the run that creates it, because the recorded result carries
 // the history it wrote.
-func commandHistory(projectDir string) (History, string) {
+func commandHistory(projectDir string, cat *i18n.Catalog) (History, string) {
 	if strings.TrimSpace(projectDir) == "" {
 		return History{}, ""
 	}
-	history, err := LoadHistory(projectDir, false)
+	history, err := LoadHistory(projectDir, false, cat)
 	if err != nil {
 		return History{ProjectDir: projectDir}, err.Error()
 	}
@@ -65,8 +66,8 @@ func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputF
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(f.catalog, msgNoBackend),
+			NextActions: []string{text(f.catalog, msgNoBackendAction)},
 		})
 	}
 	snap, err := f.backend.Inspect(ctx, in.Target)
@@ -81,7 +82,7 @@ func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputF
 			}
 			options = append(options, core.InputOption{
 				Value: fmt.Sprintf("%s|%d", svc.Name, inst.Index),
-				Label: fmt.Sprintf("%s · %s (실행 중)", svc.Name, inst.Name),
+				Label: i18n.Msg("feature.exec.input.instance.option", svc.Name, inst.Name),
 			})
 		}
 	}
@@ -89,14 +90,14 @@ func (f *Feature) Inputs(ctx context.Context, in core.Invocation) ([]core.InputF
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInstanceStopped,
 			Severity:    core.SeverityError,
-			Message:     msgNothingRunning,
-			NextActions: []string{msgNothingRunningActionOne, msgNothingRunningActionTwo},
+			Message:     text(f.catalog, msgNothingRunning),
+			NextActions: []string{text(f.catalog, msgNothingRunningActionOne), text(f.catalog, msgNothingRunningActionTwo)},
 		})
 	}
-	history, historyErr := commandHistory(in.Target.ProjectDir)
+	history, historyErr := commandHistory(in.Target.ProjectDir, in.Catalog)
 	commandHelp := msgFieldCommandHelp
 	if historyErr != "" {
-		commandHelp += "\n" + msgHistoryUnreadable
+		commandHelp = msgFieldCommandHelpHistory
 	}
 	fields := []core.InputField{
 		{
@@ -160,16 +161,16 @@ func (f *Feature) WithInputs(req core.Request, values map[string]string) (core.R
 		return req, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgPickInstance,
-			NextActions: []string{msgPickInstanceAction},
+			Message:     text(f.catalog, msgPickInstance),
+			NextActions: []string{text(f.catalog, msgPickInstanceAction)},
 		})
 	}
 	if _, err := strconv.Atoi(index); err != nil {
 		return req, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgPickInstance,
-			NextActions: []string{msgPickInstanceAction},
+			Message:     text(f.catalog, msgPickInstance),
+			NextActions: []string{text(f.catalog, msgPickInstanceAction)},
 		})
 	}
 	raw := strings.TrimSpace(values[fieldCommandChoice])
@@ -180,17 +181,17 @@ func (f *Feature) WithInputs(req core.Request, values map[string]string) (core.R
 		return req, core.Fail(core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgCommandRequired,
-			NextActions: []string{msgCommandRequiredActionOne, msgCommandRequiredActionTwo},
+			Message:     text(f.catalog, msgCommandRequired),
+			NextActions: []string{text(f.catalog, msgCommandRequiredActionOne), text(f.catalog, msgCommandRequiredActionTwo)},
 		})
 	}
-	argv, err := splitCommand(raw)
+	argv, err := splitCommand(raw, f.catalog)
 	if err != nil {
 		return req, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategorySelectionRequired,
 			Severity:    core.SeverityError,
-			Message:     msgInvalidCommand,
-			NextActions: []string{msgInvalidCommandAction},
+			Message:     text(f.catalog, msgInvalidCommand),
+			NextActions: []string{text(f.catalog, msgInvalidCommandAction)},
 		})
 	}
 	req.Services = []string{service}
@@ -205,11 +206,11 @@ func (f *Feature) WithInputs(req core.Request, values map[string]string) (core.R
 // rememberCommand stores what actually ran. It runs after a successful attach,
 // so a command that failed to start is not offered again. It is also the only
 // writer: opening the screen never creates the file.
-func rememberCommand(projectDir string, command []string) RememberOutcome {
+func rememberCommand(projectDir string, command []string, cat *i18n.Catalog) RememberOutcome {
 	if strings.TrimSpace(projectDir) == "" || len(command) == 0 {
 		return RememberOutcome{}
 	}
-	history, err := trackingHistory(projectDir)
+	history, err := trackingHistory(projectDir, cat)
 	if err != "" {
 		return RememberOutcome{Err: fmt.Errorf("%s", err)}
 	}
@@ -220,33 +221,33 @@ func rememberCommand(projectDir string, command []string) RememberOutcome {
 
 // forgetCommand removes one remembered command. The answer names the command so
 // the reader sees what left the store.
-func forgetCommand(projectDir, command string) (any, error) {
+func forgetCommand(projectDir, command string, cat *i18n.Catalog) (any, error) {
 	if strings.TrimSpace(projectDir) == "" {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryTargetInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgForgetNoProject,
-			NextActions: []string{msgForgetNoProjectAction},
+			Message:     text(cat, msgForgetNoProject),
+			NextActions: []string{text(cat, msgForgetNoProjectAction)},
 		})
 	}
-	history, err := LoadHistory(projectDir, false)
+	history, err := LoadHistory(projectDir, false, cat)
 	if err != nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgHistoryUnreadable,
-			NextActions: []string{msgForgetAction},
+			Message:     text(cat, msgHistoryUnreadable),
+			NextActions: []string{text(cat, msgForgetAction)},
 		})
 	}
 	if saveErr := history.Delete(command); saveErr != nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgHistoryUnreadable,
-			NextActions: []string{msgForgetAction},
+			Message:     text(cat, msgHistoryUnreadable),
+			NextActions: []string{text(cat, msgForgetAction)},
 		})
 	}
-	return Payload{Exec: Report{Command: []string{command}, Notices: []string{fmt.Sprintf(msgForgotCommand, command)}}}, nil
+	return Payload{Exec: Report{Command: []string{command}, Notices: []string{text(cat, msgForgotCommand, command)}}}, nil
 }
 
 // bashProbeResult is the pre-attach check's answer. Only an explicit "absent"

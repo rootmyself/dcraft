@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -29,7 +30,7 @@ func navModel(t *testing.T) (*Model, *stubFeature) {
 
 func sectionDescriptor(name, title, summary string, section core.Section, primary, destructive bool) core.Descriptor {
 	return core.Descriptor{
-		Name: name, Title: title, Summary: summary, Usage: "dcraft " + name,
+		Name: name, Title: text(title), Summary: text(summary), Usage: usage("dcraft " + name),
 		Section: section, ReadOnly: !destructive, Primary: primary, Destructive: destructive,
 	}
 }
@@ -244,10 +245,10 @@ func TestSelectionSurvivesAResultRoundTrip(t *testing.T) {
 	if m.phase != phaseReady {
 		t.Fatalf("phase = %v, want ready", m.phase)
 	}
-	if got := m.active.Descriptor().Title; got != "데이터 복원" {
+	if got := m.active.Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 		t.Fatalf("active = %q, want 데이터 복원", got)
 	}
-	if got := m.selectedFeature().Descriptor().Title; got != "데이터 복원" {
+	if got := m.selectedFeature().Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 		t.Fatalf("selection = %q, want 데이터 복원", got)
 	}
 	if !strings.Contains(m.View(), "복원 본문") {
@@ -267,7 +268,7 @@ func TestMenuRowsFollowSectionOrderInTheBodyLayout(t *testing.T) {
 	lines := viewLines(t, m)
 	menuStart := -1
 	for i, line := range lines {
-		if strings.TrimSpace(line) == msgMenu {
+		if strings.TrimSpace(line) == copyOf(msgMenu) {
 			menuStart = i + 1
 			break
 		}
@@ -538,7 +539,7 @@ func TestRealRegistryRendersExactlyThreeRiskRows(t *testing.T) {
 	} {
 		d := d
 		desc := core.Descriptor{
-			Name: d.name, Title: d.title, Summary: d.summary, Usage: "dcraft " + d.name,
+			Name: d.name, Title: text(d.title), Summary: text(d.summary), Usage: usage("dcraft " + d.name),
 			Section: d.section, ReadOnly: !d.destructive && d.name != "up", Primary: d.primary,
 			Destructive: d.destructive,
 		}
@@ -691,7 +692,7 @@ func TestResizeAcrossTheBreakpointKeepsTheCursor(t *testing.T) {
 
 	for _, size := range [][2]int{{80, 24}, {48, 20}, {120, 30}, {99, 30}, {100, 30}} {
 		resize(t, m, size[0], size[1])
-		if got := m.selectedFeature().Descriptor().Title; got != "데이터 복원" {
+		if got := m.selectedFeature().Descriptor().Title.String(i18n.MustNew()); got != "데이터 복원" {
 			t.Fatalf("%dx%d: cursor moved to %q", size[0], size[1], got)
 		}
 	}
@@ -702,10 +703,10 @@ func TestResizeAcrossTheBreakpointKeepsTheCursor(t *testing.T) {
 func TestWizardProseWrapsInTheWideLayout(t *testing.T) {
 	long := strings.Repeat("아주 긴 안내 문장. ", 8)
 	wizard := &stubWizard{stubFeature: &stubFeature{desc: core.Descriptor{
-		Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+		Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 		Section: core.SectionConfig, Wizard: true,
-	}}, steps: core.WizardSpec{Title: "설정", Steps: []core.WizardStep{{
-		Name: "ref", Title: "원본 참조 입력", Prompt: long, AllowCustom: true,
+	}}, steps: core.WizardSpec{Title: text("설정"), Steps: []core.WizardStep{{
+		Name: "ref", Title: text("원본 참조 입력"), Prompt: text(long), AllowCustom: true,
 	}}}, preview: long}
 	m := newWizardModel(t, wizard)
 	m.theme = *plainTheme()
@@ -787,7 +788,7 @@ func TestEnterRunsNothingWhileTheFilterHidesEveryEntry(t *testing.T) {
 			if m.filter != "" {
 				t.Fatalf("%d cols: esc left the filter %q", width, m.filter)
 			}
-			if view := m.View(); !strings.Contains(view, logs.Descriptor().Title) {
+			if view := m.View(); !strings.Contains(view, logs.Descriptor().Title.String(i18n.MustNew())) {
 				t.Fatalf("%d cols: esc did not restore the menu:\n%s", width, view)
 			}
 			selected, ok := m.selectedMenu()
@@ -800,7 +801,7 @@ func TestEnterRunsNothingWhileTheFilterHidesEveryEntry(t *testing.T) {
 				t.Fatalf("%d cols: enter left the menu phase: %v", width, m.phase)
 			}
 			if got := m.active; got == nil || got.Descriptor().Name != selected.menu.Entry.Feature {
-				t.Fatalf("%d cols: enter did not open the visible selection %q", width, selected.menu.Entry.Label)
+				t.Fatalf("%d cols: enter did not open the visible selection %q", width, selected.menu.Entry.Label.String(i18n.MustNew()))
 			}
 		})
 	}

@@ -22,8 +22,8 @@ func valueLineDoc() core.Document {
 func TestValueLinesPaintDeclaredRunsOnly(t *testing.T) {
 	th := Resolve(Inputs{Profile: ProfileTrueColor, DarkBackground: true, UTF8: true})
 	doc := valueLineDoc()
-	colored := RenderDocument(th, doc, 80)
-	plain := RenderDocument(Plain(), doc, 80)
+	colored := RenderDocument(th, testWords(), doc, 80)
+	plain := RenderDocument(Plain(), testWords(), doc, 80)
 	if len(colored) != len(plain) {
 		t.Fatalf("color changed the line count: %d != %d", len(colored), len(plain))
 	}
@@ -54,7 +54,7 @@ func TestValueLinesUseNearest16Colors(t *testing.T) {
 	if !th.Color {
 		t.Fatal("16-color terminal lost color")
 	}
-	out := strings.Join(RenderDocument(th, valueLineDoc(), 80), "\n")
+	out := strings.Join(RenderDocument(th, testWords(), valueLineDoc(), 80), "\n")
 	for _, bad := range []string{"38;2", "38;5", "48;2", "48;5"} {
 		if strings.Contains(out, bad) {
 			t.Fatalf("16-color output contains %q: %q", bad, out)
@@ -63,14 +63,14 @@ func TestValueLinesUseNearest16Colors(t *testing.T) {
 	if !strings.Contains(out, "\x1b[") {
 		t.Fatalf("16-color output has no SGR: %q", out)
 	}
-	if got, want := ansi.Strip(out), strings.Join(RenderDocument(Plain(), valueLineDoc(), 80), "\n"); got != want {
+	if got, want := ansi.Strip(out), strings.Join(RenderDocument(Plain(), testWords(), valueLineDoc(), 80), "\n"); got != want {
 		t.Fatalf("16-color text changed: %q != %q", got, want)
 	}
 }
 
 // A document with no known width renders the same text and does not panic.
 func TestValueLinesRenderWithoutWidth(t *testing.T) {
-	out := RenderDocument(Plain(), valueLineDoc(), 0)
+	out := RenderDocument(Plain(), testWords(), valueLineDoc(), 0)
 	if len(out) != 4 || !strings.Contains(out[0], "https://example.test/source") {
 		t.Fatalf("sizeless value lines = %q", out)
 	}

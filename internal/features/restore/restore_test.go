@@ -11,6 +11,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	restoreimpl "github.com/rootmyself/dcraft/internal/restore"
 	"github.com/rootmyself/dcraft/internal/state"
 )
@@ -180,8 +181,8 @@ func TestImageRestorePreviewShowsTheImagePlan(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"이미지 복원 계획", "이미지 ID", "load"} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	if len(backend.tagged) != 0 {

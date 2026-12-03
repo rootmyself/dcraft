@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Present implements core.Presenter. It renders alias configuration and Korean
@@ -12,41 +13,41 @@ import (
 func (f *Feature) Present(res core.Result, width int) string {
 	payload, ok := payloadFromResult(res.Data)
 	if !ok {
-		return msgPresentEmpty
+		return text(f.catalog, msgPresentEmpty)
 	}
 	report := payload.Environments
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgPresentTitle)
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgPresentTitle))
 	switch report.Action {
 	case "add":
-		fmt.Fprintf(&b, "%s\n", msgPresentAdded)
+		fmt.Fprintf(&b, "%s\n", text(f.catalog, msgPresentAdded))
 	case "remove":
-		fmt.Fprintf(&b, "%s\n", msgPresentRemoved)
+		fmt.Fprintf(&b, "%s\n", text(f.catalog, msgPresentRemoved))
 	}
-	fmt.Fprintf(&b, "%s: %s\n", msgPresentConfig, report.ConfigFile)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPresentConfig), report.ConfigFile)
 	if len(report.Aliases) == 0 {
-		fmt.Fprintf(&b, "\n%s\n", msgPresentEmpty)
+		fmt.Fprintf(&b, "\n%s\n", text(f.catalog, msgPresentEmpty))
 	} else {
 		b.WriteString("\n")
-		b.WriteString(msgPresentListTitle)
+		b.WriteString(text(f.catalog, msgPresentListTitle))
 		b.WriteString("\n")
 		for _, alias := range report.Aliases {
 			fmt.Fprintf(&b, "- %s\n", alias.Name)
-			fmt.Fprintf(&b, "  %s: %s\n", msgPresentFiles, listText(alias.Files))
-			fmt.Fprintf(&b, "  %s: %s\n", msgPresentEnvFiles, listText(alias.EnvFiles))
-			fmt.Fprintf(&b, "  %s: %s\n", msgPresentProfiles, listText(alias.Profiles))
+			fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPresentFiles), listText(alias.Files, f.catalog))
+			fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPresentEnvFiles), listText(alias.EnvFiles, f.catalog))
+			fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPresentProfiles), listText(alias.Profiles, f.catalog))
 		}
 	}
-	fmt.Fprintf(&b, "\n%s\n", msgPresentLimits)
-	fmt.Fprintf(&b, "%s\n", msgPresentAddHint)
-	fmt.Fprintf(&b, "%s\n", msgPresentTUIHint)
+	fmt.Fprintf(&b, "\n%s\n", text(f.catalog, msgPresentLimits))
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgPresentAddHint))
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgPresentTUIHint))
 	_ = width
 	return strings.TrimRight(b.String(), "\n")
 }
 
-func listText(values []string) string {
+func listText(values []string, cat *i18n.Catalog) string {
 	if len(values) == 0 {
-		return msgPresentNone
+		return text(cat, msgPresentNone)
 	}
 	return strings.Join(values, ", ")
 }

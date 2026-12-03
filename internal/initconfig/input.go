@@ -41,15 +41,15 @@ func (i Input) modeLabel() string {
 	if i.Mode == ModeDockerfile {
 		return "Dockerfile"
 	}
-	return "이미지"
+	return text(msgImageModeLabel)
 }
 
-func inputErr(format string, args ...any) *core.Error {
+func inputErr(message string) *core.Error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryInitInputInvalid,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(format, args...),
-		NextActions: []string{"dcraft init --help로 필요한 입력 확인.", "값을 추측하지 않으며 누락된 입력이 있으면 아무 파일도 만들지 않음."},
+		Message:     message,
+		NextActions: []string{text(msgHelpHint), text(msgNoGuessNotice)},
 	})
 }
 
@@ -91,33 +91,33 @@ func collectInput(in core.Invocation, wizard bool) (Input, error) {
 		}
 		if raw.Image != "" {
 			if !wizard {
-				return Input{}, inputErr(msgDockerfileMode)
+				return Input{}, inputErr(text(msgDockerfileMode))
 			}
 			raw.Image = ""
 		}
 	case ModeImage:
 		if raw.Context != "" || raw.Dockerfile != "" {
 			if !wizard {
-				return Input{}, inputErr(msgImageModeOnly)
+				return Input{}, inputErr(text(msgImageModeOnly))
 			}
 			raw.Context = ""
 			raw.Dockerfile = ""
 		}
 	case "":
-		return Input{}, inputErr(msgModeMissing + " (--from dockerfile|image)")
+		return Input{}, inputErr(text(msgModeMissing) + " (--from dockerfile|image)")
 	default:
-		return Input{}, inputErr("%s (--from, 받은 값: %s)", msgModeInvalid, raw.Mode)
+		return Input{}, inputErr(text(msgFromEcho, text(msgModeInvalid), raw.Mode))
 	}
 
 	if raw.Service == "" {
-		return Input{}, inputErr(msgServiceMissing + " (--service-name)")
+		return Input{}, inputErr(text(msgServiceMissing) + " (--service-name)")
 	}
 	if err := validateServiceName(raw.Service); err != nil {
 		return Input{}, err
 	}
 	if raw.Mode == ModeImage {
 		if raw.Image == "" {
-			return Input{}, inputErr(msgImageMissing + " (--image)")
+			return Input{}, inputErr(text(msgImageMissing) + " (--image)")
 		}
 		if err := validateImageRef(raw.Image); err != nil {
 			return Input{}, err
@@ -171,10 +171,10 @@ var serviceNameRe = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
 // names and separators Compose refuses (spaces, slashes, colons, @).
 func validateServiceName(name string) error {
 	if name == "" {
-		return inputErr(msgServiceMissing)
+		return inputErr(text(msgServiceMissing) + " (--service-name)")
 	}
 	if !serviceNameRe.MatchString(name) {
-		return inputErrDetail(msgServiceInvalid, fmt.Sprintf("서비스 이름: %q (영문·숫자·_ . -만 사용 가능)", name))
+		return inputErrDetail(text(msgServiceInvalid), text(msgInvalidServiceName, name))
 	}
 	return nil
 }
@@ -191,61 +191,61 @@ var (
 // Docker would refuse later.
 func validateImageRef(ref string) error {
 	fail := func(reason string) error {
-		return inputErrDetail(msgImageInvalid, fmt.Sprintf("이미지 참조: %q (%s)", ref, reason))
+		return inputErrDetail(text(msgImageInvalid), text(msgInvalidImageRef, ref, reason))
 	}
 	if ref == "" {
-		return inputErr(msgImageMissing)
+		return inputErr(text(msgImageMissing) + " (--image)")
 	}
 	if strings.TrimSpace(ref) != ref || strings.ContainsAny(ref, " \t\r\n") {
-		return fail("공백 포함 불가")
+		return fail(text(msgImageNoSpace))
 	}
 	if strings.Contains(ref, "://") || strings.Contains(ref, "$") {
-		return fail("주소나 변수 대신 레지스트리/저장소 참조 입력")
+		return fail(text(msgImageNoAddress))
 	}
 	nameTag := ref
 	if strings.Count(ref, "@") > 1 {
-		return fail("@는 한 번만 사용 가능")
+		return fail(text(msgImageAtOnce))
 	}
 	if at := strings.Index(ref, "@"); at >= 0 {
 		nameTag = ref[:at]
 		digest := ref[at+1:]
 		if !validImageDigest(digest) {
-			return fail("digest 형식이 올바르지 않음")
+			return fail(text(msgImageDigest))
 		}
 	}
 	if nameTag == "" {
-		return fail("저장소 이름이 없음")
+		return fail(text(msgImageNoRepo))
 	}
 	if colon := strings.LastIndex(nameTag, ":"); colon > strings.LastIndex(nameTag, "/") {
 		tag := nameTag[colon+1:]
 		if !imageTagRe.MatchString(tag) {
-			return fail("tag 형식이 올바르지 않음")
+			return fail(text(msgImageTag))
 		}
 		nameTag = nameTag[:colon]
 	}
 	parts := strings.Split(nameTag, "/")
 	if len(parts) == 0 {
-		return fail("저장소 이름이 없음")
+		return fail(text(msgImageNoRepo))
 	}
 	for _, part := range parts {
 		if part == "" {
-			return fail("빈 경로 요소가 있음")
+			return fail(text(msgImageEmptyPart))
 		}
 	}
 	if len(parts) > 1 && imageDomainPart(parts[0]) {
 		if !imageDomainRe.MatchString(parts[0]) {
-			return fail("레지스트리 주소 형식이 올바르지 않음")
+			return fail(text(msgImageRegistry))
 		}
 		if host, port, ok := strings.Cut(parts[0], ":"); ok {
 			if strings.Contains(host, ":") || !validPortNumber(port) {
-				return fail("레지스트리 포트가 올바르지 않음")
+				return fail(text(msgImageRegistryPort))
 			}
 		}
 		parts = parts[1:]
 	}
 	for _, part := range parts {
 		if !imagePathComponentRe.MatchString(part) {
-			return fail("저장소 경로는 소문자/숫자와 _ . - 구분자만 사용 가능")
+			return fail(text(msgImageRepoChars))
 		}
 	}
 	return nil
@@ -301,30 +301,30 @@ func (r portRange) isRange() bool { return r.start != r.end }
 func validatePort(raw string) error {
 	s := strings.TrimSpace(raw)
 	if s == "" {
-		return inputErr(msgPortInvalid + ": 빈 값")
+		return inputErr(text(msgPortInvalid) + text(msgEmptyValue))
 	}
 	if strings.ContainsAny(s, " \t\r\n") {
-		return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (공백 포함 불가)", raw))
+		return inputErrDetail(text(msgPortInvalid), text(msgImageNoSpace, raw))
 	}
 	hostIP := ""
 	rest := s
 	if strings.HasPrefix(s, "[") {
 		end := strings.Index(s, "]")
 		if end < 0 || end == 1 {
-			return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (IPv6 주소는 [주소] 형식)", raw))
+			return inputErrDetail(text(msgPortInvalid), text(msgPortIPv6Bracket, raw))
 		}
 		hostIP = s[1:end]
 		if net.ParseIP(hostIP) == nil {
-			return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트 IP가 올바르지 않음)", raw))
+			return inputErrDetail(text(msgPortInvalid), text(msgPortHostIP, raw))
 		}
 		rest = s[end+1:]
 		if !strings.HasPrefix(rest, ":") {
-			return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (IPv6 주소 뒤에 :가 필요)", raw))
+			return inputErrDetail(text(msgPortInvalid), text(msgPortIPv6Colon, raw))
 		}
 		rest = rest[1:]
 		parts := strings.Split(rest, ":")
 		if len(parts) != 2 {
-			return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q ([IPv6]:호스트:컨테이너 형식)", raw))
+			return inputErrDetail(text(msgPortInvalid), text(msgPortIPv6Format, raw))
 		}
 		return validatePortParts(parts[0], parts[1], true, raw)
 	}
@@ -337,11 +337,11 @@ func validatePort(raw string) error {
 		return validatePortParts(parts[0], parts[1], false, raw)
 	case 3:
 		if net.ParseIP(parts[0]) == nil {
-			return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트 IP가 올바르지 않음)", raw))
+			return inputErrDetail(text(msgPortInvalid), text(msgPortHostIP, raw))
 		}
 		return validatePortParts(parts[1], parts[2], true, raw)
 	default:
-		return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트 IP를 쓰려면 127.0.0.1:8080:80 형식으로 지정)", raw))
+		return inputErrDetail(text(msgPortInvalid), text(msgPortHostFormat, raw))
 	}
 }
 
@@ -359,7 +359,7 @@ func validateContainerPart(container, raw string) error {
 
 func validatePortParts(host, container string, allowEmptyHost bool, raw string) error {
 	if host == "" && !allowEmptyHost {
-		return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트 포트가 비어 있음)", raw))
+		return inputErrDetail(text(msgPortInvalid), text(msgPortHostEmpty, raw))
 	}
 	containerPart, proto, err := splitPortProto(container, raw)
 	if err != nil {
@@ -377,10 +377,10 @@ func validatePortParts(host, container string, allowEmptyHost bool, raw string) 
 		return err
 	}
 	if hRange.isRange() != cRange.isRange() {
-		return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트·컨테이너 포트는 둘 다 범위 또는 둘 다 단일 값)", raw))
+		return inputErrDetail(text(msgPortInvalid), text(msgPortRangePair, raw))
 	}
 	if hRange.isRange() && (hRange.end-hRange.start) != (cRange.end-cRange.start) {
-		return inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (호스트·컨테이너 포트 범위 길이가 같아야 함)", raw))
+		return inputErrDetail(text(msgPortInvalid), text(msgPortRangeLength, raw))
 	}
 	_ = proto
 	return nil
@@ -389,13 +389,13 @@ func validatePortParts(host, container string, allowEmptyHost bool, raw string) 
 func splitPortProto(container, raw string) (string, string, error) {
 	parts := strings.Split(container, "/")
 	if len(parts) > 2 {
-		return "", "", inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (프로토콜은 한 번만 지정 가능)", raw))
+		return "", "", inputErrDetail(text(msgPortInvalid), text(msgPortProtocolOnce, raw))
 	}
 	proto := "tcp"
 	if len(parts) == 2 {
 		proto = parts[1]
 		if proto != "tcp" && proto != "udp" {
-			return "", "", inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (프로토콜은 tcp 또는 udp만 사용 가능)", raw))
+			return "", "", inputErrDetail(text(msgPortInvalid), text(msgPortProtocol, raw))
 		}
 	}
 	return parts[0], proto, nil
@@ -404,17 +404,17 @@ func splitPortProto(container, raw string) (string, string, error) {
 func parsePortRange(raw, full string) (portRange, error) {
 	m := portRangeRe.FindStringSubmatch(raw)
 	if m == nil {
-		return portRange{}, inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (숫자 또는 시작-끝 범위가 필요)", full))
+		return portRange{}, inputErrDetail(text(msgPortInvalid), text(msgPortNumberRange, full))
 	}
 	start, err := strconv.Atoi(m[1])
 	if err != nil || start < 1 || start > 65535 {
-		return portRange{}, inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (포트는 1-65535 범위)", full))
+		return portRange{}, inputErrDetail(text(msgPortInvalid), text(msgPortBounds, full))
 	}
 	end := start
 	if m[2] != "" {
 		end, err = strconv.Atoi(m[2])
 		if err != nil || end < 1 || end > 65535 || end < start {
-			return portRange{}, inputErrDetail(msgPortInvalid, fmt.Sprintf("포트: %q (끝 포트가 올바르지 않음)", full))
+			return portRange{}, inputErrDetail(text(msgPortInvalid), text(msgPortEnd, full))
 		}
 	}
 	return portRange{start: start, end: end}, nil
@@ -443,18 +443,18 @@ var volumeModes = map[string]bool{
 
 func parseVolume(raw string) (volumeSpec, error) {
 	fail := func(reason string) (volumeSpec, error) {
-		return volumeSpec{}, inputErrDetail(msgVolumeInvalid, fmt.Sprintf("볼륨: %q (%s)", raw, reason))
+		return volumeSpec{}, inputErrDetail(text(msgVolumeInvalid), text(msgVolumeInvalid, raw, reason))
 	}
 	s := strings.TrimSpace(raw)
 	if s == "" {
-		return fail("빈 값")
+		return fail(text(msgVolumeEmpty))
 	}
 	if strings.Contains(s, "$") {
-		return fail("변수 대신 실제 경로나 볼륨 이름 입력")
+		return fail(text(msgVolumeVar))
 	}
 	parts := strings.Split(s, ":")
 	if len(parts) > 3 {
-		return fail("SOURCE:TARGET[:MODE] 형식이어야 함")
+		return fail(text(msgVolumeFormat))
 	}
 	spec := volumeSpec{Raw: s}
 	switch len(parts) {
@@ -466,18 +466,18 @@ func parseVolume(raw string) (volumeSpec, error) {
 		spec.Source, spec.Target, spec.Mode = parts[0], parts[1], parts[2]
 	}
 	if len(parts) > 1 && spec.Source == "" {
-		return fail("원본이 비어 있음")
+		return fail(text(msgVolumeSourceEmpty))
 	}
 	if spec.Target == "" || !strings.HasPrefix(spec.Target, "/") {
-		return fail("대상 경로는 /로 시작하는 절대 경로여야 함")
+		return fail(text(msgVolumeTargetAbs))
 	}
 	if hasDotDot(spec.Target) {
-		return fail("대상 경로에 .. 사용 불가")
+		return fail(text(msgVolumeTargetDotDot))
 	}
 	if spec.Mode != "" {
 		for _, mode := range strings.Split(spec.Mode, ",") {
 			if !volumeModes[mode] {
-				return fail(fmt.Sprintf("지원하지 않는 모드: %s", mode))
+				return fail(text(msgVolumeMode, mode))
 			}
 		}
 	}
@@ -494,7 +494,7 @@ func parseVolume(raw string) (volumeSpec, error) {
 		spec.Home = true
 	default:
 		if !namedVolumeRe.MatchString(spec.Source) {
-			return fail("볼륨 이름은 영문·숫자로 시작하고 _ . -만 사용 가능")
+			return fail(text(msgVolumeName))
 		}
 		spec.Named = true
 	}
@@ -525,15 +525,15 @@ func parseEnvironment(entries []string) (map[string]string, error) {
 		if eq <= 0 {
 			// Never echo the raw entry: a malformed line can contain a value
 			// the user intended as a secret.
-			return nil, inputErrDetail(msgEnvInvalid, "환경변수 항목이 KEY=VALUE 형식이 아님. 호스트 값을 자동으로 가져오지 않으며 입력값은 출력하지 않았음.")
+			return nil, inputErrDetail(text(msgEnvInvalid), text(msgEnvFormat))
 		}
 		key := entry[:eq]
 		value := entry[eq+1:]
 		if !envKeyRe.MatchString(key) {
-			return nil, inputErrDetail(msgEnvInvalid, fmt.Sprintf("환경변수 이름: %q (영문·숫자·_만 사용할 수 있고 숫자로 시작 불가)", key))
+			return nil, inputErrDetail(text(msgEnvInvalid), text(msgEnvName, key))
 		}
 		if _, exists := out[key]; exists {
-			return nil, inputErrDetail(msgEnvInvalid, fmt.Sprintf("환경변수 이름이 중복되었음: %s", key))
+			return nil, inputErrDetail(text(msgEnvInvalid), text(msgEnvDuplicate, key))
 		}
 		out[key] = value
 	}
@@ -551,7 +551,7 @@ func validateRestart(raw string) error {
 	if onFailureRe.MatchString(value) {
 		return nil
 	}
-	return inputErrDetail(msgRestartInvalid, fmt.Sprintf("restart: %q (no, always, unless-stopped, on-failure, on-failure:횟수만 사용 가능)", raw))
+	return inputErrDetail(text(msgRestartInvalid), text(msgRestartInvalid, raw))
 }
 
 // Destination is the resolved save target. Existing is true for any non-directory
@@ -571,16 +571,16 @@ func destinationPath(projectDir, raw string) (Destination, error) {
 		value = "compose.yaml"
 	}
 	if value == "-" {
-		return Destination{}, inputErrDetail(msgOutputInvalid, "표준 출력으로 저장 불가. 파일 경로 지정.")
+		return Destination{}, inputErrDetail(text(msgOutputInvalid), text(msgOutputStdout))
 	}
 	if strings.HasPrefix(value, "~") {
-		return Destination{}, inputErrDetail(msgOutputInvalid, "~ 경로는 지원하지 않음. 상대 경로나 절대 경로 지정.")
+		return Destination{}, inputErrDetail(text(msgOutputInvalid), text(msgOutputHome))
 	}
 	if strings.Contains(value, "$") {
-		return Destination{}, inputErrDetail(msgOutputInvalid, "변수 대신 실제 경로 입력.")
+		return Destination{}, inputErrDetail(text(msgOutputInvalid), text(msgOutputVar))
 	}
 	if strings.ContainsRune(value, 0) {
-		return Destination{}, inputErrDetail(msgOutputInvalid, "경로에 NUL 문자 사용 불가.")
+		return Destination{}, inputErrDetail(text(msgOutputInvalid), text(msgOutputNul))
 	}
 	p := value
 	if !filepath.IsAbs(p) {
@@ -592,24 +592,24 @@ func destinationPath(projectDir, raw string) (Destination, error) {
 
 	info, err := os.Stat(dest.Dir)
 	if err != nil {
-		return Destination{}, inputErrDetail(msgOutputParent, fmt.Sprintf("저장 폴더: %s", dest.Dir))
+		return Destination{}, inputErrDetail(text(msgOutputParent), text(msgOutputFolder, dest.Dir))
 	}
 	if !info.IsDir() {
-		return Destination{}, inputErrDetail(msgOutputParent, fmt.Sprintf("저장 폴더가 아님: %s", dest.Dir))
+		return Destination{}, inputErrDetail(text(msgOutputParent), text(msgOutputNotFolder, dest.Dir))
 	}
 	if linkInfo, err := os.Lstat(p); err == nil {
 		dest.Exists = true
 		if linkInfo.Mode()&os.ModeSymlink != 0 {
-			return Destination{}, inputErrDetail(msgOutputSymlink, p)
+			return Destination{}, inputErrDetail(text(msgOutputSymlink), p)
 		}
 		if linkInfo.IsDir() {
-			return Destination{}, inputErrDetail(msgOutputDir, p)
+			return Destination{}, inputErrDetail(text(msgOutputDir), p)
 		}
 		if !linkInfo.Mode().IsRegular() {
-			return Destination{}, inputErrDetail(msgOutputSpecial, p)
+			return Destination{}, inputErrDetail(text(msgOutputSpecial), p)
 		}
 	} else if !os.IsNotExist(err) {
-		return Destination{}, inputErrDetail(msgOutputInvalid, fmt.Sprintf("%s: %v", p, err))
+		return Destination{}, inputErrDetail(text(msgOutputInvalid), fmt.Sprintf("%s: %v", p, err))
 	}
 	dest.Outside = !insideProject(projectDir, p)
 	return dest, nil

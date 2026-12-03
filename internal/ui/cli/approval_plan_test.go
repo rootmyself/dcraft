@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type planningStub struct {
@@ -25,7 +26,7 @@ func (p *planningStub) Plan(ctx context.Context, in core.Invocation) (core.Plan,
 	if p.planErr != nil {
 		return core.Plan{}, p.planErr
 	}
-	return core.Plan{Text: p.planText}, nil
+	return core.Plan{Text: i18n.Raw(p.planText)}, nil
 }
 
 func (p *planningStub) Run(ctx context.Context, in core.Invocation) (any, error) {
@@ -38,7 +39,7 @@ func (p *planningStub) Run(ctx context.Context, in core.Invocation) (any, error)
 
 func approvalFeature(stub *planningStub) *planningStub {
 	stub.desc = core.Descriptor{
-		Name: "install-compose", Title: "설치", Summary: "설치.", Usage: "dcraft install-compose",
+		Name: "install-compose", Title: i18n.Raw("설치"), Summary: i18n.Raw("설치."), Usage: usage("dcraft install-compose"),
 		Section:  core.SectionConfig,
 		Approval: core.ApprovalInstall,
 	}

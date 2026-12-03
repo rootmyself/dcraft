@@ -7,11 +7,15 @@ import (
 	"context"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	behavior "github.com/rootmyself/dcraft/internal/rollback"
 )
 
 // Feature is the registered rollback command.
 type Feature struct {
+	// catalog is the language the run started in (decision D2).
+	// Present, Document and the wizard preview resolve their text in it.
+	catalog *i18n.Catalog
 	control *behavior.Controller
 }
 
@@ -34,12 +38,13 @@ func (f *Feature) Descriptor() core.Descriptor {
 }
 
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoController,
-			NextActions: []string{msgNoControllerNext},
+			Message:     text(f.catalog, msgNoController),
+			NextActions: []string{text(f.catalog, msgNoControllerNext)},
 		})
 	}
 	opts, err := behavior.ParseOptions(in)
@@ -52,19 +57,20 @@ func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
 // Plan is the read-only preview shown before the previous_version approval is
 // collected. It changes nothing and never claims an exact future-state diff.
 func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoController,
-			NextActions: []string{msgNoControllerNext},
+			Message:     text(f.catalog, msgNoController),
+			NextActions: []string{text(f.catalog, msgNoControllerNext)},
 		})
 	}
 	plan, err := f.control.Preview(ctx, in)
 	if err != nil {
 		return core.Plan{}, err
 	}
-	return core.Plan{Text: plan.Text}, nil
+	return core.Plan{Text: i18n.Raw(plan.Text)}, nil
 }
 
 func (f *Feature) Present(res core.Result, width int) string {

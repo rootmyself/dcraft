@@ -20,11 +20,11 @@ func (f *flagFeature) Run(ctx context.Context, in core.Invocation) (any, error) 
 func TestRegistryAcceptsARepeatableStringFlag(t *testing.T) {
 	reg := core.NewRegistry()
 	desc := core.Descriptor{
-		Name: "backup", Title: "백업", Summary: "요약", Usage: "dcraft backup",
+		Name: "backup", Title: text("백업"), Summary: text("요약"), Usage: usage("dcraft backup"),
 		Section: core.SectionData,
 		Flags: []core.Flag{
-			{Name: "output", Shorthand: "o", Kind: core.FlagString, Usage: "출력 폴더"},
-			{Name: "volume", Kind: core.FlagList, Usage: "볼륨 키"},
+			{Name: "output", Shorthand: "o", Kind: core.FlagString, Usage: text("출력 폴더")},
+			{Name: "volume", Kind: core.FlagList, Usage: text("볼륨 키")},
 		},
 	}
 	if err := reg.Register(&flagFeature{desc: desc}); err != nil {
@@ -35,9 +35,9 @@ func TestRegistryAcceptsARepeatableStringFlag(t *testing.T) {
 func TestRegistryStillRejectsAnUnsupportedFlagKind(t *testing.T) {
 	reg := core.NewRegistry()
 	desc := core.Descriptor{
-		Name: "backup", Title: "백업", Summary: "요약", Usage: "dcraft backup",
+		Name: "backup", Title: text("백업"), Summary: text("요약"), Usage: usage("dcraft backup"),
 		Section: core.SectionData,
-		Flags:   []core.Flag{{Name: "volume", Kind: core.FlagKind("map"), Usage: "볼륨"}},
+		Flags:   []core.Flag{{Name: "volume", Kind: core.FlagKind("map"), Usage: text("볼륨")}},
 	}
 	if err := reg.Register(&flagFeature{desc: desc}); err == nil {
 		t.Fatal("unsupported flag kind was accepted")

@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type extendedWizard struct {
@@ -50,7 +51,7 @@ func (f *extendedWizard) RequiredApproval(ctx context.Context, in core.Invocatio
 }
 
 func (f *extendedWizard) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
-	return core.Plan{Text: f.preview}, nil
+	return core.Plan{Text: i18n.Raw(f.preview)}, nil
 }
 
 func (f *extendedWizard) Present(res core.Result, width int) string { return "EXTENDED-SAVED" }
@@ -83,32 +84,32 @@ func openExtendedWizard(t *testing.T, m *Model) {
 
 func TestWizardSkipsStepsWhoseConditionIsNotMet(t *testing.T) {
 	spec := core.WizardSpec{
-		Title: "구성 방식",
+		Title: text("구성 방식"),
 		Steps: []core.WizardStep{
 			{
-				Name: "from", Title: "방식", Prompt: "방식 선택.",
+				Name: "from", Title: text("방식"), Prompt: text("방식 선택."),
 				Default: "dockerfile",
 				Options: []core.WizardOption{
-					{Value: "dockerfile", Label: "Dockerfile"},
-					{Value: "image", Label: "이미지"},
+					{Value: "dockerfile", Label: text("Dockerfile")},
+					{Value: "image", Label: text("이미지")},
 				},
 			},
 			{
-				Name: "context", Title: "빌드 컨텍스트", Prompt: "컨텍스트",
+				Name: "context", Title: text("빌드 컨텍스트"), Prompt: text("컨텍스트"),
 				AllowCustom: true, Default: ".", DependsOn: "from", DependsValue: "dockerfile",
 			},
 			{
-				Name: "image", Title: "이미지 참조", Prompt: "이미지",
+				Name: "image", Title: text("이미지 참조"), Prompt: text("이미지"),
 				AllowCustom: true, DependsOn: "from", DependsValue: "image",
 			},
 			{
-				Name: "note", Title: "메모", Prompt: "메모",
+				Name: "note", Title: text("메모"), Prompt: text("메모"),
 				AllowCustom: true, Optional: true,
 			},
 		},
 	}
 	wizard := &extendedWizard{
-		desc: core.Descriptor{Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Section: core.SectionConfig, Wizard: true},
+		desc: core.Descriptor{Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Section: core.SectionConfig, Wizard: true},
 		spec: spec, preview: "미리보기",
 	}
 	m := newExtendedWizardModel(t, wizard)
@@ -151,14 +152,14 @@ func TestWizardSkipsStepsWhoseConditionIsNotMet(t *testing.T) {
 
 func TestWizardOptionalStepAcceptsEmptyAndRequiredStepDoesNot(t *testing.T) {
 	spec := core.WizardSpec{
-		Title: "입력",
+		Title: text("입력"),
 		Steps: []core.WizardStep{
-			{Name: "required", Title: "필수", Prompt: "필수 값", AllowCustom: true},
-			{Name: "optional", Title: "선택", Prompt: "선택 값", AllowCustom: true, Optional: true},
+			{Name: "required", Title: text("필수"), Prompt: text("필수 값"), AllowCustom: true},
+			{Name: "optional", Title: text("선택"), Prompt: text("선택 값"), AllowCustom: true, Optional: true},
 		},
 	}
 	wizard := &extendedWizard{
-		desc: core.Descriptor{Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Section: core.SectionConfig, Wizard: true},
+		desc: core.Descriptor{Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Section: core.SectionConfig, Wizard: true},
 		spec: spec, preview: "미리보기",
 	}
 	m := newExtendedWizardModel(t, wizard)
@@ -187,11 +188,11 @@ func TestWizardOptionalStepAcceptsEmptyAndRequiredStepDoesNot(t *testing.T) {
 
 func TestWizardPreviewShowsAndPassesIndependentApprovals(t *testing.T) {
 	wizard := &extendedWizard{
-		desc: core.Descriptor{Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Section: core.SectionConfig, Wizard: true},
+		desc: core.Descriptor{Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Section: core.SectionConfig, Wizard: true},
 		spec: core.WizardSpec{
-			Title: "설정 저장",
+			Title: text("설정 저장"),
 			Steps: []core.WizardStep{
-				{Name: "service", Title: "서비스", Prompt: "이름", AllowCustom: true},
+				{Name: "service", Title: text("서비스"), Prompt: text("이름"), AllowCustom: true},
 			},
 			RequiredApprovals: []core.ApprovalKind{core.ApprovalFileOverwrite},
 		},
@@ -240,11 +241,11 @@ func TestWizardPreviewShowsAndPassesIndependentApprovals(t *testing.T) {
 
 func TestWizardPreviewErrorShowsTheDetailedKoreanGuidance(t *testing.T) {
 	wizard := &extendedWizard{
-		desc: core.Descriptor{Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Section: core.SectionConfig, Wizard: true},
+		desc: core.Descriptor{Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Section: core.SectionConfig, Wizard: true},
 		spec: core.WizardSpec{
-			Title: "설정",
+			Title: text("설정"),
 			Steps: []core.WizardStep{
-				{Name: "service", Title: "서비스", Prompt: "이름", AllowCustom: true},
+				{Name: "service", Title: text("서비스"), Prompt: text("이름"), AllowCustom: true},
 			},
 		},
 		previewErr: core.Fail(core.Diagnostic{
@@ -274,11 +275,11 @@ func TestWizardPreviewErrorShowsTheDetailedKoreanGuidance(t *testing.T) {
 
 func TestWizardCancelDuringApplyKeepsTheCanceledResultVisible(t *testing.T) {
 	wizard := &extendedWizard{
-		desc: core.Descriptor{Name: "init", Title: "최초 구성", Summary: "설정", Usage: "dcraft init", Section: core.SectionConfig, Wizard: true},
+		desc: core.Descriptor{Name: "init", Title: text("최초 구성"), Summary: text("설정"), Usage: usage("dcraft init"), Section: core.SectionConfig, Wizard: true},
 		spec: core.WizardSpec{
-			Title: "설정",
+			Title: text("설정"),
 			Steps: []core.WizardStep{
-				{Name: "service", Title: "서비스", Prompt: "이름", AllowCustom: true},
+				{Name: "service", Title: text("서비스"), Prompt: text("이름"), AllowCustom: true},
 			},
 		},
 		preview: "저장 미리보기",
@@ -297,7 +298,7 @@ func TestWizardCancelDuringApplyKeepsTheCanceledResultVisible(t *testing.T) {
 		t.Fatalf("apply did not start: phase=%v applying=%v", m.phase, m.wizardApplying)
 	}
 	m.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
-	if m.notice != msgCanceling {
+	if m.notice != copyOf(msgCanceling) {
 		t.Fatalf("canceling notice = %q", m.notice)
 	}
 	if m.wizardCanceled {

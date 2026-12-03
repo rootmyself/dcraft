@@ -1,104 +1,133 @@
 package lifecycle
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Korean user-facing text owned by the lifecycle features.
 const (
-	msgStageResolveProject = "프로젝트 확인"
-	msgStageAllocateName   = "프로젝트 이름 확인"
-	msgStageCoordinate     = "같은 스택 작업 확인"
-	msgStageObserve        = "현재 상태 확인"
+	msgStageResolveProject = i18n.MsgID("domain.lifecycle.stage.resolve_project")
+	msgStageAllocateName   = i18n.MsgID("domain.lifecycle.stage.allocate_name")
+	msgStageCoordinate     = i18n.MsgID("domain.lifecycle.stage.coordinate")
+	msgStageObserve        = i18n.MsgID("domain.lifecycle.stage.observe")
 
-	msgUnknownAction         = "지원하지 않는 스택 수명 작업."
-	msgUnknownActionNext     = "dcraft --help로 사용 가능한 명령 확인."
-	msgNoLifecycle           = "스택 수명 작업 연결이 준비되지 않았음."
-	msgNoLifecycleNext       = "dcraft를 다시 설치하거나 빌드한 뒤 실행."
-	msgDownIsProjectWide     = "down은 스택 전체에만 적용됨."
-	msgDownIsProjectWideNext = "서비스를 지정하지 말고 다시 실행."
+	// One stage title per action, plus the fallback for an unknown action.
+	msgStageUp      = i18n.MsgID("domain.lifecycle.stage.up")
+	msgStageStop    = i18n.MsgID("domain.lifecycle.stage.stop")
+	msgStageDown    = i18n.MsgID("domain.lifecycle.stage.down")
+	msgStageRestart = i18n.MsgID("domain.lifecycle.stage.restart")
+	msgStageUnknown = i18n.MsgID("domain.lifecycle.stage.unknown")
 
-	msgEmptyService          = "빈 서비스 이름은 선택 불가."
-	msgEmptyServiceNext      = "-s/--service에 Compose 서비스 이름 지정."
-	msgUnknownService        = "선택한 서비스가 Compose 설정에 없음: %s"
-	msgAvailableServices     = "사용 가능한 서비스: "
-	msgUnknownServiceNextOne = "dcraft status로 서비스 이름 확인."
-	msgUnknownServiceNextTwo = "-s/--service에는 현재 Compose 설정에 있는 서비스 이름 지정."
+	// The action's own name, used inside guidance sentences.
+	msgActionUp      = i18n.MsgID("domain.lifecycle.action.start")
+	msgActionStop    = i18n.MsgID("domain.lifecycle.action.stop")
+	msgActionDown    = i18n.MsgID("domain.lifecycle.action.remove")
+	msgActionRestart = i18n.MsgID("domain.lifecycle.action.restart")
 
-	msgNameConflict          = "프로젝트 이름 '%s'을(를) 다른 스택이 사용 중."
-	msgNameConflictNextOne   = "다른 이름을 -p/--project-name으로 지정."
-	msgNameConflictNextTwo   = "그 폴더가 더 이상 필요 없으면 해당 폴더에서 dcraft down 후 로컬 상태의 이름 기록을 정리."
-	msgNameConflictNextThree = "dcraft는 다른 스택의 이름을 바꾸거나 해당 스택을 조작하지 않음."
+	msgUnknownAction         = i18n.MsgID("domain.lifecycle.diagnostic.unsupported_action")
+	msgUnknownActionNext     = i18n.MsgID("domain.lifecycle.diagnostic.unsupported_action_next")
+	msgNoLifecycle           = i18n.MsgID("domain.lifecycle.diagnostic.not_wired")
+	msgNoLifecycleNext       = i18n.MsgID("domain.lifecycle.diagnostic.not_wired_next")
+	msgDownIsProjectWide     = i18n.MsgID("domain.lifecycle.diagnostic.down_is_project_wide")
+	msgDownIsProjectWideNext = i18n.MsgID("domain.lifecycle.diagnostic.down_is_project_wide_next")
 
-	msgStackBusy        = "같은 스택에서 다른 작업이 진행 중."
-	msgStackBusyNextOne = "진행 중인 작업이 끝난 뒤 다시 실행."
-	msgStackBusyNextTwo = "dcraft는 같은 스택의 변경 작업을 동시에 실행하지 않음."
+	msgEmptyService          = i18n.MsgID("domain.lifecycle.diagnostic.empty_service")
+	msgEmptyServiceNext      = i18n.MsgID("domain.lifecycle.diagnostic.empty_service_next")
+	msgUnknownService        = i18n.MsgID("domain.lifecycle.diagnostic.unknown_service")
+	msgAvailableServices     = i18n.MsgID("domain.lifecycle.diagnostic.available_services")
+	msgUnknownServiceNextOne = i18n.MsgID("domain.lifecycle.diagnostic.unknown_service_next_status")
+	msgUnknownServiceNextTwo = i18n.MsgID("domain.lifecycle.diagnostic.unknown_service_next_specify")
 
-	msgStateFailed        = "로컬 상태를 읽거나 저장 실패."
-	msgStateFailedNextOne = "DCRAFT_STATE_DIR 폴더의 쓰기 권한과 여유 공간 확인."
-	msgStateFailedNextTwo = "dcraft status로 현재 스택 상태 확인."
+	msgNameConflict          = i18n.MsgID("domain.lifecycle.diagnostic.name_conflict")
+	msgNameConflictNextOne   = i18n.MsgID("domain.lifecycle.diagnostic.name_conflict_next_name")
+	msgNameConflictNextTwo   = i18n.MsgID("domain.lifecycle.diagnostic.name_conflict_next_cleanup")
+	msgNameConflictNextThree = i18n.MsgID("domain.lifecycle.diagnostic.name_conflict_next_no_rename")
 
-	msgLifecycleFailed = "스택 %s에 실패. %s"
-	msgStateLed        = "현재 상태: "
-	msgStateUnreadable = "현재 상태: 확인 실패."
-	msgStateEmpty      = "서비스 없음"
+	msgStackBusy        = i18n.MsgID("domain.lifecycle.diagnostic.stack_busy")
+	msgStackBusyNextOne = i18n.MsgID("domain.lifecycle.diagnostic.stack_busy_next_wait")
+	msgStackBusyNextTwo = i18n.MsgID("domain.lifecycle.diagnostic.stack_busy_next_no_concurrent")
 
-	msgObserveFailed = "현재 상태 확인 실패. dcraft status로 다시 확인."
-	msgRenameNotice  = "이 대상은 이전에 '%s' 이름 사용. 이제 '%s' 이름 사용. 이전 프로젝트의 컨테이너는 dcraft 관리 밖에 남을 수 있음."
+	msgStateFailed        = i18n.MsgID("domain.lifecycle.diagnostic.state_failed")
+	msgStateFailedNextOne = i18n.MsgID("domain.lifecycle.diagnostic.state_failed_next_permissions")
+	msgStateFailedNextTwo = i18n.MsgID("domain.lifecycle.diagnostic.state_failed_next_status")
 
-	msgRecoverUpOne      = "dcraft status로 현재 상태 확인."
-	msgRecoverUpTwo      = "docker compose logs로 서비스 로그 확인."
-	msgRecoverUpThree    = "원인을 해결한 뒤 dcraft up을 다시 실행."
-	msgRecoverStopOne    = "dcraft status로 남은 컨테이너 상태 확인."
-	msgRecoverStopTwo    = "필요하면 dcraft stop을 다시 실행."
-	msgRecoverDownOne    = "dcraft status로 남은 컨테이너 확인."
-	msgRecoverDownTwo    = "필요하면 dcraft down을 다시 실행."
-	msgRecoverDownThree  = "dcraft의 down은 데이터 볼륨을 삭제하지 않음."
-	msgRecoverRestartOne = "dcraft status로 컨테이너 상태 확인."
-	msgRecoverRestartTwo = "원인을 확인하려면 docker compose logs를 사용."
-	msgRecoverGeneric    = "dcraft status로 현재 상태 확인."
+	msgLifecycleFailed = i18n.MsgID("domain.lifecycle.diagnostic.lifecycle_failed")
+	msgStateLed        = i18n.MsgID("domain.lifecycle.diagnostic.state_prefix")
+	msgStateUnreadable = i18n.MsgID("domain.lifecycle.diagnostic.state_unreadable")
+	msgStateEmpty      = i18n.MsgID("domain.lifecycle.state.empty")
+
+	msgObserveFailed = i18n.MsgID("domain.lifecycle.diagnostic.observe_failed")
+	msgRenameNotice  = i18n.MsgID("domain.lifecycle.diagnostic.rename_notice")
+
+	msgOwnerEnvironmentSuffix = i18n.MsgID("domain.lifecycle.detail.owner_environment")
+	msgOwnerExternalSuffix    = i18n.MsgID("domain.lifecycle.detail.owner_external")
+	msgOwnerFolders           = i18n.MsgID("domain.lifecycle.detail.owner_folders")
+	msgBusyHolder             = i18n.MsgID("domain.lifecycle.detail.busy_holder")
+
+	msgRecoverUpOne      = i18n.MsgID("domain.lifecycle.next_action.recover_up_status")
+	msgRecoverUpTwo      = i18n.MsgID("domain.lifecycle.next_action.recover_up_logs")
+	msgRecoverUpThree    = i18n.MsgID("domain.lifecycle.next_action.recover_up_fix")
+	msgRecoverStopOne    = i18n.MsgID("domain.lifecycle.next_action.recover_stop_status")
+	msgRecoverStopTwo    = i18n.MsgID("domain.lifecycle.next_action.recover_stop_again")
+	msgRecoverDownOne    = i18n.MsgID("domain.lifecycle.next_action.recover_down_status")
+	msgRecoverDownTwo    = i18n.MsgID("domain.lifecycle.next_action.recover_down_again")
+	msgRecoverDownThree  = i18n.MsgID("domain.lifecycle.next_action.recover_down_volumes")
+	msgRecoverRestartOne = i18n.MsgID("domain.lifecycle.next_action.recover_restart_status")
+	msgRecoverRestartTwo = i18n.MsgID("domain.lifecycle.next_action.recover_restart_logs")
+	msgRecoverGeneric    = i18n.MsgID("domain.lifecycle.next_action.recover_generic")
+
+	// Counts in the compact state summary.
+	msgStateServiceCount    = i18n.MsgID("domain.lifecycle.state.service_count")
+	msgStateRunningCount    = i18n.MsgID("domain.lifecycle.state.running_count")
+	msgStateStoppedCount    = i18n.MsgID("domain.lifecycle.state.stopped_count")
+	msgStateNotCreatedCount = i18n.MsgID("domain.lifecycle.state.not_created_count")
+	msgStateHealthyCount    = i18n.MsgID("domain.lifecycle.state.healthy_count")
+	msgStateUnverifiedCount = i18n.MsgID("domain.lifecycle.state.unverified_count")
+	msgStateUnhealthyCount  = i18n.MsgID("domain.lifecycle.state.unhealthy_count")
 
 	// Successful result text.
-	msgDoneUp      = "스택 시작."
-	msgDoneStop    = "스택 중지."
-	msgDoneDown    = "스택 제거."
-	msgDoneRestart = "스택 재시작."
+	msgDoneUp      = i18n.MsgID("domain.lifecycle.done.up")
+	msgDoneStop    = i18n.MsgID("domain.lifecycle.done.stop")
+	msgDoneDown    = i18n.MsgID("domain.lifecycle.done.down")
+	msgDoneRestart = i18n.MsgID("domain.lifecycle.done.restart")
 
-	msgEffectUp      = "현재 Compose 설정을 적용해 컨테이너 시작. 짧은 중단이 있을 수 있으며 전체 원자성을 보장하지 않음."
-	msgEffectStop    = "컨테이너 중지. 컨테이너와 데이터는 유지되며 dcraft up으로 다시 시작 가능."
-	msgEffectDown    = "컨테이너와 기본 네트워크 제거. 데이터 볼륨은 삭제하지 않았음."
-	msgEffectRestart = "컨테이너를 다시 시작. 새 설정이나 새 이미지는 적용하지 않았음."
+	msgEffectUp      = i18n.MsgID("domain.lifecycle.help_effect_up")
+	msgEffectStop    = i18n.MsgID("domain.lifecycle.help_effect_stop")
+	msgEffectDown    = i18n.MsgID("domain.lifecycle.help_effect_down")
+	msgEffectRestart = i18n.MsgID("domain.lifecycle.help_effect_restart")
 
-	msgProjectLabel   = "프로젝트"
-	msgFolderLabel    = "폴더"
-	msgScopeLabel     = "범위"
-	msgScopeStack     = "스택 전체"
-	msgScopeServices  = "선택한 서비스"
-	msgEffectLabel    = "효과"
-	msgStateLabel     = "현재 상태"
-	msgNoticesLabel   = "알림"
-	msgNextLabel      = "다음 행동"
-	msgStateMissing   = "확인 실패."
-	msgNoPayload      = "작업 결과 표시 불가."
-	msgNameAuto       = "자동 배정"
-	msgNameExplicit   = "직접 지정 (-p)"
-	msgNameConfigured = "Compose 설정 이름"
-	msgNameExisting   = "기존 프로젝트 재사용"
-	msgNameUnknown    = "이름 확인 안 됨"
+	msgProjectLabel   = i18n.MsgID("domain.lifecycle.project.label")
+	msgFolderLabel    = i18n.MsgID("domain.lifecycle.folder.label")
+	msgScopeLabel     = i18n.MsgID("domain.lifecycle.scope.label")
+	msgScopeStack     = i18n.MsgID("domain.lifecycle.scope.stack")
+	msgScopeServices  = i18n.MsgID("domain.lifecycle.scope.services")
+	msgEffectLabel    = i18n.MsgID("domain.lifecycle.effect.label")
+	msgStateLabel     = i18n.MsgID("domain.lifecycle.state.label")
+	msgNoticesLabel   = i18n.MsgID("domain.lifecycle.notices.label")
+	msgNextLabel      = i18n.MsgID("domain.lifecycle.next_actions.label")
+	msgStateMissing   = i18n.MsgID("domain.lifecycle.state.missing")
+	msgNoPayload      = i18n.MsgID("domain.lifecycle.diagnostic.no_payload")
+	msgNameAuto       = i18n.MsgID("domain.lifecycle.name_source.auto")
+	msgNameExplicit   = i18n.MsgID("domain.lifecycle.name_source.explicit")
+	msgNameConfigured = i18n.MsgID("domain.lifecycle.name_source.configured")
+	msgNameExisting   = i18n.MsgID("domain.lifecycle.name_source.existing")
+	msgNameUnknown    = i18n.MsgID("domain.lifecycle.name_source.unknown")
 
-	msgNextStatus         = "상태 확인: dcraft status"
-	msgNextStop           = "중지: dcraft stop (컨테이너·데이터 유지)"
-	msgNextDown           = "제거: dcraft down (데이터 볼륨 유지)"
-	msgNextUp             = "다시 시작: dcraft up"
-	msgNextRestartToApply = "설정을 적용하려면 dcraft up을 실행. restart는 설정·이미지를 갱신하지 않음."
-	msgNextVolumesKept    = "데이터 볼륨은 자동으로 삭제되지 않았음."
-	msgNextObserveFailed  = "현재 상태를 보려면 dcraft status를 실행."
+	msgNextStatus         = i18n.MsgID("domain.lifecycle.next_action.status")
+	msgNextStop           = i18n.MsgID("domain.lifecycle.next_action.stop")
+	msgNextDown           = i18n.MsgID("domain.lifecycle.next_action.down")
+	msgNextUp             = i18n.MsgID("domain.lifecycle.next_action.up")
+	msgNextRestartToApply = i18n.MsgID("domain.lifecycle.next_action.restart_to_apply")
+	msgNextVolumesKept    = i18n.MsgID("domain.lifecycle.next_action.volumes_kept")
+	msgNextObserveFailed  = i18n.MsgID("domain.lifecycle.next_action.observe_failed")
 
 	// The same four actions in the interactive screen's own terms. A reader who
 	// works only in the TUI has no reason to type the command, so the document
 	// names the menu entry instead. "메뉴" is the footer key that returns here.
-	msgDocNextStatus         = "상태 확인: 메뉴에서 스택 상태 선택."
-	msgDocNextStop           = "중지: 메뉴에서 스택 중지 선택 (컨테이너·데이터 유지)."
-	msgDocNextDown           = "제거: 메뉴에서 스택 제거 선택 (데이터 볼륨 유지)."
-	msgDocNextUp             = "다시 시작: 메뉴에서 스택 시작 선택."
-	msgDocNextRestartToApply = "설정을 적용하려면 메뉴에서 갱신을 실행. 재시작은 설정·이미지를 갱신하지 않음."
-	msgDocNextObserveFailed  = "현재 상태를 보려면 메뉴에서 스택 상태 선택."
+	msgDocNextStatus         = i18n.MsgID("domain.lifecycle.next_action.doc_status")
+	msgDocNextStop           = i18n.MsgID("domain.lifecycle.next_action.doc_stop")
+	msgDocNextDown           = i18n.MsgID("domain.lifecycle.next_action.doc_down")
+	msgDocNextUp             = i18n.MsgID("domain.lifecycle.next_action.doc_up")
+	msgDocNextRestartToApply = i18n.MsgID("domain.lifecycle.next_action.doc_restart_to_apply")
+	msgDocNextObserveFailed  = i18n.MsgID("domain.lifecycle.next_action.doc_observe_failed")
 )
 
 // TUI document wording. The CLI Present output keeps its own sentences; these
@@ -106,18 +135,18 @@ const (
 // labels come from internal/stack/present so the status screen and this one
 // cannot drift apart.
 const (
-	msgTitle           = "스택 작업"
-	msgColumnService   = "서비스"
-	msgColumnState     = "상태"
-	msgColumnInstances = "인스턴스"
-	msgColumnHealth    = "health"
-	msgColumnImage     = "이미지"
-	msgColumnPort      = "포트"
+	msgTitle           = i18n.MsgID("domain.lifecycle.title")
+	msgColumnService   = i18n.MsgID("domain.lifecycle.column.service")
+	msgColumnState     = i18n.MsgID("domain.lifecycle.column.state")
+	msgColumnInstances = i18n.MsgID("domain.lifecycle.column.instances")
+	msgColumnHealth    = i18n.MsgID("domain.lifecycle.column.health")
+	msgColumnImage     = i18n.MsgID("domain.lifecycle.column.image")
+	msgColumnPort      = i18n.MsgID("domain.lifecycle.column.port")
 	msgNoPort          = "-"
-	msgAllInterfaces   = "모든 인터페이스"
-	msgDynamicPort     = "동적 호스트 포트"
-	msgConfiguredPort  = " (설정값)"
+	msgAllInterfaces   = i18n.MsgID("domain.lifecycle.port.all_interfaces")
+	msgDynamicPort     = i18n.MsgID("domain.lifecycle.port.dynamic")
+	msgConfiguredPort  = i18n.MsgID("domain.lifecycle.port.configured")
 
 	// The notices badge counts reports the operation attached to its result.
-	msgBadgeNotices = "알림 %d"
+	msgBadgeNotices = i18n.MsgID("domain.lifecycle.badge.notices")
 )

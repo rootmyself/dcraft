@@ -12,6 +12,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	envconfig "github.com/rootmyself/dcraft/internal/environments"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 func write(t *testing.T, dir, name, body string) string {
@@ -93,7 +94,7 @@ func TestAddReportsOnlyAliasConfiguration(t *testing.T) {
 func TestListWorksWithoutWrites(t *testing.T) {
 	dir := t.TempDir()
 	base := write(t, dir, "compose.yaml", "services: {}\n")
-	if _, err := envconfig.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}); err != nil {
+	if _, err := envconfig.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	before, err := os.ReadFile(filepath.Join(dir, envconfig.FileName))
@@ -121,7 +122,7 @@ func TestRemoveKeepsRunningConfigurationAndOtherAliases(t *testing.T) {
 	dir := t.TempDir()
 	base := write(t, dir, "compose.yaml", "services: {}\n")
 	for _, name := range []string{"dev", "prod"} {
-		if _, err := envconfig.Add(dir, core.Environment{Name: name, Files: []string{base}}); err != nil {
+		if _, err := envconfig.Add(dir, core.Environment{Name: name, Files: []string{base}}, nil); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -133,7 +134,7 @@ func TestRemoveKeepsRunningConfigurationAndOtherAliases(t *testing.T) {
 	if report.Action != "remove" || len(report.Aliases) != 1 || report.Aliases[0].Name != "prod" {
 		t.Fatalf("report = %+v", report)
 	}
-	cat, err := envconfig.Load(dir)
+	cat, err := envconfig.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,11 +199,11 @@ func TestWizardCollectsAndPreviewsCreation(t *testing.T) {
 	}
 	spec := payload.(core.WizardSpec)
 	for _, step := range spec.Steps {
-		if !strings.Contains(step.CustomHint, "예: ") || !strings.Contains(step.CustomHint, " · ") {
-			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint)
+		if !strings.Contains(step.CustomHint.String(i18n.MustNew()), "예: ") || !strings.Contains(step.CustomHint.String(i18n.MustNew()), " · ") {
+			t.Errorf("%s: expected multiple formatted examples in hint, got %q", step.Name, step.CustomHint.String(i18n.MustNew()))
 		}
-		if step.Name != "name" && !strings.Contains(step.CustomHint, "한 줄에 하나") {
-			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint)
+		if step.Name != "name" && !strings.Contains(step.CustomHint.String(i18n.MustNew()), "한 줄에 하나") {
+			t.Errorf("%s: list hint should explain one item per line: %q", step.Name, step.CustomHint.String(i18n.MustNew()))
 		}
 	}
 	names := make([]string, 0, len(spec.Steps))
@@ -299,7 +300,7 @@ func TestWizardPreservesCommasInFileNames(t *testing.T) {
 func TestWizardRejectsDuplicateBeforeSaving(t *testing.T) {
 	dir := t.TempDir()
 	base := write(t, dir, "compose.yaml", "services: {}\n")
-	if _, err := envconfig.Add(dir, core.Environment{Name: "dev", Files: []string{base}}); err != nil {
+	if _, err := envconfig.Add(dir, core.Environment{Name: "dev", Files: []string{base}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	f := New()
@@ -313,7 +314,7 @@ func TestWizardRejectsDuplicateBeforeSaving(t *testing.T) {
 	if _, err := f.WizardPreview(map[string]string{"name": "dev", "files": "compose.yaml"}); err == nil {
 		t.Fatal("preview accepted a duplicate alias")
 	}
-	cat, err := envconfig.Load(dir)
+	cat, err := envconfig.Load(dir, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

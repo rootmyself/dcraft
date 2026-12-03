@@ -14,6 +14,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/execx"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type fakeInstaller struct {
@@ -139,8 +140,8 @@ func TestPlanShowsSourceVersionDestinationPermissionAndEffect(t *testing.T) {
 		"변경 내용", "Docker CLI·Engine·Desktop과 WSL 통합은 변경하지 않음",
 		"SHA-256",
 	} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan text missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan text missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	if len(dl.downloads) != 0 || len(inst.installs) != 0 {
@@ -405,9 +406,9 @@ func TestComposeInstallDocumentTagsURLAndPath(t *testing.T) {
 		t.Fatalf("document = %+v", doc)
 	}
 	kinds := map[core.ValueKind]int{}
-	var text []string
+	var lines []string
 	for _, line := range doc.Blocks[0].Lines {
-		text = append(text, line.Text())
+		lines = append(lines, line.Text())
 		for _, run := range line {
 			kinds[run.Kind]++
 		}
@@ -418,7 +419,7 @@ func TestComposeInstallDocumentTagsURLAndPath(t *testing.T) {
 	// The facts are shared with the CLI. The interactive success screen stops
 	// at them: the CLI keeps its command line, and the standing limit statement
 	// stays on both.
-	docText := strings.Join(text, "\n")
+	docText := strings.Join(lines, "\n")
 	cliText := feature.Present(res, 0)
 	if strings.Contains(docText, "다음 행동") {
 		t.Fatalf("the document still carries next-action guidance: %q", docText)
@@ -431,7 +432,7 @@ func TestComposeInstallDocumentTagsURLAndPath(t *testing.T) {
 	if docFacts != cliFacts {
 		t.Fatalf("document facts = %q, want %q", docFacts, cliFacts)
 	}
-	if !strings.Contains(docText, msgGuidanceTwo) {
+	if !strings.Contains(docText, text(msgGuidanceTwo)) {
 		t.Fatalf("the document lost the standing limit statement: %q", docText)
 	}
 }

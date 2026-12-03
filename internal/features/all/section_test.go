@@ -25,12 +25,12 @@ func TestEveryFeatureDeclaresTheIntendedSection(t *testing.T) {
 		core.SectionData:    {"backup", "restore", "rollback"},
 		core.SectionConfig: {
 			"environments", "generate-git-hook", "hooks", "install-compose",
-			"generate-s3-hook", "secrets", "init",
+			"language", "generate-s3-hook", "secrets", "init",
 		},
 	}
 	features := registeredFeatures(t)
-	if len(features) != 18 {
-		t.Fatalf("registered features = %d, want 18", len(features))
+	if len(features) != 19 {
+		t.Fatalf("registered features = %d, want 19", len(features))
 	}
 	for section, names := range want {
 		var got []string
@@ -77,7 +77,7 @@ func TestExactlyThreeFeaturesAreDestructive(t *testing.T) {
 func TestRegistrationOrderIsUnchanged(t *testing.T) {
 	want := []string{
 		"backup", "down", "environments", "exec", "generate-git-hook", "hooks",
-		"install-compose", "logs", "restart", "restore", "rollback",
+		"install-compose", "language", "logs", "restart", "restore", "rollback",
 		"generate-s3-hook", "secrets", "status", "stop", "up", "update", "init",
 	}
 	features := registeredFeatures(t)

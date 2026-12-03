@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: environment-switch
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Stack status
+
+Switch environment
+Switch the target to another environmen…
+  staging (current) — Default Compose f…
+> production — Default Compose file
+An environment separates Compose input,…
+
+
+
+
+
+
+
+
+
+[enter] run  [q] quit  [esc] cancel
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Stack status
+
+Switch environment
+Switch the target to another environmen…
+  staging (current) — Default Compose f…
+> production — Default Compose file
+An environment separates Compose input,…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] run  [q] quit  [esc] cancel
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Stack status
+
+Switch environment
+Switch the target to another environmen…
+  staging (current) — Default Compose f…
+> production — Default Compose file
+An environment separates Compose input,…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] run  [q] quit  [esc] cancel
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Switch environment
+Switch the target to another environment. The stack is not stopped.
+  staging (current) — Default Compose file
+> production — Default Compose file
+An environment separates Compose input, dcraft state and history, but not volum…
+
+
+
+
+
+
+
+
+
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Switch environment
+Switch the target to another environment. The stack is not stopped.
+  staging (current) — Default Compose file
+> production — Default Compose file
+An environment separates Compose input, dcraft state and history, but not volum…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Stack status
+
+Switch environment
+Switch the target to another environment. The stack is not stopped.
+  staging (current) — Default Compose file
+> production — Default Compose file
+An environment separates Compose input, dcraft state and history, but not volum…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ Switch environment
+│  Service logs          │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status          │   staging (current) — Default Compose file
+│                        │ > production — Default Compose file
+│Operate                 │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, n…
+│  Remov… ▲ destructive  │
+│  Restart stack         │
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+╰────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ Switch environment
+│  Service logs          │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status          │   staging (current) — Default Compose file
+│                        │ > production — Default Compose file
+│Operate                 │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, n…
+│  Remov… ▲ destructive  │
+│  Restart stack         │
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show service state and │
+╰────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Stack status
+│Inspect                 │
+│  Service shell         │ Switch environment
+│  Service logs          │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status          │   staging (current) — Default Compose file
+│                        │ > production — Default Compose file
+│Operate                 │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, n…
+│  Remov… ▲ destructive  │
+│  Restart stack         │
+│  Stop stack            │
+│  Start stack           │
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│  Secrets               │
+│  First setup           │
+│  Environments          │
+│    Create              │
+│    Switch              │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show service state and │
+╰────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ Switch environment
+│  Service logs              │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status              │   staging (current) — Default Compose file
+│                            │ > production — Default Compose file
+│Operate                     │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, networks or host ports.
+│  Remove st… ▲ destructive  │
+│  Restart stack             │
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+╰────────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ Switch environment
+│  Service logs              │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status              │   staging (current) — Default Compose file
+│                            │ > production — Default Compose file
+│Operate                     │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, networks or host ports.
+│  Remove st… ▲ destructive  │
+│  Restart stack             │
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show service state and con │
+╰────────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Stack status
+│Inspect                     │
+│  Service shell             │ Switch environment
+│  Service logs              │ Switch the target to another environment. The stack is not stopped.
+│▸ Stack status              │   staging (current) — Default Compose file
+│                            │ > production — Default Compose file
+│Operate                     │ An environment separates Compose input, dcraft state and history, but not volumes, mounts, networks or host ports.
+│  Remove st… ▲ destructive  │
+│  Restart stack             │
+│  Stop stack                │
+│  Start stack               │
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│  Secrets                   │
+│  First setup               │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show service state and con │
+╰────────────────────────────╯
+[↑↓] select  [enter] run  [q] quit  [?] help  [esc] cancel

@@ -18,6 +18,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/deps"
 	"github.com/rootmyself/dcraft/internal/execx/execxtest"
 	"github.com/rootmyself/dcraft/internal/features/all"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -251,10 +252,10 @@ func menuLabel(t *testing.T, name string) string {
 		if f.Descriptor().Name == name {
 			for _, entry := range f.Descriptor().Menu {
 				if entry.Kind != core.MenuGroup {
-					return entry.Label
+					return entry.Label.String(i18n.MustNew())
 				}
 			}
-			return f.Descriptor().Title
+			return f.Descriptor().Title.String(i18n.MustNew())
 		}
 	}
 	t.Fatalf("feature %q is not in the menu", name)

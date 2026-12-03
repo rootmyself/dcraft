@@ -1,13 +1,13 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 	"github.com/rootmyself/dcraft/internal/ui/view"
 )
@@ -165,19 +165,26 @@ func isPlaceholder(name string) bool {
 // keep the current stage and its immediate neighbours; every other mode lists
 // every stage. The omitted rows are stated explicitly, never silently cut.
 func (m *Model) timelineView(observed, plan []core.Stage) []string {
+	return m.timelineViewIn(observed, plan, m.catalog)
+}
+
+// timelineViewIn is timelineView in a specific catalog. A finished result draws
+// its timeline through the result's own language, so status words are not
+// retranslated by a later switch.
+func (m *Model) timelineViewIn(observed, plan []core.Stage, cat *i18n.Catalog) []string {
 	rows, start, end := m.timelineWindow(observed, plan)
 	if len(rows) == 0 {
 		return nil
 	}
 	out := make([]string, 0, end-start+2)
 	if start > 0 {
-		out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
+		out = append(out, m.hintText(m.text(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
 	}
 	for _, row := range rows[start:end] {
-		out = append(out, m.timelineRowLines(row)...)
+		out = append(out, m.timelineRowLinesIn(row, cat)...)
 	}
 	if end < len(rows) {
-		out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
+		out = append(out, m.hintText(m.text(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
 	}
 	return out
 }
@@ -223,13 +230,17 @@ func timelineFocus(rows []timelineRow) int {
 // word comes from the shared view wording, and a pending stage says 예정, so the
 // reader never has to infer state from a symbol or a color.
 func (m *Model) timelineRowLine(row timelineRow) string {
+	return m.timelineRowLineIn(row, m.catalog)
+}
+
+func (m *Model) timelineRowLineIn(row timelineRow, cat *i18n.Catalog) string {
 	title := row.stage.Title
 	if title == "" {
 		title = row.stage.Name
 	}
-	label := msgStagePending
+	label := cat.Text(msgStagePending)
 	if row.stage.Status != "" {
-		label = view.StageStatusLabel(row.stage.Status)
+		label = view.StageStatusLabel(row.stage.Status, cat)
 	}
 	glyph, tok := m.timelineGlyph(row)
 	return "  " + m.theme.Paint(tok, glyph) + " " + title + " " + m.hintText("("+label+")")
@@ -285,7 +296,7 @@ func (m *Model) timelineBlock(observed, plan []core.Stage) string {
 	if len(lines) == 0 {
 		return ""
 	}
-	return m.sectionLabel(msgStageTimeline) + "\n" + strings.Join(lines, "\n")
+	return m.sectionLabel(m.text(msgStageTimeline)) + "\n" + strings.Join(lines, "\n")
 }
 
 // runPending narrows the shared run sequence to what the plan did not already

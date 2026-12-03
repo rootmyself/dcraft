@@ -19,8 +19,8 @@ func sidebarClickModel(t *testing.T, wizard bool) *Model {
 	var m *Model
 	if wizard {
 		f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-			{Name: "service", Title: "서비스 선택", Prompt: "서비스 선택.",
-				Options: []core.WizardOption{{Value: "web", Label: "web"}, {Value: "worker", Label: "worker"}}},
+			{Name: "service", Title: text("서비스 선택"), Prompt: text("서비스 선택."),
+				Options: []core.WizardOption{{Value: "web", Label: text("web")}, {Value: "worker", Label: text("worker")}}},
 		}}}
 		f.desc.Wizard = true
 		m = newWizardModel(t, f)
@@ -169,7 +169,7 @@ func TestSidebarClickDuringARunReportsInsteadOfNavigating(t *testing.T) {
 	if m.selected != before {
 		t.Fatalf("a blocked click moved the cursor: %d", m.selected)
 	}
-	if !strings.Contains(m.View(), msgNavBlocked) {
+	if !strings.Contains(m.View(), copyOf(msgNavBlocked)) {
 		t.Fatalf("a blocked click said nothing:\n%s", m.View())
 	}
 }

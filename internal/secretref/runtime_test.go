@@ -636,7 +636,7 @@ func TestPartialAbortReportsOverwrittenExistingFile(t *testing.T) {
 	}
 	var found bool
 	for _, diag := range ce.AllDiagnostics() {
-		if diag.Message == msgPartialOverwrite {
+		if diag.Message == text(msgPartialOverwrite) {
 			found = true
 		}
 	}

@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: wizard-examples
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is
+never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+[enter] next  [esc] cancel  [q] quit
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is
+never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] next  [esc] cancel  [q] quit
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is
+never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] next  [esc] cancel  [q] quit
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Environment aliases
+
+Create or remove environment alias
+
+Step 1/4
+Alias name
+
+Type the name to call this alias. It is never chosen automatically.
+
+> _
+Example: local · staging · production
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Environment aliases
+│Data                    │
+│  Data backup           │ Create or remove environment alias
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │ Step 1/4
+│                        │ Alias name
+│Settings                │
+│  Scripts               │ Type the name to call this alias. It is never chosen automatically.
+│    Custom              │
+│    Git                 │ > _
+│    S3                  │ Example: local · staging · production
+│  Install Compose       │
+│▸ Environment aliases   │
+│  First setup           │
+│                        │
+╰────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Environment aliases
+│Operate                 │
+│  Remov… ▲ destructive  │ Create or remove environment alias
+│  Restart stack         │
+│  Stop stack            │ Step 1/4
+│  Start stack           │ Alias name
+│  Update                │
+│                        │ Type the name to call this alias. It is never chosen automatically.
+│Data                    │
+│  Data backup           │ > _
+│  Data … ▲ destructive  │ Example: local · staging · production
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│▸ Environment aliases   │
+│  First setup           │
+│  Environments          │
+│    Create              │
+│    Switch              │
+│────────────────────────│
+│ ▸ Environment aliases  │
+│ Create, inspect and re │
+╰────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Environment aliases
+│Inspect                 │
+│  Service shell         │ Create or remove environment alias
+│  Service logs          │
+│  Stack status          │ Step 1/4
+│                        │ Alias name
+│Operate                 │
+│  Remov… ▲ destructive  │ Type the name to call this alias. It is never chosen automatically.
+│  Restart stack         │
+│  Stop stack            │ > _
+│  Start stack           │ Example: local · staging · production
+│  Update                │
+│                        │
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│▸ Environment aliases   │
+│  First setup           │
+│  Environments          │
+│    Create              │
+│    Switch              │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Environment aliases  │
+│ Create, inspect and re │
+╰────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Environment aliases
+│Data                        │
+│  Data backup               │ Create or remove environment alias
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │ Step 1/4
+│                            │ Alias name
+│Settings                    │
+│  Scripts                   │ Type the name to call this alias. It is never chosen automatically.
+│    Custom                  │
+│    Git                     │ > _
+│    S3                      │ Example: local · staging · production
+│  Install Compose           │
+│▸ Environment aliases       │
+│  First setup               │
+│                            │
+╰────────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Environment aliases
+│Operate                     │
+│  Remove st… ▲ destructive  │ Create or remove environment alias
+│  Restart stack             │
+│  Stop stack                │ Step 1/4
+│  Start stack               │ Alias name
+│  Update                    │
+│                            │ Type the name to call this alias. It is never chosen automatically.
+│Data                        │
+│  Data backup               │ > _
+│  Data rest… ▲ destructive  │ Example: local · staging · production
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│▸ Environment aliases       │
+│  First setup               │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
+│────────────────────────────│
+│ ▸ Environment aliases      │
+│ Create, inspect and remove │
+╰────────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Environment aliases
+│Inspect                     │
+│  Service shell             │ Create or remove environment alias
+│  Service logs              │
+│  Stack status              │ Step 1/4
+│                            │ Alias name
+│Operate                     │
+│  Remove st… ▲ destructive  │ Type the name to call this alias. It is never chosen automatically.
+│  Restart stack             │
+│  Stop stack                │ > _
+│  Start stack               │ Example: local · staging · production
+│  Update                    │
+│                            │
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│▸ Environment aliases       │
+│  First setup               │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Environment aliases      │
+│ Create, inspect and remove │
+╰────────────────────────────╯
+[enter] next  [left] prev  [esc] cancel  [q] quit

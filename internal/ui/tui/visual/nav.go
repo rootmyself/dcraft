@@ -222,20 +222,20 @@ type NavHit struct {
 // The description band at the bottom names the focused entry and its one-line
 // summary. A sidebar too short for both keeps its entries and drops the band:
 // the menu is the reason the pane exists.
-func Sidebar(th Theme, width, height int, nav Nav) []string {
-	lines, _ := SidebarWithHits(th, width, height, nav)
+func Sidebar(th Theme, w Words, width, height int, nav Nav) []string {
+	lines, _ := SidebarWithHits(th, w, width, height, nav)
 	return lines
 }
 
 // SidebarWithHits is the single sidebar layout pass. Lines and hit rows are
 // returned together so the drawn rows and the mouse targets cannot disagree.
-func SidebarWithHits(th Theme, width, height int, nav Nav) ([]string, []NavHit) {
+func SidebarWithHits(th Theme, w Words, width, height int, nav Nav) ([]string, []NavHit) {
 	if width <= 0 || height <= 0 {
 		return nil, nil
 	}
 	ell := th.Glyphs.Ell
 	if width < 8 || height < 4 {
-		lines := padLines(navTextLines(th, nav, width), width, height, ell)
+		lines := padLines(navTextLines(th, w, nav, width), width, height, ell)
 		return lines, navRowHits(navRows(nav), 0)
 	}
 	inner := width - 2
@@ -261,14 +261,14 @@ func SidebarWithHits(th Theme, width, height int, nav Nav) ([]string, []NavHit) 
 	if len(rows) == 0 && nav.Empty != "" {
 		interior = append(interior, wrapMuted(th, nav.Empty, inner-2)...)
 	}
-	interior = append(interior, renderNavRows(th, rows, inner-2, false)...)
+	interior = append(interior, renderNavRows(th, w, rows, inner-2, false)...)
 	for len(interior) < listRows {
 		interior = append(interior, "")
 	}
 	interior = append(interior, band...)
 
 	out := make([]string, 0, height)
-	title, right := sidebarLabel(th, nav)
+	title, right := sidebarLabel(th, w, nav)
 	out = append(out, borderTop(th, width, title, right))
 	for _, line := range interior {
 		out = append(out, th.Paint(TokenMuted, th.Glyphs.V)+Fit(line, inner, ell)+th.Paint(TokenMuted, th.Glyphs.V))
@@ -316,12 +316,12 @@ func summaryWindow(text string, offset, width int) string {
 // sidebarLabel is the title-bar text: the feature count on the left and the
 // approved `esc 닫기` hint on the right. The hint says what esc does while the
 // sidebar has focus: it closes the pane's task, not the program.
-func sidebarLabel(th Theme, nav Nav) (string, string) {
+func sidebarLabel(th Theme, w Words, nav Nav) (string, string) {
 	title := nav.Title
 	if nav.Filter != "" || nav.FilterActive {
 		title += "  " + filterText(nav, th)
 	}
-	return title, msgNavClose
+	return title, w.NavClose
 }
 
 // filterText is the visible filter field. While the field has the keyboard a
@@ -375,12 +375,12 @@ func borderTop(th Theme, width int, label, right string) string {
 
 // navTextLines is the borderless form used when the pane is narrower than a
 // box. It is the same content without a frame; padLines bounds the height.
-func navTextLines(th Theme, nav Nav, width int) []string {
+func navTextLines(th Theme, w Words, nav Nav, width int) []string {
 	rows := navRows(nav)
 	if len(rows) == 0 && nav.Empty != "" {
 		return wrapMuted(th, nav.Empty, width)
 	}
-	return renderNavRows(th, rows, width, false)
+	return renderNavRows(th, w, rows, width, false)
 }
 
 func wrapMuted(th Theme, text string, width int) []string {
@@ -398,15 +398,15 @@ func wrapMuted(th Theme, text string, width int) []string {
 //
 // A width of zero means the first WindowSizeMsg has not arrived yet; the rows
 // are still rendered so the menu is never missing from the first frame.
-func MenuLines(th Theme, width int, nav Nav, maxRows int, showName bool) []string {
-	lines, _ := MenuLinesWithHits(th, width, nav, maxRows, showName)
+func MenuLines(th Theme, w Words, width int, nav Nav, maxRows int, showName bool) []string {
+	lines, _ := MenuLinesWithHits(th, w, width, nav, maxRows, showName)
 	return lines
 }
 
 // MenuLinesWithHits draws the single-column menu and returns the row of every
 // feature entry in the same pass, so a press resolves against the rows the
 // screen actually shows.
-func MenuLinesWithHits(th Theme, width int, nav Nav, maxRows int, showName bool) ([]string, []NavHit) {
+func MenuLinesWithHits(th Theme, w Words, width int, nav Nav, maxRows int, showName bool) ([]string, []NavHit) {
 	if nav.Count() == 0 {
 		if nav.Empty == "" {
 			return nil, nil
@@ -419,14 +419,14 @@ func MenuLinesWithHits(th Theme, width int, nav Nav, maxRows int, showName bool)
 	rows := windowRows(navRows(nav), maxRows)
 	hits := navRowHits(rows, 0)
 	if width <= 0 {
-		return renderNavRows(th, rows, 0, showName), hits
+		return renderNavRows(th, w, rows, 0, showName), hits
 	}
-	return renderNavRows(th, rows, width, showName), hits
+	return renderNavRows(th, w, rows, width, showName), hits
 }
 
 // renderNavRows draws the windowed rows. Sidebar rows indent by two cells; the
 // single-column menu uses the cursor marker in the same cells.
-func renderNavRows(th Theme, rows []navRow, width int, showName bool) []string {
+func renderNavRows(th Theme, w Words, rows []navRow, width int, showName bool) []string {
 	ell := th.Glyphs.Ell
 	if width <= 0 {
 		// Before the first WindowSizeMsg there is no budget to enforce; the
@@ -441,9 +441,9 @@ func renderNavRows(th Theme, rows []navRow, width int, showName bool) []string {
 		case navRowHeading:
 			out = append(out, th.Bold(TokenMuted, Truncate(row.heading, width, ell)))
 		case navRowItem:
-			out = append(out, navItemLine(th, row.item, width, showName))
+			out = append(out, navItemLine(th, w, row.item, width, showName))
 		case navRowGroup:
-			out = append(out, navItemLine(th, row.item, width, showName))
+			out = append(out, navItemLine(th, w, row.item, width, showName))
 		}
 	}
 	return out
@@ -457,10 +457,10 @@ func renderNavRows(th Theme, rows []navRow, width int, showName bool) []string {
 // A group heading is a sub-heading: it is drawn quieter than a section heading,
 // is never selectable, and carries no marker. A child entry is indented under
 // its group so the two levels stay readable in a 26-cell sidebar.
-func navItemLine(th Theme, item NavItem, width int, showName bool) string {
+func navItemLine(th Theme, w Words, item NavItem, width int, showName bool) string {
 	const markerWidth = 2
 	if item.Group {
-		return groupLine(th, item, width, showName)
+		return groupLine(th, w, item, width, showName)
 	}
 	indent := ""
 	if item.Child {
@@ -473,7 +473,7 @@ func navItemLine(th Theme, item NavItem, width int, showName bool) string {
 
 	badge := ""
 	if item.Danger {
-		badge = " " + th.Glyphs.Danger + msgDangerBadge
+		badge = " " + th.Glyphs.Danger + w.DangerBadge
 	}
 	secondary := ""
 	if showName && item.Name != "" {
@@ -511,7 +511,7 @@ func navItemLine(th Theme, item NavItem, width int, showName bool) string {
 // groupLine draws a group heading one step quieter than the section heading.
 // It has no cursor marker and no badge: it is a label for the entries below it,
 // not a target.
-func groupLine(th Theme, item NavItem, width int, showName bool) string {
+func groupLine(th Theme, w Words, item NavItem, width int, showName bool) string {
 	const markerWidth = 2
 	secondary := ""
 	if showName && item.Summary != "" {
@@ -548,17 +548,17 @@ func padLines(lines []string, width, height int, ell string) []string {
 // states the current entry and the total; expanded it adds one count per
 // section. Both forms are exactly one row: the row count must not change when
 // the menu opens, because the content area keeps its height.
-func NavRow(th Theme, width int, nav Nav, expanded bool) string {
+func NavRow(th Theme, w Words, width int, nav Nav, expanded bool) string {
 	if width <= 0 {
 		return ""
 	}
 	ell := th.Glyphs.Ell
-	right := msgNavExpand
+	right := w.NavExpand
 	if expanded {
-		right = msgNavCollapse
+		right = w.NavCollapse
 	}
 	var left strings.Builder
-	left.WriteString(th.Bold(TokenMuted, msgNavMenuLabel))
+	left.WriteString(th.Bold(TokenMuted, w.NavMenuLabel))
 	if nav.Filter != "" || nav.FilterActive {
 		left.WriteString(th.Paint(TokenMuted, " · "))
 		left.WriteString(th.Paint(TokenAccent, filterText(nav, th)))
@@ -567,7 +567,7 @@ func NavRow(th Theme, width int, nav Nav, expanded bool) string {
 		left.WriteString(th.Paint(TokenMuted, " · "))
 		label := th.Glyphs.Sel + " " + item.Title
 		if item.Danger {
-			label += " " + th.Glyphs.Danger + msgDangerBadge
+			label += " " + th.Glyphs.Danger + w.DangerBadge
 			left.WriteString(th.Bold(TokenDanger, label))
 		} else {
 			left.WriteString(th.Bold(TokenAccent, label))
@@ -577,11 +577,11 @@ func NavRow(th Theme, width int, nav Nav, expanded bool) string {
 	if expanded {
 		parts := make([]string, 0, len(nav.Sections))
 		for _, section := range nav.Sections {
-			parts = append(parts, fmt.Sprintf(msgNavSectionCnt, section.Title, countSelectable(section.Items)))
+			parts = append(parts, fmt.Sprintf(w.NavSectionCnt, section.Title, countSelectable(section.Items)))
 		}
 		left.WriteString(th.Bold(TokenMuted, strings.Join(parts, "  ")))
 	} else {
-		left.WriteString(th.Paint(TokenMuted, fmt.Sprintf(msgNavFeatureCnt, nav.Count())))
+		left.WriteString(th.Paint(TokenMuted, fmt.Sprintf(w.NavFeatureCnt, nav.Count())))
 	}
 	rightText := th.Paint(TokenMuted, right)
 	leftBudget := width - Width(rightText) - 2

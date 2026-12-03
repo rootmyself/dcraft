@@ -13,53 +13,53 @@ import (
 func (f *Feature) Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return msgListEmpty
+		return text(f.catalog, msgListEmpty)
 	}
 	report := payload.Secrets
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgListTitle)
+	fmt.Fprintf(&b, "%s\n", text(f.catalog, msgListTitle))
 	switch report.Action {
 	case "add":
-		fmt.Fprintf(&b, "%s\n", msgAdded)
+		fmt.Fprintf(&b, "%s\n", text(f.catalog, msgAdded))
 	case "remove":
-		fmt.Fprintf(&b, "%s\n", msgRemoved)
+		fmt.Fprintf(&b, "%s\n", text(f.catalog, msgRemoved))
 	}
-	fmt.Fprintf(&b, "%s: %s\n", msgListConfig, report.ConfigFile)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgListConfig), report.ConfigFile)
 	if report.OverrideFile != "" {
-		fmt.Fprintf(&b, "%s: %s\n", msgListOverride, report.OverrideFile)
+		fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgListOverride), report.OverrideFile)
 	}
 	if report.BuildOverrideFile != "" {
-		fmt.Fprintf(&b, "%s: %s\n", msgListBuildOverride, report.BuildOverrideFile)
+		fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgListBuildOverride), report.BuildOverrideFile)
 	}
 	if len(report.References) == 0 {
-		fmt.Fprintf(&b, "\n%s\n", msgListEmpty)
+		fmt.Fprintf(&b, "\n%s\n", text(f.catalog, msgListEmpty))
 	} else {
 		for _, ref := range report.References {
 			b.WriteString("\n")
-			fmt.Fprintf(&b, "%s · %s\n", ref.Service, phaseLabel(secretrefPhase(ref.Phase)))
-			fmt.Fprintf(&b, "  %s: %s\n", msgPreviewDelivery, deliveryLabel(secretrefPhase(ref.Phase), secretrefDelivery(ref.Delivery), ref.Target))
-			fmt.Fprintf(&b, "  %s: %s (%s)\n", msgPreviewSource, sourceLabel(secretrefSource(ref.Source)), ref.Ref)
+			fmt.Fprintf(&b, "%s · %s\n", ref.Service, phaseLabel(secretrefPhase(ref.Phase), f.catalog))
+			fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPreviewDelivery), deliveryLabel(secretrefPhase(ref.Phase), secretrefDelivery(ref.Delivery), ref.Target, f.catalog))
+			fmt.Fprintf(&b, "  %s: %s (%s)\n", text(f.catalog, msgPreviewSource), sourceLabel(secretrefSource(ref.Source), f.catalog), ref.Ref)
 			if secretrefSource(ref.Source) == secretref.SourceAWS {
 				if ref.Field != "" {
-					fmt.Fprintf(&b, "  %s: %s\n", msgPreviewField, ref.Field)
+					fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPreviewField), ref.Field)
 				}
 				if ref.Region != "" {
-					fmt.Fprintf(&b, "  %s: %s\n", msgPreviewRegion, ref.Region)
+					fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPreviewRegion), ref.Region)
 				}
 				if ref.Profile != "" {
-					fmt.Fprintf(&b, "  %s: %s\n", msgPreviewProfile, ref.Profile)
+					fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPreviewProfile), ref.Profile)
 				}
 			}
-			fmt.Fprintf(&b, "  %s: %s\n", msgPreviewEffect, ref.Effect)
+			fmt.Fprintf(&b, "  %s: %s\n", text(f.catalog, msgPreviewEffect), ref.Effect)
 		}
 	}
 	if len(report.Notices) > 0 {
-		fmt.Fprintf(&b, "\n%s\n", msgListNotice)
+		fmt.Fprintf(&b, "\n%s\n", text(f.catalog, msgListNotice))
 		for _, notice := range report.Notices {
 			fmt.Fprintf(&b, "  - %s\n", notice)
 		}
 	}
-	fmt.Fprintf(&b, "\n%s\n", msgListAddHint)
+	fmt.Fprintf(&b, "\n%s\n", text(f.catalog, msgListAddHint))
 	_ = width
 	return strings.TrimRight(b.String(), "\n")
 }

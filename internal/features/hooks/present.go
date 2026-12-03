@@ -5,34 +5,35 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Present implements core.Presenter for the hooks command.
 func (f *Feature) Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return msgNoService
+		return text(f.catalog, msgNoService)
 	}
 	report := payload.Hooks
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s: %s\n", msgPresentConfig, report.ConfigFile)
-	fmt.Fprintf(&b, "%s: %s\n", msgPresentAction, actionLabel(report.Action))
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPresentConfig), report.ConfigFile)
+	fmt.Fprintf(&b, "%s: %s\n", text(f.catalog, msgPresentAction), actionLabel(report.Action, f.catalog))
 	if len(report.Registrations) == 0 {
-		fmt.Fprintf(&b, "%s\n", msgNoHooks)
+		fmt.Fprintf(&b, "%s\n", text(f.catalog, msgNoHooks))
 	} else {
-		b.WriteString(msgPresentList)
+		b.WriteString(text(f.catalog, msgPresentList))
 		b.WriteString("\n")
 		for _, view := range report.Registrations {
 			fmt.Fprintf(&b, "  - %s: %s\n", view.Stage, view.Path)
 			if view.EffectivePath != "" {
-				fmt.Fprintf(&b, "    %s: %s\n", msgPresentEffective, view.EffectivePath)
+				fmt.Fprintf(&b, "    %s: %s\n", text(f.catalog, msgPresentEffective), view.EffectivePath)
 			}
 			if view.SHA256 != "" {
-				fmt.Fprintf(&b, "    %s: sha256:%s\n", msgPresentContent, view.SHA256)
+				fmt.Fprintf(&b, "    %s: sha256:%s\n", text(f.catalog, msgPresentContent), view.SHA256)
 			}
-			fmt.Fprintf(&b, "    %s: %s\n", msgPresentTrust, trustLabel(view))
+			fmt.Fprintf(&b, "    %s: %s\n", text(f.catalog, msgPresentTrust), trustLabel(view, f.catalog))
 			if view.Problem != "" {
-				fmt.Fprintf(&b, "    %s: %s\n", msgPresentProblem, view.Problem)
+				fmt.Fprintf(&b, "    %s: %s\n", text(f.catalog, msgPresentProblem), view.Problem)
 			}
 		}
 	}
@@ -45,16 +46,16 @@ func (f *Feature) Present(res core.Result, width int) string {
 	return strings.TrimRight(b.String(), "\n")
 }
 
-func trustLabel(view RegistrationView) string {
+func trustLabel(view RegistrationView, cat *i18n.Catalog) string {
 	switch {
 	case view.Trusted:
-		return msgTrustTrusted
+		return text(cat, msgTrustTrusted)
 	case view.Changed:
-		return msgTrustChanged
+		return text(cat, msgTrustChanged)
 	case !view.Present:
-		return msgTrustUnavailable
+		return text(cat, msgTrustUnavailable)
 	default:
-		return msgTrustNeeded
+		return text(cat, msgTrustNeeded)
 	}
 }
 

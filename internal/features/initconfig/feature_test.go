@@ -5,11 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/rootmyself/dcraft/internal/core"
 	initfeature "github.com/rootmyself/dcraft/internal/features/initconfig"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	initimpl "github.com/rootmyself/dcraft/internal/initconfig"
 )
 
@@ -51,6 +53,20 @@ func (f *fakeValidator) Validate(ctx context.Context, dir string, content []byte
 		ProjectName:    "hello-world",
 		DefaultNetwork: "hello-world_default",
 		Services:       []string{f.service},
+	}, nil
+}
+
+// staticValidator is the same successful answer without a counter, so a
+// concurrency test does not race on the test double itself.
+type staticValidator struct{}
+
+func (staticValidator) Validate(ctx context.Context, dir string, content []byte) (initimpl.Validation, error) {
+	return initimpl.Validation{
+		Checked:        true,
+		Command:        "docker compose -f - config --format json",
+		ProjectName:    "hello-world",
+		DefaultNetwork: "hello-world_default",
+		Services:       []string{"web"},
 	}, nil
 }
 
@@ -297,4 +313,29 @@ func TestRunRefusesAFileCreatedDuringValidation(t *testing.T) {
 	if string(data) != validator.content {
 		t.Fatalf("concurrent file was overwritten:\n%s", data)
 	}
+}
+
+// A run never writes the package catalog: the wiring sets it once, and two
+// concurrent previews must not race on a mutable global or feature field
+// (docs/i18n.md §4.1, §6.4). The race detector is the real assertion.
+func TestConcurrentPlansDoNotRaceTheCatalog(t *testing.T) {
+	project := t.TempDir()
+	feature := initfeature.New(initimpl.New(staticValidator{}, initimpl.FileSaver{}))
+	catalogs := []*i18n.Catalog{i18n.MustNew(), i18n.NewIn(i18n.LocaleEN)}
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		i := i
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = feature.Plan(context.Background(), core.Invocation{
+				Target: core.Target{ProjectDir: project},
+				Options: map[string]string{
+					"from": "image", "service-name": "web", "image": "busybox:1.36",
+				},
+				Catalog: catalogs[i%len(catalogs)],
+			})
+		}()
+	}
+	wg.Wait()
 }

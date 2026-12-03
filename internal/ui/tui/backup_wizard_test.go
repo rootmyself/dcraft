@@ -43,26 +43,26 @@ func TestBackupWizardSelectsAVolumeCollectsTheOutputPathAndConfirmsTheEffect(t *
 	status := &stubFeature{desc: descriptor("status", true), body: "상태"}
 	backup := &stubWizard{
 		stubFeature: &stubFeature{desc: core.Descriptor{
-			Name: "backup", Title: "데이터 백업", Summary: "백업.", Usage: "dcraft backup",
+			Name: "backup", Title: text("데이터 백업"), Summary: text("백업."), Usage: usage("dcraft backup"),
 			Section: core.SectionData,
 			Wizard:  true, RecordsHistory: true,
 			Flags: []core.Flag{
-				{Name: "output", Shorthand: "o", Kind: core.FlagString, Required: true, Usage: "출력 폴더"},
-				{Name: "volume", Kind: core.FlagList, Required: true, Usage: "볼륨 키"},
+				{Name: "output", Shorthand: "o", Kind: core.FlagString, Required: true, Usage: text("출력 폴더")},
+				{Name: "volume", Kind: core.FlagList, Required: true, Usage: text("볼륨 키")},
 			},
 		}, body: "백업 결과 본문"},
 		steps: core.WizardSpec{
-			Title: "데이터 백업 설정",
+			Title: text("데이터 백업 설정"),
 			Steps: []core.WizardStep{
 				{
-					Name: "volume", Title: "볼륨 선택", Prompt: "볼륨을 고르",
+					Name: "volume", Title: text("볼륨 선택"), Prompt: text("볼륨을 고르"),
 					Options: []core.WizardOption{
-						{Value: "data", Label: "data → proj_data · 서비스 app"},
-						{Value: "logs", Label: "logs → proj_logs"},
+						{Value: "data", Label: text("data → proj_data · 서비스 app")},
+						{Value: "logs", Label: text("logs → proj_logs")},
 					},
 				},
 				{
-					Name: "output", Title: "저장 폴더", Prompt: "폴더 입력",
+					Name: "output", Title: text("저장 폴더"), Prompt: text("폴더 입력"),
 					AllowCustom: true, Default: "./dcraft-backups",
 				},
 			},
@@ -123,11 +123,11 @@ func TestBackupWizardCancelRunsNothing(t *testing.T) {
 	status := &stubFeature{desc: descriptor("status", true), body: "상태"}
 	backup := &stubWizard{
 		stubFeature: &stubFeature{desc: core.Descriptor{
-			Name: "backup", Title: "데이터 백업", Summary: "백업.", Usage: "dcraft backup",
+			Name: "backup", Title: text("데이터 백업"), Summary: text("백업."), Usage: usage("dcraft backup"),
 			Section: core.SectionData,
 			Wizard:  true,
 		}},
-		steps:   core.WizardSpec{Title: "설정", Steps: []core.WizardStep{{Name: "volume", Title: "볼륨", Prompt: "고르", Options: []core.WizardOption{{Value: "data", Label: "data"}}}}},
+		steps:   core.WizardSpec{Title: text("설정"), Steps: []core.WizardStep{{Name: "volume", Title: text("볼륨"), Prompt: text("고르"), Options: []core.WizardOption{{Value: "data", Label: text("data")}}}}},
 		preview: "미리보기",
 	}
 	m := newTestModel(t, status, backup)

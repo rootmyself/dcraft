@@ -9,7 +9,7 @@ import (
 // `esc 닫기` hint on the right.
 func TestSidebarHeaderCarriesTheCloseHint(t *testing.T) {
 	th := Plain()
-	lines := Sidebar(th, 30, 24, sampleNav())
+	lines := Sidebar(th, testWords(), 30, 24, sampleNav())
 	if len(lines) == 0 {
 		t.Fatal("no sidebar")
 	}
@@ -34,7 +34,7 @@ func TestSidebarHeaderCarriesTheCloseHint(t *testing.T) {
 // what the pane is, the hint only names a key.
 func TestSidebarHeaderDropsTheHintBeforeTheTitle(t *testing.T) {
 	th := Plain()
-	top := Sidebar(th, 26, 20, sampleNav())[0]
+	top := Sidebar(th, testWords(), 26, 20, sampleNav())[0]
 	if !strings.Contains(top, "기능 · 4") {
 		t.Fatalf("narrow pane lost the title: %q", top)
 	}
@@ -45,7 +45,7 @@ func TestSidebarHeaderDropsTheHintBeforeTheTitle(t *testing.T) {
 
 // The hint is colorless text, so it survives a NO_COLOR terminal.
 func TestSidebarHeaderHintIsPlainText(t *testing.T) {
-	top := Sidebar(Plain(), 30, 24, sampleNav())[0]
+	top := Sidebar(Plain(), testWords(), 30, 24, sampleNav())[0]
 	if strings.Contains(top, "\x1b") {
 		t.Fatalf("plain sidebar carries an escape sequence: %q", top)
 	}

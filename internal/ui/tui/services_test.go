@@ -8,6 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // catalogStatus is the primary status screen plus the read-only service
@@ -56,7 +57,7 @@ type servicePlannerFeature struct {
 func (f *servicePlannerFeature) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
 	f.plans++
 	f.planGot = in
-	return core.Plan{Text: f.planText}, nil
+	return core.Plan{Text: i18n.Raw(f.planText)}, nil
 }
 
 func serviceDescriptor(name string) core.Descriptor {
@@ -186,7 +187,7 @@ func TestServiceSelectionTogglesAndRunsOnlySelectedServices(t *testing.T) {
 	view := m.View()
 	// The confirmation is now a panel; the scope row and the title are its
 	// fields, so the same facts are asserted on the panel.
-	for _, want := range []string{"범위:", "api, web", msgConfirmTitle} {
+	for _, want := range []string{"범위:", "api, web", copyOf(msgConfirmTitle)} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("confirmation missing %q:\n%s", want, view)
 		}
@@ -390,9 +391,9 @@ func TestExecFormKeepsItsOwnSelectionAndSkipsTheGenericScreen(t *testing.T) {
 		desc: inputDescriptor("attach"),
 		mode: core.LiveAttach,
 	}, fields: []core.InputField{
-		{Key: "instance", Label: "서비스 인스턴스", Kind: core.InputChoice, Required: true,
-			Options: []core.InputOption{{Value: "web|0", Label: "web · proj-web-1"}}},
-		{Key: "command", Label: "명령", Kind: core.InputText, Required: true},
+		{Key: "instance", Label: text("서비스 인스턴스"), Kind: core.InputChoice, Required: true,
+			Options: []core.InputOption{{Value: "web|0", Label: text("web · proj-web-1")}}},
+		{Key: "command", Label: text("명령"), Kind: core.InputText, Required: true},
 	}}
 	m := newServiceModel(t, catalog, input)
 	initModel(t, m)

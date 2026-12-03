@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: progress-logs
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  … more above
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  … more below
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+web-1  | 9a0f2d3c4b5a Pull complete
+api-1  | Building 42.1s (5/7)
+api-1  | 7c1b0e2d4f3a CACHED
+api-1  | exporting to image
+api-1  | naming to docker.io/library/ac…
+cache-1 | Container cache-1  Creating
+cache-1 | Container cache-1  Created
+web-1  | Container web-1  Creating
+web-1  | Container web-1  Created
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+web-1  | Pulling nginx:alpine
+web-1  | 9a0f2d3c4b5a Pulling fs layer
+web-1  | 9a0f2d3c4b5a Downloading 12.4MB
+web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+web-1  | 9a0f2d3c4b5a Pull complete
+api-1  | Building 42.1s (5/7)
+api-1  | 7c1b0e2d4f3a CACHED
+api-1  | exporting to image
+api-1  | naming to docker.io/library/ac…
+cache-1 | Container cache-1  Creating
+cache-1 | Container cache-1  Created
+web-1  | Container web-1  Creating
+web-1  | Container web-1  Created
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  … more above
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  … more below
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+web-1  | 9a0f2d3c4b5a Pull complete
+api-1  | Building 42.1s (5/7)
+api-1  | 7c1b0e2d4f3a CACHED
+api-1  | exporting to image
+api-1  | naming to docker.io/library/acme-api
+cache-1 | Container cache-1  Creating
+cache-1 | Container cache-1  Created
+web-1  | Container web-1  Creating
+web-1  | Container web-1  Created
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Start stack
+
+Running the task…
+  ✓ Target check (Done)
+  ✓ Environment check (Done)
+  ✓ Pre-hook (Done)
+  ✓ Recheck input (Done)
+  ◐ Run task (Running)
+  · Post-hook (Planned)
+  · Record history (Planned)
+web-1  | Pulling nginx:alpine
+web-1  | 9a0f2d3c4b5a Pulling fs layer
+web-1  | 9a0f2d3c4b5a Downloading 12.4MB
+web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+web-1  | 9a0f2d3c4b5a Pull complete
+api-1  | Building 42.1s (5/7)
+api-1  | 7c1b0e2d4f3a CACHED
+api-1  | exporting to image
+api-1  | naming to docker.io/library/acme-api
+cache-1 | Container cache-1  Creating
+cache-1 | Container cache-1  Created
+web-1  | Container web-1  Creating
+web-1  | Container web-1  Created
+api-1  | Container api-1  Creating
+api-1  | Container api-1  Created
+cache-1 | Container cache-1  Starting
+web-1  | Container web-1  Starting
+api-1  | Container api-1  Starting
+cache-1 | Container cache-1  Started
+web-1  | Container web-1  Started
+api-1  | Container api-1  Started
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   … more above
+│▸ Stack status          │   ✓ Recheck input (Done)
+│                        │   ◐ Run task (Running)
+│Operate                 │   · Post-hook (Planned)
+│  Remov… ▲ destructive  │   … more below
+│  Restart stack         │ api-1  | Container api-1  Creating
+│  Stop stack            │ api-1  | Container api-1  Created
+│  Start stack           │ cache-1 | Container cache-1  Starting
+│  Update                │ web-1  | Container web-1  Starting
+│                        │ api-1  | Container api-1  Starting
+│Data                    │ cache-1 | Container cache-1  Started
+│  Data backup           │ web-1  | Container web-1  Started
+╰────────────────────────╯ api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   ✓ Target check (Done)
+│▸ Stack status          │   ✓ Environment check (Done)
+│                        │   ✓ Pre-hook (Done)
+│Operate                 │   ✓ Recheck input (Done)
+│  Remov… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack         │   · Post-hook (Planned)
+│  Stop stack            │   · Record history (Planned)
+│  Start stack           │ web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+│  Update                │ web-1  | 9a0f2d3c4b5a Pull complete
+│                        │ api-1  | Building 42.1s (5/7)
+│Data                    │ api-1  | 7c1b0e2d4f3a CACHED
+│  Data backup           │ api-1  | exporting to image
+│  Data … ▲ destructive  │ api-1  | naming to docker.io/library/acme-api
+│  Previ… ▲ destructive  │ cache-1 | Container cache-1  Creating
+│                        │ cache-1 | Container cache-1  Created
+│Settings                │ web-1  | Container web-1  Creating
+│  Scripts               │ web-1  | Container web-1  Created
+│    Custom              │ api-1  | Container api-1  Creating
+│    Git                 │ api-1  | Container api-1  Created
+│    S3                  │ cache-1 | Container cache-1  Starting
+│  Install Compose       │ web-1  | Container web-1  Starting
+│────────────────────────│ api-1  | Container api-1  Starting
+│ ▸ Stack status         │ cache-1 | Container cache-1  Started
+│ Show service state and │ web-1  | Container web-1  Started
+╰────────────────────────╯ api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Start stack
+│Inspect                 │
+│  Service shell         │ Running the task…
+│  Service logs          │   ✓ Target check (Done)
+│▸ Stack status          │   ✓ Environment check (Done)
+│                        │   ✓ Pre-hook (Done)
+│Operate                 │   ✓ Recheck input (Done)
+│  Remov… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack         │   · Post-hook (Planned)
+│  Stop stack            │   · Record history (Planned)
+│  Start stack           │ web-1  | Pulling nginx:alpine
+│  Update                │ web-1  | 9a0f2d3c4b5a Pulling fs layer
+│                        │ web-1  | 9a0f2d3c4b5a Downloading 12.4MB
+│Data                    │ web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+│  Data backup           │ web-1  | 9a0f2d3c4b5a Pull complete
+│  Data … ▲ destructive  │ api-1  | Building 42.1s (5/7)
+│  Previ… ▲ destructive  │ api-1  | 7c1b0e2d4f3a CACHED
+│                        │ api-1  | exporting to image
+│Settings                │ api-1  | naming to docker.io/library/acme-api
+│  Scripts               │ cache-1 | Container cache-1  Creating
+│    Custom              │ cache-1 | Container cache-1  Created
+│    Git                 │ web-1  | Container web-1  Creating
+│    S3                  │ web-1  | Container web-1  Created
+│  Install Compose       │ api-1  | Container api-1  Creating
+│  Secrets               │ api-1  | Container api-1  Created
+│  First setup           │ cache-1 | Container cache-1  Starting
+│  Environments          │ web-1  | Container web-1  Starting
+│    Create              │ api-1  | Container api-1  Starting
+│    Switch              │ cache-1 | Container cache-1  Started
+│                        │ web-1  | Container web-1  Started
+│                        │ api-1  | Container api-1  Started
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Stack status         │
+│ Show service state and │
+╰────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   … more above
+│▸ Stack status              │   ✓ Recheck input (Done)
+│                            │   ◐ Run task (Running)
+│Operate                     │   · Post-hook (Planned)
+│  Remove st… ▲ destructive  │   … more below
+│  Restart stack             │ api-1  | Container api-1  Creating
+│  Stop stack                │ api-1  | Container api-1  Created
+│  Start stack               │ cache-1 | Container cache-1  Starting
+│  Update                    │ web-1  | Container web-1  Starting
+│                            │ api-1  | Container api-1  Starting
+│Data                        │ cache-1 | Container cache-1  Started
+│  Data backup               │ web-1  | Container web-1  Started
+╰────────────────────────────╯ api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   ✓ Target check (Done)
+│▸ Stack status              │   ✓ Environment check (Done)
+│                            │   ✓ Pre-hook (Done)
+│Operate                     │   ✓ Recheck input (Done)
+│  Remove st… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack             │   · Post-hook (Planned)
+│  Stop stack                │   · Record history (Planned)
+│  Start stack               │ web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+│  Update                    │ web-1  | 9a0f2d3c4b5a Pull complete
+│                            │ api-1  | Building 42.1s (5/7)
+│Data                        │ api-1  | 7c1b0e2d4f3a CACHED
+│  Data backup               │ api-1  | exporting to image
+│  Data rest… ▲ destructive  │ api-1  | naming to docker.io/library/acme-api
+│  Previous … ▲ destructive  │ cache-1 | Container cache-1  Creating
+│                            │ cache-1 | Container cache-1  Created
+│Settings                    │ web-1  | Container web-1  Creating
+│  Scripts                   │ web-1  | Container web-1  Created
+│    Custom                  │ api-1  | Container api-1  Creating
+│    Git                     │ api-1  | Container api-1  Created
+│    S3                      │ cache-1 | Container cache-1  Starting
+│  Install Compose           │ web-1  | Container web-1  Starting
+│────────────────────────────│ api-1  | Container api-1  Starting
+│ ▸ Stack status             │ cache-1 | Container cache-1  Started
+│ Show service state and con │ web-1  | Container web-1  Started
+╰────────────────────────────╯ api-1  | Container api-1  Started
+[ctrl+c] safe cancel  [q] quit blocked  [PgUp/PgDn] scroll  [g/G] start/end
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Start stack
+│Inspect                     │
+│  Service shell             │ Running the task…
+│  Service logs              │   ✓ Target check (Done)
+│▸ Stack status              │   ✓ Environment check (Done)
+│                            │   ✓ Pre-hook (Done)
+│Operate                     │   ✓ Recheck input (Done)
+│  Remove st… ▲ destructive  │   ◐ Run task (Running)
+│  Restart stack             │   · Post-hook (Planned)
+│  Stop stack                │   · Record history (Planned)
+│  Start stack               │ web-1  | Pulling nginx:alpine
+│  Update                    │ web-1  | 9a0f2d3c4b5a Pulling fs layer
+│                            │ web-1  | 9a0f2d3c4b5a Downloading 12.4MB
+│Data                        │ web-1  | 9a0f2d3c4b5a Extracting 1.2MB
+│  Data backup               │ web-1  | 9a0f2d3c4b5a Pull complete
+│  Data rest… ▲ destructive  │ api-1  | Building 42.1s (5/7)
+│  Previous … ▲ destructive  │ api-1  | 7c1b0e2d4f3a CACHED
+│                            │ api-1  | exporting to image
+│Settings                    │ api-1  | naming to docker.io/library/acme-api
+│  Scripts                   │ cache-1 | Container cache-1  Creating
+│    Custom                  │ cache-1 | Container cache-1  Created
+│    Git                     │ web-1  | Container web-1  Creating
+│    S3                      │ web-1  | Container web-1  Created
+│  Install Compose           │ api-1  | Container api-1  Creating
+│  Secrets                   │ api-1  | Container api-1  Created
+│  First setup               │ cache-1 | Container cache-1  Starting
+│  Environments              │ web-1  | Container web-1  Starting
+│    Create                  │ api-1  | Container api-1  Starting
+│    Switch                  │ cache-1 | Container cache-1  Started
+│                            │ web-1  | Container web-1  Started
+│                            │ api-1  | Container api-1  Started
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Stack status             │
+│ Show service state and con │
+╰────────────────────────────╯
+[ctrl+c] safe cancel  [q] quit blocked

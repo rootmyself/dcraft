@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: wizard-list
+# theme: color
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d
+delete · esc cancel
+One per line
+
+
+[enter] Add/done  [esc] Cancel wizard
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d
+delete · esc cancel
+One per line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] Add/done  [esc] Cancel wizard
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d
+delete · esc cancel
+One per line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[enter] Add/done  [esc] Cancel wizard
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+One per line
+
+
+
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+One per line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Secrets
+
+Settings
+
+Step 1/1
+Volumes
+
+Enter a volume
+
+  * cache:/data:ro,Z
+> _
+1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+One per line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Secrets
+│Data                    │
+│  Data backup           │ Settings
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │ Step 1/1
+│                        │ Volumes
+│Settings                │
+│  Scripts               │ Enter a volume
+│    Custom              │
+│    Git                 │   * cache:/data:ro,Z
+│    S3                  │ > _
+│  Install Compose       │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│▸ Secrets               │ One per line
+│  First setup           │
+│                        │
+╰────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Secrets
+│Operate                 │
+│  Remov… ▲ destructive  │ Settings
+│  Restart stack         │
+│  Stop stack            │ Step 1/1
+│  Start stack           │ Volumes
+│  Update                │
+│                        │ Enter a volume
+│Data                    │
+│  Data backup           │   * cache:/data:ro,Z
+│  Data … ▲ destructive  │ > _
+│  Previ… ▲ destructive  │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│                        │ One per line
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│▸ Secrets               │
+│  First setup           │
+│  Environments          │
+│    Create              │
+│    Switch              │
+│────────────────────────│
+│ ▸ Secrets              │
+│ Save, inspect and remo │
+╰────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Secrets
+│Inspect                 │
+│  Service shell         │ Settings
+│  Service logs          │
+│  Stack status          │ Step 1/1
+│                        │ Volumes
+│Operate                 │
+│  Remov… ▲ destructive  │ Enter a volume
+│  Restart stack         │
+│  Stop stack            │   * cache:/data:ro,Z
+│  Start stack           │ > _
+│  Update                │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│                        │ One per line
+│Data                    │
+│  Data backup           │
+│  Data … ▲ destructive  │
+│  Previ… ▲ destructive  │
+│                        │
+│Settings                │
+│  Scripts               │
+│    Custom              │
+│    Git                 │
+│    S3                  │
+│  Install Compose       │
+│▸ Secrets               │
+│  First setup           │
+│  Environments          │
+│    Create              │
+│    Switch              │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Secrets              │
+│ Save, inspect and remo │
+╰────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Secrets
+│Data                        │
+│  Data backup               │ Settings
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │ Step 1/1
+│                            │ Volumes
+│Settings                    │
+│  Scripts                   │ Enter a volume
+│    Custom                  │
+│    Git                     │   * cache:/data:ro,Z
+│    S3                      │ > _
+│  Install Compose           │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│▸ Secrets                   │ One per line
+│  First setup               │
+│                            │
+╰────────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Secrets
+│Operate                     │
+│  Remove st… ▲ destructive  │ Settings
+│  Restart stack             │
+│  Stop stack                │ Step 1/1
+│  Start stack               │ Volumes
+│  Update                    │
+│                            │ Enter a volume
+│Data                        │
+│  Data backup               │   * cache:/data:ro,Z
+│  Data rest… ▲ destructive  │ > _
+│  Previous … ▲ destructive  │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│                            │ One per line
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│▸ Secrets                   │
+│  First setup               │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
+│────────────────────────────│
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
+╰────────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Secrets
+│Inspect                     │
+│  Service shell             │ Settings
+│  Service logs              │
+│  Stack status              │ Step 1/1
+│                            │ Volumes
+│Operate                     │
+│  Remove st… ▲ destructive  │ Enter a volume
+│  Restart stack             │
+│  Stop stack                │   * cache:/data:ro,Z
+│  Start stack               │ > _
+│  Update                    │ 1 · ↑↓ pick · enter add/edit/done · d delete · esc cancel
+│                            │ One per line
+│Data                        │
+│  Data backup               │
+│  Data rest… ▲ destructive  │
+│  Previous … ▲ destructive  │
+│                            │
+│Settings                    │
+│  Scripts                   │
+│    Custom                  │
+│    Git                     │
+│    S3                      │
+│  Install Compose           │
+│▸ Secrets                   │
+│  First setup               │
+│  Environments              │
+│    Create                  │
+│    Switch                  │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Secrets                  │
+│ Save, inspect and remove s │
+╰────────────────────────────╯
+[↑↓] Select  [enter] Add/done  [esc] Cancel wizard

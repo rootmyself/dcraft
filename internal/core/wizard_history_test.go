@@ -10,9 +10,9 @@ func wizardFeatureDescriptor() core.Descriptor {
 	return core.Descriptor{
 		Name:           "backup",
 		Section:        core.SectionData,
-		Title:          "데이터 백업",
-		Summary:        "데이터 백업.",
-		Usage:          "dcraft backup",
+		Title:          text("데이터 백업"),
+		Summary:        text("데이터 백업."),
+		Usage:          usage("dcraft backup"),
 		RecordsHistory: true,
 		Wizard:         true,
 	}

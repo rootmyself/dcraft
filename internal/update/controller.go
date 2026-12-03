@@ -121,8 +121,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoUpdater,
-			NextActions: []string{msgNoUpdaterAct},
+			Message:     text(msgNoUpdater),
+			NextActions: []string{text(msgNoUpdaterAct)},
 		})
 	}
 	ls, ok := c.store.(lockStore)
@@ -130,8 +130,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		return Payload{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoState,
-			NextActions: []string{msgNoStateAct},
+			Message:     text(msgNoState),
+			NextActions: []string{text(msgNoStateAct)},
 		})
 	}
 	opts = opts.withDefaults()
@@ -154,7 +154,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	declaredSource := state.NameSource("")
 	base := ""
 	var allocation state.NameAllocation
-	err = core.RunStage(in.Reporter, StageResolveProject, msgStageResolveProject, func() error {
+	err = core.RunStage(in.Reporter, StageResolveProject, text(msgStageResolveProject), func() error {
 		cfg, err := c.identity.ConfigInfo(ctx, target)
 		if err != nil {
 			return err
@@ -193,7 +193,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	// plan (baseline read), build, pull, apply, verify and record, and is always
 	// released.
 	var lock *state.StackLock
-	err = core.RunStage(in.Reporter, StageCoordinate, msgStageCoordinate, func() error {
+	err = core.RunStage(in.Reporter, StageCoordinate, text(msgStageCoordinate), func() error {
 		var err error
 		lock, err = ls.AcquireStackLock(ctx, target, state.LockHolder{
 			Action: "update", PID: c.pid, StartedAt: clock.Now(),
@@ -218,7 +218,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	}
 	defer func() { _ = lock.Release() }()
 
-	err = core.RunStage(in.Reporter, StageAllocateName, msgStageAllocateName, func() error {
+	err = core.RunStage(in.Reporter, StageAllocateName, text(msgStageAllocateName), func() error {
 		projects, err := c.identity.Projects(ctx)
 		if err != nil {
 			return err
@@ -248,7 +248,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	var model stack.UpdateModel
 	var baseline map[string]int
 	var plan Plan
-	err = core.RunStage(in.Reporter, StagePlan, msgStagePlan, func() error {
+	err = core.RunStage(in.Reporter, StagePlan, text(msgStagePlan), func() error {
 		var err error
 		model, err = c.updater.UpdateModel(ctx, opTarget)
 		if err != nil {
@@ -290,13 +290,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	built := []string{}
 	pulled := []string{}
 	if len(plan.BuildServices) == 0 {
-		skipStage(in.Reporter, StageBuild, msgStageBuild, msgBuildSkipped)
-		notices = append(notices, msgBuildSkipped)
+		skipStage(in.Reporter, StageBuild, text(msgStageBuild), text(msgBuildSkipped))
+		notices = append(notices, text(msgBuildSkipped))
 		if opts.NoCache || opts.BuildPull {
-			notices = append(notices, msgBuildOptIgnore)
+			notices = append(notices, text(msgBuildOptIgnore))
 		}
 	} else {
-		err = core.RunStage(in.Reporter, StageBuild, msgStageBuild, func() error {
+		err = core.RunStage(in.Reporter, StageBuild, text(msgStageBuild), func() error {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
@@ -309,7 +309,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 				if ctx.Err() != nil || errors.Is(buildErr, context.Canceled) || errors.Is(buildErr, context.DeadlineExceeded) {
 					return ctxError(ctx, buildErr)
 				}
-				return c.stageFailure(ctx, opTarget, msgStageBuild, buildErr, result.Output)
+				return c.stageFailure(ctx, opTarget, text(msgStageBuild), buildErr, result.Output)
 			}
 			return nil
 		})
@@ -320,13 +320,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	}
 
 	if !opts.Pull {
-		skipStage(in.Reporter, StagePull, msgStagePull, msgNoPullNotice)
-		notices = append(notices, msgNoPullNotice)
+		skipStage(in.Reporter, StagePull, text(msgStagePull), text(msgNoPullNotice))
+		notices = append(notices, text(msgNoPullNotice))
 	} else if len(plan.PullServices) == 0 {
-		skipStage(in.Reporter, StagePull, msgStagePull, msgPullSkipped)
-		notices = append(notices, msgPullSkipped)
+		skipStage(in.Reporter, StagePull, text(msgStagePull), text(msgPullSkipped))
+		notices = append(notices, text(msgPullSkipped))
 	} else {
-		err = core.RunStage(in.Reporter, StagePull, msgStagePull, func() error {
+		err = core.RunStage(in.Reporter, StagePull, text(msgStagePull), func() error {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
@@ -334,9 +334,9 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 			if pullErr != nil {
 				hint := ""
 				if looksLikePullDenied(result.Output + " " + pullErr.Error()) {
-					hint = msgPullFailedHint
+					hint = text(msgPullFailedHint)
 				}
-				return c.stageFailure(ctx, opTarget, msgStagePull, pullErr, hint)
+				return c.stageFailure(ctx, opTarget, text(msgStagePull), pullErr, hint)
 			}
 			return nil
 		})
@@ -346,7 +346,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		pulled = append(pulled, plan.PullServices...)
 	}
 
-	err = core.RunStage(in.Reporter, StageApply, msgStageApply, func() error {
+	err = core.RunStage(in.Reporter, StageApply, text(msgStageApply), func() error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -362,7 +362,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 			if ctx.Err() != nil || errors.Is(applyErr, context.Canceled) || errors.Is(applyErr, context.DeadlineExceeded) {
 				return ctxError(ctx, applyErr)
 			}
-			return c.stageFailure(ctx, opTarget, msgStageApply, applyErr, result.Output)
+			return c.stageFailure(ctx, opTarget, text(msgStageApply), applyErr, result.Output)
 		}
 		return nil
 	})
@@ -375,7 +375,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 
 	var outcome readiness.Outcome
 	if in.Reporter != nil {
-		in.Reporter.Begin(StageVerify, msgStageVerify)
+		in.Reporter.Begin(StageVerify, text(msgStageVerify))
 	}
 	outcome, err = c.observe(ctx, opTarget, defs, baseline, opts.Timeout)
 	if err != nil {
@@ -420,7 +420,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 		Notices:      notices,
 	}}
 	if len(services) > 0 {
-		payload.Update.Notices = append(payload.Update.Notices, msgGoodMultiNotice)
+		payload.Update.Notices = append(payload.Update.Notices, text(msgGoodMultiNotice))
 	}
 
 	if ctxErr := ctx.Err(); ctxErr != nil {
@@ -429,17 +429,17 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 	if captureErr != nil {
 		payload.Update.RecordStatus = RecordFailed
 		payload.Update.RecordDetail = recordErrorDetail(captureErr)
-		payload.Update.Notices = append(payload.Update.Notices, msgGoodRecordFailed)
-		skipStage(in.Reporter, StageRecord, msgStageRecord, msgGoodRecordFailed)
+		payload.Update.Notices = append(payload.Update.Notices, text(msgGoodRecordFailed))
+		skipStage(in.Reporter, StageRecord, text(msgStageRecord), text(msgGoodRecordFailed))
 	} else if capture.record == nil {
 		// There was no healthy running pre-update deployment. dcraft does not
 		// invent a record and never overwrites an existing one.
 		payload.Update.RecordStatus = RecordSkipped
-		payload.Update.Notices = append(payload.Update.Notices, msgGoodNotCaptured)
-		skipStage(in.Reporter, StageRecord, msgStageRecord, msgGoodNotCaptured)
+		payload.Update.Notices = append(payload.Update.Notices, text(msgGoodNotCaptured))
+		skipStage(in.Reporter, StageRecord, text(msgStageRecord), text(msgGoodNotCaptured))
 	} else {
 		var recorded *state.GoodVersion
-		recordErr := core.RunStage(in.Reporter, StageRecord, msgStageRecord, func() error {
+		recordErr := core.RunStage(in.Reporter, StageRecord, text(msgStageRecord), func() error {
 			rec, err := c.publishCaptured(ctx, in, *capture.record)
 			if err != nil {
 				return err
@@ -453,7 +453,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 			}
 			payload.Update.RecordStatus = RecordFailed
 			payload.Update.RecordDetail = recordErrorDetail(recordErr)
-			payload.Update.Notices = append(payload.Update.Notices, msgGoodRecordFailed)
+			payload.Update.Notices = append(payload.Update.Notices, text(msgGoodRecordFailed))
 		} else {
 			// SaveGoodVersion checks cancellation immediately before publishing.
 			// A cancellation that arrives after the rename means the record is
@@ -461,11 +461,11 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation, opts Options) 
 			// report the whole verified update as canceled. Report success with a
 			// notice instead.
 			if ctx.Err() != nil {
-				payload.Update.Notices = append(payload.Update.Notices, msgGoodLateCancel)
+				payload.Update.Notices = append(payload.Update.Notices, text(msgGoodLateCancel))
 			}
 			payload.Update.RecordStatus = RecordRecorded
 			payload.Update.GoodVersion = recorded
-			payload.Update.Notices = append(payload.Update.Notices, msgGoodRecorded, msgGoodRetentionNote)
+			payload.Update.Notices = append(payload.Update.Notices, text(msgGoodRecorded), text(msgGoodRetentionNote))
 		}
 	}
 	payload.Update.Notices = nonNil(payload.Update.Notices)
@@ -481,8 +481,8 @@ func normalizeServices(raw []string) ([]string, error) {
 			return nil, core.Fail(core.Diagnostic{
 				Category:    core.CategoryServiceUnknown,
 				Severity:    core.SeverityError,
-				Message:     msgEmptyService,
-				NextActions: []string{msgEmptyServiceAct},
+				Message:     text(msgEmptyService),
+				NextActions: []string{text(msgEmptyServiceAct)},
 			})
 		}
 		if seen[name] {
@@ -515,9 +515,9 @@ func validateServices(selected, configured []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf("갱신 대상 서비스 찾지 못함: %s", strings.Join(unknown, ", ")),
-		Detail:      "사용 가능한 서비스: " + strings.Join(configured, ", "),
-		NextActions: []string{"-s/--service에 설정된 서비스 이름 사용.", "dcraft status로 서비스 목록 확인."},
+		Message:     text(msgServiceUnknown, strings.Join(unknown, ", ")),
+		Detail:      text(msgAvailableServices) + strings.Join(configured, ", "),
+		NextActions: []string{text(msgServiceUnknownActOne), text(msgServiceUnknownActTwo)},
 	})
 }
 
@@ -562,9 +562,9 @@ func (c *Controller) checkLocalImages(ctx context.Context, model stack.UpdateMod
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryImageMissing,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgImageMissing, strings.Join(missing, ", ")),
+		Message:     text(msgImageMissing, strings.Join(missing, ", ")),
 		Detail:      "no_pull",
-		NextActions: []string{msgImageMissingAct, msgImageMissingAct2},
+		NextActions: []string{text(msgImageMissingAct), text(msgImageMissingAct2)},
 	})
 }
 
@@ -581,14 +581,14 @@ func (c *Controller) stageFailure(ctx context.Context, target core.Target, stage
 		output = append(output, cause.Error())
 	}
 	detail := strings.Join(output, "\n")
-	actions := []string{msgUpdateFailedOne, msgUpdateFailedTwo, msgUpdateFailedThree, msgUpdateFailedFour}
+	actions := []string{text(msgUpdateFailedOne), text(msgUpdateFailedTwo), text(msgUpdateFailedThree), text(msgUpdateFailedFour)}
 	if strings.Contains(strings.ToLower(detail), "pull access denied") || strings.Contains(strings.ToLower(detail), "repository does not exist") {
-		detail += "\n" + msgPullFailedHint
+		detail += "\n" + text(msgPullFailedHint)
 	}
 	return core.FailCause(cause, core.Diagnostic{
 		Category:    core.CategoryUpdateFailed,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgUpdateFailed, stageTitle, observed),
+		Message:     text(msgUpdateFailed, stageTitle, observed),
 		Detail:      truncate(detail, 900),
 		NextActions: actions,
 	})
@@ -597,10 +597,10 @@ func (c *Controller) stageFailure(ctx context.Context, target core.Target, stage
 func (c *Controller) observedState(ctx context.Context, target core.Target) string {
 	containers, err := c.updater.Containers(ctx, target)
 	if err != nil || ctx.Err() != nil {
-		return msgStateUnreadable
+		return text(msgStateUnreadable)
 	}
 	if len(containers) == 0 {
-		return msgStateNoContainer
+		return text(msgStateNoContainer)
 	}
 	running, restarts, exited := 0, 0, 0
 	for _, container := range containers {
@@ -612,7 +612,7 @@ func (c *Controller) observedState(ctx context.Context, target core.Target) stri
 			exited++
 		}
 	}
-	return fmt.Sprintf("컨테이너 %d개 중 실행 %d개 · 재시작 합계 %d회 · 종료 %d개", len(containers), running, restarts, exited)
+	return text(msgContainerSummary, len(containers), running, restarts, exited)
 }
 
 // preUpdateCapture is the deployment observed immediately before an update.
@@ -834,16 +834,16 @@ func recordErrorDetail(err error) string {
 
 func readinessFailure(outcome readiness.Outcome, timeout time.Duration) error {
 	summary := readiness.Summary(outcome.Services)
-	message := fmt.Sprintf(msgReadinessFailed, summary)
+	message := text(msgReadinessFailed, summary)
 	if outcome.TimedOut {
-		message = fmt.Sprintf(msgReadinessTimeout, formatTimeout(timeout), summary)
+		message = text(msgReadinessTimeout, formatTimeout(timeout), summary)
 	}
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryReadinessFailed,
 		Severity:    core.SeverityError,
 		Message:     message,
-		Detail:      readiness.InstanceSummary(outcome.Services, msgReadinessNoState, false),
-		NextActions: []string{msgReadinessFailedOne, msgReadinessFailedTwo, msgReadinessFailed3, msgReadinessFailed4},
+		Detail:      readiness.InstanceSummary(outcome.Services, text(msgReadinessNoState), false),
+		NextActions: []string{text(msgReadinessFailedOne), text(msgReadinessFailedTwo), text(msgReadinessFailed3), text(msgReadinessFailed4)},
 	})
 }
 
@@ -855,17 +855,17 @@ func translateNameError(err error, target core.Target) error {
 	if errors.As(err, &conflict) {
 		owner := conflict.OwnerDir
 		if conflict.OwnerEnvironment != "" {
-			owner += " (환경 " + conflict.OwnerEnvironment + ")"
+			owner += text(msgOwnerEnvironment) + conflict.OwnerEnvironment + ")"
 		}
 		if conflict.External {
-			owner += " (dcraft 관리 밖의 기존 Compose 프로젝트)"
+			owner += text(msgOwnerExternal)
 		}
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryProjectNameConflict,
 			Severity:    core.SeverityError,
-			Message:     fmt.Sprintf("%s: %s", msgNameConflict, conflict.Name),
-			Detail:      fmt.Sprintf("요청한 폴더: %s; 사용 중인 폴더: %s", target.ProjectDir, owner),
-			NextActions: []string{msgNameConflict1, msgNameConflict2, msgNameConflict3},
+			Message:     fmt.Sprintf("%s: %s", text(msgNameConflict), conflict.Name),
+			Detail:      text(msgOwnerFolders, target.ProjectDir, owner),
+			NextActions: []string{text(msgNameConflict1), text(msgNameConflict2), text(msgNameConflict3)},
 		})
 	}
 	return core.FailCause(err, stateFailedDiagnostic(err))
@@ -874,14 +874,14 @@ func translateNameError(err error, target core.Target) error {
 func stackBusyDiagnostic(busy *state.BusyError) core.Diagnostic {
 	detail := busy.Error()
 	if busy.HasHolder && busy.Holder.StartedAt.IsZero() {
-		detail = fmt.Sprintf("진행 중인 작업: %s (PID %d)", busy.Holder.Action, busy.Holder.PID)
+		detail = text(msgBusyHolder, busy.Holder.Action, busy.Holder.PID)
 	}
 	return core.Diagnostic{
 		Category:    core.CategoryStackBusy,
 		Severity:    core.SeverityError,
-		Message:     msgStackBusy,
+		Message:     text(msgStackBusy),
 		Detail:      detail,
-		NextActions: []string{msgStackBusyOne, msgStackBusyTwo},
+		NextActions: []string{text(msgStackBusyOne), text(msgStackBusyTwo)},
 	}
 }
 
@@ -889,9 +889,9 @@ func stateFailedDiagnostic(err error) core.Diagnostic {
 	return core.Diagnostic{
 		Category:    core.CategoryStateFailed,
 		Severity:    core.SeverityError,
-		Message:     msgStateFailed,
+		Message:     text(msgStateFailed),
 		Detail:      truncate(err.Error(), 500),
-		NextActions: []string{msgStateFailOne, msgStateFailTwo},
+		NextActions: []string{text(msgStateFailOne), text(msgStateFailTwo)},
 	}
 }
 

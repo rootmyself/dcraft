@@ -2,6 +2,7 @@ package exec
 
 import (
 	"fmt"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"strings"
 )
 
@@ -10,7 +11,7 @@ import (
 // quotes and backslash escapes; it performs no variable, glob or operator
 // expansion. The CLI never uses this: there the user supplies the exact argv
 // after `--`.
-func splitCommand(input string) ([]string, error) {
+func splitCommand(input string, cat *i18n.Catalog) ([]string, error) {
 	var args []string
 	var current strings.Builder
 	inSingle, inDouble := false, false
@@ -43,16 +44,16 @@ func splitCommand(input string) ([]string, error) {
 		}
 	}
 	if escaped {
-		return nil, fmt.Errorf("명령이 역슬래시로 끝남")
+		return nil, fmt.Errorf("%s", text(cat, msgCommandTrailingBackslash))
 	}
 	if inSingle || inDouble {
-		return nil, fmt.Errorf("명령의 따옴표가 닫히지 않았음")
+		return nil, fmt.Errorf("%s", text(cat, msgCommandUnclosedQuote))
 	}
 	if hasToken {
 		args = append(args, current.String())
 	}
 	if len(args) == 0 {
-		return nil, fmt.Errorf("명령이 비어 있음")
+		return nil, fmt.Errorf("%s", text(cat, msgCommandEmpty))
 	}
 	return args, nil
 }

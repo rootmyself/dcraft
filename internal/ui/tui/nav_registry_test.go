@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // The navigation grouping must come from the registry, not from a second loop
@@ -15,8 +16,9 @@ import (
 // look right, so the observable check is the order and the membership the
 // contract's tree produces.
 func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
-	features := goldenBaseFeatures()
-	m := newGoldenModel(t, features...)
+	lang := goldenKorean()
+	features := goldenBaseFeatures(lang)
+	m := newGoldenModel(t, lang, features...)
 	resize(t, m, 120, 40)
 
 	tree := m.registry.MenuBySection(nil)
@@ -28,9 +30,9 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	var want []string
 	for _, section := range tree.Sections {
 		for _, entry := range section.Entries {
-			want = append(want, entry.Entry.Label)
+			want = append(want, entry.Entry.Label.String(i18n.MustNew()))
 			for _, child := range entry.Children {
-				want = append(want, child.Entry.Label)
+				want = append(want, child.Entry.Label.String(i18n.MustNew()))
 			}
 		}
 	}
@@ -42,7 +44,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 				rendered = append(rendered, row.group.label)
 				continue
 			}
-			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label)
+			rendered = append(rendered, nav.entries[row.entryIndex].menu.Entry.Label.String(i18n.MustNew()))
 		}
 	}
 	if strings.Join(rendered, "|") != strings.Join(want, "|") {
@@ -61,7 +63,7 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 	// A heading is never addressable: every index names a non-group entry.
 	for _, entry := range nav.entries {
 		if entry.menu.Group {
-			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label)
+			t.Fatalf("menu index %d addresses the heading %q", entry.index, entry.menu.Entry.Label.String(i18n.MustNew()))
 		}
 	}
 }
@@ -69,14 +71,15 @@ func TestNavigationConsumesTheRegistryGrouping(t *testing.T) {
 // Every surface the human interfaces draw for the same stack state agrees.
 // This is the cross-package equality check that pins the shared mapping.
 func TestServiceScopeAndStatusTableAgreeOnStateAndHealth(t *testing.T) {
+	lang := goldenKorean()
 	catalog := &catalogStatus{
-		stubFeature: &stubFeature{desc: goldenStatusDescriptor(), body: "상태 결과"},
+		stubFeature: &stubFeature{desc: goldenStatusDescriptor(lang), body: "상태 결과"},
 		services:    goldenServiceCatalog(4),
 	}
-	stop := &serviceCaptureFeature{desc: serviceDescriptor("stop"), body: "중지 결과"}
-	features := replaceFeature(goldenBaseFeatures(), "status", catalog)
+	stop := &serviceCaptureFeature{desc: goldenServiceDescriptor(lang, "stop"), body: "중지 결과"}
+	features := replaceFeature(goldenBaseFeatures(lang), "status", catalog)
 	features = replaceFeature(features, "stop", stop)
-	m := newGoldenModel(t, features...)
+	m := newGoldenModel(t, lang, features...)
 	if err := chooseFeatureNamed(t, m, "stop"); err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +136,7 @@ func TestStatusTableStateColumnUsesTheSharedLabels(t *testing.T) {
 // The filter narrows the registry tree without re-grouping it: a filtered menu
 // keeps section headings for the sections that still have a match.
 func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
-	m := newGoldenModel(t, goldenBaseFeatures()...)
+	m := newGoldenModel(t, goldenKorean(), goldenBaseFeatures(goldenKorean())...)
 	resize(t, m, 120, 40)
 	pressKey(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("/")})
 	pressKey(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("스택")})
@@ -147,14 +150,14 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 			if row.group != nil {
 				continue
 			}
-			label := nav.entries[row.entryIndex].menu.Entry.Label
+			label := nav.entries[row.entryIndex].menu.Entry.Label.String(i18n.MustNew())
 			if !strings.Contains(label, "스택") {
 				t.Fatalf("filtered menu kept %q", label)
 			}
 		}
-		idx := sectionIndex(section.section.KoreanLabel())
+		idx := sectionIndex(i18n.MustNew().Text(section.section.MsgID()))
 		if idx <= last {
-			t.Fatalf("section %q is out of order", section.section.KoreanLabel())
+			t.Fatalf("section %q is out of order", i18n.MustNew().Text(section.section.MsgID()))
 		}
 		last = idx
 	}
@@ -162,7 +165,7 @@ func TestFilteredNavigationKeepsRegistrySectionOrder(t *testing.T) {
 
 func sectionIndex(title string) int {
 	for i, section := range core.Sections() {
-		if section.KoreanLabel() == title {
+		if i18n.MustNew().Text(section.MsgID()) == title {
 			return i
 		}
 	}

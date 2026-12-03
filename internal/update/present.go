@@ -15,7 +15,7 @@ import (
 func Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return msgNoUpdater
+		return text(msgNoUpdater)
 	}
 	var b strings.Builder
 	writeTarget(&b, res, payload.Update)
@@ -39,18 +39,18 @@ func payloadFrom(data any) (Payload, bool) {
 }
 
 func writeTarget(b *strings.Builder, res core.Result, report Report) {
-	fmt.Fprintf(b, "%s: %s\n", msgSuccessProject, report.ProjectName)
-	fmt.Fprintf(b, "%s: %s\n", msgSuccessFolder, res.Target.ProjectDir)
-	writeList(b, msgSuccessFiles, res.Target.Files, msgSuccessNone)
-	writeList(b, msgSuccessEnvFiles, res.Target.EnvFiles, msgSuccessNone)
-	writeList(b, msgSuccessProfiles, res.Target.Profiles, msgSuccessNone)
+	fmt.Fprintf(b, "%s: %s\n", text(msgSuccessProject), report.ProjectName)
+	fmt.Fprintf(b, "%s: %s\n", text(msgSuccessFolder), res.Target.ProjectDir)
+	writeList(b, text(msgSuccessFiles), res.Target.Files, text(msgSuccessNone))
+	writeList(b, text(msgSuccessEnvFiles), res.Target.EnvFiles, text(msgSuccessNone))
+	writeList(b, text(msgSuccessProfiles), res.Target.Profiles, text(msgSuccessNone))
 	if res.Target.Environment != "" {
-		fmt.Fprintf(b, "%s: %s\n", msgSuccessEnv, res.Target.Environment)
+		fmt.Fprintf(b, "%s: %s\n", text(msgSuccessEnv), res.Target.Environment)
 	}
 	if report.Scope == "services" {
-		fmt.Fprintf(b, "%s: %s\n", msgSuccessServices, strings.Join(report.Services, ", "))
+		fmt.Fprintf(b, "%s: %s\n", text(msgSuccessServices), strings.Join(report.Services, ", "))
 	} else {
-		fmt.Fprintf(b, "%s: %s\n", msgSuccessServices, msgSuccessWhole)
+		fmt.Fprintf(b, "%s: %s\n", text(msgSuccessServices), text(msgSuccessWhole))
 	}
 }
 
@@ -65,74 +65,74 @@ func writeList(b *strings.Builder, label string, items []string, empty string) {
 func renderSuccess(payload Payload, width int) string {
 	report := payload.Update
 	var b strings.Builder
-	title := msgSuccessHeader
+	title := text(msgSuccessHeader)
 	if !report.Verified {
-		title = msgSuccessUnverified
+		title = text(msgSuccessUnverified)
 	}
 	fmt.Fprintf(&b, "%s\n", title)
-	b.WriteString(msgSuccessWork + "\n")
-	fmt.Fprintf(&b, "  - %s: %s\n", msgSuccessBuild, listOrNone(report.Built))
-	fmt.Fprintf(&b, "  - %s: %s\n", msgSuccessPull, listOrNone(report.Pulled))
-	apply := msgPlanDefaultRecreate
+	b.WriteString(text(msgSuccessWork) + "\n")
+	fmt.Fprintf(&b, "  - %s: %s\n", text(msgSuccessBuild), listOrNone(report.Built))
+	fmt.Fprintf(&b, "  - %s: %s\n", text(msgSuccessPull), listOrNone(report.Pulled))
+	apply := text(msgPlanDefaultRecreate)
 	if report.Options.ForceRecreate {
-		apply = msgPlanForceRecreate
+		apply = text(msgPlanForceRecreate)
 	}
-	fmt.Fprintf(&b, "  - %s:%s\n", msgSuccessApply, apply)
-	b.WriteString("\n" + msgSuccessReadiness + "\n")
+	fmt.Fprintf(&b, "  - %s:%s\n", text(msgSuccessApply), apply)
+	b.WriteString("\n" + text(msgSuccessReadiness) + "\n")
 	if len(report.Readiness) == 0 {
-		fmt.Fprintf(&b, "  %s\n", msgSuccessNone)
+		fmt.Fprintf(&b, "  %s\n", text(msgSuccessNone))
 	}
 	for _, svc := range report.Readiness {
 		fmt.Fprintf(&b, "  - %s: %s (%s)\n", svc.Service, readinessLabel(svc), readinessDetailText(svc))
 	}
-	b.WriteString("\n" + msgSuccessRecord + "\n")
+	b.WriteString("\n" + text(msgSuccessRecord) + "\n")
 	switch report.RecordStatus {
 	case RecordRecorded:
 		for _, line := range goodVersionSummary(report.GoodVersion) {
 			b.WriteString(line + "\n")
 		}
 		if report.GoodVersion != nil {
-			fmt.Fprintf(&b, "  %s\n", msgGoodRetentionNote)
+			fmt.Fprintf(&b, "  %s\n", text(msgGoodRetentionNote))
 		}
 	case RecordFailed:
-		fmt.Fprintf(&b, "  %s\n", msgGoodRecordFailed)
+		fmt.Fprintf(&b, "  %s\n", text(msgGoodRecordFailed))
 		if strings.TrimSpace(report.RecordDetail) != "" {
 			fmt.Fprintf(&b, "  %s\n", report.RecordDetail)
 		}
 	default:
-		fmt.Fprintf(&b, "  %s\n", msgSuccessNone)
+		fmt.Fprintf(&b, "  %s\n", text(msgSuccessNone))
 	}
 	if len(report.Notices) > 0 {
-		core.WriteSection(&b, "주의")
+		core.WriteSection(&b, text(msgCaution))
 		for _, notice := range report.Notices {
 			fmt.Fprintf(&b, "  - %s\n", notice)
 		}
 	}
-	b.WriteString("\n" + msgSuccessNext + "\n")
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextStatus)
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextUpdate)
-	fmt.Fprintf(&b, "  - %s\n", msgSuccessNextRoll)
+	b.WriteString("\n" + text(msgSuccessNext) + "\n")
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextStatus))
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextUpdate))
+	fmt.Fprintf(&b, "  - %s\n", text(msgSuccessNextRoll))
 	return core.NormalizeSections(b.String())
 }
 
 func readinessLabel(svc stack.ServiceReadiness) string {
 	switch svc.Status {
 	case stack.ReadinessHealthy:
-		return "실행 중 · " + msgHealthVerified
+		return text(msgRunningPrefix) + text(msgHealthVerified)
 	case stack.ReadinessRunningUnverified:
-		return "실행 중 · " + msgHealthUnverified
+		return text(msgRunningPrefix) + text(msgHealthUnverified)
 	case stack.ReadinessUnhealthy:
-		return msgHealthUnhealthy
+		return text(msgHealthUnhealthy)
 	case stack.ReadinessRestarting:
-		return msgStateRestarting
+		return text(msgStateRestarting)
 	case stack.ReadinessExited:
-		return msgStateExited
+		return text(msgStateExited)
 	case stack.ReadinessNotStarted:
-		return msgStateNotStarted
+		return text(msgStateNotStarted)
 	case stack.ReadinessNotCreated:
-		return msgStateMissing
+		return text(msgStateMissing)
 	case stack.ReadinessTimeout:
-		return msgStateTimeout
+		return text(msgStateTimeout)
 	default:
 		return string(svc.Status)
 	}
@@ -141,9 +141,9 @@ func readinessLabel(svc stack.ServiceReadiness) string {
 func readinessDetailText(svc stack.ServiceReadiness) string {
 	parts := []string{}
 	if svc.HealthcheckConfigured {
-		parts = append(parts, "healthcheck 설정됨")
+		parts = append(parts, text(msgHealthcheckConfigured))
 	} else {
-		parts = append(parts, "healthcheck 없음")
+		parts = append(parts, text(msgHealthcheckNone))
 	}
 	if svc.Detail != "" {
 		parts = append(parts, svc.Detail)
@@ -153,7 +153,7 @@ func readinessDetailText(svc stack.ServiceReadiness) string {
 
 func listOrNone(items []string) string {
 	if len(items) == 0 {
-		return msgSuccessNone
+		return text(msgSuccessNone)
 	}
 	return strings.Join(items, ", ")
 }

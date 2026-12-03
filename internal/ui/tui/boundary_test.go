@@ -21,7 +21,7 @@ func TestBoundary40ColumnsFrameIntegrity(t *testing.T) {
 	for _, screen := range goldenScreens() {
 		screen := screen
 		t.Run(screen.name, func(t *testing.T) {
-			m := screen.build(t)
+			m := screen.build(t, goldenKorean())
 			resize(t, m, 40, 18)
 			lines := viewLines(t, m)
 			if len(lines) != 18 {
@@ -82,8 +82,9 @@ func TestBoundaryKoreanDisplayWidth(t *testing.T) {
 	// The frame's rows are exactly the terminal width even though the Korean
 	// content has fewer runes than cells: a rune-count layout would leave the
 	// rows short.
-	features := goldenBaseFeatures()
-	m := newGoldenModel(t, features...)
+	lang := goldenKorean()
+	features := goldenBaseFeatures(lang)
+	m := newGoldenModel(t, lang, features...)
 	resize(t, m, 80, 30)
 	for i, line := range viewLines(t, m) {
 		if got := visual.Width(line); got != 80 {

@@ -227,10 +227,10 @@ var (
 func Validate(r Reference) error {
 	service := strings.TrimSpace(r.Service)
 	if service == "" {
-		return &ValidationError{Field: "service", Reason: "서비스 이름이 비어 있음."}
+		return &ValidationError{Field: "service", Reason: text(msgValidationServiceEmpty)}
 	}
 	if !serviceNameRe.MatchString(service) || strings.ContainsAny(service, " \t") {
-		return &ValidationError{Field: "service", Reason: "서비스 이름에 사용할 수 없는 문자가 있음: " + service}
+		return &ValidationError{Field: "service", Reason: text(msgValidationServiceChars, service)}
 	}
 
 	switch r.Phase {
@@ -241,17 +241,17 @@ func Validate(r Reference) error {
 		if r.Delivery != DeliveryFile {
 			return &ValidationError{
 				Field:  "delivery",
-				Reason: "빌드 시점 비밀값은 BuildKit secret mount(file)로만 전달. delivery를 file로 지정하거나 생략.",
+				Reason: text(msgValidationBuildDelivery),
 			}
 		}
 	default:
-		return &ValidationError{Field: "phase", Reason: "지원하지 않는 단계: " + string(r.Phase)}
+		return &ValidationError{Field: "phase", Reason: text(msgValidationPhase, string(r.Phase))}
 	}
 
 	switch r.Delivery {
 	case DeliveryEnvironment, DeliveryFile:
 	default:
-		return &ValidationError{Field: "delivery", Reason: "delivery 값이 지원되지 않음: " + string(r.Delivery)}
+		return &ValidationError{Field: "delivery", Reason: text(msgValidationDelivery, string(r.Delivery))}
 	}
 
 	switch r.Source {
@@ -261,10 +261,10 @@ func Validate(r Reference) error {
 		}
 		ref := strings.TrimSpace(r.Ref)
 		if ref == "" {
-			return &ValidationError{Field: "ref", Reason: "환경변수 이름이 비어 있음."}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationEnvEmpty)}
 		}
 		if !envNameRe.MatchString(ref) {
-			return &ValidationError{Field: "ref", Reason: "환경변수 이름이 올바르지 않음: " + ref}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationEnvName, ref)}
 		}
 	case SourceFile:
 		if err := rejectAWSOnlyFields(r); err != nil {
@@ -272,34 +272,34 @@ func Validate(r Reference) error {
 		}
 		ref := strings.TrimSpace(r.Ref)
 		if ref == "" {
-			return &ValidationError{Field: "ref", Reason: "파일 경로가 비어 있음."}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationFileEmpty)}
 		}
 		if controlRe.MatchString(ref) {
-			return &ValidationError{Field: "ref", Reason: "파일 경로에 제어 문자 사용 불가."}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationFileControl)}
 		}
 		if strings.HasSuffix(ref, string(filepath.Separator)) {
-			return &ValidationError{Field: "ref", Reason: "파일 경로가 폴더로 끝남: " + ref}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationFileTrailing, ref)}
 		}
 	case SourceAWS:
 		if err := validateAWSReference(r); err != nil {
 			return err
 		}
 	default:
-		return &ValidationError{Field: "source", Reason: "지원하지 않는 원본 종류: " + string(r.Source)}
+		return &ValidationError{Field: "source", Reason: text(msgValidationSource, string(r.Source))}
 	}
 
 	target := r.EffectiveTarget()
 	if target == "" {
-		return &ValidationError{Field: "target", Reason: "전달 대상 이름 정 불가. target을 지정."}
+		return &ValidationError{Field: "target", Reason: text(msgValidationTargetMissing)}
 	}
 	if controlRe.MatchString(target) || strings.ContainsAny(target, " \t/\\") || target == "." || target == ".." {
-		return &ValidationError{Field: "target", Reason: "target 이름이 올바르지 않음: " + target}
+		return &ValidationError{Field: "target", Reason: text(msgValidationTargetName, target)}
 	}
 	if r.Delivery == DeliveryEnvironment && !envNameRe.MatchString(target) {
-		return &ValidationError{Field: "target", Reason: "target 환경변수 이름이 올바르지 않음: " + target}
+		return &ValidationError{Field: "target", Reason: text(msgValidationTargetEnv, target)}
 	}
 	if r.Delivery == DeliveryFile && !secretNameRe.MatchString(target) {
-		return &ValidationError{Field: "target", Reason: "target 파일 비밀값 이름이 올바르지 않음: " + target}
+		return &ValidationError{Field: "target", Reason: text(msgValidationTargetFile, target)}
 	}
 	return nil
 }
@@ -315,7 +315,7 @@ func validateAWSReference(r Reference) error {
 	// target keeps the container variable/file name intentional instead of
 	// deriving it from an ARN suffix.
 	if strings.TrimSpace(r.Target) == "" {
-		return &ValidationError{Field: "target", Reason: "AWS 원본은 전달 대상 이름을 target으로 지정 필요."}
+		return &ValidationError{Field: "target", Reason: text(msgValidationAWSTarget)}
 	}
 	return nil
 }
@@ -325,39 +325,39 @@ func validateAWSReference(r Reference) error {
 func validateAWSSelector(r Reference) error {
 	ref := strings.TrimSpace(r.Ref)
 	if ref == "" {
-		return &ValidationError{Field: "ref", Reason: "ref(AWS 비밀값 이름 또는 ARN)가 비어 있음."}
+		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefEmpty)}
 	}
 	if len(ref) > 2048 || controlRe.MatchString(ref) {
-		return &ValidationError{Field: "ref", Reason: "ref(AWS 비밀값 이름 또는 ARN)에 사용할 수 없는 문자가 있음."}
+		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefChars)}
 	}
 	if strings.HasPrefix(ref, "-") {
-		return &ValidationError{Field: "ref", Reason: "ref는 '-'로 시작 불가."}
+		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefDash)}
 	}
 	switch {
 	case awsSecretNameRe.MatchString(ref):
 	case awsARNRe.MatchString(ref):
 	default:
 		if strings.Contains(ref, ":") {
-			return &ValidationError{Field: "ref", Reason: "ref 값이 AWS Secrets Manager ARN 형식이 아님: " + ref}
+			return &ValidationError{Field: "ref", Reason: text(msgValidationAWSARN, ref)}
 		}
-		return &ValidationError{Field: "ref", Reason: "ref 값에 사용할 수 없는 문자가 있음: " + ref}
+		return &ValidationError{Field: "ref", Reason: text(msgValidationAWSRefInvalid, ref)}
 	}
 
 	if field := strings.TrimSpace(r.Field); field != "" {
 		if len(field) > 512 || controlRe.MatchString(field) {
-			return &ValidationError{Field: "field", Reason: "field 경로에 사용할 수 없는 문자가 있음."}
+			return &ValidationError{Field: "field", Reason: text(msgValidationAWSFieldChars)}
 		}
 		for _, segment := range strings.Split(field, ".") {
 			if !awsFieldSegmentRe.MatchString(segment) {
-				return &ValidationError{Field: "field", Reason: "field 경로가 올바르지 않음: " + field}
+				return &ValidationError{Field: "field", Reason: text(msgValidationAWSFieldPath, field)}
 			}
 		}
 	}
 	if region := strings.TrimSpace(r.Region); region != "" && !awsRegionRe.MatchString(region) {
-		return &ValidationError{Field: "region", Reason: "region(리전) 값이 올바르지 않음: " + region}
+		return &ValidationError{Field: "region", Reason: text(msgValidationAWSRegion, region)}
 	}
 	if profile := strings.TrimSpace(r.Profile); profile != "" && !awsProfileRe.MatchString(profile) {
-		return &ValidationError{Field: "profile", Reason: "profile 이름이 올바르지 않음: " + profile}
+		return &ValidationError{Field: "profile", Reason: text(msgValidationAWSProfile, profile)}
 	}
 	return nil
 }
@@ -367,13 +367,13 @@ func validateAWSSelector(r Reference) error {
 // connection look different from what is delivered.
 func rejectAWSOnlyFields(r Reference) error {
 	if strings.TrimSpace(r.Field) != "" {
-		return &ValidationError{Field: "field", Reason: "field 항목은 source: aws일 때만 사용 가능."}
+		return &ValidationError{Field: "field", Reason: text(msgValidationAWSFieldOnly)}
 	}
 	if strings.TrimSpace(r.Region) != "" {
-		return &ValidationError{Field: "region", Reason: "region(리전) 항목은 source: aws일 때만 사용 가능."}
+		return &ValidationError{Field: "region", Reason: text(msgValidationAWSRegionOnly)}
 	}
 	if strings.TrimSpace(r.Profile) != "" {
-		return &ValidationError{Field: "profile", Reason: "profile 항목은 source: aws일 때만 사용 가능."}
+		return &ValidationError{Field: "profile", Reason: text(msgValidationAWSProfileOnly)}
 	}
 	return nil
 }
@@ -414,9 +414,9 @@ func ValidateServices(cat Catalog, services []string) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryServiceUnknown,
 		Severity:    core.SeverityError,
-		Message:     fmt.Sprintf(msgUnknownService, strings.Join(unknown, ", ")),
-		Detail:      msgAvailableServices + strings.Join(services, ", "),
-		NextActions: []string{msgUnknownServiceActionOne, msgUnknownServiceActionTwo},
+		Message:     text(msgUnknownService, strings.Join(unknown, ", ")),
+		Detail:      text(msgAvailableServices) + strings.Join(services, ", "),
+		NextActions: []string{text(msgUnknownServiceActionOne), text(msgUnknownServiceActionTwo)},
 	})
 }
 
@@ -431,18 +431,18 @@ func Load(projectDir string) (Catalog, error) {
 		if errors.Is(err, fs.ErrNotExist) {
 			return cat, nil
 		}
-		return cat, configError(msgConfigUnreadable, err.Error())
+		return cat, configError(text(msgConfigUnreadable), err.Error())
 	}
 	doc, err := projectconfig.Decode(data)
 	if err != nil {
-		return cat, configError(msgConfigMalformed, err.Error())
+		return cat, configError(text(msgConfigMalformed), err.Error())
 	}
 	if doc == nil {
 		return cat, nil
 	}
 	root := doc.Content[0]
 	if root.Kind != yaml.MappingNode {
-		return cat, configError(msgConfigRoot, projectconfig.LineOf(projectconfig.FileName, root))
+		return cat, configError(text(msgConfigRoot), projectconfig.LineOf(projectconfig.FileName, root))
 	}
 	return parseCatalogRoot(projectDir, root)
 }
@@ -460,7 +460,7 @@ func parseCatalogRoot(projectDir string, root *yaml.Node) (Catalog, error) {
 		return cat, nil
 	}
 	if node.Kind != yaml.SequenceNode {
-		return cat, configError(msgSecretsNotList, projectconfig.LineOf(projectconfig.FileName, node))
+		return cat, configError(text(msgSecretsNotList), projectconfig.LineOf(projectconfig.FileName, node))
 	}
 	refs, err := parseReferences(node)
 	if err != nil {
@@ -547,8 +547,8 @@ func Remove(projectDir, service string, delivery Delivery, target string) (Catal
 			return core.Fail(core.Diagnostic{
 				Category:    core.CategorySecretInputInvalid,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgRemoveNotFound, service, string(delivery), target),
-				NextActions: []string{msgListAction},
+				Message:     text(msgRemoveNotFound, service, string(delivery), target),
+				NextActions: []string{text(msgListAction)},
 			})
 		}
 		if err := setSecrets(root, refs); err != nil {
@@ -592,7 +592,7 @@ func validateCatalog(refs []Reference, category core.Category) error {
 					Severity:    core.SeverityError,
 					Message:     ve.Reason,
 					Detail:      fmt.Sprintf("secrets[%d] field=%s", i, ve.Field),
-					NextActions: []string{msgInputActionOne, msgInputActionTwo},
+					NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 				})
 			}
 			return inputOrConfigError(err, i)
@@ -602,8 +602,8 @@ func validateCatalog(refs []Reference, category core.Category) error {
 			return core.Fail(core.Diagnostic{
 				Category:    category,
 				Severity:    core.SeverityError,
-				Message:     fmt.Sprintf(msgDuplicateTarget, ref.Service, string(ref.Delivery), ref.EffectiveTarget()),
-				NextActions: []string{msgDuplicateAction},
+				Message:     text(msgDuplicateTarget, ref.Service, string(ref.Delivery), ref.EffectiveTarget()),
+				NextActions: []string{text(msgDuplicateAction)},
 			})
 		}
 		seen[key] = true
@@ -616,35 +616,35 @@ func parseReferences(node *yaml.Node) ([]Reference, error) {
 	for _, item := range node.Content {
 		item := projectconfig.ResolveAlias(item)
 		if item == nil || item.Kind != yaml.MappingNode {
-			return nil, configError(msgSecretNotMapping, projectconfig.LineOf(projectconfig.FileName, item))
+			return nil, configError(text(msgSecretNotMapping), projectconfig.LineOf(projectconfig.FileName, item))
 		}
 		values := map[string]string{}
 		seen := map[string]int{}
 		for i := 0; i+1 < len(item.Content); i += 2 {
 			keyNode, valueNode := item.Content[i], item.Content[i+1]
 			if keyNode.Kind != yaml.ScalarNode || keyNode.Tag != "!!str" {
-				return nil, configError(msgSecretFieldKey, projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretFieldKey), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			field := keyNode.Value
 			if credentialFieldRe.MatchString(field) {
-				return nil, configError(fmt.Sprintf(msgSecretCredentialField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretCredentialField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			if !allowedReferenceFields[field] {
-				return nil, configError(fmt.Sprintf(msgSecretUnknownField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
+				return nil, configError(text(msgSecretUnknownField, field), projectconfig.LineOf(projectconfig.FileName, keyNode))
 			}
 			if prev, dup := seen[field]; dup {
-				return nil, configError(fmt.Sprintf(msgSecretDuplicateField, field), fmt.Sprintf("%s and %s", projectconfig.LineOf(projectconfig.FileName, keyNode), fmt.Sprintf("%s:%d", ".dcraft.yaml", prev)))
+				return nil, configError(text(msgSecretDuplicateField, field), fmt.Sprintf("%s and %s", projectconfig.LineOf(projectconfig.FileName, keyNode), fmt.Sprintf("%s:%d", ".dcraft.yaml", prev)))
 			}
 			seen[field] = keyNode.Line
 			valueNode = projectconfig.ResolveAlias(valueNode)
 			if valueNode == nil || valueNode.Kind != yaml.ScalarNode || valueNode.Tag != "!!str" {
-				return nil, configError(fmt.Sprintf(msgSecretFieldString, field), projectconfig.LineOf(projectconfig.FileName, valueNode))
+				return nil, configError(text(msgSecretFieldString, field), projectconfig.LineOf(projectconfig.FileName, valueNode))
 			}
 			values[field] = valueNode.Value
 		}
 		for _, required := range requiredReferenceFields {
 			if _, ok := values[required]; !ok {
-				return nil, configError(fmt.Sprintf(msgSecretFieldMissing, required), projectconfig.LineOf(projectconfig.FileName, item))
+				return nil, configError(text(msgSecretFieldMissing, required), projectconfig.LineOf(projectconfig.FileName, item))
 			}
 		}
 		ref := Reference{
@@ -682,7 +682,7 @@ func setSecrets(root *yaml.Node, refs []Reference) error {
 	}
 	value := &yaml.Node{}
 	if err := value.Encode(refs); err != nil {
-		return configError(msgConfigEncode, err.Error())
+		return configError(text(msgConfigEncode), err.Error())
 	}
 	if key >= 0 {
 		root.Content[key+1] = value
@@ -709,17 +709,17 @@ func configWriteError(err error) error {
 	if errors.As(err, &pe) {
 		switch pe.Kind {
 		case projectconfig.KindUnreadable:
-			return configError(msgConfigUnreadable, pe.Detail)
+			return configError(text(msgConfigUnreadable), pe.Detail)
 		case projectconfig.KindMalformed:
-			return configError(msgConfigMalformed, pe.Detail)
+			return configError(text(msgConfigMalformed), pe.Detail)
 		case projectconfig.KindRoot:
-			return configError(msgConfigRoot, pe.Detail)
+			return configError(text(msgConfigRoot), pe.Detail)
 		case projectconfig.KindEncode:
-			return configError(msgConfigEncode, pe.Detail)
+			return configError(text(msgConfigEncode), pe.Detail)
 		}
-		return configError(msgConfigWrite, pe.Detail)
+		return configError(text(msgConfigWrite), pe.Detail)
 	}
-	return configError(msgConfigWrite, err.Error())
+	return configError(text(msgConfigWrite), err.Error())
 }
 
 func configError(message, detail string) *core.Error {
@@ -728,7 +728,7 @@ func configError(message, detail string) *core.Error {
 		Severity:    core.SeverityError,
 		Message:     message,
 		Detail:      detail,
-		NextActions: []string{msgConfigActionOne, msgConfigActionTwo},
+		NextActions: []string{text(msgConfigActionOne), text(msgConfigActionTwo)},
 	})
 }
 
@@ -744,14 +744,14 @@ func inputError(err error) *core.Error {
 			Severity:    core.SeverityError,
 			Message:     ve.Reason,
 			Detail:      "field=" + ve.Field,
-			NextActions: []string{msgInputActionOne, msgInputActionTwo},
+			NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 		})
 	}
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategorySecretInputInvalid,
 		Severity:    core.SeverityError,
-		Message:     msgInputInvalid,
-		NextActions: []string{msgInputActionOne, msgInputActionTwo},
+		Message:     text(msgInputInvalid),
+		NextActions: []string{text(msgInputActionOne), text(msgInputActionTwo)},
 	})
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -94,42 +95,42 @@ func (c *Controller) CanceledDiagnostic() core.Diagnostic {
 	if rep.TargetKind == data.KindImage {
 		if rep.ImageLoaded {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(msgCanceledImageLoaded, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state), rep.ImageID),
-				NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+				Message:     text(msgCanceledImageLoaded, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.ImageID),
+				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(msgCanceledImageNoLoad, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
-			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			Message:     text(msgCanceledImageNoLoad, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
+			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}
 	switch rep.DataState {
 	case DataUntouched:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(msgCanceledUntouched, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
-				NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+				Message:     text(msgCanceledUntouched, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
+				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(msgCanceledNoSafety, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
-			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			Message:     text(msgCanceledNoSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
+			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	case DataReplaced:
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(msgCanceledReplaced, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state), rep.SafetyBackup),
-			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			Message:     text(msgCanceledReplaced, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.SafetyBackup),
+			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	default:
 		if rep.SafetyBackup != "" {
 			return core.Diagnostic{
-				Message:     fmt.Sprintf(msgCanceledWithSafety, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state), rep.SafetyBackup),
-				NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+				Message:     text(msgCanceledWithSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state), rep.SafetyBackup),
+				NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 			}
 		}
 		return core.Diagnostic{
-			Message:     fmt.Sprintf(msgCanceledNoSafety, fmt.Sprintf(msgStageLabel, stage), fmt.Sprintf(msgDataStateLabel, state)),
-			NextActions: []string{msgCanceledActionOne, msgCanceledActionTwo},
+			Message:     text(msgCanceledNoSafety, text(msgStageLabel, stage), text(msgDataStateLabel, state)),
+			NextActions: []string{text(msgCanceledActionOne), text(msgCanceledActionTwo)},
 		}
 	}
 }
@@ -140,8 +141,8 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	cwd, err := os.Getwd()
@@ -149,13 +150,13 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     "현재 작업 폴더 확인 실패.",
-			NextActions: []string{"dcraft를 실행한 폴더를 확인한 뒤 다시 실행."},
+			Message:     text(msgWorkingDirFailed),
+			NextActions: []string{text(msgWorkingDirFailedAct)},
 		})
 	}
 
 	var artifact Artifact
-	err = core.RunStage(in.Reporter, "validate_artifact", msgStageValidate, func() error {
+	err = core.RunStage(in.Reporter, "validate_artifact", text(msgStageValidate), func() error {
 		a, verifyErr := ValidateArtifact(in.Option("backup"), cwd)
 		if verifyErr != nil {
 			return artifactError(verifyErr)
@@ -183,11 +184,11 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 	// --replace-image only means something for an image tag. Ignoring it for a
 	// volume or bind restore would hide the caller's mistaken intent.
 	if in.BoolOption("replace-image") {
-		return nil, invalidOptionError(msgImageFlagReplaceImage)
+		return nil, invalidOptionError(text(msgImageFlagReplaceImage))
 	}
 
 	var lock *state.StackLock
-	err = core.RunStage(in.Reporter, "coordinate", msgStageCoordinate, func() error {
+	err = core.RunStage(in.Reporter, "coordinate", text(msgStageCoordinate), func() error {
 		acquired, lockErr := c.cfg.Locks.AcquireStackLock(ctx, in.Target, state.LockHolder{
 			Action: "restore", PID: c.cfg.PID, StartedAt: c.cfg.Clock.Now(),
 		})
@@ -211,7 +212,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 
 	target := in.Target
 	var projectName string
-	err = core.RunStage(in.Reporter, "resolve_project", msgStageResolve, func() error {
+	err = core.RunStage(in.Reporter, "resolve_project", text(msgStageResolve), func() error {
 		name, nameErr := c.effectiveName(ctx, target)
 		if nameErr != nil {
 			return nameErr
@@ -237,7 +238,7 @@ func (c *Controller) Run(ctx context.Context, in core.Invocation) (any, error) {
 		return nil, err
 	}
 
-	err = core.RunStage(in.Reporter, "preview", msgStagePreview, func() error {
+	err = core.RunStage(in.Reporter, "preview", text(msgStagePreview), func() error {
 		return nil
 	})
 	if err != nil {
@@ -272,8 +273,8 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	cwd, err := os.Getwd()
@@ -290,7 +291,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 	// The plan is the first screen a caller sees, so the same flag rule runs
 	// there; otherwise the refusal would only arrive after the preview.
 	if in.BoolOption("replace-image") {
-		return core.Plan{}, invalidOptionError(msgImageFlagReplaceImage)
+		return core.Plan{}, invalidOptionError(text(msgImageFlagReplaceImage))
 	}
 	target := in.Target
 	name, err := c.effectiveName(ctx, target)
@@ -303,7 +304,7 @@ func (c *Controller) Plan(ctx context.Context, in core.Invocation) (core.Plan, e
 		return core.Plan{}, err
 	}
 	text := buildPreview(name, artifact, selection, c.cfg.Clock.Now())
-	return core.Plan{Text: text}, nil
+	return core.Plan{Text: i18n.Raw(text)}, nil
 }
 
 type targetSelection struct {
@@ -334,9 +335,9 @@ func (c *Controller) selectVolumeTarget(ctx context.Context, in core.Invocation,
 		return targetSelection{}, cwdErr
 	}
 	var sel targetSelection
-	err := core.RunStage(in.Reporter, "select_target", msgStageSelect, func() error {
+	err := core.RunStage(in.Reporter, "select_target", text(msgStageSelect), func() error {
 		if strings.TrimSpace(in.Option("bind")) != "" {
-			return targetError(fmt.Errorf("%w: 이 백업은 이름 있는 볼륨 백업. --volume을 사용.", ErrTargetMismatch))
+			return targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgVolumeBackupNeedsVolume)))
 		}
 		discovery, err := backup.Discover(ctx, c.cfg.Backend, target, projectName)
 		if err != nil {
@@ -381,7 +382,7 @@ func (c *Controller) selectVolumeTarget(ctx context.Context, in core.Invocation,
 		}
 		usage, usageErr := dest.Usage(ctx)
 		if usageErr != nil {
-			sel.warnings = append(sel.warnings, fmt.Sprintf("현재 데이터 크기 확인 실패: %s", usageErr.Error()))
+			sel.warnings = append(sel.warnings, text(msgDataSizeFailed, usageErr.Error()))
 		} else {
 			sel.current = usage
 		}
@@ -411,9 +412,9 @@ func (c *Controller) selectBindTarget(ctx context.Context, in core.Invocation, t
 		return targetSelection{}, err
 	}
 	var sel targetSelection
-	err := core.RunStage(in.Reporter, "select_target", msgStageSelect, func() error {
+	err := core.RunStage(in.Reporter, "select_target", text(msgStageSelect), func() error {
 		if strings.TrimSpace(in.Option("volume")) != "" {
-			return targetError(fmt.Errorf("%w: 이 백업은 연결 폴더 백업. --bind를 사용.", ErrTargetMismatch))
+			return targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgBindBackupNeedsBind)))
 		}
 		discovery, err := backup.Discover(ctx, c.cfg.Backend, target, projectName)
 		if err != nil {
@@ -440,10 +441,10 @@ func (c *Controller) selectBindTarget(ctx context.Context, in core.Invocation, t
 			return locationError(err)
 		}
 		if within(artifact.Path, dest.currentPath()) {
-			return targetError(fmt.Errorf("%w: 복원 대상이 백업 보관 폴더 안에 있음", ErrTargetMismatch))
+			return targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgTargetInsideBackup)))
 		}
 		if within(safetyDir, dest.currentPath()) {
-			return safetyLocationError(fmt.Errorf("%w: 복원 대상이 안전 백업 폴더 안에 있음", ErrSafetyInvalid))
+			return safetyLocationError(fmt.Errorf("%w: %s", ErrSafetyInvalid, text(msgTargetInsideSafety)))
 		}
 		if create {
 			safetyDir, err = resolveSafetyDir(in.Option("safety-output"), projectName, artifact.Path, cwd, true)
@@ -474,7 +475,7 @@ func (c *Controller) selectBindTarget(ctx context.Context, in core.Invocation, t
 		}
 		usage, usageErr := dest.Usage(ctx)
 		if usageErr != nil {
-			sel.warnings = append(sel.warnings, fmt.Sprintf("현재 폴더 크기 확인 실패: %s", usageErr.Error()))
+			sel.warnings = append(sel.warnings, text(msgFolderSizeFailed, usageErr.Error()))
 		} else {
 			sel.current = usage
 		}
@@ -526,8 +527,7 @@ func selectBindSource(discovery backup.Discovery, requested string, manifest bac
 		}
 	}
 	sort.Strings(declared)
-	return data.DataSource{}, targetError(fmt.Errorf("%w: 백업 폴더 %q가 현재 스택에 선언되어 있지 않음. 선언된 폴더: %s. 다른 폴더로 복원하려면 --bind <폴더>와 --allow-path-mismatch를 함께 지정.",
-		ErrTargetMismatch, archived, strings.Join(declared, ", ")))
+	return data.DataSource{}, targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgFolderNotDeclared, archived, strings.Join(declared, ", "))))
 }
 
 func bindSelectionError(err error) error {
@@ -539,17 +539,17 @@ func bindSelectionError(err error) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreBindUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgBindUnknown,
+			Message:     text(msgBindUnknown),
 			Detail:      unknown.Error(),
-			NextActions: []string{msgBindUnknownAction},
+			NextActions: []string{text(msgBindUnknownAction)},
 		})
 	case errors.As(err, &ambiguous):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreBindUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgBindUnknown,
+			Message:     text(msgBindUnknown),
 			Detail:      ambiguous.Error(),
-			NextActions: []string{msgBindUnknownAction},
+			NextActions: []string{text(msgBindUnknownAction)},
 		})
 	case errors.As(err, &bindAsVolume):
 		return targetError(fmt.Errorf("%w: %v", ErrTargetMismatch, err))
@@ -617,9 +617,9 @@ func selectVolumeSource(sources []data.DataSource, requested string, manifest ba
 	return data.DataSource{}, core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreTargetMismatch,
 		Severity:    core.SeverityError,
-		Message:     msgTargetMismatch,
-		Detail:      fmt.Sprintf("백업 볼륨 %q(%s)을 현재 스택에서 찾지 못함. --volume으로 대상 명시 가능.", manifest.Source.VolumeKey, manifest.Source.VolumeName),
-		NextActions: []string{msgTargetMismatchAction},
+		Message:     text(msgTargetMismatch),
+		Detail:      text(msgVolumeNotInStack, manifest.Source.VolumeKey, manifest.Source.VolumeName),
+		NextActions: []string{text(msgTargetMismatchAction)},
 	})
 }
 
@@ -632,17 +632,17 @@ func volumeSelectionError(err error) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreVolumeUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgVolumeUnknown,
+			Message:     text(msgVolumeUnknown),
 			Detail:      unknown.Error(),
-			NextActions: []string{msgVolumeUnknownAction},
+			NextActions: []string{text(msgVolumeUnknownAction)},
 		})
 	case errors.As(err, &unsupported), errors.As(err, &invalid):
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreTargetUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgTargetUnsupported,
+			Message:     text(msgTargetUnsupported),
 			Detail:      err.Error(),
-			NextActions: []string{msgTargetUnsupportedAction},
+			NextActions: []string{text(msgTargetUnsupportedAction)},
 		})
 	default:
 		return err
@@ -655,9 +655,9 @@ func (c *Controller) effectiveName(ctx context.Context, target core.Target) (str
 		return "", core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryRestoreFailed,
 			Severity:    core.SeverityError,
-			Message:     msgIdentityFailed,
+			Message:     text(msgIdentityFailed),
 			Detail:      err.Error(),
-			NextActions: []string{msgIdentityFailedAction},
+			NextActions: []string{text(msgIdentityFailedAction)},
 		})
 	}
 	name = strings.TrimSpace(name)
@@ -673,8 +673,8 @@ func (c *Controller) effectiveName(ctx context.Context, target core.Target) (str
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreFailed,
 			Severity:    core.SeverityError,
-			Message:     msgIdentityFailed,
-			NextActions: []string{msgIdentityFailedAction},
+			Message:     text(msgIdentityFailed),
+			NextActions: []string{text(msgIdentityFailedAction)},
 		})
 	}
 	return name, nil
@@ -686,24 +686,24 @@ func artifactError(err error) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreBackupRequired,
 			Severity:    core.SeverityError,
-			Message:     msgBackupRequired,
-			NextActions: []string{msgBackupRequiredAction, msgBackupUsageAction},
+			Message:     text(msgBackupRequired),
+			NextActions: []string{text(msgBackupRequiredAction), text(msgBackupUsageAction)},
 		})
 	case errors.Is(err, backup.ErrIncomplete):
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryRestoreIntegrityFailed,
 			Severity:    core.SeverityError,
-			Message:     msgIntegrityFailed,
+			Message:     text(msgIntegrityFailed),
 			Detail:      err.Error(),
-			NextActions: []string{msgIntegrityFailedAction},
+			NextActions: []string{text(msgIntegrityFailedAction)},
 		})
 	case errors.Is(err, backup.ErrUnsupported), errors.Is(err, backup.ErrIntegrity), errors.Is(err, backup.ErrUnsafePath), errors.Is(err, ErrUnsafeLink), errors.Is(err, ErrArtifactInvalid):
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryRestoreIntegrityFailed,
 			Severity:    core.SeverityError,
-			Message:     msgIntegrityFailed,
+			Message:     text(msgIntegrityFailed),
 			Detail:      err.Error(),
-			NextActions: []string{msgIntegrityFailedAction},
+			NextActions: []string{text(msgIntegrityFailedAction)},
 		})
 	case errors.Is(err, ErrTargetUnsupported):
 		return targetError(err)
@@ -711,9 +711,9 @@ func artifactError(err error) error {
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryRestoreArtifactInvalid,
 			Severity:    core.SeverityError,
-			Message:     msgArtifactInvalid,
+			Message:     text(msgArtifactInvalid),
 			Detail:      err.Error(),
-			NextActions: []string{msgArtifactInvalidAction},
+			NextActions: []string{text(msgArtifactInvalidAction)},
 		})
 	}
 }
@@ -732,9 +732,9 @@ func safetyLocationError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreSafetyFailed,
 		Severity:    core.SeverityError,
-		Message:     msgSafetyDirInvalid,
+		Message:     text(msgSafetyDirInvalid),
 		Detail:      err.Error(),
-		NextActions: []string{msgSafetyDirInvalidAction},
+		NextActions: []string{text(msgSafetyDirInvalidAction)},
 	})
 }
 
@@ -767,71 +767,71 @@ func resolveSafetyDir(raw, project, artifactPath, cwd string, create bool) (stri
 
 func buildPreview(project string, artifact Artifact, sel targetSelection, now time.Time) string {
 	var b strings.Builder
-	b.WriteString(msgPreviewHeader)
+	b.WriteString(text(msgPreviewHeader))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, msgPreviewProject+"\n", project)
-	fmt.Fprintf(&b, msgPreviewArtifact+"\n", artifact.Path, artifact.Manifest.CreatedAt.Local().Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(&b, msgPreviewBackup+"\n", artifact.Manifest.Totals.Entries, humanBytes(artifact.Manifest.Totals.Bytes))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewProject, project))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewArtifact, artifact.Path, artifact.Manifest.CreatedAt.Local().Format("2006-01-02 15:04:05")))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewBackup, artifact.Manifest.Totals.Entries, humanBytes(artifact.Manifest.Totals.Bytes)))
 	if sel.source.Kind == data.KindBind {
-		fmt.Fprintf(&b, msgPreviewBindTarget+"\n", sel.source.Name)
+		fmt.Fprintf(&b, "%s\n", text(msgPreviewBindTarget, sel.source.Name))
 		if declared := strings.TrimSpace(sel.source.Declared); declared != "" && declared != sel.source.Name {
-			fmt.Fprintf(&b, msgPreviewBindDeclared+"\n", declared)
+			fmt.Fprintf(&b, "%s\n", text(msgPreviewBindDeclared, declared))
 		}
 	} else {
-		fmt.Fprintf(&b, msgPreviewTarget+"\n", sel.source.Key, sel.source.Name)
+		fmt.Fprintf(&b, "%s\n", text(msgPreviewTarget, sel.source.Key, sel.source.Name))
 	}
 	if sel.current.Entries > 0 || sel.current.Bytes > 0 {
-		fmt.Fprintf(&b, msgPreviewCurrent+"\n", sel.current.Entries, humanBytes(sel.current.Bytes))
+		fmt.Fprintf(&b, "%s\n", text(msgPreviewCurrent, sel.current.Entries, humanBytes(sel.current.Bytes)))
 	} else {
-		b.WriteString(msgPreviewCurrentNone)
+		b.WriteString(text(msgPreviewCurrentNone))
 		b.WriteString("\n")
 	}
-	fmt.Fprintf(&b, msgPreviewSafety+"\n", sel.safetyDir)
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewSafety, sel.safetyDir))
 	affected := sel.discovery.AffectedServices([]data.DataSource{sel.source})
 	running := sel.discovery.RunningAmong(affected)
-	fmt.Fprintf(&b, msgPreviewServices+"\n", joinOrNone(affected))
-	fmt.Fprintf(&b, msgPreviewRunning+"\n", joinOrNone(running))
-	fmt.Fprintf(&b, msgPreviewStopped+"\n", joinOrNone(difference(affected, running)))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewServices, joinOrNone(affected)))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewRunning, joinOrNone(running)))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewStopped, joinOrNone(difference(affected, running))))
 	if sel.explicit {
-		b.WriteString(msgPreviewExplicit)
+		b.WriteString(text(msgPreviewExplicit))
 		b.WriteString("\n")
 	}
 	if sel.explicitPath {
-		b.WriteString(msgPreviewExplicitPath)
+		b.WriteString(text(msgPreviewExplicitPath))
 		b.WriteString("\n")
 	}
 	if len(sel.warnings) > 0 {
-		b.WriteString(msgPreviewWarnings)
+		b.WriteString(text(msgPreviewWarnings))
 		b.WriteString("\n")
 		for _, warning := range sel.warnings {
 			fmt.Fprintf(&b, "  - %s\n", warning)
 		}
 	}
-	b.WriteString(msgPreviewSteps)
+	b.WriteString(text(msgPreviewSteps))
 	b.WriteString("\n")
-	b.WriteString(msgPreviewLock)
+	b.WriteString(text(msgPreviewLock))
 	b.WriteString("\n")
-	b.WriteString(msgOverwrite)
+	b.WriteString(text(msgOverwrite))
 	b.WriteString("\n")
 	if sel.source.Kind == data.KindBind {
-		b.WriteString(msgBindReplace)
+		b.WriteString(text(msgBindReplace))
 		b.WriteString("\n")
 	}
-	b.WriteString(msgInterrupt)
+	b.WriteString(text(msgInterrupt))
 	b.WriteString("\n")
-	b.WriteString(msgSafetyNotice)
+	b.WriteString(text(msgSafetyNotice))
 	b.WriteString("\n")
 	if sel.source.Kind == data.KindBind {
-		b.WriteString(msgBindOwnershipNotice)
+		b.WriteString(text(msgBindOwnershipNotice))
 	} else {
-		b.WriteString(msgOwnership)
+		b.WriteString(text(msgOwnership))
 	}
 	return strings.TrimRight(b.String(), "\n")
 }
 
 func joinOrNone(values []string) string {
 	if len(values) == 0 {
-		return msgPreviewNone
+		return text(msgPreviewNone)
 	}
 	return strings.Join(values, ", ")
 }
@@ -859,8 +859,8 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoBackend,
-			NextActions: []string{msgNoBackendAction},
+			Message:     text(msgNoBackend),
+			NextActions: []string{text(msgNoBackendAction)},
 		})
 	}
 	cwd, err := os.Getwd()
@@ -886,9 +886,9 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryRestoreVolumeUnknown,
 			Severity:    core.SeverityError,
-			Message:     msgVolumeUnknown,
-			Detail:      "현재 스택에 이름 있는 데이터 볼륨이나 연결 폴더가 없음.",
-			NextActions: []string{msgVolumeUnknownAction},
+			Message:     text(msgVolumeUnknown),
+			Detail:      text(msgNoDataTargets),
+			NextActions: []string{text(msgVolumeUnknownAction)},
 		})
 	}
 
@@ -897,25 +897,25 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 	}
 	if len(artifacts) == 0 {
 		artifactStep.AllowCustom = true
-		artifactStep.CustomHint = "예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z"
-		artifactStep.Default = msgWizardArtifactDef
+		artifactStep.CustomHint = i18n.Msg("feature.restore.wizard.artifact.hint")
+		artifactStep.Default = text(msgWizardArtifactDef)
 	} else {
 		for _, art := range artifacts {
 			switch art.Manifest.Source.Kind {
 			case data.KindImage:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 이미지 %s · %s", filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(text(msgTargetImageSummary, filepath.Base(art.Path), shortID(art.Manifest.Source.ImageID), art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			case data.KindBind:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 폴더 %s · %s", filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(text(msgTargetFolderSummary, filepath.Base(art.Path), art.Manifest.Source.HostPath, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			default:
 				artifactStep.Options = append(artifactStep.Options, core.WizardOption{
 					Value: art.Path,
-					Label: fmt.Sprintf("%s · 볼륨 %s → %s · %s", filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04")),
+					Label: i18n.Raw(text(msgTargetVolumeSummary, filepath.Base(art.Path), art.Manifest.Source.VolumeKey, art.Manifest.Source.VolumeName, art.Manifest.CreatedAt.Local().Format("2006-01-02 15:04"))),
 				})
 			}
 		}
@@ -933,13 +933,13 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 		if src.Kind == data.KindBind {
 			targetStep.Options = append(targetStep.Options, core.WizardOption{
 				Value: "bind:" + src.Name,
-				Label: backup.DescribeSource(src),
+				Label: i18n.Raw(backup.DescribeSource(src)),
 			})
 			continue
 		}
 		targetStep.Options = append(targetStep.Options, core.WizardOption{
 			Value: "volume:" + src.Key,
-			Label: "볼륨 " + src.Key + " → " + src.Name,
+			Label: i18n.Msg(msgVolumeOption, src.Key, src.Name),
 		})
 	}
 	c.cacheWizard(wizardCache{projectName: name, target: target, discovery: discovery})
@@ -950,7 +950,7 @@ func (c *Controller) WizardSteps(ctx context.Context, in core.Invocation) (core.
 			targetStep,
 			{
 				Name: "safety", Title: msgWizardSafety, Prompt: msgWizardSafetyWhy,
-				AllowCustom: true, CustomHint: msgWizardRecheck, Default: msgWizardSafetyDef,
+				AllowCustom: true, CustomHint: msgWizardRecheck, Default: text(msgWizardSafetyDef),
 			},
 		},
 	}, nil
@@ -964,8 +964,8 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     "복원 설정 다시 불러오기 실패.",
-			NextActions: []string{"복원 화면 다시 열기."},
+			Message:     text(msgReloadFailed),
+			NextActions: []string{text(msgReloadFailedAct)},
 		})
 	}
 	cwd, err := os.Getwd()
@@ -988,7 +988,7 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 	switch artifact.Manifest.Source.Kind {
 	case data.KindVolume:
 		if len(binds) > 0 {
-			return "", targetError(fmt.Errorf("%w: 이 백업은 볼륨 백업. 대상 목록에서 볼륨 선택.", ErrTargetMismatch))
+			return "", targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgWizardVolumeBackup)))
 		}
 		requested := ""
 		if len(volumes) > 0 {
@@ -997,7 +997,7 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 		source, err = selectVolumeSource(cache.discovery.Sources, requested, artifact.Manifest)
 	case data.KindBind:
 		if len(volumes) > 0 {
-			return "", targetError(fmt.Errorf("%w: 이 백업은 연결 폴더 백업. 대상 목록에서 폴더 선택.", ErrTargetMismatch))
+			return "", targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgWizardBindBackup)))
 		}
 		requested := ""
 		if len(binds) > 0 {
@@ -1036,10 +1036,10 @@ func (c *Controller) WizardPreview(answers map[string]string) (string, error) {
 	}
 	if source.Kind == data.KindBind {
 		if within(artifact.Path, dest.Name()) {
-			return "", targetError(fmt.Errorf("%w: 복원 대상이 백업 보관 폴더 안에 있음", ErrTargetMismatch))
+			return "", targetError(fmt.Errorf("%w: %s", ErrTargetMismatch, text(msgTargetInsideBackup)))
 		}
 		if within(safetyDir, dest.Name()) {
-			return "", safetyLocationError(fmt.Errorf("%w: 복원 대상이 안전 백업 폴더 안에 있음", ErrSafetyInvalid))
+			return "", safetyLocationError(fmt.Errorf("%w: %s", ErrSafetyInvalid, text(msgTargetInsideSafety)))
 		}
 	}
 	sel := targetSelection{

@@ -10,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Layout is the resolved, validated location pair for one generated script.
@@ -45,8 +47,10 @@ func (e *InputError) Error() string {
 	return e.Field + ": " + e.Message
 }
 
-func inputError(field, message, detail string) *InputError {
-	return &InputError{Field: field, Message: message, Detail: detail}
+// inputError builds one rejected input. The message resolves in the catalog the
+// generator runs in, so the CLI and the wizard read the same words.
+func inputError(cat *i18n.Catalog, field string, id i18n.MsgID, detail string) *InputError {
+	return &InputError{Field: field, Message: i18n.Resolve(cat, id), Detail: detail}
 }
 
 // ResolveLayout validates that the destination is project data and the output
@@ -62,73 +66,73 @@ func inputError(field, message, detail string) *InputError {
 // Destination-specific rules: not the project root, must not exist as a
 // non-directory. Output-specific rules: not an existing symlink or directory,
 // and not inside the destination (a checkout must never overwrite the script).
-func ResolveLayout(projectDir, destination, scriptPath string) (Layout, error) {
+func ResolveLayout(projectDir, destination, scriptPath string, cat *i18n.Catalog) (Layout, error) {
 	project, err := canonicalProject(projectDir)
 	if err != nil {
-		return Layout{}, inputError("project", "프로젝트 폴더 확인 실패.", err.Error())
+		return Layout{}, inputError(cat, "project", msgLayoutProject, err.Error())
 	}
 	dest := strings.TrimSpace(destination)
 	script := strings.TrimSpace(scriptPath)
 	if dest == "" {
-		return Layout{}, inputError("dest", "받을 폴더 입력.", "")
+		return Layout{}, inputError(cat, "dest", msgLayoutDestMissing, "")
 	}
 	if script == "" {
-		return Layout{}, inputError("output", "스크립트 파일 경로 입력.", "")
+		return Layout{}, inputError(cat, "output", msgLayoutOutputMissing, "")
 	}
 	if hasControl(dest) {
-		return Layout{}, inputError("dest", "받을 폴더 경로에 허용되지 않는 제어 문자가 있음.", "")
+		return Layout{}, inputError(cat, "dest", msgLayoutDestControl, "")
 	}
 	if hasControl(script) {
-		return Layout{}, inputError("output", "스크립트 경로에 허용되지 않는 제어 문자가 있음.", "")
+		return Layout{}, inputError(cat, "output", msgLayoutOutputControl, "")
 	}
 
 	destSpell := candidate(project, dest)
 	scriptSpell := candidate(project, script)
 	if hasGitComponent(destSpell) {
-		return Layout{}, inputError("dest", "받을 폴더를 .git 내부로 지정 불가.", dest)
+		return Layout{}, inputError(cat, "dest", msgLayoutDestGit, dest)
 	}
 	if hasGitComponent(scriptSpell) {
-		return Layout{}, inputError("output", "스크립트를 .git 내부에 만들 수 없음.", script)
+		return Layout{}, inputError(cat, "output", msgLayoutOutputGit, script)
 	}
 
 	destResolved, err := resolveExisting(destSpell)
 	if err != nil {
-		return Layout{}, inputError("dest", "받을 폴더 경로 확인 실패.", err.Error())
+		return Layout{}, inputError(cat, "dest", msgLayoutDestResolve, err.Error())
 	}
 	scriptResolved, err := resolveExisting(scriptSpell)
 	if err != nil {
-		return Layout{}, inputError("output", "스크립트 경로 확인 실패.", err.Error())
+		return Layout{}, inputError(cat, "output", msgLayoutOutputResolve, err.Error())
 	}
 
 	if !inside(project, destResolved) {
-		return Layout{}, inputError("dest", "받을 폴더는 프로젝트 폴더 안이어야 함.", dest)
+		return Layout{}, inputError(cat, "dest", msgLayoutDestOutside, dest)
 	}
 	if !inside(project, scriptResolved) {
-		return Layout{}, inputError("output", "스크립트 경로는 프로젝트 폴더 안이어야 함.", script)
+		return Layout{}, inputError(cat, "output", msgLayoutOutputOutside, script)
 	}
 	if destResolved == project {
-		return Layout{}, inputError("dest", "프로젝트 폴더 자체를 받을 폴더로 사용 불가.", dest)
+		return Layout{}, inputError(cat, "dest", msgLayoutDestProject, dest)
 	}
 	if inside(destResolved, scriptResolved) {
-		return Layout{}, inputError("output", "스크립트를 받을 폴더 안에 만들 수 없음. checkout이 스크립트를 덮을 수 있음.", script)
+		return Layout{}, inputError(cat, "output", msgLayoutOutputInDest, script)
 	}
 	if filepath.Dir(scriptResolved) == destResolved {
-		return Layout{}, inputError("dest", "받을 폴더가 스크립트 폴더와 같음. 서로 다른 폴더 사용.", dest)
+		return Layout{}, inputError(cat, "dest", msgLayoutDestScriptDir, dest)
 	}
 
 	if info, statErr := os.Lstat(scriptSpell); statErr == nil {
 		if info.Mode()&os.ModeSymlink != 0 {
-			return Layout{}, inputError("output", "기존 스크립트 경로가 심볼릭 링크. 안전을 위해 덮어쓰지 않음.", script)
+			return Layout{}, inputError(cat, "output", msgLayoutOutputSymlink, script)
 		}
 		if info.IsDir() {
-			return Layout{}, inputError("output", "스크립트 경로가 폴더.", script)
+			return Layout{}, inputError(cat, "output", msgLayoutOutputDir, script)
 		}
 		if !info.Mode().IsRegular() {
-			return Layout{}, inputError("output", "스크립트 경로가 일반 파일이 아님.", script)
+			return Layout{}, inputError(cat, "output", msgLayoutOutputSpecial, script)
 		}
 	}
 	if info, statErr := os.Lstat(destResolved); statErr == nil && !info.IsDir() {
-		return Layout{}, inputError("dest", "받을 폴더 경로에 폴더가 아닌 파일이 있음.", dest)
+		return Layout{}, inputError(cat, "dest", msgLayoutDestNotDir, dest)
 	}
 
 	layout := Layout{
@@ -141,7 +145,7 @@ func ResolveLayout(projectDir, destination, scriptPath string) (Layout, error) {
 	layout.ScriptInsideProject = inside(project, scriptResolved)
 	layout.ScriptToProject, err = filepath.Rel(filepath.Dir(scriptResolved), project)
 	if err != nil {
-		return Layout{}, inputError("output", "스크립트 위치에서 프로젝트 폴더까지의 경로 계산 실패.", err.Error())
+		return Layout{}, inputError(cat, "output", msgLayoutOutputRel, err.Error())
 	}
 	return layout, nil
 }

@@ -82,11 +82,11 @@ type modalLine []modalSpan
 // With no known size the header, the panel and the footer are returned in order
 // so a model built before the first WindowSizeMsg still renders the whole
 // confirmation.
-func ComposeModal(th Theme, width, height int, frame []string, spec ModalSpec) []string {
+func ComposeModal(th Theme, w Words, width, height int, frame []string, spec ModalSpec) []string {
 	if width <= 0 || height <= 0 || len(frame) < 3 {
 		return sizelessModal(th, frame, spec)
 	}
-	l := layoutModal(th, width, height, spec)
+	l := layoutModal(th, w, width, height, spec)
 	panel := renderModalPanelAt(th, l, spec)
 	if len(panel) == 0 {
 		return frame
@@ -190,7 +190,7 @@ func (l modalLayout) maxTop() int {
 // layoutModal is the single geometry pass. The renderer, the clamp and the
 // scroll keys all read it, so the drawn rows and the position row can never
 // disagree.
-func layoutModal(th Theme, width, height int, spec ModalSpec) modalLayout {
+func layoutModal(th Theme, w Words, width, height int, spec ModalSpec) modalLayout {
 	mw := ModalWidth(width)
 	inner := mw - 2
 	content := inner - 4
@@ -222,7 +222,7 @@ func layoutModal(th Theme, width, height int, spec ModalSpec) modalLayout {
 	if cut {
 		// The pinned band guarantees visibility, it never deletes: the cut
 		// remainder lives in its own scrollable section.
-		scroll = append(scroll, modalLine{}, modalLine{{Text: riskContinuation, Token: TokenMuted, Bold: true}})
+		scroll = append(scroll, modalLine{}, modalLine{{Text: w.RiskContinuation, Token: TokenMuted, Bold: true}})
 		for _, line := range riskAll[len(pinned):] {
 			scroll = append(scroll, modalLine{{Text: line}})
 		}
@@ -276,11 +276,11 @@ func layoutModal(th Theme, width, height int, spec ModalSpec) modalLayout {
 
 // ModalMetrics reports the scrolling band and the largest legal scroll
 // position. Keys clamp through it so a key press and the drawn frame agree.
-func ModalMetrics(th Theme, width, height int, spec ModalSpec) (visible, maxTop int) {
+func ModalMetrics(th Theme, w Words, width, height int, spec ModalSpec) (visible, maxTop int) {
 	if width <= 0 || height <= 0 {
 		return len(spec.Rows) + len(spec.Extra) + len(spec.Items), 0
 	}
-	l := layoutModal(th, width, height, spec)
+	l := layoutModal(th, w, width, height, spec)
 	return l.visible, l.maxTop()
 }
 
@@ -395,11 +395,11 @@ type ModalButtonRect struct {
 // ModalButtonRects reports the exact cells of the pinned buttons, using the
 // same geometry pass and placement as ComposeModal. An empty result means the
 // panel has no button row.
-func ModalButtonRects(th Theme, width, height int, spec ModalSpec) []ModalButtonRect {
+func ModalButtonRects(th Theme, w Words, width, height int, spec ModalSpec) []ModalButtonRect {
 	if width <= 0 || height <= 0 || len(spec.Buttons) == 0 {
 		return nil
 	}
-	l := layoutModal(th, width, height, spec)
+	l := layoutModal(th, w, width, height, spec)
 	place := placeModal(width, height, l)
 	row := place.top + 1 + l.visible + btoi(l.pos)
 	x := place.left + 3 // border plus the panel's two-cell padding
@@ -424,10 +424,6 @@ func btoi(v bool) int {
 	}
 	return 0
 }
-
-// riskContinuation is the approved heading for the part of the risk that the
-// pinned band had to shorten.
-const riskContinuation = msgRiskContinuation
 
 // wrapRiskLines renders the risk statement with its label on the first line.
 // The sentence continues on the next line without repeating the label.

@@ -1,5 +1,7 @@
 package core
 
+import "github.com/rootmyself/dcraft/internal/i18n"
+
 // Stage names that belong to the shared operation seam rather than to a
 // feature. They are the same machine values the engine emits, so a planned
 // stage and an observed stage can be matched by name.
@@ -26,30 +28,30 @@ const (
 // appear in its position (see the TUI timeline). The list is a plan, not a
 // promise: host scripts run only when the hook plan has entries, and the
 // history stage is skipped for a wizard's read-only steps run.
-func PlannedStages(f Feature) []Stage {
+func PlannedStages(f Feature, c *i18n.Catalog) []Stage {
 	if f == nil {
 		return nil
 	}
 	d := f.Descriptor()
 	out := []Stage{
-		planned(StageNameResolveTarget, msgStageResolveTarget),
-		planned(StageNamePreflight, msgStagePreflight),
+		planned(StageNameResolveTarget, msgText(c, msgStageResolveTarget)),
+		planned(StageNamePreflight, msgText(c, msgStagePreflight)),
 	}
 	if d.Hooks != HookNone {
 		out = append(out,
-			planned(StageNameHooksPre, msgStageHooksPre),
-			planned(StageNameRevalidate, msgStageRevalidateInput),
+			planned(StageNameHooksPre, msgText(c, msgStageHooksPre)),
+			planned(StageNameRevalidate, msgText(c, msgStageRevalidateInput)),
 		)
 	}
-	out = append(out, planned(StageNameExecute, msgStageExecute))
+	out = append(out, planned(StageNameExecute, msgText(c, msgStageExecute)))
 	if _, ok := f.(Verifier); ok {
-		out = append(out, planned(StageNameVerify, msgStageVerify))
+		out = append(out, planned(StageNameVerify, msgText(c, msgStageVerify)))
 	}
 	if d.Hooks != HookNone {
-		out = append(out, planned(StageNameHooksPost, msgStageHooksPost))
+		out = append(out, planned(StageNameHooksPost, msgText(c, msgStageHooksPost)))
 	}
 	if d.RecordsHistory {
-		out = append(out, planned(StageNameHistory, msgStageHistory))
+		out = append(out, planned(StageNameHistory, msgText(c, msgStageHistory)))
 	}
 	return out
 }
@@ -58,16 +60,16 @@ func PlannedStages(f Feature) []Stage {
 // through. A plan resolves the target and checks the environment before it asks
 // the feature for its preview; the plan stage is itself a feature fallback and
 // is replaced the same way a renderer replaces the execute placeholder.
-func PlannedPlanStages(f Feature) []Stage {
+func PlannedPlanStages(f Feature, c *i18n.Catalog) []Stage {
 	if f == nil {
 		return nil
 	}
 	out := []Stage{
-		planned(StageNameResolveTarget, msgStageResolveTarget),
-		planned(StageNamePreflight, msgStagePreflight),
+		planned(StageNameResolveTarget, msgText(c, msgStageResolveTarget)),
+		planned(StageNamePreflight, msgText(c, msgStagePreflight)),
 	}
 	if _, ok := f.(Planner); ok {
-		out = append(out, planned(StageNamePlan, msgStagePlan))
+		out = append(out, planned(StageNamePlan, msgText(c, msgStagePlan)))
 	}
 	return out
 }

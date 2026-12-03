@@ -25,7 +25,7 @@ type progressFeature struct {
 
 func newProgressFeature(lines ...string) *progressFeature {
 	d := descriptor("up", true)
-	d.Title = "스택 시작"
+	d.Title = text("스택 시작")
 	d.StreamsProgress = true
 	// Registration requires a read-only primary; the run is a mutating one, so
 	// the harness flips the flag after the registry accepted it.

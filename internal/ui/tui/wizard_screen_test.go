@@ -16,7 +16,7 @@ func secretWizard() (*wizardStub, core.WizardSpec) {
 	spec := wizardSteps()
 	stub := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig, Wizard: true,
 		},
 		steps:   spec,
@@ -55,17 +55,17 @@ func TestWizardStepShowsProgressTitleAndPrompt(t *testing.T) {
 // with the earlier value.
 func TestWizardConditionalStepHidesAndIsRestored(t *testing.T) {
 	spec := core.WizardSpec{
-		Title: "조건 단계",
+		Title: text("조건 단계"),
 		Steps: []core.WizardStep{
 			{
-				Name: "source", Title: "원본 종류", Prompt: "원본 선택.", Default: "env",
-				Options: []core.WizardOption{{Value: "env", Label: "환경변수"}, {Value: "aws", Label: "AWS"}},
+				Name: "source", Title: text("원본 종류"), Prompt: text("원본 선택."), Default: "env",
+				Options: []core.WizardOption{{Value: "env", Label: text("환경변수")}, {Value: "aws", Label: text("AWS")}},
 			},
 			{
-				Name: "field", Title: "AWS field", Prompt: "field를 입력.", AllowCustom: true,
+				Name: "field", Title: text("AWS field"), Prompt: text("field를 입력."), AllowCustom: true,
 				DependsOn: "source", DependsValue: "aws",
 			},
-			{Name: "ref", Title: "참조", Prompt: "참조 입력.", AllowCustom: true},
+			{Name: "ref", Title: text("참조"), Prompt: text("참조 입력."), AllowCustom: true},
 		},
 	}
 	desc := descriptor("secrets", false)
@@ -167,18 +167,18 @@ func TestWizardChoiceStepRendersSelectableCards(t *testing.T) {
 // toggles only the highlighted box.
 func TestWizardMultiStepUsesExplicitCheckboxes(t *testing.T) {
 	wizard := &wizardStub{
-		desc: core.Descriptor{Name: "backup", Title: "백업", Summary: "백업.", Usage: "dcraft backup", Section: core.SectionData, Wizard: true},
+		desc: core.Descriptor{Name: "backup", Title: text("백업"), Summary: text("백업."), Usage: usage("dcraft backup"), Section: core.SectionData, Wizard: true},
 		steps: core.WizardSpec{
-			Title: "백업 설정",
+			Title: text("백업 설정"),
 			Steps: []core.WizardStep{
 				{
-					Name: "sources", Title: "데이터 선택", Prompt: "여러 항목을 고르.", Multi: true,
+					Name: "sources", Title: text("데이터 선택"), Prompt: text("여러 항목을 고르."), Multi: true,
 					Options: []core.WizardOption{
-						{Value: "volume:data", Label: "볼륨 data"},
-						{Value: "bind:/srv/app", Label: "폴더 /srv/app"},
+						{Value: "volume:data", Label: text("볼륨 data")},
+						{Value: "bind:/srv/app", Label: text("폴더 /srv/app")},
 					},
 				},
-				{Name: "ref", Title: "폴더", Prompt: "입력", AllowCustom: true, Default: "./out"},
+				{Name: "ref", Title: text("폴더"), Prompt: text("입력"), AllowCustom: true, Default: "./out"},
 			},
 		},
 		preview: "백업 계획",
@@ -239,12 +239,12 @@ func TestWizardRequiredInputBlocksEmptyWithInlineValidation(t *testing.T) {
 	if inputRow < 0 {
 		t.Fatalf("input row not found:\n%s", strings.Join(lines, "\n"))
 	}
-	if inputRow+1 >= len(lines) || !strings.Contains(lines[inputRow+1], msgWizardNeedValue) {
+	if inputRow+1 >= len(lines) || !strings.Contains(lines[inputRow+1], copyOf(msgWizardNeedValue)) {
 		t.Fatalf("validation is not inline under the field:\n%s", strings.Join(lines, "\n"))
 	}
 
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("token")}})
-	if strings.Contains(m.View(), msgWizardNeedValue) {
+	if strings.Contains(m.View(), copyOf(msgWizardNeedValue)) {
 		t.Fatalf("typing did not clear the validation:\n%s", m.View())
 	}
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
@@ -290,7 +290,7 @@ func TestWizardPreviewPanelShowsTheExactAppliedValues(t *testing.T) {
 	lines := viewLines(t, m)
 	panels := 0
 	for _, line := range lines {
-		if strings.Contains(line, m.theme.Glyphs.TL+m.theme.Glyphs.H+" "+msgWizardAppliedTitle) {
+		if strings.Contains(line, m.theme.Glyphs.TL+m.theme.Glyphs.H+" "+copyOf(msgWizardAppliedTitle)) {
 			panels++
 		}
 	}
@@ -314,14 +314,14 @@ func TestWizardPreviewPanelShowsTheExactAppliedValues(t *testing.T) {
 func TestWizardApprovalApplyUsesTheSharedModalAt48Columns(t *testing.T) {
 	stub := &wizardStub{
 		desc: core.Descriptor{
-			Name: "restore", Title: "데이터 복원", Summary: "요약", Usage: "dcraft restore",
+			Name: "restore", Title: text("데이터 복원"), Summary: text("요약"), Usage: usage("dcraft restore"),
 			Section: core.SectionData, Wizard: true, Approval: core.ApprovalDataRestore,
 		},
 		steps: core.WizardSpec{
-			Title: "데이터 복원 설정",
+			Title: text("데이터 복원 설정"),
 			Steps: []core.WizardStep{{
-				Name: "volume", Title: "복원 대상 볼륨 선택", Prompt: "볼륨",
-				Options: []core.WizardOption{{Value: "data", Label: "data → proj_data"}},
+				Name: "volume", Title: text("복원 대상 볼륨 선택"), Prompt: text("볼륨"),
+				Options: []core.WizardOption{{Value: "data", Label: text("data → proj_data")}},
 			}},
 		},
 		preview: "복원 계획\n대상: data → proj_data",
@@ -346,14 +346,14 @@ func TestWizardApprovalApplyUsesTheSharedModalAt48Columns(t *testing.T) {
 	if top, bottom := modalBorders(m.theme, lines, 48); top != 1 || bottom != 1 {
 		t.Fatalf("approval is not the shared modal:\n%s", strings.Join(lines, "\n"))
 	}
-	if !strings.Contains(m.View(), msgApprovalConfirmTitle) {
+	if !strings.Contains(m.View(), copyOf(msgApprovalConfirmTitle)) {
 		t.Fatalf("modal title missing:\n%s", m.View())
 	}
 	// The approval kinds are in the panel's scrolling band, under the approved
 	// section; the panel scrolls, it never drops a field.
-	if !strings.Contains(m.View(), msgApprovalsSection) {
+	if !strings.Contains(m.View(), copyOf(msgApprovalsSection)) {
 		feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnd}})
-		if !strings.Contains(m.View(), msgApprovalsSection) || !strings.Contains(m.View(), "data_restore") {
+		if !strings.Contains(m.View(), copyOf(msgApprovalsSection)) || !strings.Contains(m.View(), "data_restore") {
 			t.Fatalf("approval kinds not reachable in the modal:\n%s", m.View())
 		}
 	}
@@ -374,7 +374,7 @@ func TestWizardEscCancelRunsNothingAndKeepsTheWording(t *testing.T) {
 	if m.phase != phaseReady {
 		t.Fatalf("phase = %v, want ready", m.phase)
 	}
-	if !strings.Contains(m.View(), msgWizardCanceled) {
+	if !strings.Contains(m.View(), copyOf(msgWizardCanceled)) {
 		t.Fatalf("cancellation wording missing:\n%s", m.View())
 	}
 
@@ -389,7 +389,7 @@ func TestWizardEscCancelRunsNothingAndKeepsTheWording(t *testing.T) {
 	if stub2.applied || len(stub2.runs) != before {
 		t.Fatalf("canceling the preview ran the feature: applied=%v runs=%v", stub2.applied, stub2.runs)
 	}
-	if !strings.Contains(m2.View(), msgWizardCanceled) {
+	if !strings.Contains(m2.View(), copyOf(msgWizardCanceled)) {
 		t.Fatalf("preview cancellation wording missing:\n%s", m2.View())
 	}
 }
@@ -400,13 +400,13 @@ func TestWizardStepFits48ColumnsWithoutClipping(t *testing.T) {
 	desc.Wizard = true
 	stub := &wizardStub{
 		desc: desc,
-		steps: core.WizardSpec{Title: "좁은 화면 설정", Steps: []core.WizardStep{{
-			Name: "service", Title: "서비스 선택", Prompt: "서비스 선택.",
+		steps: core.WizardSpec{Title: text("좁은 화면 설정"), Steps: []core.WizardStep{{
+			Name: "service", Title: text("서비스 선택"), Prompt: text("서비스 선택."),
 			Options: []core.WizardOption{
 				// The labels keep the pre-fragment length so the 48-column
 				// check still stresses the widest option the test used to.
-				{Value: "web", Label: "첫 번째 선택지 아주 긴 라벨 항목"},
-				{Value: "worker", Label: "두 번째 선택지도 아주 긴 라벨 항목"},
+				{Value: "web", Label: text("첫 번째 선택지 아주 긴 라벨 항목")},
+				{Value: "worker", Label: text("두 번째 선택지도 아주 긴 라벨 항목")},
 			},
 		}}},
 		preview: "OK",

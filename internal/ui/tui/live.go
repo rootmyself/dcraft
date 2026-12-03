@@ -459,7 +459,7 @@ func (m *Model) stopLive() *Model {
 		return m
 	}
 	m.live.stopping = true
-	m.live.notice = msgCanceling
+	m.live.notice = m.text(msgCanceling)
 	m.lastLive = m.captureLiveTail()
 	if m.runCancel != nil {
 		m.runCancel()
@@ -517,22 +517,22 @@ func (m *Model) liveHeaderLines() []string {
 	}
 	var state []string
 	if m.live.mode == core.LiveAttach {
-		// msgLiveAttached is the existing attach text; the running-state line
+		// m.text(msgLiveAttached) is the existing attach text; the running-state line
 		// repeats the promise the stream sentence carries in one line and adds
 		// the detach key, so an attached shell always says how to leave it even
 		// when a full-screen child covers the frame's keycaps.
-		state = append(state, m.title(msgLiveAttached), m.hintText(msgLiveKeepsRunningAndDetach))
+		state = append(state, m.title(m.text(msgLiveAttached)), m.hintText(m.text(msgLiveKeepsRunningAndDetach)))
 	} else {
-		state = append(state, m.title(msgLiveStreaming), m.liveTabRow())
+		state = append(state, m.title(m.text(msgLiveStreaming)), m.liveTabRow())
 	}
-	instance := msgLiveAllInstances
+	instance := m.text(msgLiveAllInstances)
 	if index := strings.TrimSpace(m.req.Options["index"]); index != "" {
 		instance = "#" + index
 	}
 	return append(state,
-		msgLiveService+": "+serviceScopeText(m.req.Services),
-		msgLiveInstance+": "+instance,
-		msgLiveCommand+": "+m.liveCommandText(),
+		m.text(msgLiveService)+": "+m.serviceScopeText(m.req.Services),
+		m.text(msgLiveInstance)+": "+instance,
+		m.text(msgLiveCommand)+": "+m.liveCommandText(),
 	)
 }
 
@@ -549,9 +549,9 @@ func (m *Model) liveTabRow() string {
 		label := stream.name
 		switch {
 		case stream.err != "":
-			label += msgLiveTabFailed
+			label += m.text(msgLiveTabFailed)
 		case stream.done:
-			label += msgLiveTabDone
+			label += m.text(msgLiveTabDone)
 		}
 		if i == m.live.selected {
 			parts = append(parts, m.theme.Bold(visual.TokenAccent, "["+label+"]"))
@@ -670,7 +670,7 @@ func (m *Model) livePositionRow(v visual.Viewport) string {
 		return ""
 	}
 	left := v.Counter()
-	right := msgLiveScrollKeys
+	right := m.text(msgLiveScrollKeys)
 	if m.live.mode == core.LiveAttach {
 		// Every key belongs to the child here; naming the TUI's scroll keys
 		// would promise something the screen does not do.

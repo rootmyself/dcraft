@@ -6,6 +6,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -113,7 +114,7 @@ func TestCompactByHeightNavigationMovesAVisibleCursor(t *testing.T) {
 		t.Fatalf("the frame does not show the new selection %q:\n%s", after, view)
 	}
 	// And the position is really the model's, not a stale row.
-	if got := m.selectedFeature().Descriptor().Title; got != after {
+	if got := m.selectedFeature().Descriptor().Title.String(i18n.MustNew()); got != after {
 		t.Fatalf("summary shows %q, model selection is %q", after, got)
 	}
 }
@@ -124,7 +125,7 @@ func selectedTitle(t *testing.T, m *Model) string {
 	nav := m.nav()
 	for _, entry := range nav.entries {
 		if entry.index == m.selected {
-			return entry.menu.Entry.Label
+			return entry.menu.Entry.Label.String(i18n.MustNew())
 		}
 	}
 	t.Fatalf("no selected item in the navigation:\n%s", m.View())

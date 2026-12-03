@@ -10,8 +10,8 @@ import (
 // Text wraps to the available width; table cells retain their explicit
 // truncation marker and full text in the detail view. The renderer reads only
 // the injected theme.
-func RenderDocument(th Theme, doc core.Document, width int) []string {
-	return RenderDocumentLayout(th, doc, width).Lines
+func RenderDocument(th Theme, w Words, doc core.Document, width int) []string {
+	return RenderDocumentLayout(th, w, doc, width).Lines
 }
 
 // DetailEntry is one value the body had to cut, with the row identity that
@@ -25,7 +25,7 @@ type DetailEntry struct {
 // DocumentDetails returns the full value of everything the body had to cut. It
 // is the approved "truncate with an ellipsis + detail view" pair: nothing is
 // lost, only folded. It returns no entries when nothing was truncated.
-func DocumentDetails(doc core.Document, width int) []DetailEntry {
+func DocumentDetails(w Words, doc core.Document, width int) []DetailEntry {
 	var out []DetailEntry
 	for _, block := range doc.Blocks {
 		switch block.Kind {
@@ -40,7 +40,7 @@ func DocumentDetails(doc core.Document, width int) []DetailEntry {
 			if block.Table == nil {
 				continue
 			}
-			out = append(out, LayoutTable(Plain(), *block.Table, width).Truncations...)
+			out = append(out, LayoutTable(Plain(), w, *block.Table, width).Truncations...)
 		}
 	}
 	return out
@@ -114,8 +114,8 @@ type TableOptions struct {
 }
 
 // LayoutTable fits a table into width cells with the default options.
-func LayoutTable(th Theme, table core.Table, width int) TableLayout {
-	return LayoutTableOptions(th, table, width, TableOptions{})
+func LayoutTable(th Theme, w Words, table core.Table, width int) TableLayout {
+	return LayoutTableOptions(th, w, table, width, TableOptions{})
 }
 
 // LayoutTableOptions fits a table into width cells.
@@ -127,10 +127,10 @@ func LayoutTable(th Theme, table core.Table, width int) TableLayout {
 // Service, state and instances are never dropped by width because comparing
 // them is the reason the table exists; below the compact breakpoint the table
 // deliberately shows only the leading columns the caller names.
-func LayoutTableOptions(th Theme, table core.Table, width int, opts TableOptions) TableLayout {
+func LayoutTableOptions(th Theme, w Words, table core.Table, width int, opts TableOptions) TableLayout {
 	ell := th.Ellipsis()
 	if len(table.Rows) == 0 {
-		return TableLayout{Rows: []string{emptyTableText(th, table.EmptyText, width)}}
+		return TableLayout{Rows: []string{emptyTableText(th, w, table.EmptyText, width)}}
 	}
 
 	type placed struct {
@@ -184,13 +184,13 @@ func LayoutTableOptions(th Theme, table core.Table, width int, opts TableOptions
 			}
 			text := cell.Text
 			if cell.Badge != core.BadgeNone {
-				text = badgeText(th, cell.Badge, text)
+				text = badgeText(th, w, cell.Badge, text)
 			}
 			// A badge that does not fit falls back through its shorter labels
 			// before it is cut: `○ 컨테이너 없음` becomes `○ 미생성`, then
 			// the icon alone. Silently leaving `○ 컨…` would name nothing.
 			if Width(text) > widths[i] && cell.Badge != core.BadgeNone {
-				for _, candidate := range badgeFallbacks(th, cell.Badge) {
+				for _, candidate := range badgeFallbacks(th, w, cell.Badge) {
 					if Width(candidate) <= widths[i] {
 						text = candidate
 						break
@@ -417,9 +417,9 @@ func alignCell(align core.Align, text string, width int, ell string) string {
 	return PadLeft(strings.TrimLeft(text, " "), width)
 }
 
-func emptyTableText(th Theme, text string, width int) string {
+func emptyTableText(th Theme, w Words, text string, width int) string {
 	if strings.TrimSpace(text) == "" {
-		text = msgEmptyTable
+		text = w.EmptyTable
 	}
 	return th.Paint(TokenMuted, Truncate(text, width, th.Ellipsis()))
 }
@@ -465,21 +465,21 @@ func badgeGlyph(th Theme, kind core.BadgeKind) (string, Token) {
 // `◐ 확인 중` is nine cells and the health column is eight, so `starting` needs
 // its own short form: without one it fell straight to the bare icon, which names
 // nothing. `◐ 확인` keeps the icon and a Korean word for the same state.
-func badgeFallbacks(th Theme, kind core.BadgeKind) []string {
+func badgeFallbacks(th Theme, w Words, kind core.BadgeKind) []string {
 	glyph, _ := badgeGlyph(th, kind)
 	switch kind {
 	case core.BadgeNotCreated:
-		return []string{glyph + msgBadgeNotCreated, glyph}
+		return []string{glyph + w.BadgeNotCreated, glyph}
 	case core.BadgeRunning:
-		return []string{glyph + msgBadgeRunning, glyph}
+		return []string{glyph + w.BadgeRunning, glyph}
 	case core.BadgeStopped:
-		return []string{glyph + msgBadgeStopped, glyph}
+		return []string{glyph + w.BadgeStopped, glyph}
 	case core.BadgeUnhealthy:
-		return []string{glyph + msgBadgeUnhealthy, glyph}
+		return []string{glyph + w.BadgeUnhealthy, glyph}
 	case core.BadgeStarting:
-		return []string{glyph + msgBadgeStarting, glyph}
+		return []string{glyph + w.BadgeStarting, glyph}
 	case core.BadgeRisk:
-		return []string{glyph + msgBadgeRisk, glyph}
+		return []string{glyph + w.BadgeRisk, glyph}
 	default:
 		return nil
 	}
@@ -487,7 +487,7 @@ func badgeFallbacks(th Theme, kind core.BadgeKind) []string {
 
 // badgeText is `icon label`. A text that already starts with one of the theme
 // glyphs is left alone so the icon is never doubled.
-func badgeText(th Theme, kind core.BadgeKind, text string) string {
+func badgeText(th Theme, w Words, kind core.BadgeKind, text string) string {
 	glyph, _ := badgeGlyph(th, kind)
 	if glyph == "" || strings.TrimSpace(text) == "" {
 		return text
@@ -590,7 +590,7 @@ func pairKeyWidth(pairs []core.Pair, width int) int {
 	return longest
 }
 
-func renderBadges(th Theme, badges []core.Badge, width int) []string {
+func renderBadges(th Theme, w Words, badges []core.Badge, width int) []string {
 	if len(badges) == 0 {
 		return nil
 	}
@@ -629,16 +629,16 @@ func renderBadges(th Theme, badges []core.Badge, width int) []string {
 
 // calloutLabel is the severity word every callout carries. Color is a third
 // channel, never the only one.
-func calloutLabel(kind core.CalloutKind) (string, Token) {
+func calloutLabel(w Words, kind core.CalloutKind) (string, Token) {
 	switch kind {
 	case core.CalloutWarn:
-		return msgCalloutWarn, TokenWarning
+		return w.CalloutWarn, TokenWarning
 	case core.CalloutDanger:
-		return msgCalloutDanger, TokenDanger
+		return w.CalloutDanger, TokenDanger
 	case core.CalloutNote:
-		return msgCalloutNote, TokenMuted
+		return w.CalloutNote, TokenMuted
 	default:
-		return msgCalloutInfo, TokenAccent
+		return w.CalloutInfo, TokenAccent
 	}
 }
 
@@ -646,8 +646,8 @@ func calloutLabel(kind core.CalloutKind) (string, Token) {
 // is on its own row so a multi-line guidance block keeps a readable left edge;
 // wrapping the first body line next to the label would indent every line by the
 // label's width and leave no room for the text.
-func renderCallout(th Theme, kind core.CalloutKind, text string, width int) []string {
-	label, token := calloutLabel(kind)
+func renderCallout(th Theme, w Words, kind core.CalloutKind, text string, width int) []string {
+	label, token := calloutLabel(w, kind)
 	out := []string{th.Bold(token, label)}
 	for _, line := range Wrap(text, max(width-2, 1)) {
 		if line == "" {

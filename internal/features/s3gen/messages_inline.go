@@ -1,0 +1,40 @@
+package s3gen
+
+import "github.com/rootmyself/dcraft/internal/i18n"
+
+// Inline copy lifted out of the implementation so every line has a catalog
+// key.
+const (
+	msgPreviewApprovalNote     = i18n.MsgID("domain.s3gen.inline.previewapprovalnote")
+	msgPreviewOverwriteNote    = i18n.MsgID("domain.s3gen.inline.previewoverwritenote")
+	msgPreviewApprovalSeparate = i18n.MsgID("domain.s3gen.inline.previewapprovalseparate")
+	msgPreviewSource           = i18n.MsgID("domain.s3gen.inline.previewsource")
+	msgPreviewMode             = i18n.MsgID("domain.s3gen.inline.previewmode")
+	msgPreviewDest             = i18n.MsgID("domain.s3gen.inline.previewdest")
+	msgPreviewProjectRel       = i18n.MsgID("domain.s3gen.inline.previewprojectrel")
+	msgPreviewScript           = i18n.MsgID("domain.s3gen.inline.previewscript")
+	msgPreviewProjectFolder    = i18n.MsgID("domain.s3gen.inline.previewprojectfolder")
+	msgPreviewProfile          = i18n.MsgID("domain.s3gen.inline.previewprofile")
+	msgPreviewRuns             = i18n.MsgID("domain.s3gen.inline.previewruns")
+	msgPreviewModeLine         = i18n.MsgID("domain.s3gen.inline.previewmodeline")
+	msgTarStepIntro            = i18n.MsgID("domain.s3gen.inline.tarstepintro")
+	msgTarStepDownload         = i18n.MsgID("domain.s3gen.inline.tarstepdownload")
+	msgTarStepGzip             = i18n.MsgID("domain.s3gen.inline.tarstepgzip")
+	msgTarStepList             = i18n.MsgID("domain.s3gen.inline.tarsteplist")
+	msgTarStepListVerbose      = i18n.MsgID("domain.s3gen.inline.tarsteplistverbose")
+	msgTarStepExtract          = i18n.MsgID("domain.s3gen.inline.tarstepextract")
+	msgTarStepCopy             = i18n.MsgID("domain.s3gen.inline.tarstepcopy")
+	msgTarStepReject           = i18n.MsgID("domain.s3gen.inline.tarstepreject")
+	msgTarStepStage            = i18n.MsgID("domain.s3gen.inline.tarstepstage")
+	msgTarStepKeep             = i18n.MsgID("domain.s3gen.inline.tarstepkeep")
+	msgTarStepCleanup          = i18n.MsgID("domain.s3gen.inline.tarstepcleanup")
+	msgSyncStepIntro           = i18n.MsgID("domain.s3gen.inline.syncstepintro")
+	msgSyncStepRun             = i18n.MsgID("domain.s3gen.inline.syncsteprun")
+	msgSyncStepNoDelete        = i18n.MsgID("domain.s3gen.inline.syncstepnodelete")
+	msgSyncStepKeep            = i18n.MsgID("domain.s3gen.inline.syncstepkeep")
+	msgModeLabelTar            = i18n.MsgID("domain.s3gen.inline.modelabeltar")
+	msgModeLabelSync           = i18n.MsgID("domain.s3gen.inline.modelabelsync")
+	msgNextCommandsHeading     = i18n.MsgID("domain.s3gen.inline.nextcommandsheading")
+	msgSaveReplaced            = i18n.MsgID("domain.s3gen.inline.savereplaced")
+	msgSaveCreated             = i18n.MsgID("domain.s3gen.inline.savecreated")
+)

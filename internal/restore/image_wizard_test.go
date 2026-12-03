@@ -9,6 +9,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // imageWizardController builds a controller whose cached discovery matches the
@@ -86,7 +87,7 @@ func TestWizardOffersImageArtifactsInTheArtifactList(t *testing.T) {
 	var imageLabel string
 	for _, option := range artifact.Options {
 		if option.Value == movedImage {
-			imageLabel = option.Label
+			imageLabel = option.Label.String(i18n.MustNew())
 		}
 	}
 	if !strings.Contains(imageLabel, "이미지") {
@@ -196,7 +197,7 @@ func TestWizardIgnoresTheTargetAnswerForAnImageArtifact(t *testing.T) {
 	if err != nil {
 		t.Fatalf("WizardPreview: %v", err)
 	}
-	if !strings.Contains(preview, msgImageNoSafety) || !strings.Contains(preview, "이미지 복원 계획") {
+	if !strings.Contains(preview, text(msgImageNoSafety)) || !strings.Contains(preview, "이미지 복원 계획") {
 		t.Fatalf("image preview did not state the skipped volume steps:\n%s", preview)
 	}
 	if strings.Contains(preview, "대상: data") {

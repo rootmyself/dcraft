@@ -31,12 +31,12 @@ func TestPresentDocumentTagsPathAndCommands(t *testing.T) {
 		t.Fatalf("kinds = %v, want path=1 service=1 project=1 command=1", kinds)
 	}
 	docText := core.ValueLinesText(doc.Blocks[0].Lines)
-	if strings.Contains(docText, msgPreviewNext) {
+	if strings.Contains(docText, text(msgPreviewNext)) {
 		t.Fatalf("saved screen still carries a next-action line: %q", docText)
 	}
 	// The CLI text is unchanged: it still names the command and the folder.
 	cliText := Present(res, 0)
-	if !strings.Contains(cliText, msgPreviewNext+": "+msgNextCommand) {
+	if !strings.Contains(cliText, text(msgPreviewNext)+": "+text(msgNextCommand)) {
 		t.Fatalf("CLI text lost its command line: %q", cliText)
 	}
 }

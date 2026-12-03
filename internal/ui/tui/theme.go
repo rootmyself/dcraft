@@ -9,6 +9,7 @@ import (
 	"github.com/muesli/termenv"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
 
@@ -115,17 +116,17 @@ func (m *Model) observeTools(tools core.ToolInfo) {
 	if tools.ComposeVersion != "" {
 		m.facts.Compose = tools.ComposeVersion
 	}
-	if kind := localEnvironment(tools.EndpointKind); kind != "" {
+	if kind := localEnvironment(tools.EndpointKind, m.catalog); kind != "" {
 		m.facts.Local = kind
 	}
 }
 
 // localEnvironment names the verified local endpoint kind. Remote endpoints
 // are refused before engine access, so only local kinds get a label.
-func localEnvironment(kind string) string {
+func localEnvironment(kind string, c *i18n.Catalog) string {
 	switch kind {
 	case "unix", "npipe", "fd":
-		return msgLocalEndpoint
+		return c.Text(msgLocalEndpoint)
 	default:
 		return ""
 	}

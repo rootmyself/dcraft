@@ -1,12 +1,12 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/tui/termview"
 	"github.com/rootmyself/dcraft/internal/ui/tui/visual"
 )
@@ -167,7 +167,7 @@ func (m *Model) progressHeadingText() string {
 	if m.progressDone && m.heldResult != nil {
 		return m.completionLine()
 	}
-	return msgWorking
+	return m.text(msgWorking)
 }
 
 // completionLine names what finished and how to continue. The wording follows
@@ -175,12 +175,12 @@ func (m *Model) progressHeadingText() string {
 func (m *Model) completionLine() string {
 	action := ""
 	if m.active != nil {
-		action = m.active.Descriptor().Title
+		action = m.active.Descriptor().Title.String(m.catalog)
 	}
 	if action == "" {
-		action = msgWorking
+		action = m.text(msgWorking)
 	}
-	return action + msgDoneSuffix
+	return action + m.text(msgDoneSuffix)
 }
 
 // progressHeading keeps the spinner on the heading when no running stage is
@@ -271,11 +271,11 @@ func (m *Model) timelineLinesLimited(limit int) []string {
 		}
 		out := []string{}
 		if start > 0 {
-			out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
+			out = append(out, m.hintText(m.text(msgMenuMoreAbove, m.theme.Glyphs.Ell)))
 		}
 		out = append(out, render(rows[start:end])...)
 		if end < len(rows) {
-			out = append(out, m.hintText(fmt.Sprintf(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
+			out = append(out, m.hintText(m.text(msgMenuMoreBelow, m.theme.Glyphs.Ell)))
 		}
 		if len(out) <= limit {
 			return out
@@ -292,7 +292,11 @@ func (m *Model) timelineLinesLimited(limit int) []string {
 // timelineRowLines renders one stage row and its wrapped continuation lines.
 // The timeline rows and the split viewport use this one implementation.
 func (m *Model) timelineRowLines(row timelineRow) []string {
-	line := m.timelineRowLine(row)
+	return m.timelineRowLinesIn(row, m.catalog)
+}
+
+func (m *Model) timelineRowLinesIn(row timelineRow, cat *i18n.Catalog) []string {
+	line := m.timelineRowLineIn(row, cat)
 	width := m.bodyWidth()
 	if width <= 4 {
 		return []string{line}

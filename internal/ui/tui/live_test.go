@@ -123,9 +123,9 @@ func TestTUIExecScreenShowsInstancesAndCommandBeforeRunning(t *testing.T) {
 		desc: inputDescriptor("attach"),
 		mode: core.LiveAttach,
 	}, fields: []core.InputField{
-		{Key: "instance", Label: "서비스 인스턴스", Kind: core.InputChoice, Required: true,
-			Options: []core.InputOption{{Value: "web|0", Label: "web · proj-web-1"}, {Value: "web|1", Label: "web · proj-web-2"}}},
-		{Key: "command", Label: "명령", Kind: core.InputText, Required: true},
+		{Key: "instance", Label: text("서비스 인스턴스"), Kind: core.InputChoice, Required: true,
+			Options: []core.InputOption{{Value: "web|0", Label: text("web · proj-web-1")}, {Value: "web|1", Label: text("web · proj-web-2")}}},
+		{Key: "command", Label: text("명령"), Kind: core.InputText, Required: true},
 	}}
 	m := newTestModel(t, primary, input)
 	initModel(t, m)
@@ -159,9 +159,9 @@ func TestTUIFormCollectsCommandAndRunsThroughTheEngine(t *testing.T) {
 			return "done", nil
 		},
 	}, fields: []core.InputField{
-		{Key: "instance", Label: "서비스 인스턴스", Kind: core.InputChoice, Required: true,
-			Options: []core.InputOption{{Value: "web|1", Label: "web · proj-web-2"}}},
-		{Key: "command", Label: "명령", Kind: core.InputText, Required: true},
+		{Key: "instance", Label: text("서비스 인스턴스"), Kind: core.InputChoice, Required: true,
+			Options: []core.InputOption{{Value: "web|1", Label: text("web · proj-web-2")}}},
+		{Key: "command", Label: text("명령"), Kind: core.InputText, Required: true},
 	}}
 	m := newTestModel(t, primary, input)
 	initModel(t, m)

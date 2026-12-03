@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/secretref"
 	"github.com/rootmyself/dcraft/internal/stack"
 )
@@ -117,7 +118,7 @@ func TestWizardOffersBuildAndFixesDeliveryToBuildKit(t *testing.T) {
 			}
 		}
 		if step.Name == "delivery" {
-			deliveryPrompt = step.Prompt
+			deliveryPrompt = step.Prompt.String(i18n.MustNew())
 		}
 	}
 	if !contains(phaseOptions, "build") || !contains(phaseOptions, "runtime") {

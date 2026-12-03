@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -23,8 +24,8 @@ func (c *Controller) Preview(ctx context.Context, in core.Invocation) (Plan, err
 		return Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoController,
-			NextActions: []string{msgNoControllerAct},
+			Message:     text(msgNoController),
+			NextActions: []string{text(msgNoControllerAct)},
 		})
 	}
 	ls, ok := c.store.(lockStore)
@@ -32,8 +33,8 @@ func (c *Controller) Preview(ctx context.Context, in core.Invocation) (Plan, err
 		return Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoState,
-			NextActions: []string{msgNoStateAct},
+			Message:     text(msgNoState),
+			NextActions: []string{text(msgNoStateAct)},
 		})
 	}
 	rec, found, err := ls.LoadGoodVersion(in.Target)
@@ -50,44 +51,44 @@ func (c *Controller) Preview(ctx context.Context, in core.Invocation) (Plan, err
 	if err != nil {
 		return Plan{}, err
 	}
-	return Plan{Text: planText(rec, p)}, nil
+	return Plan{Text: planText(rec, p, in.Catalog)}, nil
 }
 
-func planText(rec state.GoodVersion, p plan) string {
+func planText(rec state.GoodVersion, p plan, cat *i18n.Catalog) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgPlanHeader)
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessFolder, rec.Target.ProjectDir)
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessFiles, strings.Join(rec.Target.Files, ", "))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanHeader))
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessFolder), rec.Target.ProjectDir)
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessFiles), strings.Join(rec.Target.Files, ", "))
 	if len(rec.Target.EnvFiles) > 0 {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessEnvFiles, strings.Join(rec.Target.EnvFiles, ", "))
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessEnvFiles), strings.Join(rec.Target.EnvFiles, ", "))
 	}
 	if len(rec.Target.Profiles) > 0 {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessProfiles, strings.Join(rec.Target.Profiles, ", "))
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessProfiles), strings.Join(rec.Target.Profiles, ", "))
 	}
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessProject, rec.Target.ProjectName)
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessProject), rec.Target.ProjectName)
 	if rec.Target.Environment != "" {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessEnv, rec.Target.Environment)
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessEnv), rec.Target.Environment)
 	}
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessRecorded, rec.RecordedAt.Format("2006-01-02 15:04:05 MST"))
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessServices, strings.Join(p.services, ", "))
-	b.WriteString("  " + msgPlanImages + ":\n")
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessRecorded), rec.RecordedAt.Format("2006-01-02 15:04:05 MST"))
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessServices), strings.Join(p.services, ", "))
+	b.WriteString("  " + text(msgPlanImages) + ":\n")
 	for _, pin := range p.pins {
-		fmt.Fprintf(&b, "    - %s: %s (태그: %s)\n", pin.Service, pin.ImageID, pin.RetentionTag)
+		b.WriteString(text(msgPlanPinLine, pin.Service, pin.ImageID, pin.RetentionTag))
 	}
-	fmt.Fprintf(&b, "  %s: %s\n", msgPlanApply, msgPlanApplyValue)
-	fmt.Fprintf(&b, "  %s: %s (%s, %s)\n", msgPlanApproval, core.ApprovalPreviousGood.KoreanLabel(), core.ApprovalPreviousGood, "previous_version")
-	b.WriteString(msgPlanInterrupt + "\n")
-	fmt.Fprintf(&b, "  %s: %s\n", msgPlanNotRestored, msgPlanNotRestoredValue)
-	b.WriteString(msgPlanRecordNote + "\n")
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgPlanApply), text(msgPlanApplyValue))
+	b.WriteString("  " + text(msgPlanApproval, cat.Text(core.ApprovalPreviousGood.MsgID()), core.ApprovalPreviousGood, "previous_version") + "\n")
+	b.WriteString(text(msgPlanInterrupt) + "\n")
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgPlanNotRestored), text(msgPlanNotRestoredValue))
+	b.WriteString(text(msgPlanRecordNote) + "\n")
 	if p.alreadyAtVersion {
-		b.WriteString(msgPlanRepeatNote + "\n")
+		b.WriteString(text(msgPlanRepeatNote) + "\n")
 	}
 	for _, notice := range p.notices {
-		if notice == msgSuccessAlready {
+		if notice == text(msgSuccessAlready) {
 			continue
 		}
 		b.WriteString("  " + notice + "\n")
 	}
-	b.WriteString(msgPlanDisclaimer)
+	b.WriteString(text(msgPlanDisclaimer))
 	return b.String()
 }

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type fakeValidator struct {
@@ -101,7 +102,7 @@ func TestRunImageModeWritesValidatedFileAndReportsEffects(t *testing.T) {
 	if !report.Validation.Checked || report.Validation.Command != validationCommand {
 		t.Fatalf("validation = %+v", report.Validation)
 	}
-	if report.NextCommand != msgNextCommand {
+	if report.NextCommand != text(msgNextCommand) {
 		t.Fatalf("next command = %q", report.NextCommand)
 	}
 	for _, want := range []string{"image: busybox:1.36", "8080:80", "./data:/data", "cache:/cache", "FOO: bar", "restart: unless-stopped"} {
@@ -339,7 +340,7 @@ func TestPlanShowsTheExactFileAndDoesNotSave(t *testing.T) {
 		t.Fatalf("plan: %v", err)
 	}
 	for _, want := range []string{
-		msgPreviewTitle,
+		text(msgPreviewTitle),
 		filepath.Join(project, "compose.yaml"),
 		"hello-world",
 		"image: busybox:1.36",
@@ -347,8 +348,8 @@ func TestPlanShowsTheExactFileAndDoesNotSave(t *testing.T) {
 		"dcraft up",
 		"저장은 실행이 아님",
 	} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	if saver.calls != 0 {
@@ -395,7 +396,7 @@ func TestWizardStepsSuggestsFilesWithoutSelectingThemSilently(t *testing.T) {
 	if err != nil {
 		t.Fatalf("steps: %v", err)
 	}
-	if spec.Title == "" || len(spec.Steps) == 0 {
+	if spec.Title.String(i18n.MustNew()) == "" || len(spec.Steps) == 0 {
 		t.Fatalf("spec = %+v", spec)
 	}
 	steps := map[string]core.WizardStep{}
@@ -572,11 +573,11 @@ func TestPlanNamesACustomDestinationFromItsOwnDirectory(t *testing.T) {
 		t.Fatalf("plan: %v", err)
 	}
 	want := "cd '" + gen + "' && dcraft up -f 'compose.yaml'"
-	if !strings.Contains(plan.Text, want) {
-		t.Fatalf("plan does not name the custom destination command %q:\n%s", want, plan.Text)
+	if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+		t.Fatalf("plan does not name the custom destination command %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 	}
-	if strings.Contains(plan.Text, "\n다음 명령: dcraft up\n") {
-		t.Fatalf("plan claims the default command for a custom path:\n%s", plan.Text)
+	if strings.Contains(plan.Text.String(i18n.MustNew()), "\n다음 명령: dcraft up\n") {
+		t.Fatalf("plan claims the default command for a custom path:\n%s", plan.Text.String(i18n.MustNew()))
 	}
 }
 

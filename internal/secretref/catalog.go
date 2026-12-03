@@ -1,0 +1,17 @@
+package secretref
+
+import "github.com/rootmyself/dcraft/internal/i18n"
+
+// catalog is the language the process resolved. It is supplied once by the app
+// wiring; a nil catalog (a package built directly in a test) resolves in
+// Korean, which keeps the migrated Korean output byte-identical.
+var catalog *i18n.Catalog
+
+// SetCatalog supplies the catalog this package renders its text in.
+func SetCatalog(c *i18n.Catalog) { catalog = c }
+
+// text resolves one message. It is the only catalog lookup in this package, so
+// every diagnostic and report line follows the same rule.
+func text(id i18n.MsgID, args ...any) string {
+	return i18n.Resolve(catalog, id, args...)
+}

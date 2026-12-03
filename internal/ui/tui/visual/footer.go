@@ -59,48 +59,48 @@ func chip(key string) string {
 const footerSeparator = "  "
 
 // FooterItems returns the approved keycaps for a phase, in declared order.
-func FooterItems(p Phase) []Keycap {
+func FooterItems(w Words, p Phase) []Keycap {
 	switch p {
 	case PhaseConfirm:
 		// The panel owns a focused button. Enter presses the focused one, and
 		// the arrows move it; the default focus is cancel, so a bare Enter
 		// never approves a destructive change.
 		return []Keycap{
-			{Key: "←→", Label: msgKeyButton, Priority: 2},
-			{Key: "enter", Label: msgKeyRun, Priority: 0},
-			{Key: "esc", Label: msgKeyCancel, Priority: 0},
-			{Key: "↑↓", Label: msgKeyItem, Priority: 3},
-			{Key: "?", Label: msgKeyHelp, Priority: 2},
+			{Key: "←→", Label: w.KeyButton, Priority: 2},
+			{Key: "enter", Label: w.KeyRun, Priority: 0},
+			{Key: "esc", Label: w.KeyCancel, Priority: 0},
+			{Key: "↑↓", Label: w.KeyItem, Priority: 3},
+			{Key: "?", Label: w.KeyHelp, Priority: 2},
 		}
 	case PhaseForm:
 		return []Keycap{
-			{Key: "enter", Label: msgKeySubmit, Priority: 0},
-			{Key: "esc", Label: msgKeyCancel, Priority: 0},
-			{Key: "tab", Label: msgKeyNextField, Priority: 2},
-			{Key: "shift+tab", Label: msgKeyPrev, Priority: 3},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "enter", Label: w.KeySubmit, Priority: 0},
+			{Key: "esc", Label: w.KeyCancel, Priority: 0},
+			{Key: "tab", Label: w.KeyNextField, Priority: 2},
+			{Key: "shift+tab", Label: w.KeyPrev, Priority: 3},
+			{Key: "?", Label: w.KeyHelp, Priority: 3},
 		}
 	case PhaseLive:
 		return []Keycap{
-			{Key: "q", Label: msgKeyCloseScreen, Priority: 0},
-			{Key: "ctrl+c", Label: msgKeyStop, Priority: 1},
-			{Key: "ctrl+]", Label: msgKeyDetach, Priority: 2},
-			{Key: "?", Label: msgKeyHelp, Priority: 3},
+			{Key: "q", Label: w.KeyCloseScreen, Priority: 0},
+			{Key: "ctrl+c", Label: w.KeyStop, Priority: 1},
+			{Key: "ctrl+]", Label: w.KeyDetach, Priority: 2},
+			{Key: "?", Label: w.KeyHelp, Priority: 3},
 		}
 	case PhaseBusy:
 		return []Keycap{
-			{Key: "ctrl+c", Label: msgKeySafeCancel, Priority: 0},
-			{Key: "q", Label: msgKeyQuitBlocked, Priority: 1},
+			{Key: "ctrl+c", Label: w.KeySafeCancel, Priority: 0},
+			{Key: "q", Label: w.KeyQuitBlocked, Priority: 1},
 		}
 	default: // PhaseMenu, and any future phase until it declares its own row.
 		return []Keycap{
-			{Key: "↑↓", Label: msgKeyMove, Priority: 1},
-			{Key: "enter", Label: msgKeyRun, Priority: 0},
-			{Key: "q", Label: msgKeyQuit, Priority: 0},
-			{Key: "/", Label: msgKeyFind, Priority: 3},
-			{Key: "tab", Label: msgKeyMenu, Priority: 3},
-			{Key: "r", Label: msgKeyRefresh, Priority: 3},
-			{Key: "?", Label: msgKeyHelp, Priority: 2},
+			{Key: "↑↓", Label: w.KeyMove, Priority: 1},
+			{Key: "enter", Label: w.KeyRun, Priority: 0},
+			{Key: "q", Label: w.KeyQuit, Priority: 0},
+			{Key: "/", Label: w.KeyFind, Priority: 3},
+			{Key: "tab", Label: w.KeyMenu, Priority: 3},
+			{Key: "r", Label: w.KeyRefresh, Priority: 3},
+			{Key: "?", Label: w.KeyHelp, Priority: 2},
 		}
 	}
 }
@@ -109,8 +109,8 @@ func FooterItems(p Phase) []Keycap {
 // wrapped. Items are dropped by priority until the row fits; priority 0 is
 // kept. If even the priority-0 row cannot fit, the row is truncated with an
 // explicit ellipsis rather than silently clipped.
-func Footer(th Theme, p Phase, width int) string {
-	return Row(th, FooterItems(p), width)
+func Footer(th Theme, w Words, p Phase, width int) string {
+	return Row(th, FooterItems(w, p), width)
 }
 
 // Row renders an explicit keycap row with the same priority rules. Screens with
@@ -169,6 +169,6 @@ func renderKeycaps(th Theme, items []Keycap, keep []bool) string {
 
 // FooterText is the plain, uncolored footer for a phase. It is what tests and
 // colorless snapshots compare against.
-func FooterText(p Phase, width int) string {
-	return Footer(Plain(), p, width)
+func FooterText(w Words, p Phase, width int) string {
+	return Footer(Plain(), w, p, width)
 }

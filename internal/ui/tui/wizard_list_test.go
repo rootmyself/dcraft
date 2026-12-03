@@ -11,8 +11,8 @@ import (
 
 func TestWizardListEditingAndReview(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "volumes", Title: "Volumes", List: true, AllowCustom: true},
-		{Name: "next", Title: "Next", AllowCustom: true, Optional: true},
+		{Name: "volumes", Title: text("Volumes"), List: true, AllowCustom: true},
+		{Name: "next", Title: text("Next"), AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -21,7 +21,7 @@ func TestWizardListEditingAndReview(t *testing.T) {
 	text := func(s string) { feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}}) }
 
 	key(tea.KeyEnter)
-	if !strings.Contains(m.View(), msgWizardNeedValue) {
+	if !strings.Contains(m.View(), copyOf(msgWizardNeedValue)) {
 		t.Fatalf("required list lacks guidance:\n%s", m.View())
 	}
 	text("data:/data:ro,Z")
@@ -56,7 +56,7 @@ func TestWizardListEditingAndReview(t *testing.T) {
 
 func TestWizardListScrollKeepsSelectionAndInputVisible(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -82,7 +82,7 @@ func TestWizardListScrollKeepsSelectionAndInputVisible(t *testing.T) {
 
 func TestWizardLongListKeepsSelectionVisible(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -114,20 +114,20 @@ func TestWizardLongListKeepsSelectionVisible(t *testing.T) {
 
 func TestWizardOptionalListCanBeEmpty(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
 	openWizard(t, m)
 	feed(t, m, []tea.Msg{tea.KeyMsg{Type: tea.KeyEnter}})
-	if !strings.Contains(m.View(), msgWizardAnswerEmpty) {
+	if !strings.Contains(m.View(), copyOf(msgWizardAnswerEmpty)) {
 		t.Fatalf("empty optional list did not reach review:\n%s", m.View())
 	}
 }
 
 func TestWizardListOversizedItemRemainsSelectable(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -149,7 +149,7 @@ func TestWizardListOversizedItemRemainsSelectable(t *testing.T) {
 
 func TestWizardListLongEditShowsInputEnd(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -173,7 +173,7 @@ func TestWizardListLongEditShowsInputEnd(t *testing.T) {
 
 func TestWizardListOptionalEmpty(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -188,7 +188,7 @@ func TestWizardListOptionalEmpty(t *testing.T) {
 // use. While a value is being typed it is a character instead.
 func TestWizardListDeletesWithD(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)
@@ -211,7 +211,7 @@ func TestWizardListDeletesWithD(t *testing.T) {
 		tea.KeyMsg{Type: tea.KeyUp},
 		tea.KeyMsg{Type: tea.KeyEnter},
 	})
-	if view := m.View(); !strings.Contains(view, msgListEditing) {
+	if view := m.View(); !strings.Contains(view, copyOf(msgListEditing)) {
 		t.Fatalf("enter did not start editing:\n%s", view)
 	}
 	// While editing, `d` is typed and does not delete.
@@ -225,7 +225,7 @@ func TestWizardListDeletesWithD(t *testing.T) {
 // when the buffer is empty. A list with nothing in it has the same rule.
 func TestWizardListDTypesOnAnEmptyAddRow(t *testing.T) {
 	f := &wizardStub{desc: descriptor("wizard", false), steps: core.WizardSpec{Steps: []core.WizardStep{
-		{Name: "items", Title: "Items", List: true, AllowCustom: true, Optional: true},
+		{Name: "items", Title: text("Items"), List: true, AllowCustom: true, Optional: true},
 	}}}
 	f.desc.Wizard = true
 	m := newWizardModel(t, f)

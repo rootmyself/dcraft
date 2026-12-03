@@ -66,30 +66,30 @@ func newWizardModel(t *testing.T, wizard core.Feature) *Model {
 
 func wizardSteps() core.WizardSpec {
 	return core.WizardSpec{
-		Title: "비밀값 연결 설정",
+		Title: text("비밀값 연결 설정"),
 		Steps: []core.WizardStep{
 			{
-				Name: "service", Title: "서비스 선택", Prompt: "서비스 선택.",
-				Options: []core.WizardOption{{Value: "web", Label: "web"}, {Value: "worker", Label: "worker"}},
+				Name: "service", Title: text("서비스 선택"), Prompt: text("서비스 선택."),
+				Options: []core.WizardOption{{Value: "web", Label: text("web")}, {Value: "worker", Label: text("worker")}},
 			},
 			{
-				Name: "phase", Title: "시점 선택", Prompt: "시점 선택.",
+				Name: "phase", Title: text("시점 선택"), Prompt: text("시점 선택."),
 				Default: "runtime",
-				Options: []core.WizardOption{{Value: "runtime", Label: "실행 시점 (runtime)"}},
+				Options: []core.WizardOption{{Value: "runtime", Label: text("실행 시점 (runtime)")}},
 			},
 			{
-				Name: "delivery", Title: "전달 방식", Prompt: "전달 방식 선택.",
+				Name: "delivery", Title: text("전달 방식"), Prompt: text("전달 방식 선택."),
 				Default: "environment",
-				Options: []core.WizardOption{{Value: "environment", Label: "환경변수"}, {Value: "file", Label: "파일"}},
+				Options: []core.WizardOption{{Value: "environment", Label: text("환경변수")}, {Value: "file", Label: text("파일")}},
 			},
 			{
-				Name: "source", Title: "원본 종류", Prompt: "원본 종류 선택.",
+				Name: "source", Title: text("원본 종류"), Prompt: text("원본 종류 선택."),
 				Default: "env",
-				Options: []core.WizardOption{{Value: "env", Label: "환경변수"}, {Value: "file", Label: "로컬 파일"}},
+				Options: []core.WizardOption{{Value: "env", Label: text("환경변수")}, {Value: "file", Label: text("로컬 파일")}},
 			},
 			{
-				Name: "ref", Title: "원본 참조", Prompt: "원본 참조 입력.",
-				AllowCustom: true, CustomHint: "환경변수 이름 또는 파일 경로",
+				Name: "ref", Title: text("원본 참조"), Prompt: text("원본 참조 입력."),
+				AllowCustom: true, CustomHint: text("환경변수 이름 또는 파일 경로"),
 			},
 		},
 	}
@@ -133,15 +133,15 @@ func answerWizard(t *testing.T, m *Model, toPreview bool) {
 func TestWizardSkipsConditionalStepsAndAllowsOptionalEmptyAnswer(t *testing.T) {
 	newSpec := func() core.WizardSpec {
 		return core.WizardSpec{
-			Title: "조건 단계",
+			Title: text("조건 단계"),
 			Steps: []core.WizardStep{
 				{
-					Name: "source", Title: "원본 종류", Prompt: "원본 선택.", Default: "env",
-					Options: []core.WizardOption{{Value: "env", Label: "환경변수"}, {Value: "aws", Label: "AWS"}},
+					Name: "source", Title: text("원본 종류"), Prompt: text("원본 선택."), Default: "env",
+					Options: []core.WizardOption{{Value: "env", Label: text("환경변수")}, {Value: "aws", Label: text("AWS")}},
 				},
-				{Name: "ref", Title: "참조", Prompt: "참조 입력.", AllowCustom: true},
+				{Name: "ref", Title: text("참조"), Prompt: text("참조 입력."), AllowCustom: true},
 				{
-					Name: "field", Title: "field", Prompt: "field를 입력.", AllowCustom: true,
+					Name: "field", Title: text("field"), Prompt: text("field를 입력."), AllowCustom: true,
 					Optional: true, DependsOn: "source", DependsValue: "aws",
 				},
 			},
@@ -188,7 +188,7 @@ func TestWizardSkipsConditionalStepsAndAllowsOptionalEmptyAnswer(t *testing.T) {
 func TestWizardShowsEffectBeforeSaveAndDeclineSavesNothing(t *testing.T) {
 	wizard := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig,
 			Wizard:  true,
 		},
@@ -228,7 +228,7 @@ func TestWizardShowsEffectBeforeSaveAndDeclineSavesNothing(t *testing.T) {
 func TestWizardSavesThroughTheSameFeaturePathAfterConfirmation(t *testing.T) {
 	wizard := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig,
 			Wizard:  true,
 		},
@@ -255,7 +255,7 @@ func TestWizardSavesThroughTheSameFeaturePathAfterConfirmation(t *testing.T) {
 func TestWizardTypingQDoesNotQuitAndInvalidPreviewBlocksSave(t *testing.T) {
 	wizard := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig,
 			Wizard:  true,
 		},
@@ -293,7 +293,7 @@ func TestWizardTypingQDoesNotQuitAndInvalidPreviewBlocksSave(t *testing.T) {
 func TestWizardSpecFailureShowsFailureInsteadOfSaving(t *testing.T) {
 	wizard := &wizardStub{
 		desc: core.Descriptor{
-			Name: "secrets", Title: "비밀값 연결", Summary: "요약", Usage: "dcraft secrets",
+			Name: "secrets", Title: text("비밀값 연결"), Summary: text("요약"), Usage: usage("dcraft secrets"),
 			Section: core.SectionConfig,
 			Wizard:  true,
 		},
@@ -342,18 +342,18 @@ func stringsContains(haystack, needle string) bool {
 
 func TestWizardMultiStepCollectsAMixedSelection(t *testing.T) {
 	wizard := &wizardStub{
-		desc: core.Descriptor{Name: "backup", Title: "백업", Summary: "백업.", Usage: "dcraft backup", Section: core.SectionData, Wizard: true},
+		desc: core.Descriptor{Name: "backup", Title: text("백업"), Summary: text("백업."), Usage: usage("dcraft backup"), Section: core.SectionData, Wizard: true},
 		steps: core.WizardSpec{
-			Title: "백업 설정",
+			Title: text("백업 설정"),
 			Steps: []core.WizardStep{
 				{
-					Name: "sources", Title: "데이터 선택", Prompt: "여러 항목을 고르.", Multi: true,
+					Name: "sources", Title: text("데이터 선택"), Prompt: text("여러 항목을 고르."), Multi: true,
 					Options: []core.WizardOption{
-						{Value: "volume:data", Label: "볼륨 data"},
-						{Value: "bind:/srv/app", Label: "폴더 /srv/app"},
+						{Value: "volume:data", Label: text("볼륨 data")},
+						{Value: "bind:/srv/app", Label: text("폴더 /srv/app")},
 					},
 				},
-				{Name: "ref", Title: "폴더", Prompt: "입력", AllowCustom: true, Default: "./out"},
+				{Name: "ref", Title: text("폴더"), Prompt: text("입력"), AllowCustom: true, Default: "./out"},
 			},
 		},
 		preview: "백업 계획",
@@ -384,13 +384,13 @@ func TestWizardMultiStepCollectsAMixedSelection(t *testing.T) {
 
 func TestWizardMultiEnterWithoutTogglesSelectsTheHighlightedValue(t *testing.T) {
 	wizard := &wizardStub{
-		desc: core.Descriptor{Name: "backup", Title: "백업", Summary: "백업.", Usage: "dcraft backup", Section: core.SectionData, Wizard: true},
+		desc: core.Descriptor{Name: "backup", Title: text("백업"), Summary: text("백업."), Usage: usage("dcraft backup"), Section: core.SectionData, Wizard: true},
 		steps: core.WizardSpec{Steps: []core.WizardStep{
 			{
-				Name: "sources", Title: "데이터 선택", Prompt: "고르.", Multi: true,
-				Options: []core.WizardOption{{Value: "volume:data", Label: "볼륨 data"}},
+				Name: "sources", Title: text("데이터 선택"), Prompt: text("고르."), Multi: true,
+				Options: []core.WizardOption{{Value: "volume:data", Label: text("볼륨 data")}},
 			},
-			{Name: "ref", Title: "출력", Prompt: "입력", AllowCustom: true, Default: "./out"},
+			{Name: "ref", Title: text("출력"), Prompt: text("입력"), AllowCustom: true, Default: "./out"},
 		}},
 		preview: "미리보기",
 	}
@@ -410,19 +410,19 @@ func TestWizardMultiEnterWithoutTogglesSelectsTheHighlightedValue(t *testing.T) 
 // side of the same contract internal/backup tests at the controller seam.
 func TestWizardMultiStepCollectsImageEntriesAfterVolumesAndShowsThePreview(t *testing.T) {
 	wizard := &wizardStub{
-		desc: core.Descriptor{Name: "backup", Title: "데이터 백업", Summary: "백업.", Usage: "dcraft backup", Section: core.SectionData, Wizard: true},
+		desc: core.Descriptor{Name: "backup", Title: text("데이터 백업"), Summary: text("백업."), Usage: usage("dcraft backup"), Section: core.SectionData, Wizard: true},
 		steps: core.WizardSpec{
-			Title: "데이터 백업 설정",
+			Title: text("데이터 백업 설정"),
 			Steps: []core.WizardStep{
 				{
-					Name: "sources", Title: "백업할 데이터 선택", Prompt: "여러 항목을 고르.", Multi: true,
+					Name: "sources", Title: text("백업할 데이터 선택"), Prompt: text("여러 항목을 고르."), Multi: true,
 					Options: []core.WizardOption{
-						{Value: "volume:data", Label: "볼륨 data → proj_data"},
-						{Value: "bind:/srv/app", Label: "폴더 /srv/app"},
-						{Value: "image:app", Label: "이미지 app · acme/app:local · acme · 서비스 중지 없음"},
+						{Value: "volume:data", Label: text("볼륨 data → proj_data")},
+						{Value: "bind:/srv/app", Label: text("폴더 /srv/app")},
+						{Value: "image:app", Label: text("이미지 app · acme/app:local · acme · 서비스 중지 없음")},
 					},
 				},
-				{Name: "output", Title: "백업 저장 폴더", Prompt: "입력", AllowCustom: true, Default: "./dcraft-backups"},
+				{Name: "output", Title: text("백업 저장 폴더"), Prompt: text("입력"), AllowCustom: true, Default: "./dcraft-backups"},
 			},
 		},
 		preview: "백업 계획\n  - 이미지 app → acme/app:local\n    이미지 ID: acme\n    서비스 중지 없음",

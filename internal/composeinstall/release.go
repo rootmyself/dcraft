@@ -91,7 +91,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeReleaseUnavailable,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseUnavailable,
+			Message:     text(msgReleaseUnavailable),
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
 	}
@@ -107,7 +107,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.FailCause(getErr, core.Diagnostic{
 			Category:    core.CategoryComposeReleaseUnavailable,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseUnavailable,
+			Message:     text(msgReleaseUnavailable),
 			Detail:      getErr.Error(),
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -117,7 +117,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryComposeReleaseUnavailable,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseUnavailable,
+			Message:     text(msgReleaseUnavailable),
 			Detail:      "release metadata is not valid JSON",
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -126,7 +126,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeReleaseUnavailable,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseUnavailable,
+			Message:     text(msgReleaseUnavailable),
 			Detail:      "latest release is a draft or prerelease",
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -135,7 +135,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeReleaseUnavailable,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseUnavailable,
+			Message:     text(msgReleaseUnavailable),
 			Detail:      "unexpected release tag " + release.TagName,
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -154,7 +154,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeInstallManual,
 			Severity:    core.SeverityError,
-			Message:     msgReleaseAssetMissing,
+			Message:     text(msgReleaseAssetMissing),
 			Detail:      assetName,
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -163,7 +163,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeIntegrityUnavail,
 			Severity:    core.SeverityError,
-			Message:     msgIntegrityUnavailable,
+			Message:     text(msgIntegrityUnavailable),
 			Detail:      "release does not publish checksums.txt",
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -176,7 +176,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.FailCause(sumErr, core.Diagnostic{
 			Category:    core.CategoryComposeIntegrityUnavail,
 			Severity:    core.SeverityError,
-			Message:     msgIntegrityUnavailable,
+			Message:     text(msgIntegrityUnavailable),
 			Detail:      sumErr.Error(),
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -187,7 +187,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 		return Release{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeIntegrityUnavail,
 			Severity:    core.SeverityError,
-			Message:     msgIntegrityUnavailable,
+			Message:     text(msgIntegrityUnavailable),
 			Detail:      "checksums.txt has no entry for " + assetName,
 			NextActions: manualInstallActions(s.pluginDir()),
 		})
@@ -199,7 +199,7 @@ func (s ReleaseSource) Resolve(ctx context.Context, p Platform) (Release, error)
 			return Release{}, core.Fail(core.Diagnostic{
 				Category:    core.CategoryComposeIntegrityUnavail,
 				Severity:    core.SeverityError,
-				Message:     msgIntegrityConflicting,
+				Message:     text(msgIntegrityConflicting),
 				Detail:      assetName,
 				NextActions: manualInstallActions(s.pluginDir()),
 			})
@@ -235,7 +235,7 @@ func platformAsset(p Platform, pluginDir string) (string, error) {
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeInstallManual,
 			Severity:    core.SeverityError,
-			Message:     msgPlatformUnsupported,
+			Message:     text(msgPlatformUnsupported),
 			Detail:      p.GOOS + "/" + p.GOARCH,
 			NextActions: manualInstallActions(pluginDir),
 		})

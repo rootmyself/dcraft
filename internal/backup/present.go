@@ -2,6 +2,7 @@ package backup
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
@@ -14,40 +15,39 @@ import (
 func Present(res core.Result, width int) string {
 	payload, ok := payloadFrom(res.Data)
 	if !ok {
-		return "백업 결과 표시 불가."
+		return text(msgPresentNoPayload)
 	}
 	report := payload.Backup
 	var b strings.Builder
-	b.WriteString(msgDoneHeader)
+	b.WriteString(text(msgDoneHeader))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, "프로젝트: %s\n", report.ProjectName)
-	fmt.Fprintf(&b, "저장 폴더: %s\n", report.OutputDir)
-	fmt.Fprintf(&b, "백업 대상: %s\n", joinOrNone(sourceKeys(report.Sources)))
-	fmt.Fprintf(&b, msgPlanServices+"\n", joinOrNone(report.AffectedServices))
-	fmt.Fprintf(&b, msgPlanRunning+"\n", joinOrNone(report.RunningBefore))
+	fmt.Fprintf(&b, "%s", text(msgHeaderProject, report.ProjectName))
+	fmt.Fprintf(&b, "%s", text(msgPresentOutput, report.OutputDir))
+	fmt.Fprintf(&b, "%s", text(msgPresentSources, joinOrNone(sourceKeys(report.Sources))))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanServices, joinOrNone(report.AffectedServices)))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanRunning, joinOrNone(report.RunningBefore)))
 	if len(report.Stopped) > 0 {
-		fmt.Fprintf(&b, "중지했다가 다시 시작한 서비스: %s\n", strings.Join(report.Stopped, ", "))
+		fmt.Fprintf(&b, "%s", text(msgPresentRestarted, strings.Join(report.Stopped, ", ")))
 	} else {
-		b.WriteString("중지한 서비스: 없음 (이미 중지된 서비스는 시작하지 않았음)\n")
+		b.WriteString(text(msgServiceListPrefix))
 	}
-	fmt.Fprintf(&b, "상태 복구: %s\n", joinOrNone(report.Restarted))
-	core.WriteSection(&b, "산출물:")
+	fmt.Fprintf(&b, "%s", text(msgPresentStateRestored, joinOrNone(report.Restarted)))
+	core.WriteSection(&b, text(msgPresentArtifacts))
 	for _, art := range report.Artifacts {
 		fmt.Fprintf(&b, "  - %s\n", art.Path)
 		if art.Source.Kind == data.KindImage {
-			fmt.Fprintf(&b, "    완료: %t · 형식: dcraft 백업 v2 · 이미지 · %s: %s\n",
-				art.Complete, msgSizeLabel, humanBytes(art.ArtifactSizeBytes))
-			fmt.Fprintf(&b, "    이미지 ID: %s · 태그: %s\n",
-				art.Source.ImageID, joinOrNone(art.Source.ImageRefs))
+			b.WriteString(text(msgPresentImageLine,
+				strconv.FormatBool(art.Complete), text(msgSizeLabel), humanBytes(art.ArtifactSizeBytes)) + "\n")
+			fmt.Fprintf(&b, "%s", text(msgPresentImageTag, art.Source.ImageID, joinOrNone(art.Source.ImageRefs)))
 			fmt.Fprintf(&b, "    SHA-256: %s\n", art.SHA256)
 			continue
 		}
-		fmt.Fprintf(&b, "    완료: %t · 형식: dcraft 백업 v2 · %s: %s · %s: %d\n",
-			art.Complete, msgSizeLabel, humanBytes(art.ArtifactSizeBytes), msgFilesLabel, art.Entries)
-		fmt.Fprintf(&b, "    데이터 %.1f%% · SHA-256: %s\n",
-			percent(art.SizeBytes, art.ArtifactSizeBytes), art.SHA256)
+		b.WriteString(text(msgPresentDataLine,
+			strconv.FormatBool(art.Complete), text(msgSizeLabel), humanBytes(art.ArtifactSizeBytes), text(msgFilesLabel), art.Entries) + "\n")
+		b.WriteString(text(msgPresentDataDetail,
+			strconv.FormatFloat(percent(art.SizeBytes, art.ArtifactSizeBytes), 'f', 1, 64), art.SHA256) + "\n")
 	}
-	core.WriteSection(&b, "안내:")
+	core.WriteSection(&b, text(msgPresentGuideHeading))
 	for _, notice := range report.Notices {
 		fmt.Fprintf(&b, "  - %s\n", notice)
 	}
@@ -71,9 +71,9 @@ func sourceKeys(sources []Source) []string {
 	for _, src := range sources {
 		switch src.Kind {
 		case data.KindBind:
-			out = append(out, "폴더 "+src.HostPath)
+			out = append(out, text(msgFolderPrefix)+src.HostPath)
 		case data.KindImage:
-			label := "이미지 " + strings.Join(src.Services, ",")
+			label := text(msgImagePrefix) + strings.Join(src.Services, ",")
 			if len(src.ImageRefs) > 0 {
 				label += " → " + src.ImageRefs[0]
 			}

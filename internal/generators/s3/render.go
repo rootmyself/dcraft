@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/generators"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 type renderInput struct {
@@ -17,10 +18,10 @@ type renderInput struct {
 // render produces the reviewed script. Every user-supplied value is passed
 // through shQuote in an executable position; comments only display values that
 // were already validated (no control characters, credentials or query strings).
-func render(in renderInput) []byte {
-	modeLabel := "디렉터리 동기화(sync)"
+func render(in renderInput, cat *i18n.Catalog) []byte {
+	modeLabel := text(msgModeLabelSync)
 	if in.mode == ModeTar {
-		modeLabel = "단일 tar.gz 다운로드·검증·해제(tar)"
+		modeLabel = text(msgModeLabelTar)
 	}
 	projectDirExpr := ""
 	if in.layout.ScriptInsideProject {
@@ -41,9 +42,9 @@ func render(in renderInput) []byte {
 	if scriptArg == "" {
 		scriptArg = in.layout.ScriptPath
 	}
-	profileNote := "AWS 프로필: 지정하지 않음 (AWS CLI의 기본 자격 증명 확인 순서 사용)"
+	profileNote := text(msgProfileNone)
 	if in.profile != "" {
-		profileNote = "AWS 프로필: " + in.profile + " (기존 AWS CLI 구성의 프로필 이름, 비밀값 아님)"
+		profileNote = i18n.Resolve(cat, msgProfileNamed, in.profile)
 	}
 
 	body := syncScriptTemplate
@@ -64,7 +65,8 @@ func render(in renderInput) []byte {
 		"{{DEST_EXPR}}", destExpr,
 		"{{SCRIPT_ARG}}", shQuote(scriptArg),
 	)
-	return []byte(replacer.Replace(body))
+	all := append(scriptMessages(cat), "{{LOCALE}}", string(i18n.OrKorean(cat).Active()))
+	return []byte(strings.NewReplacer(all...).Replace(replacer.Replace(body)))
 }
 
 // shQuote makes one POSIX single-quoted word. The generated script never

@@ -11,6 +11,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // imageFixture is one resolved image source: the engine ID plus the tags that
@@ -379,7 +380,7 @@ func TestWizardStepsListImagesAfterVolumesAndBindsAndPreviewShowsTheLimits(t *te
 	var imageLabel string
 	for _, option := range options {
 		if option.Value == "image:app" {
-			imageLabel = option.Label
+			imageLabel = option.Label.String(i18n.MustNew())
 		}
 	}
 	for _, want := range []string{"acme/app:local", "서비스 중지 없음", "5.0 MiB", shortImageID(id)} {
@@ -400,10 +401,10 @@ func TestWizardStepsListImagesAfterVolumesAndBindsAndPreviewShowsTheLimits(t *te
 			t.Fatalf("preview missing %q:\n%s", want, preview)
 		}
 	}
-	if !strings.Contains(preview, "영향 서비스: "+msgPlanNoneRunning) {
+	if !strings.Contains(preview, "영향 서비스: "+text(msgPlanNoneRunning)) {
 		t.Fatalf("image-only preview claims an affected service:\n%s", preview)
 	}
-	if !strings.Contains(preview, "실행 중(중지 예정): "+msgPlanNoneRunning) {
+	if !strings.Contains(preview, "실행 중(중지 예정): "+text(msgPlanNoneRunning)) {
 		t.Fatalf("image-only preview claims a stop:\n%s", preview)
 	}
 }
@@ -495,7 +496,7 @@ func TestPresentShowsImageIdentityAndNoFileCount(t *testing.T) {
 			Complete:          true,
 		}},
 		SensitiveData: true,
-		Notices:       []string{msgImageNoStopNotice},
+		Notices:       []string{text(msgImageNoStopNotice)},
 	}
 	text := Present(core.Result{Outcome: core.OutcomeSuccess, Data: Payload{Backup: report}}, 0)
 	for _, want := range []string{"이미지 app", "acme/app:local", id, "서비스 중지 없음"} {

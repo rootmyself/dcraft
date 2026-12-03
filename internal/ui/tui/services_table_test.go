@@ -67,9 +67,9 @@ func viewOf(m *Model) string { return m.View() }
 func tableHeaderLine(t *testing.T, view string) string {
 	t.Helper()
 	for _, line := range strings.Split(view, "\n") {
-		if strings.Contains(line, msgServiceColumnSelect) &&
-			strings.Contains(line, msgServiceColumnService) &&
-			strings.Contains(line, msgServiceColumnState) {
+		if strings.Contains(line, copyOf(msgServiceColumnSelect)) &&
+			strings.Contains(line, copyOf(msgServiceColumnService)) &&
+			strings.Contains(line, copyOf(msgServiceColumnState)) {
 			return line
 		}
 	}
@@ -115,8 +115,8 @@ func TestScopeTableRendersStateHealthInstancesImageAndPort(t *testing.T) {
 	header := tableHeaderLine(t, view)
 	last := -1
 	for _, col := range []string{
-		msgServiceColumnSelect, msgServiceColumnService, msgServiceColumnState,
-		msgServiceColumnInstances, msgServiceColumnHealth, msgServiceColumnImage, msgServiceColumnPort,
+		copyOf(msgServiceColumnSelect), copyOf(msgServiceColumnService), copyOf(msgServiceColumnState),
+		copyOf(msgServiceColumnInstances), msgServiceColumnHealth, copyOf(msgServiceColumnImage), copyOf(msgServiceColumnPort),
 	} {
 		idx := strings.Index(header, col)
 		if idx < 0 {
@@ -165,7 +165,7 @@ func TestScopeTableWholeStackIsTheDefaultAndSpaceRestoresIt(t *testing.T) {
 	if !m.serviceWhole {
 		t.Fatal("whole-stack scope is not the default")
 	}
-	if row := rowWith(t, viewOf(m), msgServiceWhole); !strings.Contains(row, "[x]") {
+	if row := rowWith(t, viewOf(m), copyOf(msgServiceWhole)); !strings.Contains(row, "[x]") {
 		t.Fatalf("whole-stack row is not checked:\n%s", row)
 	}
 
@@ -174,7 +174,7 @@ func TestScopeTableWholeStackIsTheDefaultAndSpaceRestoresIt(t *testing.T) {
 	if m.serviceWhole {
 		t.Fatal("space on a service left the whole-stack scope active")
 	}
-	if row := rowWith(t, viewOf(m), msgServiceWhole); strings.Contains(row, "[x]") {
+	if row := rowWith(t, viewOf(m), copyOf(msgServiceWhole)); strings.Contains(row, "[x]") {
 		t.Fatalf("whole-stack row stayed checked:\n%s", row)
 	}
 
@@ -183,7 +183,7 @@ func TestScopeTableWholeStackIsTheDefaultAndSpaceRestoresIt(t *testing.T) {
 	if !m.serviceWhole {
 		t.Fatal("space on the whole-stack row did not restore the whole scope")
 	}
-	if row := rowWith(t, viewOf(m), msgServiceWhole); !strings.Contains(row, "[x]") {
+	if row := rowWith(t, viewOf(m), copyOf(msgServiceWhole)); !strings.Contains(row, "[x]") {
 		t.Fatalf("whole-stack row is not checked again:\n%s", row)
 	}
 }
@@ -206,10 +206,10 @@ func TestScopeTableShowsUnconfiguredServiceAsNotSelectable(t *testing.T) {
 	if row := rowWith(t, view, "legacy"); strings.Contains(row, "[x]") {
 		t.Fatalf("unconfigured row shows a selection:\n%s", row)
 	}
-	if !strings.Contains(view, msgServiceNotConfigured) {
+	if !strings.Contains(view, copyOf(msgServiceNotConfigured)) {
 		t.Fatalf("unconfigured service is not labelled:\n%s", view)
 	}
-	if row := rowWith(t, view, msgServiceNotConfigured); !strings.Contains(row, "legacy") {
+	if row := rowWith(t, view, copyOf(msgServiceNotConfigured)); !strings.Contains(row, "legacy") {
 		t.Fatalf("the label does not name the row:\n%s", row)
 	}
 	if !m.serviceWhole {
@@ -296,7 +296,7 @@ func TestScopeTableScrollsWithAFixedHeaderAndReachesEveryRow(t *testing.T) {
 
 	// Moving back to the top returns to the first row without losing the header.
 	press(m, tea.KeyMsg{Type: tea.KeyHome})
-	if row := rowWith(t, viewOf(m), msgServiceWhole); !strings.Contains(row, "▸") {
+	if row := rowWith(t, viewOf(m), copyOf(msgServiceWhole)); !strings.Contains(row, "▸") {
 		t.Fatalf("home did not put the cursor on the whole-stack row:\n%s", row)
 	}
 	if view := viewOf(m); !strings.Contains(view, "svc-00") {
@@ -316,14 +316,14 @@ func TestScopeTableCompactKeepsThreeColumnsAndFoldsHealthIntoState(t *testing.T)
 	view := viewOf(m)
 
 	header := tableHeaderLine(t, view)
-	for _, want := range []string{msgServiceColumnSelect, msgServiceColumnService, msgServiceColumnState} {
+	for _, want := range []string{copyOf(msgServiceColumnSelect), copyOf(msgServiceColumnService), copyOf(msgServiceColumnState)} {
 		if !strings.Contains(header, want) {
 			t.Fatalf("compact header %q missing %q", header, want)
 		}
 	}
 	for _, gone := range []string{
-		msgServiceColumnInstances, msgServiceColumnHealth,
-		msgServiceColumnImage, msgServiceColumnPort,
+		copyOf(msgServiceColumnInstances), msgServiceColumnHealth,
+		copyOf(msgServiceColumnImage), copyOf(msgServiceColumnPort),
 	} {
 		if strings.Contains(header, gone) {
 			t.Fatalf("compact header %q still has %q", header, gone)
@@ -363,7 +363,7 @@ func TestScopeTableFitsEveryApprovedSize(t *testing.T) {
 		assertFits(t, m, size[0], size[1])
 		view := viewOf(m)
 		for _, want := range []string{
-			msgServiceSelectTitle, msgServiceWhole, msgServiceColumnService, msgServiceColumnState,
+			copyOf(msgServiceSelectTitle), copyOf(msgServiceWhole), copyOf(msgServiceColumnService), copyOf(msgServiceColumnState),
 		} {
 			if !strings.Contains(view, want) {
 				t.Fatalf("%dx%d: missing %q:\n%s", size[0], size[1], want, view)
@@ -379,8 +379,8 @@ func TestWizardFeatureSkipsTheScopeTable(t *testing.T) {
 	d := serviceDescriptor("guided")
 	d.Wizard = true
 	guided := &wizardStub{desc: d, steps: core.WizardSpec{
-		Title: "안내 설정",
-		Steps: []core.WizardStep{{Name: "service", Title: "서비스", Prompt: "서비스 선택."}},
+		Title: text("안내 설정"),
+		Steps: []core.WizardStep{{Name: "service", Title: text("서비스"), Prompt: text("서비스 선택.")}},
 	}}
 	reg := core.NewRegistry()
 	if err := reg.Register(catalog); err != nil {
@@ -403,7 +403,7 @@ func TestWizardFeatureSkipsTheScopeTable(t *testing.T) {
 	if m.phase != phaseWizardStep {
 		t.Fatalf("phase = %v, want a wizard step; view:\n%s", m.phase, m.View())
 	}
-	if strings.Contains(m.View(), msgServiceWhole) {
+	if strings.Contains(m.View(), copyOf(msgServiceWhole)) {
 		t.Fatalf("the scope table replaced the wizard:\n%s", m.View())
 	}
 }

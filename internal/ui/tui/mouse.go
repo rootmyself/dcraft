@@ -67,7 +67,7 @@ type bodyHit struct {
 // screen underneath never receives a click.
 func (m *Model) mouseTargets() []hitTarget {
 	if spec, ok := m.overlaySpec(); ok {
-		rects := visual.ModalButtonRects(m.theme, m.width, m.height, spec)
+		rects := visual.ModalButtonRects(m.theme, m.words, m.width, m.height, spec)
 		out := make([]hitTarget, 0, len(rects))
 		for _, r := range rects {
 			kind := hitModalApprove
@@ -120,7 +120,7 @@ func (m *Model) mouseTargets() []hitTarget {
 		// every phase. Whether that click moves, asks first, or only reports a
 		// running operation is decided by the phase, not by whether a hit
 		// exists.
-		_, navHits := visual.SidebarWithHits(m.theme, visual.SidebarWidth(m.width), visual.BodyRows(m.height), m.navView())
+		_, navHits := visual.SidebarWithHits(m.theme, m.words, visual.SidebarWidth(m.width), visual.BodyRows(m.height), m.navView())
 		for _, nav := range navHits {
 			index := m.menuIndexForFeature(nav.Name)
 			if index < 0 {
@@ -227,6 +227,9 @@ func (m *Model) activateHit(hit hitTarget, double bool) tea.Cmd {
 		if m.form == nil || hit.index < 0 || hit.index >= len(m.form.fields) {
 			return nil
 		}
+		if !m.form.fields[hit.index].Collectable() {
+			return nil
+		}
 		m.form.focus = hit.index
 		m.form.notice = ""
 		m.form.noticeField = -1
@@ -290,7 +293,7 @@ func (m *Model) selectServiceRow(index int) {
 	m.serviceCursor = index + m.wholeRowOffset()
 	if m.serviceOptions[index].Configured && index < len(m.serviceChecked) {
 		if !m.serviceChecked[index] && m.serviceCap > 0 && countChecked(m.serviceChecked) >= m.serviceCap {
-			m.notice = fmt.Sprintf(msgServiceCap, m.serviceCap)
+			m.notice = m.text(msgServiceCap, m.serviceCap)
 			m.followServiceCursor()
 			return
 		}

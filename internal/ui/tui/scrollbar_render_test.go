@@ -74,7 +74,7 @@ func thumbRows(t *testing.T, m *Model) []int {
 // The log viewport is the other scrolling content list with the approved
 // scrollbar gutter.
 func TestLogViewportRendersTheScrollbarThumb(t *testing.T) {
-	m := goldenLogs(t)
+	m := goldenLogs(t, goldenKorean())
 	resize(t, m, 120, 18)
 	if !m.liveScrolls() {
 		t.Fatalf("the log fixture does not scroll:\n%s", m.View())

@@ -39,9 +39,9 @@ func (c *Compose) buildHints(ctx context.Context, t core.Target) (map[string]sec
 		return nil, core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgUpdateModelFailed,
+			Message:     resolveText(msgUpdateModelFailed),
 			Detail:      summarize(err.Error()),
-			NextActions: []string{msgUpdateModelAction},
+			NextActions: []string{resolveText(msgUpdateModelAction)},
 		})
 	}
 	hints := make(map[string]secretref.BuildServiceHint, len(doc.Services))
@@ -101,9 +101,9 @@ func (c *Compose) checkBuildSecretsSupported(ctx context.Context) error {
 		return core.Fail(core.Diagnostic{
 			Category:    core.CategoryComposeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgBuildKitDisabled,
+			Message:     resolveText(msgBuildKitDisabled),
 			Detail:      "DOCKER_BUILDKIT=0",
-			NextActions: []string{msgBuildKitActionOne, msgBuildKitActionTwo},
+			NextActions: []string{resolveText(msgBuildKitActionOne), resolveText(msgBuildKitActionTwo)},
 		})
 	}
 	res, err := c.run(ctx, execx.Command{Name: "docker", Args: []string{"buildx", "version"}})
@@ -114,9 +114,9 @@ func (c *Compose) checkBuildSecretsSupported(ctx context.Context) error {
 		return core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryComposeUnsupported,
 			Severity:    core.SeverityError,
-			Message:     msgBuildKitUnavailable,
+			Message:     resolveText(msgBuildKitUnavailable),
 			Detail:      summarize(res.Combined()),
-			NextActions: []string{msgBuildKitActionOne, msgBuildKitActionTwo},
+			NextActions: []string{resolveText(msgBuildKitActionOne), resolveText(msgBuildKitActionTwo)},
 		})
 	}
 	return nil

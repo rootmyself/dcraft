@@ -34,8 +34,8 @@ func (c *Controller) Preview(ctx context.Context, in core.Invocation) (Plan, err
 		return Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgNoUpdater,
-			NextActions: []string{msgNoUpdaterAct},
+			Message:     text(msgNoUpdater),
+			NextActions: []string{text(msgNoUpdaterAct)},
 		})
 	}
 
@@ -78,7 +78,7 @@ func (c *Controller) previewProjectName(ctx context.Context, target core.Target,
 		}
 	}
 	if derivedErr == nil && derived != "" {
-		return derived + msgPlanAutoName
+		return derived + text(msgPlanAutoName)
 	}
 	return model.ProjectName
 }
@@ -92,23 +92,23 @@ func buildPlan(in core.Invocation, projectName string, model stack.UpdateModel, 
 		switch {
 		case def.Build:
 			build = append(build, def.Name)
-			mode := "(일반 캐시)"
+			mode := text(msgCacheNormal)
 			if opts.NoCache {
-				mode = "(캐시 사용 안 함)"
+				mode = text(msgCacheDisabled)
 			}
 			if opts.BuildPull {
-				mode += " · 베이스 이미지 새로 받기"
+				mode += text(msgPullBase)
 			}
-			planned = append(planned, fmt.Sprintf("  - %s: 로컬 빌드 %s 후 적용", def.Name, mode))
+			planned = append(planned, text(msgPlanBuild, def.Name, mode))
 		case def.Image != "":
 			if opts.Pull {
 				pull = append(pull, def.Name)
-				planned = append(planned, fmt.Sprintf("  - %s: 이미지 취득(%s) 후 적용", def.Name, def.Image))
+				planned = append(planned, text(msgPlanAcquire, def.Name, def.Image))
 			} else {
-				planned = append(planned, fmt.Sprintf("  - %s: 이미지 새로 고침 생략, 로컬 이미지(%s) 사용", def.Name, def.Image))
+				planned = append(planned, text(msgPlanSkipPull, def.Name, def.Image))
 			}
 		default:
-			planned = append(planned, fmt.Sprintf("  - %s: 적용", def.Name))
+			planned = append(planned, text(msgPlanApply, def.Name))
 		}
 	}
 	names := make([]string, 0, len(defs))
@@ -116,62 +116,62 @@ func buildPlan(in core.Invocation, projectName string, model stack.UpdateModel, 
 		names = append(names, def.Name)
 	}
 	if len(planned) == 0 {
-		planned = append(planned, "  - "+msgSuccessNoServices)
+		planned = append(planned, "  - "+text(msgSuccessNoServices))
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", msgPlanHeader)
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessFolder, in.Target.ProjectDir)
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessFiles, joinOrNone(in.Target.Files))
+	fmt.Fprintf(&b, "%s\n", text(msgPlanHeader))
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessFolder), in.Target.ProjectDir)
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessFiles), joinOrNone(in.Target.Files))
 	if len(in.Target.EnvFiles) > 0 {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessEnvFiles, strings.Join(in.Target.EnvFiles, ", "))
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessEnvFiles), strings.Join(in.Target.EnvFiles, ", "))
 	} else if in.Target.DefaultEnvFile != "" {
-		fmt.Fprintf(&b, "  %s: %s (자동 적용)\n", msgSuccessEnvFiles, in.Target.DefaultEnvFile)
+		fmt.Fprintf(&b, "%s", text(msgPlanFlag, text(msgSuccessEnvFiles), in.Target.DefaultEnvFile))
 	}
 	if len(in.Target.Profiles) > 0 {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessProfiles, strings.Join(in.Target.Profiles, ", "))
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessProfiles), strings.Join(in.Target.Profiles, ", "))
 	}
-	fmt.Fprintf(&b, "  %s: %s\n", msgSuccessProject, projectName)
+	fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessProject), projectName)
 	if in.Target.Environment != "" {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessEnv, in.Target.Environment)
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessEnv), in.Target.Environment)
 	}
 	if len(selected) > 0 {
-		fmt.Fprintf(&b, "  %s: %s\n", msgSuccessServices, strings.Join(selected, ", "))
+		fmt.Fprintf(&b, "  %s: %s\n", text(msgSuccessServices), strings.Join(selected, ", "))
 	} else {
-		fmt.Fprintf(&b, "  %s: %s (%d개)\n", msgSuccessServices, msgSuccessWhole, len(names))
+		fmt.Fprintf(&b, "%s", text(msgPlanList, text(msgSuccessServices), text(msgSuccessWhole), len(names)))
 	}
-	b.WriteString(msgPlanWork + "\n")
+	b.WriteString(text(msgPlanWork) + "\n")
 	b.WriteString(strings.Join(planned, "\n") + "\n")
-	b.WriteString(msgPlanFlagHeader + "\n")
-	fmt.Fprintf(&b, "  캐시 사용 안 함: %s\n", yesNo(opts.NoCache))
-	fmt.Fprintf(&b, "  베이스 이미지 새로 받기: %s\n", yesNo(opts.BuildPull))
-	fmt.Fprintf(&b, "  이미지 새로 고침: %s\n", yesNo(opts.Pull))
-	fmt.Fprintf(&b, "  강제 재생성: %s\n", yesNo(opts.ForceRecreate))
+	b.WriteString(text(msgPlanFlagHeader) + "\n")
+	fmt.Fprintf(&b, "%s", text(msgPlanNoCache, yesNo(opts.NoCache)))
+	fmt.Fprintf(&b, "%s", text(msgPlanPullBase, yesNo(opts.BuildPull)))
+	fmt.Fprintf(&b, "%s", text(msgPlanPull, yesNo(opts.Pull)))
+	fmt.Fprintf(&b, "%s", text(msgPlanForce, yesNo(opts.ForceRecreate)))
 	if hasBuildSecretRefs(in.Target) {
-		b.WriteString(msgPlanBuildSecrets + "\n")
+		b.WriteString(text(msgPlanBuildSecrets) + "\n")
 	}
 	if opts.NoCache {
-		b.WriteString(msgPlanNoCacheCost + "\n")
+		b.WriteString(text(msgPlanNoCacheCost) + "\n")
 	}
 	if opts.BuildPull {
-		b.WriteString(msgPlanBuildPullCost + "\n")
+		b.WriteString(text(msgPlanBuildPullCost) + "\n")
 	}
 	if !opts.Pull {
-		b.WriteString(msgPlanNoPullCost + "\n")
+		b.WriteString(text(msgPlanNoPullCost) + "\n")
 	}
 	if opts.ForceRecreate {
-		b.WriteString(msgPlanForceCost + "\n")
-		b.WriteString(msgPlanForceRecreate + "\n")
+		b.WriteString(text(msgPlanForceCost) + "\n")
+		b.WriteString(text(msgPlanForceRecreate) + "\n")
 	} else {
-		b.WriteString(msgPlanDefaultRecreate + "\n")
+		b.WriteString(text(msgPlanDefaultRecreate) + "\n")
 	}
 	if len(selected) > 0 {
-		b.WriteString(msgPlanServiceOnly + "\n")
+		b.WriteString(text(msgPlanServiceOnly) + "\n")
 	} else {
-		b.WriteString(msgPlanWholeStack + "\n")
+		b.WriteString(text(msgPlanWholeStack) + "\n")
 	}
-	fmt.Fprintf(&b, msgPlanVerify+"\n", formatTimeout(opts.Timeout))
-	b.WriteString(msgPlanDisclaimer)
+	fmt.Fprintf(&b, "%s\n", text(msgPlanVerify, formatTimeout(opts.Timeout)))
+	b.WriteString(text(msgPlanDisclaimer))
 	return Plan{Text: b.String(), Services: names, BuildServices: build, PullServices: pull}
 }
 
@@ -194,21 +194,21 @@ func targetDefinitions(model stack.UpdateModel, selected []string) []stack.Servi
 
 func formatTimeout(d time.Duration) string {
 	seconds := int(d / time.Second)
-	return fmt.Sprintf("%d초", seconds)
+	return text(msgTimeoutSeconds, seconds)
 }
 
 func joinOrNone(items []string) string {
 	if len(items) == 0 {
-		return msgPlanNoEnv
+		return text(msgPlanNoEnv)
 	}
 	return strings.Join(items, ", ")
 }
 
 func yesNo(v bool) string {
 	if v {
-		return "예"
+		return text(msgYes)
 	}
-	return "아니오"
+	return text(msgNo)
 }
 
 // retentionTag is the deterministic dcraft-owned tag that keeps a recorded

@@ -1,0 +1,420 @@
+# dcraft TUI golden snapshot
+# screen: confirm-modal
+# theme: nocolor
+# regenerate: go test ./internal/ui/tui -run TestGolden -update
+
+=== 40x18 ===
+ dcraft · acme-platform · staging
+╭─ Approval ───────────────────── Risk ╮
+│  Task:         Install Compose (in…  │
+│  Target:       /work/acme-platform   │
+│  Environment:  staging               │
+│  Compose file: /work/acme-platform…  │
+│  Profile:      observability         │
+│  Project name: acme-platform         │
+│  Scope:        Whole stack           │
+│  Effect:       Install a missing     │
+│                Docker Compose from   │
+│                the official release  │
+│  1/34 · PgUp/PgDn                    │
+│    [ Approve ]   ▸ [ Cancel ]        │
+│──────────────────────────────────────│
+│  Risk This task changes the stack.…  │
+╰──────────────────────────────────────╯
+[enter] run  [esc] cancel
+
+=== 40x30 ===
+ dcraft · acme-platform · staging
+╭─ Approval ───────────────────── Risk ╮
+│  Task:         Install Compose (in…  │
+│  Target:       /work/acme-platform   │
+│  Environment:  staging               │
+│  Compose file: /work/acme-platform…  │
+│  Profile:      observability         │
+│  Project name: acme-platform         │
+│  Scope:        Whole stack           │
+│  Effect:       Install a missing     │
+│                Docker Compose from   │
+│                the official release  │
+│                                      │
+│  Source:                             │
+│  https://github.com/docker/compose/  │
+│  releases                            │
+│  Version: v2.39.1                    │
+│  Target path:                        │
+│  /Users/me/.docker/cli-plugins/dock  │
+│  er-compose                          │
+│  Integrity: Verifies the official    │
+│  release SHA-256 checksum and file   │
+│  1/30 · PgUp/PgDn                    │
+│    [ Approve ]   ▸ [ Cancel ]        │
+│──────────────────────────────────────│
+│  Risk This task changes the stack.   │
+│       Interrupting it may leave      │
+│       some changes.                  │
+╰──────────────────────────────────────╯
+[enter] run  [esc] cancel
+
+=== 40x50 ===
+ dcraft · acme-platform · staging
+Install Compose
+
+Tasks
+Inspect
+  Service shell
+╭─ Approval ───────────────────── Risk ╮
+│  Task:         Install Compose (in…  │
+│  Target:       /work/acme-platform   │
+│  Environment:  staging               │
+│  Compose file: /work/acme-platform…  │
+│  Profile:      observability         │
+│  Project name: acme-platform         │
+│  Scope:        Whole stack           │
+│  Effect:       Install a missing     │
+│                Docker Compose from   │
+│                the official release  │
+│                                      │
+│  Source:                             │
+│  https://github.com/docker/compose/  │
+│  releases                            │
+│  Version: v2.39.1                    │
+│  Target path:                        │
+│  /Users/me/.docker/cli-plugins/dock  │
+│  er-compose                          │
+│  Integrity: Verifies the official    │
+│  release SHA-256 checksum and file   │
+│  size before installing              │
+│                                      │
+│  Stage                               │
+│    … more above                      │
+│    ✓ Environment check (Done)        │
+│    ✓ Task plan (Done)                │
+│    · Run task (Planned)              │
+│                                      │
+│  Approvals needed                    │
+│  [x] install (install)               │
+│    [ Approve ]   ▸ [ Cancel ]        │
+│──────────────────────────────────────│
+│  Risk This task changes the stack.   │
+│       Interrupting it may leave      │
+│       some changes.                  │
+╰──────────────────────────────────────╯
+
+
+
+
+
+
+[enter] run  [esc] cancel
+
+=== 80x18 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu╭─ Approval ───────────────────────────────────────────────────── Risk ╮pand
+Inst│  Task:         Install Compose (install-compose)                     │
+    │  Target:       /work/acme-platform                                   │
+Task│  Environment:  staging                                               │
+Sett│  Compose file: /work/acme-platform/compose.yaml, /work/acme-platfo…  │
+  Sc│  Profile:      observability                                         │
+    │  Project name: acme-platform                                         │
+    │  Scope:        Whole stack                                           │
+    │  Effect:       Install a missing Docker Compose from the official    │
+▸ In│                release                                               │the…
+  Se│                                                                      │
+  Fi│  1/27 · PgUp/PgDn                                                    │age
+  En│    [ Approve ]   ▸ [ Cancel ]                                        │
+    │──────────────────────────────────────────────────────────────────────│
+    │  Risk This task changes the stack. Interrupting it may leave some…   │
+    ╰──────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 80x30 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu╭─ Approval ───────────────────────────────────────────────────── Risk ╮pand
+Inst│  Task:         Install Compose (install-compose)                     │
+    │  Target:       /work/acme-platform                                   │
+Task│  Environment:  staging                                               │
+Oper│  Compose file: /work/acme-platform/compose.yaml, /work/acme-platfo…  │
+  Re│  Profile:      observability                                         │t n…
+  Re│  Project name: acme-platform                                         │
+  St│  Scope:        Whole stack                                           │
+  St│  Effect:       Install a missing Docker Compose from the official    │
+  Up│                release                                               │cha…
+    │                                                                      │
+Data│  Source: https://github.com/docker/compose/releases                  │
+  Da│  Version: v2.39.1                                                    │a l…
+  Da│  Target path: /Users/me/.docker/cli-plugins/docker-compose           │mes…
+  Pr│  Integrity: Verifies the official release SHA-256 checksum and file  │d s…
+    │  size before installing                                              │
+Sett│                                                                      │
+  Sc│  Stage                                                               │
+    │    ✓ Target check (Done)                                             │
+    │    ✓ Environment check (Done)                                        │
+    │    ✓ Task plan (Done)                                                │
+▸ In│    · Run task (Planned)                                              │the…
+  Se│  1/24 · PgUp/PgDn                                                    │
+  Fi│    [ Approve ]   ▸ [ Cancel ]                                        │age
+  En│──────────────────────────────────────────────────────────────────────│
+    │  Risk This task changes the stack. Interrupting it may leave some    │
+    │       changes.                                                       │
+    ╰──────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 80x50 ===
+ dcraft · acme-platform · staging       Docker 29.10.0 · Compose 2.39.1 · local
+Menu · ▸ Install Compose · Items: 19                                  tab expand
+Install Compose
+
+Tasks
+Inspect
+  Service shell (exec) · Run an exact command in a running service instance
+  Service logs (logs) · Follow a service log live or read the last lines
+  Stack status (status) · Show service state and connection details
+
+Oper╭─ Approval ───────────────────────────────────────────────────── Risk ╮
+  Re│  Task:         Install Compose (install-compose)                     │t n…
+  Re│  Target:       /work/acme-platform                                   │
+  St│  Environment:  staging                                               │
+  St│  Compose file: /work/acme-platform/compose.yaml, /work/acme-platfo…  │
+  Up│  Profile:      observability                                         │cha…
+    │  Project name: acme-platform                                         │
+Data│  Scope:        Whole stack                                           │
+  Da│  Effect:       Install a missing Docker Compose from the official    │a l…
+  Da│                release                                               │mes…
+  Pr│                                                                      │d s…
+    │  Source: https://github.com/docker/compose/releases                  │
+Sett│  Version: v2.39.1                                                    │
+  Sc│  Target path: /Users/me/.docker/cli-plugins/docker-compose           │
+    │  Integrity: Verifies the official release SHA-256 checksum and file  │
+    │  size before installing                                              │
+    │                                                                      │
+▸ In│  Stage                                                               │the…
+  Se│    ✓ Target check (Done)                                             │
+  Fi│    ✓ Environment check (Done)                                        │age
+  En│    ✓ Task plan (Done)                                                │
+    │    · Run task (Planned)                                              │
+    │                                                                      │
+    │  Approvals needed                                                    │
+    │  [x] install (install)                                               │
+    │    [ Approve ]   ▸ [ Cancel ]                                        │
+    │──────────────────────────────────────────────────────────────────────│
+    │  Risk This task changes the stack. Interrupting it may leave some    │
+    │       changes.                                                       │
+    ╰──────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 120x18 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc clo╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│Data                 │  Task:         Install Compose (install-compose)                         │
+│  Data backup        │  Target:       /work/acme-platform                                       │
+│  Data … ▲ destructiv│  Environment:  staging                                                   │
+│  Previ… ▲ destructiv│  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│                     │  Profile:      observability                                             │
+│Settings             │  Project name: acme-platform                                             │
+│  Scripts            │  Scope:        Whole stack                                               │
+│    Custom           │  Effect:       Install a missing Docker Compose from the official        │
+│    Git              │                release                                                   │
+│    S3               │                                                                          │
+│▸ Install Compose    │  1/27 · PgUp/PgDn                                                        │
+│  Secrets            │    [ Approve ]   ▸ [ Cancel ]                                            │
+│  First setup        │──────────────────────────────────────────────────────────────────────────│
+│                     │  Risk This task changes the stack. Interrupting it may leave some…       │
+╰─────────────────────╰──────────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 120x30 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc clo╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│Operate              │  Task:         Install Compose (install-compose)                         │
+│  Remov… ▲ destructiv│  Target:       /work/acme-platform                                       │
+│  Restart stack      │  Environment:  staging                                                   │
+│  Stop stack         │  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│  Start stack        │  Profile:      observability                                             │
+│  Update             │  Project name: acme-platform                                             │
+│                     │  Scope:        Whole stack                                               │
+│Data                 │  Effect:       Install a missing Docker Compose from the official        │
+│  Data backup        │                release                                                   │
+│  Data … ▲ destructiv│                                                                          │
+│  Previ… ▲ destructiv│  Source: https://github.com/docker/compose/releases                      │
+│                     │  Version: v2.39.1                                                        │
+│Settings             │  Target path: /Users/me/.docker/cli-plugins/docker-compose               │
+│  Scripts            │  Integrity: Verifies the official release SHA-256 checksum and file      │
+│    Custom           │  size before installing                                                  │
+│    Git              │                                                                          │
+│    S3               │  Stage                                                                   │
+│▸ Install Compose    │    ✓ Target check (Done)                                                 │
+│  Secrets            │    ✓ Environment check (Done)                                            │
+│  First setup        │    ✓ Task plan (Done)                                                    │
+│  Environments       │    · Run task (Planned)                                                  │
+│    Create           │  1/24 · PgUp/PgDn                                                        │
+│    Switch           │    [ Approve ]   ▸ [ Cancel ]                                            │
+│─────────────────────│──────────────────────────────────────────────────────────────────────────│
+│ ▸ Install Compose   │  Risk This task changes the stack. Interrupting it may leave some        │
+│ Install a missing Do│       changes.                                                           │
+╰─────────────────────╰──────────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 120x50 ===
+ dcraft · acme-platform · staging                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ── esc close ╮ Install Compose
+│Inspect                 │
+│  Service shell         │
+│  Service logs          │
+│  Stack status          │
+│                        │
+│Operate                 │
+│  Remov… ▲ destructive  │
+│  Restart stack         │
+│  Stop stack         ╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│  Start stack        │  Task:         Install Compose (install-compose)                         │
+│  Update             │  Target:       /work/acme-platform                                       │
+│                     │  Environment:  staging                                                   │
+│Data                 │  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│  Data backup        │  Profile:      observability                                             │
+│  Data … ▲ destructiv│  Project name: acme-platform                                             │
+│  Previ… ▲ destructiv│  Scope:        Whole stack                                               │
+│                     │  Effect:       Install a missing Docker Compose from the official        │
+│Settings             │                release                                                   │
+│  Scripts            │                                                                          │
+│    Custom           │  Source: https://github.com/docker/compose/releases                      │
+│    Git              │  Version: v2.39.1                                                        │
+│    S3               │  Target path: /Users/me/.docker/cli-plugins/docker-compose               │
+│▸ Install Compose    │  Integrity: Verifies the official release SHA-256 checksum and file      │
+│  Secrets            │  size before installing                                                  │
+│  First setup        │                                                                          │
+│  Environments       │  Stage                                                                   │
+│    Create           │    ✓ Target check (Done)                                                 │
+│    Switch           │    ✓ Environment check (Done)                                            │
+│                     │    ✓ Task plan (Done)                                                    │
+│                     │    · Run task (Planned)                                                  │
+│                     │                                                                          │
+│                     │  Approvals needed                                                        │
+│                     │  [x] install (install)                                                   │
+│                     │    [ Approve ]   ▸ [ Cancel ]                                            │
+│                     │──────────────────────────────────────────────────────────────────────────│
+│                     │  Risk This task changes the stack. Interrupting it may leave some        │
+│                     │       changes.                                                           │
+│                     ╰──────────────────────────────────────────────────────────────────────────╯
+│                        │
+│                        │
+│                        │
+│                        │
+│                        │
+│────────────────────────│
+│ ▸ Install Compose      │
+│ Install a missing Dock │
+╰────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 200x18 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Install Compose                ╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│Data                        │                                │  Task:         Install Compose (install-compose)                         │
+│  Data backup               │                                │  Target:       /work/acme-platform                                       │
+│  Data rest… ▲ destructive  │                                │  Environment:  staging                                                   │
+│  Previous … ▲ destructive  │                                │  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│                            │                                │  Profile:      observability                                             │
+│Settings                    │                                │  Project name: acme-platform                                             │
+│  Scripts                   │                                │  Scope:        Whole stack                                               │
+│    Custom                  │                                │  Effect:       Install a missing Docker Compose from the official        │
+│    Git                     │                                │                release                                                   │
+│    S3                      │                                │                                                                          │
+│▸ Install Compose           │                                │  1/27 · PgUp/PgDn                                                        │
+│  Secrets                   │                                │    [ Approve ]   ▸ [ Cancel ]                                            │
+│  First setup               │                                │──────────────────────────────────────────────────────────────────────────│
+│                            │                                │  Risk This task changes the stack. Interrupting it may leave some…       │
+╰────────────────────────────╯                                ╰──────────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 200x30 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Install Compose                ╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│Operate                     │                                │  Task:         Install Compose (install-compose)                         │
+│  Remove st… ▲ destructive  │                                │  Target:       /work/acme-platform                                       │
+│  Restart stack             │                                │  Environment:  staging                                                   │
+│  Stop stack                │                                │  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│  Start stack               │                                │  Profile:      observability                                             │
+│  Update                    │                                │  Project name: acme-platform                                             │
+│                            │                                │  Scope:        Whole stack                                               │
+│Data                        │                                │  Effect:       Install a missing Docker Compose from the official        │
+│  Data backup               │                                │                release                                                   │
+│  Data rest… ▲ destructive  │                                │                                                                          │
+│  Previous … ▲ destructive  │                                │  Source: https://github.com/docker/compose/releases                      │
+│                            │                                │  Version: v2.39.1                                                        │
+│Settings                    │                                │  Target path: /Users/me/.docker/cli-plugins/docker-compose               │
+│  Scripts                   │                                │  Integrity: Verifies the official release SHA-256 checksum and file      │
+│    Custom                  │                                │  size before installing                                                  │
+│    Git                     │                                │                                                                          │
+│    S3                      │                                │  Stage                                                                   │
+│▸ Install Compose           │                                │    ✓ Target check (Done)                                                 │
+│  Secrets                   │                                │    ✓ Environment check (Done)                                            │
+│  First setup               │                                │    ✓ Task plan (Done)                                                    │
+│  Environments              │                                │    · Run task (Planned)                                                  │
+│    Create                  │                                │  1/24 · PgUp/PgDn                                                        │
+│    Switch                  │                                │    [ Approve ]   ▸ [ Cancel ]                                            │
+│────────────────────────────│                                │──────────────────────────────────────────────────────────────────────────│
+│ ▸ Install Compose          │                                │  Risk This task changes the stack. Interrupting it may leave some        │
+│ Install a missing Docker C │                                │       changes.                                                           │
+╰────────────────────────────╯                                ╰──────────────────────────────────────────────────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help
+
+=== 200x50 ===
+ dcraft · acme-platform · staging                                                                                                                               Docker 29.10.0 · Compose 2.39.1 · local
+╭ Menu · 19 ────── esc close ╮ Install Compose
+│Inspect                     │
+│  Service shell             │
+│  Service logs              │
+│  Stack status              │
+│                            │
+│Operate                     │
+│  Remove st… ▲ destructive  │
+│  Restart stack             │
+│  Stop stack                │                                ╭─ Approval ───────────────────────────────────────────────────────── Risk ╮
+│  Start stack               │                                │  Task:         Install Compose (install-compose)                         │
+│  Update                    │                                │  Target:       /work/acme-platform                                       │
+│                            │                                │  Environment:  staging                                                   │
+│Data                        │                                │  Compose file: /work/acme-platform/compose.yaml, /work/acme-platform/c…  │
+│  Data backup               │                                │  Profile:      observability                                             │
+│  Data rest… ▲ destructive  │                                │  Project name: acme-platform                                             │
+│  Previous … ▲ destructive  │                                │  Scope:        Whole stack                                               │
+│                            │                                │  Effect:       Install a missing Docker Compose from the official        │
+│Settings                    │                                │                release                                                   │
+│  Scripts                   │                                │                                                                          │
+│    Custom                  │                                │  Source: https://github.com/docker/compose/releases                      │
+│    Git                     │                                │  Version: v2.39.1                                                        │
+│    S3                      │                                │  Target path: /Users/me/.docker/cli-plugins/docker-compose               │
+│▸ Install Compose           │                                │  Integrity: Verifies the official release SHA-256 checksum and file      │
+│  Secrets                   │                                │  size before installing                                                  │
+│  First setup               │                                │                                                                          │
+│  Environments              │                                │  Stage                                                                   │
+│    Create                  │                                │    ✓ Target check (Done)                                                 │
+│    Switch                  │                                │    ✓ Environment check (Done)                                            │
+│                            │                                │    ✓ Task plan (Done)                                                    │
+│                            │                                │    · Run task (Planned)                                                  │
+│                            │                                │                                                                          │
+│                            │                                │  Approvals needed                                                        │
+│                            │                                │  [x] install (install)                                                   │
+│                            │                                │    [ Approve ]   ▸ [ Cancel ]                                            │
+│                            │                                │──────────────────────────────────────────────────────────────────────────│
+│                            │                                │  Risk This task changes the stack. Interrupting it may leave some        │
+│                            │                                │       changes.                                                           │
+│                            │                                ╰──────────────────────────────────────────────────────────────────────────╯
+│                            │
+│                            │
+│                            │
+│                            │
+│                            │
+│────────────────────────────│
+│ ▸ Install Compose          │
+│ Install a missing Docker C │
+╰────────────────────────────╯
+[←→] button  [enter] run  [esc] cancel  [↑↓] item  [?] help

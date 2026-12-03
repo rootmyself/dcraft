@@ -8,12 +8,16 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	restoreimpl "github.com/rootmyself/dcraft/internal/restore"
 )
 
 // Feature is the registered restore command.
 type Feature struct {
 	control *restoreimpl.Controller
+	// catalog is the language the run started in; the wizard preview and the
+	// cancelled diagnostic resolve their text in it.
+	catalog *i18n.Catalog
 }
 
 func New(control *restoreimpl.Controller) *Feature { return &Feature{control: control} }
@@ -34,44 +38,45 @@ func (f *Feature) Descriptor() core.Descriptor {
 				Name:     "backup",
 				Kind:     core.FlagString,
 				Required: true,
-				Usage:    "복원할 완료된 dcraft 백업 폴더 (필수, 예: ./dcraft-backups/dcraft-proj-volume-data-20260101T000000Z). 이미지 백업이면 같은 --backup으로 이미지 복원 경로를 사용.",
+				Usage:    i18n.Msg("feature.restore.flag.backup.usage"),
 			},
 			{
 				Name:  "volume",
 				Kind:  core.FlagString,
-				Usage: "복원 대상 볼륨 키. 생략하면 백업에 기록된 볼륨 사용. 백업의 프로젝트·실행환경과 다른 대상은 항상 거부. 연결 폴더·이미지 백업에는 사용 불가.",
+				Usage: i18n.Msg("feature.restore.flag.volume.usage"),
 			},
 			{
 				Name:  "bind",
 				Kind:  core.FlagString,
-				Usage: "복원 대상 연결 폴더. 현재 스택의 Compose 파일이 선언한 폴더(경로 또는 마운트 대상)만 지정 가능. 생략하면 백업에 기록된 경로와 같은 선언 폴더 사용.",
+				Usage: i18n.Msg("feature.restore.flag.bind.usage"),
 			},
 			{
 				Name:  "safety-output",
 				Kind:  core.FlagString,
-				Usage: "현재 데이터의 안전 백업을 만들 별도 호스트 폴더. 기본은 백업 폴더 옆의 dcraft-safety.",
+				Usage: i18n.Msg("feature.restore.flag.safety_output.usage"),
 			},
 			{
 				Name:  "allow-path-mismatch",
 				Kind:  core.FlagBool,
-				Usage: "연결 폴더 백업에 기록된 경로와 현재 스택의 선언 폴더가 달라도 --bind로 지정한 폴더에 명시적으로 매핑. 경고를 표시하며 기본은 거부.",
+				Usage: i18n.Msg("feature.restore.flag.allow_path_mismatch.usage"),
 			},
 			{
 				Name:  "replace-image",
 				Kind:  core.FlagBool,
-				Usage: "이미지 백업 복원에서 같은 태그가 다른 이미지 ID를 가리켜도 기록된 ID로 교체. 기본은 거부하며 이미지를 삭제하지는 않음.",
+				Usage: i18n.Msg("feature.restore.flag.replace_image.usage"),
 			},
 		},
 	}
 }
 
 func (f *Feature) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.catalog = in.Catalog
 	if f.control == nil {
 		return nil, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	switch in.Option("wizard") {
@@ -138,8 +143,8 @@ func (f *Feature) Plan(ctx context.Context, in core.Invocation) (core.Plan, erro
 		return core.Plan{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	if in.Option("wizard") == "apply" {
@@ -155,8 +160,8 @@ func (f *Feature) WizardSteps(ctx context.Context, in core.Invocation) (core.Wiz
 		return core.WizardSpec{}, core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.WizardSteps(ctx, in)
@@ -167,8 +172,8 @@ func (f *Feature) WizardPreview(answers map[string]string) (string, error) {
 		return "", core.Fail(core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     restoreimpl.MsgNoBackend,
-			NextActions: []string{restoreimpl.MsgNoBackendAction},
+			Message:     i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend),
+			NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)},
 		})
 	}
 	return f.control.WizardPreview(answers)
@@ -187,7 +192,7 @@ func (f *Feature) Document(res core.Result) core.Document {
 
 func (f *Feature) CanceledDiagnostic() core.Diagnostic {
 	if f.control == nil {
-		return core.Diagnostic{Message: restoreimpl.MsgNoBackend, NextActions: []string{restoreimpl.MsgNoBackendAction}}
+		return core.Diagnostic{Message: i18n.Resolve(f.catalog, restoreimpl.MsgNoBackend), NextActions: []string{i18n.Resolve(f.catalog, restoreimpl.MsgNoBackendAction)}}
 	}
 	return f.control.CanceledDiagnostic()
 }

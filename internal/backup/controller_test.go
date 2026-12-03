@@ -14,6 +14,7 @@ import (
 
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -631,8 +632,8 @@ func TestPlanDescribesTheExactSelectionWithoutChangingAnything(t *testing.T) {
 		t.Fatalf("Plan: %v", err)
 	}
 	for _, want := range []string{"data", "proj_data", output, "app", "실행 중", "중지", "민감", "tar.gz", "alpine"} {
-		if !strings.Contains(plan.Text, want) {
-			t.Fatalf("plan missing %q:\n%s", want, plan.Text)
+		if !strings.Contains(plan.Text.String(i18n.MustNew()), want) {
+			t.Fatalf("plan missing %q:\n%s", want, plan.Text.String(i18n.MustNew()))
 		}
 	}
 	if len(backend.stops) != 0 || len(backend.starts) != 0 {
@@ -794,7 +795,7 @@ func TestWizardStepsListsVolumesAndBindFoldersAndPreviewShowsTheMixedEffect(t *t
 	}
 	labels := ""
 	for _, option := range spec.Steps[0].Options {
-		labels += option.Label + "\n"
+		labels += option.Label.String(i18n.MustNew()) + "\n"
 	}
 	for _, want := range []string{"proj_data", "폴더 " + bindDir, "서비스 app", "다른 스택 공유 없음"} {
 		if !strings.Contains(labels, want) {

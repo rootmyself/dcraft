@@ -17,7 +17,7 @@ func (m *Model) beginWizard(f core.Feature) tea.Cmd {
 		return nil
 	}
 	if _, ok := f.(core.Wizard); !ok {
-		m.notice = msgWizardUnavailable
+		m.notice = m.text(msgWizardUnavailable)
 		return nil
 	}
 	m.wizardReturnRes = m.result
@@ -62,8 +62,8 @@ func (m *Model) beginWizardSteps(res core.Result) {
 		failure.Diagnostics = append(failure.Diagnostics, core.Diagnostic{
 			Category:    core.CategoryInternal,
 			Severity:    core.SeverityError,
-			Message:     msgWizardPayload,
-			NextActions: []string{msgWizardPayloadAction},
+			Message:     m.text(msgWizardPayload),
+			NextActions: []string{m.text(msgWizardPayloadAction)},
 		})
 		m.wizardFeature = nil
 		m.wizardReturnRes = nil
@@ -242,7 +242,7 @@ func (m *Model) updateWizard(msg tea.KeyMsg) tea.Cmd {
 		}
 		if !step.AllowCustom {
 			if msg.String() == "enter" {
-				m.notice = msgWizardNeedChoice
+				m.notice = m.text(msgWizardNeedChoice)
 			}
 			return nil
 		}
@@ -252,7 +252,7 @@ func (m *Model) updateWizard(msg tea.KeyMsg) tea.Cmd {
 			if value == "" && !step.Optional {
 				// The guidance belongs to this field: the reader must see
 				// which answer is missing, not a detached notice.
-				m.wizardNotice = msgWizardNeedValue
+				m.wizardNotice = m.text(msgWizardNeedValue)
 				m.notice = ""
 				return nil
 			}
@@ -314,7 +314,7 @@ func (m *Model) updateWizardList(msg tea.KeyMsg, step core.WizardStep) {
 		value := strings.TrimSpace(m.wizardInput)
 		if m.wizardEditing {
 			if value == "" {
-				m.wizardNotice = msgWizardNeedValue
+				m.wizardNotice = m.text(msgWizardNeedValue)
 				return
 			}
 			m.wizardItems[m.wizardChoice] = value
@@ -328,7 +328,7 @@ func (m *Model) updateWizardList(msg tea.KeyMsg, step core.WizardStep) {
 			m.wizardChoice = len(m.wizardItems)
 			m.wizardInput = ""
 		} else if len(m.wizardItems) == 0 && !step.Optional {
-			m.wizardNotice = msgWizardNeedValue
+			m.wizardNotice = m.text(msgWizardNeedValue)
 			return
 		} else {
 			m.wizardAnswers[step.Name] = strings.Join(m.wizardItems, "\n")
@@ -443,7 +443,7 @@ func (m *Model) advanceWizard() {
 	}
 	wizard, ok := m.wizardFeature.(core.Wizard)
 	if !ok {
-		m.notice = msgWizardUnavailable
+		m.notice = m.text(msgWizardUnavailable)
 		return
 	}
 	text, err := wizard.WizardPreview(m.wizardAnswers)
@@ -455,7 +455,7 @@ func (m *Model) advanceWizard() {
 	m.wizardPreviewErr = err
 	m.notice = ""
 	if err != nil {
-		m.wizardPreview = msgWizardPreviewFailed + "\n" + wizardErrorText(err)
+		m.wizardPreview = m.text(msgWizardPreviewFailed) + "\n" + wizardErrorText(err)
 	}
 }
 
@@ -530,7 +530,7 @@ func (m *Model) cancelWizard() {
 	m.stages = nil
 	m.planStages = nil
 	m.phase = phaseReady
-	m.notice = msgWizardCanceled
+	m.notice = m.text(msgWizardCanceled)
 }
 
 // previewApprovals lists every independent approval the apply will need: a
@@ -550,7 +550,7 @@ func (m *Model) wizardView() string {
 	var b strings.Builder
 	switch m.phase {
 	case phaseWizardLoading:
-		b.WriteString(m.title(msgWizardLoading))
+		b.WriteString(m.title(m.text(msgWizardLoading)))
 		b.WriteString("\n")
 		return b.String()
 	case phaseWizardStep:

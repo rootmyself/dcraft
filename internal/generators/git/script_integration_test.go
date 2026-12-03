@@ -94,7 +94,7 @@ func (f *gitFixture) project() string {
 
 func (f *gitFixture) createScript(project, ref, dest, output string) string {
 	f.t.Helper()
-	layout, err := generators.ResolveLayout(project, dest, output)
+	layout, err := generators.ResolveLayout(project, dest, output, nil)
 	if err != nil {
 		f.t.Fatal(err)
 	}

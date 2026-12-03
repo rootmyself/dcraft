@@ -38,7 +38,7 @@ func TestAddCreatesEnvironmentAndLoadsIt(t *testing.T) {
 		Files:    []string{base, override},
 		EnvFiles: []string{envFile},
 		Profiles: []string{"dev", "tools"},
-	})
+	}, nil)
 	if err != nil {
 		t.Fatalf("Add: %v", err)
 	}
@@ -98,7 +98,7 @@ unknown_future:
 	if err := os.Chmod(configPath, 0o640); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}); err != nil {
+	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}, nil); err != nil {
 		t.Fatalf("Add: %v", err)
 	}
 	data, err := os.ReadFile(configPath)
@@ -124,7 +124,7 @@ unknown_future:
 	if info.Mode().Perm() != 0o640 {
 		t.Fatalf("config mode = %o, want 640", info.Mode().Perm())
 	}
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load after Add: %v", err)
 	}
@@ -137,7 +137,7 @@ func TestAddRejectsInvalidInput(t *testing.T) {
 	dir := t.TempDir()
 	base := writeCompose(t, dir, "compose.yaml")
 	envFile := writeFile(t, dir, ".env.dev", "A=1\n")
-	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}}); err != nil {
+	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	longName := strings.Repeat("a", 33)
@@ -161,7 +161,7 @@ func TestAddRejectsInvalidInput(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := environments.Add(dir, tc.env)
+			_, err := environments.Add(dir, tc.env, nil)
 			if err == nil {
 				t.Fatalf("Add(%+v) succeeded", tc.env)
 			}
@@ -175,7 +175,7 @@ func TestAddRejectsInvalidInput(t *testing.T) {
 			}
 		})
 	}
-	if _, err := environments.Add(dir, core.Environment{Name: "ok", EnvFiles: []string{envFile}, Profiles: []string{"tools"}}); err != nil {
+	if _, err := environments.Add(dir, core.Environment{Name: "ok", EnvFiles: []string{envFile}, Profiles: []string{"tools"}}, nil); err != nil {
 		t.Fatalf("env-file-only alias: %v", err)
 	}
 }
@@ -183,7 +183,7 @@ func TestAddRejectsInvalidInput(t *testing.T) {
 func TestAddConvertsPathsInsideProjectToRelative(t *testing.T) {
 	dir := t.TempDir()
 	base := writeCompose(t, dir, "compose.yaml")
-	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}); err != nil {
+	if _, err := environments.Add(dir, core.Environment{Name: "dev", Files: []string{base}, Profiles: []string{"dev"}}, nil); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, environments.FileName))
@@ -207,7 +207,7 @@ environments:
     compose_files: [compose.yaml]
 hooks: []
 `)
-	cat, err := environments.Remove(dir, "dev")
+	cat, err := environments.Remove(dir, "dev", nil)
 	if err != nil {
 		t.Fatalf("Remove: %v", err)
 	}
@@ -227,7 +227,7 @@ hooks: []
 	if strings.Contains(text, "dev:") {
 		t.Fatalf("removed alias remains:\n%s", text)
 	}
-	if _, err := environments.Remove(dir, "missing"); err == nil {
+	if _, err := environments.Remove(dir, "missing", nil); err == nil {
 		t.Fatal("removing an unknown alias succeeded")
 	} else {
 		var ce *core.Error
@@ -254,7 +254,7 @@ func TestFailedWriteLeavesPreviousFileIntact(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
-	_, err = environments.Add(dir, core.Environment{Name: "prod", Files: []string{base}})
+	_, err = environments.Add(dir, core.Environment{Name: "prod", Files: []string{base}}, nil)
 	if err == nil {
 		t.Fatal("Add succeeded in a read-only directory")
 	}
@@ -294,7 +294,7 @@ func TestConcurrentAddsAllSurvive(t *testing.T) {
 				Name:     name,
 				Files:    []string{base},
 				Profiles: []string{name},
-			})
+			}, nil)
 			errs <- err
 		}()
 	}
@@ -306,7 +306,7 @@ func TestConcurrentAddsAllSurvive(t *testing.T) {
 			t.Fatalf("concurrent add: %v", err)
 		}
 	}
-	cat, err := environments.Load(dir)
+	cat, err := environments.Load(dir, nil)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -338,7 +338,7 @@ func TestRenderAddPreviewsWithoutWriting(t *testing.T) {
 	envFile := writeFile(t, dir, ".env.dev", "SECRET_VALUE=do-not-print\n")
 	text, err := environments.RenderAdd(dir, core.Environment{
 		Name: "dev", Files: []string{base}, EnvFiles: []string{envFile}, Profiles: []string{"dev"},
-	})
+	}, nil)
 	if err != nil {
 		t.Fatalf("RenderAdd: %v", err)
 	}

@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/rootmyself/dcraft/internal/core"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/ui/view"
 )
 
@@ -47,7 +48,7 @@ func (m *Model) resolveResult(res core.Result) (core.Document, resolutionKind) {
 			return stringDocument(p.Present(res, m.bodyWidth())), resolvedString
 		}
 	}
-	return stringDocument(view.SuccessFallback(res)), resolvedFallback
+	return stringDocument(view.SuccessFallback(res, m.catalogForResult(res))), resolvedFallback
 }
 
 // stringDocument wraps a plain presenter string so both paths render through one
@@ -59,6 +60,39 @@ func stringDocument(text string) core.Document {
 		return core.Document{}
 	}
 	return core.Document{Blocks: []core.Block{{Kind: core.BlockParagraph, Text: text}}}
+}
+
+// resultCatalog is the catalog a finished result renders through. The result
+// recorded the language it was produced in, so a later switch does not
+// retranslate text that is already on screen (§6.2). An unset locale is a
+// directly assembled result: the active catalog is the only language it has.
+func (m *Model) resultCatalog() *i18n.Catalog {
+	if m.result == nil {
+		return m.catalog
+	}
+	return m.catalogForResult(*m.result)
+}
+
+// catalogForResult is resultCatalog for a result that is being resolved before
+// it is stored (the fallback presenter path).
+func (m *Model) catalogForResult(res core.Result) *i18n.Catalog {
+	if res.Locale == "" || res.Locale == string(m.catalog.Active()) {
+		return m.catalog
+	}
+	if m.resultCat != nil && m.resultLocale == res.Locale {
+		return m.resultCat
+	}
+	// For shares the loaded messages and fixes only the active language, so a
+	// finished result resolves in its own locale without switching the frame.
+	next := m.catalog.For(i18n.Locale(res.Locale))
+	if next == m.catalog {
+		// A locale with no loaded catalog has no pinned text to offer; never
+		// cache the active catalog under another locale.
+		return next
+	}
+	m.resultCat = next
+	m.resultLocale = res.Locale
+	return m.resultCat
 }
 
 // resultDocument is the document for the current successful result.

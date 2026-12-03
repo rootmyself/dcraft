@@ -10,6 +10,7 @@ import (
 	"github.com/rootmyself/dcraft/internal/backup"
 	"github.com/rootmyself/dcraft/internal/core"
 	"github.com/rootmyself/dcraft/internal/data"
+	"github.com/rootmyself/dcraft/internal/i18n"
 	"github.com/rootmyself/dcraft/internal/state"
 )
 
@@ -49,7 +50,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	replace := in.BoolOption("replace-image")
 
 	var lock *state.StackLock
-	err := core.RunStage(in.Reporter, stageCoordinate, msgStageCoordinate, func() error {
+	err := core.RunStage(in.Reporter, stageCoordinate, text(msgStageCoordinate), func() error {
 		acquired, lockErr := c.cfg.Locks.AcquireStackLock(ctx, in.Target, state.LockHolder{
 			Action: "restore", PID: c.cfg.PID, StartedAt: c.cfg.Clock.Now(),
 		})
@@ -102,7 +103,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	report.Stage = stageLoadImage
 	c.last.set(report)
 
-	if err := core.RunStage(in.Reporter, stageLoadImage, msgImageStageLoad, func() error {
+	if err := core.RunStage(in.Reporter, stageLoadImage, text(msgImageStageLoad), func() error {
 		if hashErr := CheckArtifactData(artifact); hashErr != nil {
 			return imageIntegrityError(hashErr, &report)
 		}
@@ -129,7 +130,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	report.ImageLoaded = true
 	report.Stage = stageApplyTags
 
-	if err := core.RunStage(in.Reporter, stageApplyTags, msgImageStageTag, func() error {
+	if err := core.RunStage(in.Reporter, stageApplyTags, text(msgImageStageTag), func() error {
 		for _, ref := range artifact.Manifest.Source.ImageRefs {
 			if tagErr := c.cfg.Backend.TagImage(ctx, artifact.Manifest.Source.ImageID, ref); tagErr != nil {
 				return imageTagError(tagErr, &report)
@@ -142,7 +143,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	}
 
 	report.Stage = stageVerifyImage
-	if err := core.RunStage(in.Reporter, stageVerifyImage, msgImageStageVerify, func() error {
+	if err := core.RunStage(in.Reporter, stageVerifyImage, text(msgImageStageVerify), func() error {
 		for _, ref := range artifact.Manifest.Source.ImageRefs {
 			id, found, refErr := c.cfg.Backend.ImageRefID(ctx, ref)
 			if refErr != nil {
@@ -159,7 +160,7 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 	}
 
 	report.Notices = append(report.Notices,
-		msgImageNoSafety, msgImageNoStop, msgImageNoAutoUp, msgImageNoDelete, msgImageRegistryLimit,
+		text(msgImageNoSafety), text(msgImageNoStop), text(msgImageNoAutoUp), text(msgImageNoDelete), text(msgImageRegistryLimit),
 	)
 	c.last.set(report)
 	return Payload{Restore: Report{ExecutionReport: report}}, nil
@@ -170,13 +171,13 @@ func (c *Controller) runImage(ctx context.Context, in core.Invocation, artifact 
 // ignored: image restore has no safety backup, which the report states.
 func validateImageFlags(in core.Invocation) error {
 	if strings.TrimSpace(in.Option("volume")) != "" {
-		return invalidOptionError(msgImageFlagVolume)
+		return invalidOptionError(text(msgImageFlagVolume))
 	}
 	if strings.TrimSpace(in.Option("bind")) != "" {
-		return invalidOptionError(msgImageFlagBind)
+		return invalidOptionError(text(msgImageFlagBind))
 	}
 	if in.BoolOption("allow-path-mismatch") {
-		return invalidOptionError(msgImageFlagPathMismatch)
+		return invalidOptionError(text(msgImageFlagPathMismatch))
 	}
 	return nil
 }
@@ -186,7 +187,7 @@ func invalidOptionError(message string) error {
 		Category:    core.CategoryInvalidOption,
 		Severity:    core.SeverityError,
 		Message:     message,
-		NextActions: []string{msgImageFlagAction},
+		NextActions: []string{text(msgImageFlagAction)},
 	})
 }
 
@@ -198,7 +199,7 @@ func (c *Controller) resolveImageTarget(ctx context.Context, reporter core.Repor
 	resolved := imageTarget{source: artifact.Manifest.Source}
 	resolved.projectName = projectName
 	if projectName != resolved.source.Project {
-		resolved.warnings = append(resolved.warnings, msgImagePreviewCrossProj)
+		resolved.warnings = append(resolved.warnings, text(msgImagePreviewCrossProj))
 	}
 	resolve := func() error {
 		exists, existsErr := c.cfg.Backend.ImageExists(ctx, resolved.source.ImageID)
@@ -224,7 +225,7 @@ func (c *Controller) resolveImageTarget(ctx context.Context, reporter core.Repor
 		return nil
 	}
 	// nil is a valid reporter: core.RunStage then just calls resolve.
-	if err := core.RunStage(reporter, stageSelectImage, msgImageStageSelect, resolve); err != nil {
+	if err := core.RunStage(reporter, stageSelectImage, text(msgImageStageSelect), resolve); err != nil {
 		return resolved, err
 	}
 	return resolved, nil
@@ -260,7 +261,7 @@ func (c *Controller) planImage(ctx context.Context, in core.Invocation, artifact
 		return core.Plan{}, err
 	}
 	text := buildImagePreview(target.projectName, artifact, target, in.BoolOption("replace-image"))
-	return core.Plan{Text: text}, nil
+	return core.Plan{Text: i18n.Raw(text)}, nil
 }
 
 // previewImage is the read-only image preview used by the wizard. It ignores
@@ -281,9 +282,9 @@ func imageConflictError(target imageTarget) error {
 	return core.Fail(core.Diagnostic{
 		Category:    core.CategoryRestoreImageConflict,
 		Severity:    core.SeverityError,
-		Message:     msgImageConflict,
-		Detail:      fmt.Sprintf("현재 태그 %v → %s, 백업 ID %s", target.source.ImageRefs, target.currentID, target.source.ImageID),
-		NextActions: []string{msgImageConflictAction},
+		Message:     text(msgImageConflict),
+		Detail:      text(msgImageTagPlan, target.source.ImageRefs, target.currentID, target.source.ImageID),
+		NextActions: []string{text(msgImageConflictAction)},
 	})
 }
 
@@ -295,9 +296,9 @@ func imageInspectError(err error) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgImageInspectFailed,
+		Message:     text(msgImageInspectFailed),
 		Detail:      err.Error(),
-		NextActions: []string{msgImageInspectFailedAction},
+		NextActions: []string{text(msgImageInspectFailedAction)},
 	})
 }
 
@@ -307,9 +308,9 @@ func imageIntegrityError(err error, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreIntegrityFailed,
 		Severity:    core.SeverityError,
-		Message:     msgIntegrityFailed,
+		Message:     text(msgIntegrityFailed),
 		Detail:      detail,
-		NextActions: []string{msgIntegrityFailedAction},
+		NextActions: []string{text(msgIntegrityFailedAction)},
 	})
 }
 
@@ -319,9 +320,9 @@ func imageLoadError(err error, output string, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgImageLoadFailed,
+		Message:     text(msgImageLoadFailed),
 		Detail:      detail,
-		NextActions: []string{msgImageLoadFailedAction},
+		NextActions: []string{text(msgImageLoadFailedAction)},
 	})
 }
 
@@ -331,9 +332,9 @@ func imageTagError(err error, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreFailed,
 		Severity:    core.SeverityError,
-		Message:     msgImageTagFailed,
+		Message:     text(msgImageTagFailed),
 		Detail:      detail,
-		NextActions: []string{msgImageTagFailedAction},
+		NextActions: []string{text(msgImageTagFailedAction)},
 	})
 }
 
@@ -343,9 +344,9 @@ func imageVerifyError(err error, report *ExecutionReport) error {
 	return core.FailCause(err, core.Diagnostic{
 		Category:    core.CategoryRestoreVerifyFailed,
 		Severity:    core.SeverityError,
-		Message:     msgImageVerifyFailed,
+		Message:     text(msgImageVerifyFailed),
 		Detail:      detail,
-		NextActions: []string{msgImageVerifyFailedAction},
+		NextActions: []string{text(msgImageVerifyFailedAction)},
 	})
 }
 
@@ -358,21 +359,21 @@ func imageFailureDetail(report *ExecutionReport, stage string) string {
 	writeFailureHeader(&b, report, stage, state)
 	if report != nil {
 		if report.ImageID != "" {
-			fmt.Fprintf(&b, msgImagePreviewIdentity+"\n", report.ImageID)
+			fmt.Fprintf(&b, "%s\n", text(msgImagePreviewIdentity, report.ImageID))
 		}
 		if len(report.ImageRefs) > 0 {
-			fmt.Fprintf(&b, msgImagePreviewRefs+"\n", strings.Join(report.ImageRefs, ", "))
+			fmt.Fprintf(&b, "%s\n", text(msgImagePreviewRefs, strings.Join(report.ImageRefs, ", ")))
 		}
 	}
 	switch {
 	case report != nil && report.ImageLoaded:
-		b.WriteString(msgImageLoadedTagMissing)
+		b.WriteString(text(msgImageLoadedTagMissing))
 	case state == DataUntouched:
-		b.WriteString(msgRecoveryUntouched)
+		b.WriteString(text(msgRecoveryUntouched))
 	case state == DataReplaced:
-		b.WriteString(msgImageNoAutoUp)
+		b.WriteString(text(msgImageNoAutoUp))
 	default:
-		b.WriteString(msgImageLoadFailedAction)
+		b.WriteString(text(msgImageLoadFailedAction))
 	}
 	return b.String()
 }
@@ -382,35 +383,35 @@ func imageFailureDetail(report *ExecutionReport, stage string) string {
 // never loads anything.
 func buildImagePreview(project string, artifact Artifact, target imageTarget, replace bool) string {
 	var b strings.Builder
-	b.WriteString(msgImagePreviewHeader)
+	b.WriteString(text(msgImagePreviewHeader))
 	b.WriteString("\n\n")
-	fmt.Fprintf(&b, msgPreviewProject+"\n", project)
-	fmt.Fprintf(&b, msgPreviewArtifact+"\n", artifact.Path, artifact.Manifest.CreatedAt.Local().Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(&b, msgImagePreviewSource+"\n", joinOrNone([]string{artifact.Manifest.Source.Project}), environmentLabel(artifact.Manifest.Source.Environment))
-	fmt.Fprintf(&b, msgImagePreviewIdentity+"\n", artifact.Manifest.Source.ImageID)
-	fmt.Fprintf(&b, msgImagePreviewRefs+"\n", joinOrNone(artifact.Manifest.Source.ImageRefs))
-	fmt.Fprintf(&b, msgImagePreviewSize+"\n", humanBytes(artifact.Manifest.Data.SizeBytes))
-	fmt.Fprintf(&b, msgPreviewServices+"\n", joinOrNone(artifact.Manifest.Source.Services))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewProject, project))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewArtifact, artifact.Path, artifact.Manifest.CreatedAt.Local().Format("2006-01-02 15:04:05")))
+	fmt.Fprintf(&b, "%s\n", text(msgImagePreviewSource, joinOrNone([]string{artifact.Manifest.Source.Project}), environmentLabel(artifact.Manifest.Source.Environment)))
+	fmt.Fprintf(&b, "%s\n", text(msgImagePreviewIdentity, artifact.Manifest.Source.ImageID))
+	fmt.Fprintf(&b, "%s\n", text(msgImagePreviewRefs, joinOrNone(artifact.Manifest.Source.ImageRefs)))
+	fmt.Fprintf(&b, "%s\n", text(msgImagePreviewSize, humanBytes(artifact.Manifest.Data.SizeBytes)))
+	fmt.Fprintf(&b, "%s\n", text(msgPreviewServices, joinOrNone(artifact.Manifest.Source.Services)))
 	switch {
 	case target.hasConflict() && replace:
-		fmt.Fprintf(&b, msgImagePreviewReplaces+"\n", strings.Join(target.conflictRefs, ", "), target.currentID)
+		fmt.Fprintf(&b, "%s\n", text(msgImagePreviewReplaces, strings.Join(target.conflictRefs, ", "), target.currentID))
 	case target.hasConflict():
-		fmt.Fprintf(&b, msgImageConflictTags+"\n", strings.Join(target.conflictRefs, ", "), target.currentID)
+		fmt.Fprintf(&b, "%s\n", text(msgImageConflictTags, strings.Join(target.conflictRefs, ", "), target.currentID))
 	case target.sameID:
-		b.WriteString(msgImagePreviewExisting)
+		b.WriteString(text(msgImagePreviewExisting))
 		b.WriteString("\n")
 	default:
-		b.WriteString(msgImagePreviewMissing)
+		b.WriteString(text(msgImagePreviewMissing))
 		b.WriteString("\n")
 	}
 	writeWarnings(&b, target.warnings)
-	b.WriteString(msgImagePreviewSteps)
+	b.WriteString(text(msgImagePreviewSteps))
 	b.WriteString("\n")
-	b.WriteString(msgImageNoStop)
+	b.WriteString(text(msgImageNoStop))
 	b.WriteString("\n")
-	b.WriteString(msgImageNoSafety)
+	b.WriteString(text(msgImageNoSafety))
 	b.WriteString("\n")
-	b.WriteString(msgImageNoAutoUp)
+	b.WriteString(text(msgImageNoAutoUp))
 	return strings.TrimRight(b.String(), "\n")
 }
 
@@ -455,7 +456,7 @@ func IsImageArtifact(raw string) bool {
 // manifest, without printing an empty gap.
 func environmentLabel(environment string) string {
 	if strings.TrimSpace(environment) == "" {
-		return msgPreviewNone
+		return text(msgPreviewNone)
 	}
 	return environment
 }

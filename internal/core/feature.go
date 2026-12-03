@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // Feature is one flat user command that both the CLI and the TUI expose. A
@@ -28,10 +30,12 @@ type Descriptor struct {
 	// Name is the English command and machine action name (lowercase,
 	// hyphen-separated). It is globally unique.
 	Name string
-	// Title, Summary and Usage are Korean user-facing text.
-	Title   string
-	Summary string
-	Usage   string
+	// Title and Summary are user-facing text: a catalog key with its arguments,
+	// or a raw value that is never translated. Usage is the command skeleton,
+	// whose placeholders alone come from the catalog.
+	Title   i18n.Text
+	Summary i18n.Text
+	Usage   Usage
 	// Section is the TUI navigation group. It is required: a feature without
 	// a declared section cannot be placed in the menu.
 	Section Section
@@ -61,6 +65,11 @@ type Descriptor struct {
 	// without Compose configuration is not an error. Status and every stack
 	// operation keep the default (a Compose project is required).
 	TargetOptional bool
+	// Targetless marks a feature that operates on no project at all. The
+	// engine skips target resolution and preflight entirely and leaves
+	// Invocation.Target zero, so a preference command works in any folder with
+	// no Compose configuration and no Docker (docs/i18n.md §8.2).
+	Targetless bool
 	// AcceptsArgs allows positional arguments (for example exec commands).
 	AcceptsArgs bool
 	// Flags are feature-owned options parsed by the shared CLI assembly.
@@ -105,7 +114,7 @@ const (
 type Flag struct {
 	Name      string
 	Shorthand string
-	Usage     string
+	Usage     i18n.Text
 	Kind      FlagKind
 	Default   string
 	// Required marks input a non-interactive run cannot invent. The CLI still
@@ -124,7 +133,7 @@ var (
 var reservedFlagNames = map[string]bool{
 	"path": true, "file": true, "env-file": true, "profile": true,
 	"project-name": true, "env": true, "json": true, "approve": true,
-	"help": true, "service": true,
+	"help": true, "service": true, "lang": true,
 }
 
 // Reserved shorthands belong to the shared CLI assembly. Features must not
@@ -137,14 +146,43 @@ func validateDescriptor(d Descriptor) error {
 	if !featureNameRe.MatchString(d.Name) {
 		return fmt.Errorf("feature name %q must match %s", d.Name, featureNameRe)
 	}
-	if strings.TrimSpace(d.Title) == "" {
-		return fmt.Errorf("feature %q: Korean title is required", d.Name)
+	// Targetless means "this feature operates on no project". Every capability
+	// below needs one, so the combination is a contradiction rather than a
+	// feature that quietly ignores the project (docs/i18n.md §8.2). It is
+	// checked first so the failure names the real conflict.
+	if d.Targetless {
+		switch {
+		case d.SupportsServices:
+			return fmt.Errorf("feature %q: a targetless feature cannot support services", d.Name)
+		case d.Hooks != HookNone:
+			return fmt.Errorf("feature %q: a targetless feature cannot run host hooks", d.Name)
+		case d.RecordsHistory:
+			return fmt.Errorf("feature %q: a targetless feature cannot record history", d.Name)
+		case d.Approval != ApprovalNone:
+			return fmt.Errorf("feature %q: a targetless feature cannot require approval", d.Name)
+		case d.Wizard:
+			return fmt.Errorf("feature %q: a targetless feature cannot be a wizard", d.Name)
+		case d.Primary:
+			return fmt.Errorf("feature %q: a targetless feature cannot be primary", d.Name)
+		case len(d.Requires) > 0:
+			return fmt.Errorf("feature %q: a targetless feature declares no preflight requirements", d.Name)
+		}
 	}
-	if strings.TrimSpace(d.Summary) == "" {
-		return fmt.Errorf("feature %q: Korean summary is required", d.Name)
+	cat, err := validationCatalog()
+	if err != nil {
+		return fmt.Errorf("feature %q: load message catalog: %w", d.Name, err)
 	}
-	if strings.TrimSpace(d.Usage) == "" {
-		return fmt.Errorf("feature %q: Korean usage is required", d.Name)
+	// Text is either a resolvable message ID or a raw value. A missing key is a
+	// startup failure that names both the feature and the key, because a key
+	// typo would otherwise draw the key itself on screen (docs/i18n.md §8.1).
+	if err := validateText(cat, d.Name, "title", d.Title); err != nil {
+		return err
+	}
+	if err := validateText(cat, d.Name, "summary", d.Summary); err != nil {
+		return err
+	}
+	if err := validateUsage(cat, d.Name, "usage", d.Usage); err != nil {
+		return err
 	}
 	if d.ReadOnly && d.Approval != ApprovalNone {
 		return fmt.Errorf("feature %q: read-only features cannot require approval", d.Name)
@@ -216,8 +254,8 @@ func validateDescriptor(d Descriptor) error {
 			}
 			seenShorthands[lower] = true
 		}
-		if strings.TrimSpace(f.Usage) == "" {
-			return fmt.Errorf("feature %q: flag --%s needs Korean usage text", d.Name, f.Name)
+		if ok, key := resolveText(cat, f.Usage); !ok {
+			return missingTextError(d.Name, "flag --"+f.Name+" usage", key)
 		}
 		switch f.Kind {
 		case FlagString, FlagList:

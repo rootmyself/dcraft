@@ -43,7 +43,7 @@ func (m *Model) marqueeTarget() (string, string, int) {
 	if !ok {
 		return "", "", 0
 	}
-	return entry.menu.Entry.Label, entry.menu.Entry.Summary, visual.SidebarWidth(m.width) - 4
+	return entry.menu.Entry.Label.String(m.catalog), entry.menu.Entry.Summary.String(m.catalog), visual.SidebarWidth(m.width) - 4
 }
 
 // marqueeRestTicks converts a rest into the number of ticks that pass without

@@ -2,7 +2,8 @@ package core
 
 import (
 	"fmt"
-	"strings"
+
+	"github.com/rootmyself/dcraft/internal/i18n"
 )
 
 // MenuKind is what a menu entry does when the reader presses enter on it.
@@ -31,11 +32,11 @@ type MenuEntry struct {
 	// Feature is the registered feature this entry points at. A group names
 	// its own feature too, so a heading is always traceable to its owner.
 	Feature string
-	// Label is the short Korean title shown in the menu. The screen a reader
-	// opens keeps its own title; a menu label never renames a screen.
-	Label string
+	// Label is the short title shown in the menu. The screen a reader opens
+	// keeps its own title; a menu label never renames a screen.
+	Label i18n.Text
 	// Summary is the one-line description the sidebar band shows.
-	Summary string
+	Summary i18n.Text
 	// Parent is the Feature name of the group heading this entry belongs
 	// under. Empty means the entry sits directly under its section heading.
 	Parent string
@@ -242,6 +243,10 @@ func validateMenuEntries(d Descriptor) error {
 	if len(d.Menu) == 0 {
 		return nil
 	}
+	cat, err := validationCatalog()
+	if err != nil {
+		return fmt.Errorf("feature %q: load message catalog: %w", d.Name, err)
+	}
 	seen := map[string]bool{}
 	for i, entry := range d.Menu {
 		switch entry.Kind {
@@ -249,11 +254,11 @@ func validateMenuEntries(d Descriptor) error {
 		default:
 			return fmt.Errorf("feature %q: menu entry %d has unknown kind %q", d.Name, i, entry.Kind)
 		}
-		if strings.TrimSpace(entry.Label) == "" {
-			return fmt.Errorf("feature %q: menu entry %d needs a Korean label", d.Name, i)
+		if err := validateText(cat, d.Name, fmt.Sprintf("menu entry %d label", i), entry.Label); err != nil {
+			return err
 		}
-		if strings.TrimSpace(entry.Summary) == "" {
-			return fmt.Errorf("feature %q: menu entry %d needs a Korean summary", d.Name, i)
+		if err := validateText(cat, d.Name, fmt.Sprintf("menu entry %d summary", i), entry.Summary); err != nil {
+			return err
 		}
 		// One feature declares only its own entries. A feature naming another
 		// feature's would let two packages claim the same row.
@@ -261,7 +266,7 @@ func validateMenuEntries(d Descriptor) error {
 			return fmt.Errorf("feature %q: menu entry %d points at feature %q instead of itself", d.Name, i, entry.Feature)
 		}
 		if entry.Kind == MenuGroup && entry.Parent != "" {
-			return fmt.Errorf("feature %q: menu group %q cannot declare a parent", d.Name, entry.Label)
+			return fmt.Errorf("feature %q: menu group %q cannot declare a parent", d.Name, entry.Label.String(cat))
 		}
 		key := string(entry.Kind) + "/" + entry.Feature
 		if seen[key] {
@@ -277,6 +282,10 @@ func validateMenuEntries(d Descriptor) error {
 // one child. It runs over the whole registry because a parent lives in another
 // descriptor.
 func (r *Registry) validateMenuLinks() error {
+	cat, err := validationCatalog()
+	if err != nil {
+		return err
+	}
 	groups := map[string]Section{}
 	children := map[string]int{}
 	for _, f := range r.features {
@@ -295,10 +304,10 @@ func (r *Registry) validateMenuLinks() error {
 			}
 			section, ok := groups[entry.Parent]
 			if !ok {
-				return fmt.Errorf("feature %q: menu entry %q has unknown parent %q", d.Name, entry.Label, entry.Parent)
+				return fmt.Errorf("feature %q: menu entry %q has unknown parent %q", d.Name, entry.Label.String(cat), entry.Parent)
 			}
 			if section != d.Section {
-				return fmt.Errorf("feature %q: menu entry %q belongs to a group in another section", d.Name, entry.Label)
+				return fmt.Errorf("feature %q: menu entry %q belongs to a group in another section", d.Name, entry.Label.String(cat))
 			}
 			children[entry.Parent]++
 		}

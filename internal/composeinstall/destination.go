@@ -33,7 +33,7 @@ func pluginDestination(getenv func(string) string) (string, error) {
 			return "", core.Fail(core.Diagnostic{
 				Category:    core.CategoryComposeInstallManual,
 				Severity:    core.SeverityError,
-				Message:     msgPlatformUnsupported,
+				Message:     text(msgPlatformUnsupported),
 				Detail:      "DCRAFT_COMPOSE_PLUGIN_DIR must be an absolute path",
 				NextActions: manualInstallActions(defaultPluginDir()),
 			})
@@ -45,7 +45,7 @@ func pluginDestination(getenv func(string) string) (string, error) {
 			return "", core.Fail(core.Diagnostic{
 				Category:    core.CategoryComposeInstallManual,
 				Severity:    core.SeverityError,
-				Message:     msgPlatformUnsupported,
+				Message:     text(msgPlatformUnsupported),
 				Detail:      "DOCKER_CONFIG must be an absolute path",
 				NextActions: manualInstallActions(defaultPluginDir()),
 			})
@@ -57,7 +57,7 @@ func pluginDestination(getenv func(string) string) (string, error) {
 		return "", core.FailCause(err, core.Diagnostic{
 			Category:    core.CategoryComposeInstallManual,
 			Severity:    core.SeverityError,
-			Message:     msgPlatformUnsupported,
+			Message:     text(msgPlatformUnsupported),
 			Detail:      "user home directory is unknown",
 			NextActions: manualInstallActions(defaultPluginDir()),
 		})
