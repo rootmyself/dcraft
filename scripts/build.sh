@@ -5,6 +5,7 @@
 #   scripts/build.sh                      # all four supported targets, VERSION=dev
 #   VERSION=v0.1.0 scripts/build.sh       # release identification without editing source
 #   TARGETS="linux/arm64" scripts/build.sh
+#   COPY_UNVERSIONED=1 scripts/build.sh   # also write versionless copies
 #
 # Environment:
 #   VERSION    version string written with -ldflags (default: dev)
@@ -13,6 +14,10 @@
 #   DIST_DIR   output folder, must be empty/absent (default: <repo>/dist)
 #   TARGETS    space-separated subset of darwin/amd64 darwin/arm64 linux/amd64 linux/arm64
 #   GO         Go toolchain command (default: go)
+#   COPY_UNVERSIONED
+#              set to 1 to also write a byte-identical versionless copy of every
+#              artifact named dcraft_<os>_<arch> (default: 0, off). Copies are
+#              never listed in SHA256SUMS or build-info.json.
 #
 # Every artifact is built with -trimpath, -buildvcs=false, CGO_ENABLED=0 and
 # deterministic -ldflags, so rebuilding the same commit with the same Go
@@ -28,6 +33,15 @@ BUILD_DATE=${BUILD_DATE:-}
 DIST_DIR=${DIST_DIR:-$ROOT/dist}
 TARGETS=${TARGETS:-"darwin/amd64 darwin/arm64 linux/amd64 linux/arm64"}
 ALLOWED="darwin/amd64 darwin/arm64 linux/amd64 linux/arm64"
+COPY_UNVERSIONED=${COPY_UNVERSIONED:-0}
+
+case "$COPY_UNVERSIONED" in
+  0 | 1) ;;
+  *)
+    echo "build: COPY_UNVERSIONED must be 0 or 1: $COPY_UNVERSIONED" >&2
+    exit 1
+    ;;
+esac
 
 GO=${GO:-go}
 if ! command -v "$GO" >/dev/null 2>&1; then
@@ -165,6 +179,9 @@ for target in $ALLOWED; do
       -trimpath -buildvcs=false -ldflags "$LD_FLAGS" \
       -o "$DIST_DIR/$name" ./cmd/dcraft
   )
+  if [ "$COPY_UNVERSIONED" = 1 ]; then
+    cp "$DIST_DIR/$name" "$DIST_DIR/dcraft_${os}_${arch}"
+  fi
   sum=$(sha256_of "$DIST_DIR/$name")
   printf '%s  %s\n' "$sum" "$name" >>"$DIST_DIR/SHA256SUMS"
   printf '%s %s %s %s\n' "$name" "$os" "$arch" "$sum" >>"$records"
@@ -197,5 +214,8 @@ done
 } >"$DIST_DIR/build-info.json"
 
 echo "build: wrote $count artifact(s) to $DIST_DIR"
+if [ "$COPY_UNVERSIONED" = 1 ]; then
+  echo "build: wrote $count versionless copy/copies to $DIST_DIR"
+fi
 echo "build: version=$VERSION commit=$COMMIT build_date=$BUILD_DATE go=$GO_VERSION"
 echo "build: verify with 'shasum -a 256 -c SHA256SUMS' (macOS) or 'sha256sum -c SHA256SUMS' (Linux)"
