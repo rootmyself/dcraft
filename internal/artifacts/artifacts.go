@@ -37,6 +37,10 @@ type Installer interface {
 	// directory, applies mode, and makes the file visible with one atomic
 	// operation. It returns ErrExists instead of replacing dest.
 	InstallAtomic(src, dest string, mode fs.FileMode) error
+	// ReplaceAtomic copies src to dest through a temporary file in the same
+	// directory, applies mode, and replaces dest in one atomic rename. On
+	// failure dest is left unchanged and the temporary file is removed.
+	ReplaceAtomic(src, dest string, mode fs.FileMode) error
 }
 
 const (
@@ -189,6 +193,48 @@ func (OSInstaller) InstallAtomic(src, dest string, mode fs.FileMode) error {
 		return fmt.Errorf("publish %s: %w", filepath.Base(dest), err)
 	}
 	cleanup()
+	return nil
+}
+
+func (OSInstaller) ReplaceAtomic(src, dest string, mode fs.FileMode) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = in.Close() }()
+
+	tmp, err := os.CreateTemp(filepath.Dir(dest), tempFilePrefix+"*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	cleanup := func() { _ = os.Remove(tmpName) }
+
+	if _, err := io.Copy(tmp, in); err != nil {
+		_ = tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Chmod(mode); err != nil {
+		_ = tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		cleanup()
+		return err
+	}
+	// A rename within one directory is atomic: dest is either the previous
+	// file or the fully written, synced replacement, never a partial file.
+	if err := os.Rename(tmpName, dest); err != nil {
+		cleanup()
+		return fmt.Errorf("replace %s: %w", filepath.Base(dest), err)
+	}
 	return nil
 }
 

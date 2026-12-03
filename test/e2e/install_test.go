@@ -378,6 +378,7 @@ type noopInstaller struct{}
 
 func (noopInstaller) Exists(string) (bool, error)                     { return false, nil }
 func (noopInstaller) InstallAtomic(string, string, os.FileMode) error { return errors.New("noop") }
+func (noopInstaller) ReplaceAtomic(string, string, os.FileMode) error { return errors.New("noop") }
 
 func newFakeReleaseServer(t *testing.T, asset []byte) *httptest.Server {
 	t.Helper()
