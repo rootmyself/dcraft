@@ -5,7 +5,31 @@
 dcraft is a single-binary tool that inspects, runs, stops, updates and backs up the Docker Compose stack in the current folder.
 Run it without a command to open the interactive screen (TUI); with a command it prints only the result.
 
-> **In development.** dcraft has not been released yet and there are no public releases. Release builds are planned.
+> **In development.** This does not mean the product is complete or a stable general release.
+> Releases are published from `v*` tags and may be prereleases.
+
+## Install and upgrade
+
+Download the install script, inspect it, then run it.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rootmyself/dcraft/main/scripts/install.sh -o dcraft-install.sh
+less dcraft-install.sh   # inspect the downloaded script
+sh dcraft-install.sh
+```
+
+macOS (Apple Silicon, Intel), Linux (x86_64, arm64) and WSL2 are supported. Native Windows is not
+supported. For install locations and the direct download for restricted networks, see
+[Install and get started](docs/install.en.md).
+
+An upgrade replaces only the executable and leaves the state folder, settings and rollback records
+in place.
+
+```sh
+dcraft upgrade --check                              # Check for a change; no file is changed
+dcraft upgrade --approve tool_upgrade               # Replace with the latest stable release
+dcraft upgrade --to <tag> --approve tool_upgrade    # Switch to or roll back to a specific version
+```
 
 ## Features
 
@@ -17,9 +41,9 @@ Run it without a command to open the interactive screen (TUI); with a command it
 | Data | `backup`, `restore` | Back up volumes, bind folders and images; restore from a verified backup |
 | Settings | `init`, `environments`, `secrets`, `hooks` | Create a Compose file, environment aliases, secret source references, scripts around up/update |
 | Script generation | `generate-git-hook`, `generate-s3-hook` | Generate reviewable Git and S3 deployment scripts |
-| Tools | `install-compose`, `language` | Install a missing Docker Compose; show and change the interface language |
+| Tools | `install-compose`, `language`, `upgrade` | Install a missing Docker Compose; show and change the interface language; upgrade the dcraft executable itself |
 
-Installing Compose, trusting a script, returning to a previous version, restoring data and overwriting files need explicit approval (`--approve`).
+Installing Compose, trusting a script, returning to a previous version, restoring data, overwriting files and upgrading the tool need explicit approval (`--approve`).
 
 ## Usage
 
@@ -53,7 +77,7 @@ dcraft language --set ko   # Store Korean
 
 ## Documentation
 
-- [Install and get started](docs/install.en.md): verify the download, first run, troubleshooting
+- [Install and get started](docs/install.en.md): install script, first run, tool upgrade, troubleshooting
 - [Secret references](docs/secrets.en.md): environment variable, file and AWS Secrets Manager sources
 
 ## Development
