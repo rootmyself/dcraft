@@ -201,6 +201,35 @@ func TestReplaceAtomicKeepsDestinationWhenPublishFails(t *testing.T) {
 	}
 }
 
+// A source that opens but cannot be read (a directory here) fails the copy
+// stage. The previous executable must survive byte for byte and no temporary
+// file may remain, which is the interruption contract for ticket #42.
+func TestReplaceAtomicKeepsDestinationWhenCopyFails(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "download")
+	if err := os.Mkdir(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.WriteFile(dest, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := (artifacts.OSInstaller{}).ReplaceAtomic(src, dest, 0o755); err == nil {
+		t.Fatal("replacing from an unreadable source did not fail")
+	}
+	data, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "old-binary" {
+		t.Fatalf("destination was modified: %q", data)
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
 func TestReplaceAtomicDoesNotTouchDestinationInUnwritableDirectory(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root bypasses directory write permissions")
