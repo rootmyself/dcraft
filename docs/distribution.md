@@ -1,6 +1,6 @@
 # 배포 산출물 빌드와 플랫폼 검증
 
-이 문서는 dcraft 실행 파일을 만드는 사람과 검증하는 사람을 위한 기록입니다. 사용자 시작 안내는
+이 문서는 dcraft 실행 파일을 만드는 사람과 검증하는 사람을 위한 기록입니다. 설치와 갱신 안내는
 [install.md](install.md)에 있습니다. `v*` 태그를 push하면 검증을 통과한 산출물이 GitHub Release로
 게시됩니다.
 
@@ -125,10 +125,11 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
 
 실행하지 않은 플랫폼은 검증 통과로 표시하지 않습니다.
 
-## CI
+## 릴리스 게시
 
-`.github/workflows/release.yml`은 `v*` 태그 push에서 다음 순서로 실행됩니다. 어느 단계든 실패하면
-릴리스가 만들어지지 않습니다.
+`v*` 태그를 push하면 `.github/workflows/release.yml`이 공개 GitHub Release를 만듭니다. 릴리스 페이지는
+<https://github.com/rootmyself/dcraft/releases>입니다. 워크플로는 다음 순서로 실행되며, 어느 단계든
+실패하면 릴리스가 만들어지지 않습니다.
 
 1. `test` — gofmt, vet, build, `go test ./internal/...`, TUI 골든 검사, `go test ./test/dist`
 2. `build` — `VERSION=<태그>`, `COPY_UNVERSIONED=1`로 `scripts/build.sh`를 실행하고 `dist/`를 워크플로
@@ -137,11 +138,28 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
    `status --json`의 `no_configuration` 진단을 실제 실행으로 확인
 4. `release` — `gh release create`로 공개 릴리스 게시
 
-게시 자산은 버전 포함 산출물 4개, 같은 바이트의 버전 없는 복사본 4개, `SHA256SUMS`,
-`build-info.json`입니다. 릴리스 본문은 `docs/releases/<태그>.md`가 있으면 그 파일을 쓰고, 없으면
-자동 생성 노트로 대체합니다. 태그에 `-`가 있으면(예: `v0.1.0-rc.1`) 사전 릴리스로 게시되어 최신 정식
-릴리스 조회에 잡히지 않습니다. 게시는 저장소 기본 토큰(`permissions: contents: write`)만 쓰며 별도
-비밀값을 만들지 않습니다.
+게시 자산은 열 개입니다.
+
+- 버전 포함 산출물 4개: `dcraft_<태그>_<os>_<arch>`
+- 같은 바이트의 버전 없는 복사본 4개: `dcraft_<os>_<arch>`
+- `SHA256SUMS`: 버전 포함 산출물 4개의 체크섬
+- `build-info.json`: 버전, 커밋, 빌드 시각, Go 도구 버전, 파일별 플랫폼·해시
+
+설치 스크립트와 `dcraft upgrade`는 버전 없는 복사본을 내려받고 `SHA256SUMS`에 있는 같은 플랫폼의
+버전 포함 항목 체크섬으로 검증합니다. 버전 포함 산출물은 릴리스 페이지에서 직접 받는 경로와 식별
+확인에 씁니다.
+
+릴리스 본문은 `docs/releases/<태그>.md`가 있으면 `--notes-file`로 그 파일을 쓰고, 없으면
+`--generate-notes`의 자동 생성 노트로 대체합니다. 파일 이름과 사전 릴리스 규칙은
+[릴리스 노트](releases/README.md)에 있습니다.
+
+태그에 `v` 뒤 하이픈이 있으면(예: `v0.1.0-rc.1`) `--prerelease`로 게시되어 최신 정식 릴리스 조회에
+잡히지 않습니다. `dcraft upgrade`는 `--to`가 없으면 `releases/latest`를 사용하므로 사전 릴리스는
+자동 대상에서 빠지고, `--to <태그>`로만 지정할 수 있습니다. 정식 릴리스가 아직 없으면 최신 조회가
+실패해 `upgrade_release_unavailable` 진단으로 끝나며 실행 파일은 바뀌지 않습니다.
+
+워크플로 전체 권한은 `contents: read`이고 릴리스 job만 `contents: write`입니다. `GH_TOKEN`에는 저장소
+기본 `secrets.GITHUB_TOKEN`을 쓰며 별도 비밀값이나 서드파티 릴리스 액션을 만들지 않습니다.
 
 `.github/workflows/test.yml`은 브랜치 push와 pull request에서 같은 테스트를 실행합니다. Docker를 쓰는
 e2e 검사는 태그 워크플로에 넣지 않았습니다.
