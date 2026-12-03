@@ -176,28 +176,28 @@ func (f *Feature) resolve(ctx context.Context, in core.Invocation) (resolved, er
 	assetURL := f.baseURL + releasePath + "/dcraft_" + f.goos + "_" + f.goarch
 
 	var target, checksum string
-	_, err = core.RunStageValue(in.Reporter, "resolve", text(cat, msgStageResolve), func() (struct{}, error) {
+	err = core.RunStage(in.Reporter, "resolve", text(cat, msgStageResolve), func() error {
 		if ctx.Err() != nil {
-			return struct{}{}, ctx.Err()
+			return ctx.Err()
 		}
 		if f.downloader == nil {
-			return struct{}{}, releaseUnavailable(cat, errors.New("downloader is not configured"))
+			return releaseUnavailable(cat, errors.New("downloader is not configured"))
 		}
 		listing, err := f.downloader.Get(ctx, checksumsURL)
 		if err != nil {
 			if ctx.Err() != nil {
-				return struct{}{}, ctx.Err()
+				return ctx.Err()
 			}
-			return struct{}{}, releaseUnavailable(cat, err)
+			return releaseUnavailable(cat, err)
 		}
 		target, checksum, err = findChecksum(listing, tag, f.goos, f.goarch)
 		if err != nil {
 			if ctx.Err() != nil {
-				return struct{}{}, ctx.Err()
+				return ctx.Err()
 			}
-			return struct{}{}, integrityUnavailable(cat, err)
+			return integrityUnavailable(cat, err)
 		}
-		return struct{}{}, nil
+		return nil
 	})
 	if err != nil {
 		return resolved{}, err
@@ -437,7 +437,7 @@ func findChecksum(listing []byte, tag, goos, goarch string) (string, string, err
 	for entryTag, sum := range matches {
 		return entryTag, sum, nil
 	}
-	return "", "", errors.New("unreachable")
+	return "", "", errors.New("checksum list has no usable entry")
 }
 
 func tagOrAny(tag string) string {
