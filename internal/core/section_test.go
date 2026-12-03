@@ -60,6 +60,7 @@ func TestApprovalKindMsgIDResolvesThroughTheCatalog(t *testing.T) {
 		core.ApprovalPreviousGood:  "이전 버전 복원",
 		core.ApprovalDataRestore:   "데이터 복원",
 		core.ApprovalFileOverwrite: "파일 덮어쓰기",
+		core.ApprovalToolUpgrade:   "도구 갱신",
 		core.ApprovalNone:          "추가",
 	}
 	cat := catalog(t)
@@ -87,6 +88,7 @@ func TestApprovalMachineValuesAreNotTranslated(t *testing.T) {
 		core.ApprovalPreviousGood:  "previous_version",
 		core.ApprovalDataRestore:   "data_restore",
 		core.ApprovalFileOverwrite: "file_overwrite",
+		core.ApprovalToolUpgrade:   "tool_upgrade",
 	} {
 		if string(kind) != want {
 			t.Fatalf("%q machine value = %q, want %q", kind.MsgID(), string(kind), want)

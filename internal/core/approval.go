@@ -23,6 +23,9 @@ const (
 	ApprovalDataRestore ApprovalKind = "data_restore"
 	// ApprovalFileOverwrite covers replacing existing generated files.
 	ApprovalFileOverwrite ApprovalKind = "file_overwrite"
+	// ApprovalToolUpgrade covers replacing the running dcraft executable with
+	// a downloaded release. It is independent from every stack approval.
+	ApprovalToolUpgrade ApprovalKind = "tool_upgrade"
 )
 
 // MsgID is the message that names this approval in user-facing guidance. The
@@ -40,6 +43,8 @@ func (a ApprovalKind) MsgID() i18n.MsgID {
 		return msgApprovalDataRestore
 	case ApprovalFileOverwrite:
 		return msgApprovalFileOverwrite
+	case ApprovalToolUpgrade:
+		return msgApprovalToolUpgrade
 	default:
 		return msgApprovalExtra
 	}
@@ -55,6 +60,10 @@ func (a ApprovalKind) MsgID() i18n.MsgID {
 // and State are populated. A read-only wizard "steps" preview is exempt so the
 // interactive flow can show the effect and collect the approval for its
 // "apply" run.
+//
+// A targetless feature may implement this capability, but it must decide from
+// Options and other request inputs only: its Target is the zero value, so it
+// must not depend on target fields.
 type ConditionalApproval interface {
 	RequiredApproval(ctx context.Context, in Invocation) (ApprovalKind, error)
 }

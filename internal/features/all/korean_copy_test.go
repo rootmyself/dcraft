@@ -20,7 +20,7 @@ import (
 // (docs/i18n.md §12, integration decision D6).
 //
 // It is also the startup-completeness check for the real registry: every key the
-// eighteen features name must resolve, or Register/Validate would already have
+// twenty features name must resolve, or Register/Validate would already have
 // panicked. A failure here names the feature and the field, so a bad key is
 // local.
 func TestKoreanRegistrationCopyIsByteIdentical(t *testing.T) {

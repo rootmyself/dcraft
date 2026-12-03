@@ -142,8 +142,23 @@ const (
 	CategoryExecFailed        Category = "exec_failed"
 	CategoryUpdateFailed      Category = "update_failed"
 	CategoryReadinessFailed   Category = "readiness_failed"
-	CategoryImageMissing      Category = "image_missing"
-	CategoryInvalidOption     Category = "invalid_option"
+	// Self-upgrade (ticket #46). These are additive values: an invalid --to
+	// value stays invalid_option, release and network failures are
+	// upgrade_release_unavailable, a failed download is upgrade_download_failed,
+	// missing/bad integrity data is upgrade_integrity_unavailable or
+	// upgrade_integrity_mismatch, an unwritable install location is
+	// upgrade_permission, a failed post-replace execution check is
+	// upgrade_verify_failed, and any other replacement failure is
+	// upgrade_failed. The original executable is untouched before replace.
+	CategoryUpgradeReleaseUnavailable Category = "upgrade_release_unavailable"
+	CategoryUpgradeDownloadFailed     Category = "upgrade_download_failed"
+	CategoryUpgradeIntegrityUnavail   Category = "upgrade_integrity_unavailable"
+	CategoryUpgradeIntegrityMismatch  Category = "upgrade_integrity_mismatch"
+	CategoryUpgradePermission         Category = "upgrade_permission"
+	CategoryUpgradeVerifyFailed       Category = "upgrade_verify_failed"
+	CategoryUpgradeFailed             Category = "upgrade_failed"
+	CategoryImageMissing              Category = "image_missing"
+	CategoryInvalidOption             Category = "invalid_option"
 	// Previous-good rollback (ticket 11). Additive categories: the values
 	// and meanings are part of the machine contract.
 	CategoryRollbackUnavailable       Category = "rollback_unavailable"
