@@ -22,7 +22,9 @@ sh dcraft-install.sh
 
 1. `SHA256SUMS`를 받아 이 플랫폼의 체크섬을 찾습니다.
 2. 버전 없는 실행 파일 `dcraft_<os>_<arch>`를 받아 체크섬과 대조합니다.
-3. 내려받은 파일이 `--version`으로 실행되는지 확인한 뒤 기존 `dcraft`를 제자리에서 교체합니다.
+3. 설치 폴더에 임시 파일로 복사한 뒤 그 파일이 `--version`으로 실행되는지 확인하고, 통과하면 기존
+   `dcraft`를 제자리에서 원자적으로 교체합니다. 확인에 실패하면 임시 파일만 지우고 기존 설치는
+   그대로 둡니다.
 
 체크섬 확인은 필수입니다. `SHA256SUMS`가 없거나 이 플랫폼의 항목이 없거나 값이 다르면 스크립트는
 아무것도 설치하지 않고 중단합니다.
@@ -55,9 +57,31 @@ Windows 네이티브 실행은 지원하지 않습니다. 스크립트가 `uname
 
 ### 네트워크가 제한된 환경
 
-스크립트를 내려받을 수 없으면 [릴리스 페이지](https://github.com/rootmyself/dcraft/releases)에서
-`dcraft_<tag>_<os>_<arch>`와 `SHA256SUMS`를 직접 내려받아 `SHA256SUMS`에서 같은 파일 이름의 해시와
-대조하고, 실행 권한을 준 뒤 실행하세요.
+설치 스크립트를 내려받을 수 없어도 릴리스 자산을 직접 받아 실행할 수 있습니다. `tag`, `os`, `arch`를
+내려받을 릴리스 태그와 플랫폼으로 바꿉니다(예: `v0.2.0`, `darwin`, `arm64`).
+
+```sh
+tag=v0.2.0
+os=darwin
+arch=arm64
+base="https://github.com/rootmyself/dcraft/releases/download/$tag"
+curl -fL -O "$base/dcraft_${tag}_${os}_${arch}"
+curl -fL -O "$base/SHA256SUMS"
+awk -v name="dcraft_${tag}_${os}_${arch}" '$2 == name' SHA256SUMS > dcraft.sha256
+shasum -a 256 -c dcraft.sha256   # Linux: sha256sum -c dcraft.sha256
+chmod +x "dcraft_${tag}_${os}_${arch}"
+./dcraft_${tag}_${os}_${arch} --version
+```
+
+`curl`로 받은 파일에는 macOS 격리 속성이 붙지 않습니다. 릴리스 페이지에서 브라우저로 내려받았다면
+체크섬을 먼저 확인하고, macOS가 실행을 막을 때만 다음을 실행합니다. 이 배포물은 코드 서명과 공증을
+하지 않았기 때문입니다.
+
+```sh
+xattr -d com.apple.quarantine ./dcraft_<tag>_<os>_<arch>
+```
+
+체크섬이 맞지 않으면 실행하지 말고 다시 내려받습니다.
 
 ## 2. 갱신
 
@@ -133,6 +157,7 @@ dcraft --help
 | `install: could not download the checksum list: ...` | `SHA256SUMS` 게시 상태와 네트워크 확인. 목록 없이 설치하지 않음 |
 | `install: SHA256SUMS has no ... entry` | 릴리스에 이 플랫폼의 자산이 있는지 확인. 설치하지 않음 |
 | `install: SHA-256 checksum mismatch for ...` | 내려받은 파일을 신뢰하지 말고 다시 실행. 계속되면 릴리스 자산 확인 |
+| `install: the staged binary failed to run: ...` | 설치 폴더에 복사한 파일이 실행되지 않음. 기존 설치는 그대로 유지됨. 디스크·권한 확인 후 다시 실행 |
 | `install: cannot write to ...` | 쓰기 가능한 경로를 `--dir`로 지정. sudo는 쓰지 않음 |
 
 갱신 오류:
@@ -164,9 +189,11 @@ dcraft --help
 dcraft 실행 파일을 실행했다는 뜻이 아닙니다.
 
 실행 파일의 실제 실행 검증은 [배포 산출물 빌드와 플랫폼 검증](distribution.md#검증-매트릭스)을
-따릅니다. darwin/arm64, linux/amd64, linux/arm64는 실제 실행했고 darwin/amd64는 교차 빌드와
-형식·메타데이터 검사만 했으며 WSL2는 이번 검증에서 실제 실행하지 않았습니다. Windows 네이티브는
-지원하지 않습니다.
+따릅니다. 이 저장소의 로컬 검증에서는 darwin/arm64, linux/amd64, linux/arm64를 실제 실행했고
+darwin/amd64는 교차 빌드와 형식·메타데이터 검사만 했습니다. 태그 릴리스 워크플로는 darwin/arm64를
+`macos-15`(Apple Silicon)에서, darwin/amd64를 `macos-15-intel`(Intel)에서 실제 실행하도록 구성했지만,
+이번 검증에서는 태그를 push하지 않아 그 실행을 확인하지 않았습니다(티켓 #48). WSL2는 이번 검증에서
+실제 실행하지 않았습니다. Windows 네이티브는 지원하지 않습니다.
 
 Linux 컨테이너 검증은 Docker Engine이 컨테이너 밖에 있다는 전제로 수행했습니다. 컨테이너 안에 Docker를
 설치하거나 연결하지 않았습니다. 이 검증은 전체 제품 완성이나 정식 출시를 뜻하지 않습니다.

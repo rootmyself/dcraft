@@ -114,16 +114,17 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
 
 ## 검증 매트릭스
 
-| 플랫폼 | 이번에 실제 실행 | 교차 빌드/검사만 | 비고 |
+| 플랫폼 | 이번 저장소 검증에서 실제 실행 | 교차 빌드/검사만 | 비고 |
 |---|---|---|---|
 | darwin/arm64 | 예 | — | macOS Apple Silicon, 위 네이티브 검사 |
 | linux/amd64 | 예 | — | Docker `alpine:3`, Rosetta/에뮬레이션 여부는 호스트에 따름 |
 | linux/arm64 | 예 | — | Docker `alpine:3` |
-| darwin/amd64 | 아니요 | 예 | 형식·메타데이터만 확인, 실행하지 않음 |
+| darwin/amd64 | 아니요 | 예 | 로컬 `test/dist`는 형식·메타데이터만 확인. 태그 릴리스 워크플로의 `macos-15-intel` 러너가 실제 실행 |
 | WSL2 | 아니요 | — | 지원 사용 경로, 이번 환경에서 미검증 |
 | Windows 네이티브 | 아니요 | — | 지원하지 않음 |
 
-실행하지 않은 플랫폼은 검증 통과로 표시하지 않습니다.
+실행하지 않은 플랫폼은 검증 통과로 표시하지 않습니다. darwin/amd64의 실제 실행은 태그 릴리스
+워크플로에만 있고, 이번 검증에서는 태그를 push하지 않아 실행을 확인하지 않았습니다(티켓 #48).
 
 ## 릴리스 게시
 
@@ -134,9 +135,10 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
 1. `test` — gofmt, vet, build, `go test ./internal/...`, TUI 골든 검사, `go test ./test/dist`
 2. `build` — `VERSION=<태그>`, `COPY_UNVERSIONED=1`로 `scripts/build.sh`를 실행하고 `dist/`를 워크플로
    아티팩트로 올림
-3. `macos-verify` — macOS 러너에서 실행 가능한 darwin 산출물을 내려받아 `--version`, `--help`, 빈 폴더
-   `status --json`의 `no_configuration` 진단을 실제 실행으로 확인
-4. `release` — `gh release create`로 공개 릴리스 게시
+3. `macos-verify` — `macos-15`(Apple Silicon, arm64)와 `macos-15-intel`(Intel, amd64) 러너에서 각
+   아키텍처의 darwin 산출물을 내려받아 `--version`, `--help`, 빈 폴더 `status --json`의
+   `no_configuration` 진단을 실제 실행으로 확인
+4. `release` — 두 `macos-verify` 실행이 모두 성공한 뒤에만 `gh release create`로 공개 릴리스 게시
 
 게시 자산은 열 개입니다.
 
