@@ -229,6 +229,7 @@ Approval kinds (`core.ApprovalKind`), independent and non-substitutable:
 | `previous_version` | return to the previous good deployment |
 | `data_restore` | replace data from a backup |
 | `file_overwrite` | save a generated project file (new file or replacement); it is never script trust |
+| `tool_upgrade` | replace the running dcraft executable with a verified release (`upgrade --check` is exempt) |
 
 CLI supplies them with repeated `--approve <kind>`; the TUI collects them in a
 generic plan → confirm screen (see §6). A wizard feature with a descriptor
