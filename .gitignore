@@ -9,3 +9,6 @@
 
 # humanize-korean run artifacts
 _workspace/
+
+# Retired shell-script version, kept locally only
+/legacy/
