@@ -190,7 +190,7 @@ func TestConfirmModalListsEveryApprovalKindInKorean(t *testing.T) {
 	}
 	m.pendingApprovals = []core.ApprovalKind{
 		core.ApprovalInstall, core.ApprovalScriptTrust, core.ApprovalPreviousGood,
-		core.ApprovalDataRestore, core.ApprovalFileOverwrite,
+		core.ApprovalDataRestore, core.ApprovalFileOverwrite, core.ApprovalToolUpgrade,
 	}
 	resize(t, m, 120, 36)
 	view := m.View()

@@ -75,6 +75,7 @@ func buildEnv(overrides map[string]string) []string {
 		"TARGETS": true, "SOURCE_DATE_EPOCH": true, "GOOS": true, "GOARCH": true,
 		"CGO_ENABLED": true, "GOFLAGS": true, "GO": true, "TERM": true,
 		"LANG": true, "LC_ALL": true, "LC_CTYPE": true, "DCRAFT_LANG": true,
+		"COPY_UNVERSIONED": true,
 	}
 	for key := range overrides {
 		drop[key] = true
@@ -241,6 +242,38 @@ func expectedNames() []string {
 	}
 }
 
+func unversionedNames() []string {
+	names := expectedNames()
+	copies := make([]string, 0, len(names))
+	for _, name := range names {
+		copies = append(copies, strings.Replace(name, "dcraft_"+testVersion+"_", "dcraft_", 1))
+	}
+	return copies
+}
+
+// assertDistEntries pins the exact file set in dist so metadata never masks a
+// missing or unexpected artifact.
+func assertDistEntries(t *testing.T, dist string, want ...string) {
+	t.Helper()
+	entries, err := os.ReadDir(dist)
+	if err != nil {
+		t.Fatalf("read %s: %v", dist, err)
+	}
+	missing := make(map[string]bool, len(want))
+	for _, name := range want {
+		missing[name] = true
+	}
+	for _, entry := range entries {
+		if !missing[entry.Name()] {
+			t.Fatalf("unexpected file in %s: %s (want %v)", dist, entry.Name(), want)
+		}
+		delete(missing, entry.Name())
+	}
+	if len(missing) != 0 {
+		t.Fatalf("missing files in %s: %v", dist, missing)
+	}
+}
+
 func TestBuildProducesFourArtifactsWithIntegrityMetadata(t *testing.T) {
 	root := moduleRoot(t)
 	dist := t.TempDir()
@@ -328,12 +361,72 @@ func TestBuildProducesFourArtifactsWithIntegrityMetadata(t *testing.T) {
 		}
 	}
 
+	// The default build keeps the old output contract: four versioned
+	// artifacts plus SHA256SUMS and build-info.json.
+	assertDistEntries(t, dist, append(names, "SHA256SUMS", "build-info.json")...)
+
 	// Native process checks: run the artifact built for this machine.
 	native := "dcraft_" + testVersion + "_" + runtime.GOOS + "_" + runtime.GOARCH
 	nativePath := filepath.Join(dist, native)
 	if _, err := os.Stat(nativePath); err == nil {
 		verifyNativeArtifact(t, nativePath)
 	}
+}
+
+func TestBuildCreatesVersionlessCopiesWhenRequested(t *testing.T) {
+	root := moduleRoot(t)
+	dist := t.TempDir()
+	buildDist(t, root, map[string]string{
+		"VERSION":          testVersion,
+		"COMMIT":           testCommit,
+		"BUILD_DATE":       testBuildDate,
+		"DIST_DIR":         dist,
+		"COPY_UNVERSIONED": "1",
+	})
+
+	names := expectedNames()
+	copies := unversionedNames()
+	for i, name := range names {
+		versioned, err := os.ReadFile(filepath.Join(dist, name))
+		if err != nil {
+			t.Fatalf("missing versioned artifact %s: %v", name, err)
+		}
+		copied, err := os.ReadFile(filepath.Join(dist, copies[i]))
+		if err != nil {
+			t.Fatalf("missing versionless copy %s: %v", copies[i], err)
+		}
+		if !bytes.Equal(copied, versioned) {
+			t.Fatalf("%s is not byte-identical to %s", copies[i], name)
+		}
+	}
+
+	// The metadata contract stays the same: the four versioned artifacts only.
+	sums := readChecksums(t, filepath.Join(dist, "SHA256SUMS"))
+	if len(sums) != len(names) {
+		t.Fatalf("SHA256SUMS has %d entries, want %d: %v", len(sums), len(names), sums)
+	}
+	for _, name := range names {
+		if _, ok := sums[name]; !ok {
+			t.Fatalf("SHA256SUMS is missing versioned artifact %s: %v", name, sums)
+		}
+	}
+	meta := readMetadata(t, filepath.Join(dist, "build-info.json"))
+	if len(meta.Artifacts) != len(names) {
+		t.Fatalf("metadata has %d artifacts, want %d", len(meta.Artifacts), len(names))
+	}
+	versioned := make(map[string]bool, len(names))
+	for _, name := range names {
+		versioned[name] = true
+	}
+	for _, got := range meta.Artifacts {
+		if !versioned[got.Name] {
+			t.Fatalf("metadata lists unexpected artifact %q", got.Name)
+		}
+	}
+
+	want := append(append([]string{}, names...), copies...)
+	want = append(want, "SHA256SUMS", "build-info.json")
+	assertDistEntries(t, dist, want...)
 }
 
 func verifyNativeArtifact(t *testing.T, bin string) {
@@ -509,6 +602,42 @@ func TestRebuildProducesIdenticalArtifactsAndIdentification(t *testing.T) {
 		b := runProcess(t, bin, t.TempDir(), env, strings.NewReader(""), "--version")
 		if a != b || a.code != 0 {
 			t.Fatalf("identification differs: %+v vs %+v", a, b)
+		}
+	}
+}
+
+func TestRebuildWithVersionlessCopiesProducesIdenticalOutput(t *testing.T) {
+	root := moduleRoot(t)
+	first := t.TempDir()
+	second := t.TempDir()
+	env := map[string]string{
+		"VERSION":          testVersion,
+		"COMMIT":           testCommit,
+		"BUILD_DATE":       testBuildDate,
+		"TARGETS":          "darwin/arm64",
+		"COPY_UNVERSIONED": "1",
+	}
+	env["DIST_DIR"] = first
+	buildDist(t, root, env)
+	env["DIST_DIR"] = second
+	buildDist(t, root, env)
+
+	for _, file := range []string{
+		"dcraft_" + testVersion + "_darwin_arm64",
+		"dcraft_darwin_arm64",
+		"SHA256SUMS",
+		"build-info.json",
+	} {
+		a, err := os.ReadFile(filepath.Join(first, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(filepath.Join(second, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(a, b) {
+			t.Fatalf("%s differs between two builds of the same commit", file)
 		}
 	}
 }

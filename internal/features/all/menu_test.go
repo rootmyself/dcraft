@@ -41,7 +41,7 @@ func menuLabels(t *testing.T) []string {
 func TestAssembledMenuShape(t *testing.T) {
 	got := strings.Join(menuLabels(t), "\n")
 	for _, want := range []string{
-		"- 최초 구성\n[실행환경]\n  - 생성\n  - 전환\n[스크립트]\n  - Git\n  - S3\n  - 커스텀\n- 비밀값 설정\n- Compose 설치",
+		"- 최초 구성\n[실행환경]\n  - 생성\n  - 전환\n[스크립트]\n  - Git\n  - S3\n  - 커스텀\n- 비밀값 설정\n- Compose 설치\n- 도구 갱신",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("assembled menu is missing\n%s\n\nfull menu:\n%s", want, got)
@@ -70,10 +70,10 @@ func TestAssembledMenuCountsSelectableEntries(t *testing.T) {
 	reg := core.NewRegistry()
 	Register(reg, &deps.Deps{Getenv: func(string) string { return "" }})
 	tree := reg.MenuBySection(nil)
-	// Nineteen features, one extra entry for the environment switch, and the
+	// Twenty features, one extra entry for the environment switch, and the
 	// host-script heading adds no entry of its own.
-	if got := tree.Count(); got != 20 {
-		t.Fatalf("selectable entries = %d, want 20", got)
+	if got := tree.Count(); got != 21 {
+		t.Fatalf("selectable entries = %d, want 21", got)
 	}
 	// The heading is drawn but never addressable: two headings now, one per
 	// grouped part of the configuration section.

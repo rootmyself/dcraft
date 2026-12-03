@@ -245,6 +245,7 @@ func TestApprovalMachineValuesAreUnchanged(t *testing.T) {
 		core.ApprovalPreviousGood:  "previous_version",
 		core.ApprovalDataRestore:   "data_restore",
 		core.ApprovalFileOverwrite: "file_overwrite",
+		core.ApprovalToolUpgrade:   "tool_upgrade",
 	}
 	for kind, value := range want {
 		if string(kind) != value {

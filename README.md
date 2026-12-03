@@ -5,7 +5,30 @@
 dcraft는 현재 폴더의 Docker Compose 스택을 조회하고 실행·중지·갱신·백업하는 단일 실행 파일 도구입니다.
 명령 없이 실행하면 대화형 화면(TUI)을 열고, 명령을 지정하면 결과만 출력합니다.
 
-> **개발 단계입니다.** 아직 정식 출시 전이며 공개 릴리스가 없습니다. 릴리스 배포는 앞으로 제공할 예정입니다.
+> **개발 단계입니다.** 정식 출시나 전체 기능 완료를 뜻하지 않습니다. 릴리스는 `v*` 태그 기준으로
+> 공개되며 사전 릴리스일 수 있습니다.
+
+## 설치와 갱신
+
+설치 스크립트를 내려받아 내용을 확인한 뒤 실행합니다.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rootmyself/dcraft/main/scripts/install.sh -o dcraft-install.sh
+less dcraft-install.sh   # 내려받은 스크립트 내용 확인
+sh dcraft-install.sh
+```
+
+macOS(Apple Silicon·Intel), Linux(x86_64·arm64), WSL2를 지원합니다. Windows 네이티브 실행은
+지원하지 않습니다. 설치 위치와 네트워크 제한 환경의 직접 내려받기는 [설치와 시작](docs/install.md)을
+참고하세요.
+
+갱신은 실행 파일만 교체하며 상태 폴더·설정·롤백 기록은 그대로 둡니다.
+
+```sh
+dcraft upgrade --check                              # 변경 여부만 확인, 파일 변경 없음
+dcraft upgrade --approve tool_upgrade               # 최신 정식 릴리스로 교체
+dcraft upgrade --to <tag> --approve tool_upgrade    # 특정 버전으로 전환·되돌리기
+```
 
 ## 주요 기능
 
@@ -17,9 +40,9 @@ dcraft는 현재 폴더의 Docker Compose 스택을 조회하고 실행·중지�
 | 데이터 | `backup`, `restore` | 볼륨·연결 폴더·이미지 백업, 검증한 백업으로 복원 |
 | 설정 | `init`, `environments`, `secrets`, `hooks` | Compose 파일 생성, 실행환경 별칭, 비밀값 원본 참조, up/update 전후 스크립트 등록 |
 | 스크립트 생성 | `generate-git-hook`, `generate-s3-hook` | 검토할 수 있는 Git·S3 배포 스크립트 생성 |
-| 도구 | `install-compose`, `language` | 누락된 Docker Compose 설치, 화면 언어 확인·변경 |
+| 도구 | `install-compose`, `language`, `upgrade` | 누락된 Docker Compose 설치, 화면 언어 확인·변경, dcraft 실행 파일 자체 갱신 |
 
-Compose 설치, 스크립트 신뢰, 이전 버전 복귀, 데이터 복원, 파일 덮어쓰기는 명시적으로 승인해야 진행합니다(`--approve`).
+Compose 설치, 스크립트 신뢰, 이전 버전 복귀, 데이터 복원, 파일 덮어쓰기, 도구 갱신은 명시적으로 승인해야 진행합니다(`--approve`).
 
 ## 사용 예시
 
@@ -53,7 +76,7 @@ dcraft language --set ko   # 한국어로 저장
 
 ## 문서
 
-- [설치와 시작](docs/install.md): 배포 파일 확인, 첫 실행, 오류 대처
+- [설치와 시작](docs/install.md): 설치 스크립트, 첫 실행, 도구 갱신, 오류 대처
 - [비밀값 연결](docs/secrets.md): 환경변수·파일·AWS Secrets Manager 원본 참조
 
 ## 개발

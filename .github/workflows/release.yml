@@ -1,0 +1,178 @@
+# Publish a public GitHub Release from a v* tag push.
+#
+# Order matters: every asset is tested, built, and exercised on macOS before
+# anything is published. A failure in any earlier job stops the release. This
+# workflow uses only the repository's default token (contents: write); there is
+# no custom secret and no third-party release action.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "these files are not gofmt'd:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Unit tests
+        run: go test ./internal/...
+      - name: Golden snapshots are current
+        run: scripts/tui-golden.sh -check
+      - name: Distribution tests
+        run: go test ./test/dist
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build release assets
+        env:
+          VERSION: ${{ github.ref_name }}
+          COPY_UNVERSIONED: "1"
+        run: scripts/build.sh
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dcraft-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: error
+
+  macos-verify:
+    needs: build
+    name: macos-verify (${{ matrix.arch }})
+    # Both published darwin architectures are executed: arm64 on the standard
+    # Apple Silicon runner and amd64 on the standard Intel runner. Do not use
+    # macos-14 (retired) or an architecture the runner does not match.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: amd64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dcraft-${{ github.ref_name }}
+          path: dist
+      - name: Select the runner architecture
+        env:
+          VERSION: ${{ github.ref_name }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -eu
+          case "$(uname -m)" in
+            arm64) actual=arm64 ;;
+            x86_64) actual=amd64 ;;
+            *)
+              echo "unsupported macOS runner architecture: $(uname -m)" >&2
+              exit 1
+              ;;
+          esac
+          if [ "$actual" != "$EXPECTED_ARCH" ]; then
+            echo "runner architecture is ${actual}, matrix expects ${EXPECTED_ARCH}" >&2
+            exit 1
+          fi
+          binary="dist/dcraft_${VERSION}_darwin_${EXPECTED_ARCH}"
+          if [ ! -f "$binary" ]; then
+            echo "missing macOS artifact for ${EXPECTED_ARCH}: $binary" >&2
+            exit 1
+          fi
+          chmod +x "$binary"
+          echo "DCRAFT_BINARY=$binary" >> "$GITHUB_ENV"
+          echo "verifying darwin/${EXPECTED_ARCH}: $binary"
+      - name: Run the macOS artifact
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          export DCRAFT_STATE_DIR="$(mktemp -d)"
+          export PATH=/usr/bin:/bin
+          empty="$(mktemp -d)"
+
+          version_output=$("$DCRAFT_BINARY" --version)
+          printf '%s\n' "$version_output"
+          case "$version_output" in
+            "dcraft ${VERSION} "*) ;;
+            *)
+              echo "version output does not start with 'dcraft ${VERSION} ': $version_output" >&2
+              exit 1
+              ;;
+          esac
+
+          help_output=$("$DCRAFT_BINARY" --help)
+          case "$help_output" in
+            *status*) ;;
+            *)
+              echo "help output has no status command" >&2
+              exit 1
+              ;;
+          esac
+
+          status_code=0
+          status_output=$("$DCRAFT_BINARY" status --path "$empty" --json 2>&1) || status_code=$?
+          printf '%s\n' "$status_output"
+          if [ "$status_code" -ne 1 ]; then
+            echo "empty-folder status exited $status_code, want 1" >&2
+            exit 1
+          fi
+          if ! printf '%s\n' "$status_output" | grep -Fq '"category": "no_configuration"'; then
+            echo "empty-folder status has no no_configuration diagnostic" >&2
+            exit 1
+          fi
+
+  release:
+    needs: [build, macos-verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dcraft-${{ github.ref_name }}
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          options=()
+          if [ -f "docs/releases/${TAG}.md" ]; then
+            options+=(--notes-file "docs/releases/${TAG}.md")
+          else
+            options+=(--generate-notes)
+          fi
+          case "${TAG#v}" in
+            *-*) options+=(--prerelease) ;;
+          esac
+          gh release create "$TAG" dist/* --title "$TAG" --verify-tag "${options[@]}"

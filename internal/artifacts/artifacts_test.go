@@ -3,6 +3,7 @@ package artifacts_test
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -115,6 +116,158 @@ func TestInstallAtomicLeavesNothingOnSourceFailure(t *testing.T) {
 	}
 }
 
+func TestReplaceAtomicReplacesFileAndKeepsExecutableMode(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "download")
+	if err := os.WriteFile(src, []byte("new-binary"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.WriteFile(dest, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := (artifacts.OSInstaller{}).ReplaceAtomic(src, dest, 0o755); err != nil {
+		t.Fatalf("ReplaceAtomic: %v", err)
+	}
+	data, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "new-binary" {
+		t.Fatalf("content = %q", data)
+	}
+	info, err := os.Stat(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o755 {
+		t.Fatalf("mode = %v, want 0755", info.Mode().Perm())
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
+func TestReplaceAtomicKeepsDestinationWhenSourceIsMissing(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.WriteFile(dest, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	err := (artifacts.OSInstaller{}).ReplaceAtomic(filepath.Join(dir, "missing"), dest, 0o755)
+	if err == nil {
+		t.Fatal("replacing from a missing source did not fail")
+	}
+	data, readErr := os.ReadFile(dest)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if string(data) != "old-binary" {
+		t.Fatalf("destination was modified: %q", data)
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
+func TestReplaceAtomicKeepsDestinationWhenPublishFails(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "download")
+	if err := os.WriteFile(src, []byte("new-binary"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.Mkdir(dest, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	inside := filepath.Join(dest, "keep")
+	if err := os.WriteFile(inside, []byte("still-here"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := (artifacts.OSInstaller{}).ReplaceAtomic(src, dest, 0o755); err == nil {
+		t.Fatal("replacing a directory did not fail")
+	}
+	data, err := os.ReadFile(inside)
+	if err != nil {
+		t.Fatalf("destination was damaged: %v", err)
+	}
+	if string(data) != "still-here" {
+		t.Fatalf("destination content = %q", data)
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
+// A source that opens but cannot be read (a directory here) fails the copy
+// stage. The previous executable must survive byte for byte and no temporary
+// file may remain, which is the interruption contract for ticket #42.
+func TestReplaceAtomicKeepsDestinationWhenCopyFails(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "download")
+	if err := os.Mkdir(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.WriteFile(dest, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := (artifacts.OSInstaller{}).ReplaceAtomic(src, dest, 0o755); err == nil {
+		t.Fatal("replacing from an unreadable source did not fail")
+	}
+	data, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "old-binary" {
+		t.Fatalf("destination was modified: %q", data)
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
+func TestReplaceAtomicDoesNotTouchDestinationInUnwritableDirectory(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root bypasses directory write permissions")
+	}
+	root := t.TempDir()
+	src := filepath.Join(root, "download")
+	if err := os.WriteFile(src, []byte("new-binary"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "bin")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "dcraft")
+	if err := os.WriteFile(dest, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
+
+	err := (artifacts.OSInstaller{}).ReplaceAtomic(src, dest, 0o755)
+	if !errors.Is(err, fs.ErrPermission) {
+		t.Fatalf("error = %v, want a permission error", err)
+	}
+	data, readErr := os.ReadFile(dest)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	if string(data) != "old-binary" {
+		t.Fatalf("destination was modified: %q", data)
+	}
+	if temps := installTempFiles(t, dir); len(temps) != 0 {
+		t.Fatalf("temporary files left behind: %v", temps)
+	}
+}
+
 func TestExistsSeesFilesAndSymlinks(t *testing.T) {
 	dir := t.TempDir()
 	installer := artifacts.OSInstaller{}
@@ -138,6 +291,21 @@ func TestExistsSeesFilesAndSymlinks(t *testing.T) {
 	if err != nil || !exists {
 		t.Fatalf("symlink: exists=%v err=%v", exists, err)
 	}
+}
+
+func installTempFiles(t *testing.T, dir string) []string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var temps []string
+	for _, entry := range entries {
+		if strings.HasPrefix(entry.Name(), ".dcraft-install-") {
+			temps = append(temps, entry.Name())
+		}
+	}
+	return temps
 }
 
 func TestHTTPDownloaderGetsMetadataAndDownloadsBody(t *testing.T) {

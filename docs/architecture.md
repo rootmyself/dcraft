@@ -5,20 +5,21 @@ fork these types or recreate these rules in a feature or UI package. Shared
 interface changes go to the integration owner as a change request (see the end
 of this file).
 
-Scope of this version: one working binary, eighteen registered features
+Scope of this version: one working binary, twenty registered features
 (`status`, `install-compose`, `up`, `stop`, `down`, `restart`, `update`,
-`secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`, `rollback`,
-`generate-git-hook`, `generate-s3-hook`, `environments`, `init`), the common
-operation seam, target resolution, named environments with explicit CLI/TUI
-creation, automatic project-name allocation, same-stack coordination,
+`upgrade`, `secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`, `rollback`,
+`generate-git-hook`, `generate-s3-hook`, `environments`, `language`, `init`),
+the common operation seam, target resolution, named environments with explicit
+CLI/TUI creation, automatic project-name allocation, same-stack coordination,
 runtime and build-time secret references, explicit host scripts with
 independent script trust, the guided Git and S3 host-script generators,
 service/instance selection, live terminal attach, versioned volume and declared
 bind-folder backup, safe volume and bind-folder restore, AWS Secrets Manager
 secret references, first-run Compose generation, diagnostics, CLI/TUI assembly,
 state layout, machine-readable results, the approval/plan preview flow, explicit
-update with bounded readiness, the previous-good record, previous-good rollback,
-and tests.
+update with bounded readiness, self-upgrade with release checksum verification
+and atomic executable replacement, the previous-good record, previous-good
+rollback, and tests.
 
 ---
 
@@ -42,6 +43,8 @@ cmd/dcraft                 process entry, signal context, TTY check, exit codes
         +-- internal/lifecycle       shared up/stop/down/restart controller
         +-- internal/update          explicit update: preview, build/pull/apply,
         |                            bounded readiness, previous-good record
+        +-- internal/upgrade         self-upgrade: release resolution, checksum
+        |                            verification, atomic executable replacement
         +-- internal/identity        read-only name/identity readout
         +-- internal/features/status reference read-only feature
         +-- internal/features/up     \
@@ -226,6 +229,7 @@ Approval kinds (`core.ApprovalKind`), independent and non-substitutable:
 | `previous_version` | return to the previous good deployment |
 | `data_restore` | replace data from a backup |
 | `file_overwrite` | save a generated project file (new file or replacement); it is never script trust |
+| `tool_upgrade` | replace the running dcraft executable with a verified release (`upgrade --check` is exempt) |
 
 CLI supplies them with repeated `--approve <kind>`; the TUI collects them in a
 generic plan → confirm screen (see §6). A wizard feature with a descriptor
@@ -847,10 +851,12 @@ returns the engine's approval failure (exit 2) with catalog text describing the
 effect; non-interactive and interactive terminals behave identically. For any
 feature that implements `core.Planner`, human mode calls `Engine.Plan` and
 prints the plan to stderr before `Engine.Run`: `install-compose` shows the
-source, version, destination, permission and integrity, and ordinary `update`
-shows the target and planned work (then runs without another approval). A failed
-plan is rendered as the common failure and nothing is run. JSON mode does not
-make a separate plan call; the result carries the same public metadata.
+source, version, destination, permission and integrity, `upgrade` shows the
+release source, version, destination, permission and whether a change will be
+made, and ordinary `update` shows the target and planned work (then runs without
+another approval). A failed plan is rendered as the common failure and nothing is
+run. JSON mode does not make a separate plan call; the result carries the same
+public metadata.
 
 ### TUI (`internal/ui/tui`)
 
@@ -1173,8 +1179,9 @@ opt-in (`DCRAFT_INTEGRATION=1`) and are not part of CI.
 
 No feature action is selectable unless it is registered. The current build
 registers `status` (primary), `install-compose`, `up`, `stop`, `down`,
-`restart`, `update`, `secrets`, `hooks`, `logs`, `exec`, `backup`, `restore`,
-`rollback`, `generate-git-hook`, `generate-s3-hook`, `environments` and `init`.
+`restart`, `update`, `upgrade`, `secrets`, `hooks`, `logs`, `exec`, `backup`,
+`restore`, `rollback`, `generate-git-hook`, `generate-s3-hook`, `environments`,
+`language` and `init`.
 
 ---
 
@@ -1853,6 +1860,55 @@ Published for later screens; do not create a second selection model.
 
 ---
 
+## 7.4 Self-upgrade contract (ticket 24 / issue #46)
+
+Feature: flat `dcraft upgrade [--check] [--to <tag>]`, `Targetless: true`,
+`SectionConfig`, no static approval. `--check` is exempt from approval and reads
+only the published checksum list; every other run requires `tool_upgrade`. The
+command never uses the GitHub API and never reads a release host from the
+environment. Production always uses
+`https://github.com/rootmyself/dcraft/releases/latest/download` or
+`/releases/download/<tag>`; the version comes from the published
+`dcraft_<tag>_<os>_<arch>` checksum entry. A `dcraft_e2e` build tag registers a
+process-test override and is never part of a release build.
+
+Plan: `core.Planner` resolves the checksum list and shows the header, source URL,
+current version, target version, destination, permission need and the exact
+change or check effect. The plan pins the resolved tag in the feature (one-shot,
+mutex-protected). `Run` consumes the pin and resolves
+`/releases/download/<tag>` even when the plan was for `latest`, so a release
+published while the confirmation is open cannot be installed. A latest plan
+keeps `newerThan(current, target)` semantics, so a current version newer than
+latest is not downgraded; an explicit `--to` plan keeps `!sameTag`. A direct JSON
+run without a plan resolves `releases/latest` again.
+
+Stages (stable machine names; Korean titles): `resolve` (릴리스 확인), `download`
+(내려받기), `verify` (체크섬·실행 확인), `replace` (실행 파일 교체), `recheck`
+(교체 후 실행 확인). `--check` and a no-change decision stop after `resolve`.
+
+Payload (`internal/upgrade` → `data.upgrade`):
+
+```json
+{
+  "changed": true,
+  "check": false,
+  "current_version": "v0.2.0",
+  "target_version": "v0.3.0",
+  "destination": "/Users/me/.local/bin/dcraft",
+  "checksum_verified": true,
+  "version_output": "dcraft v0.3.0 (commit ..., built ..., darwin/arm64, go1.27.4)"
+}
+```
+
+Only the executable is replaced; the state folder, settings and rollback records
+are not touched. Diagnostics: `upgrade_release_unavailable`,
+`upgrade_download_failed`, `upgrade_integrity_unavailable`,
+`upgrade_integrity_mismatch`, `upgrade_permission`, `upgrade_verify_failed`,
+`upgrade_failed`. Every pre-replace failure states that the original executable
+is unchanged.
+
+---
+
 ## 8. Per-computer state
 
 `internal/state.Root(getenv)`:
@@ -2013,6 +2069,13 @@ Desktop's VM-backed unix socket is **local**, not remote.
 | `compose_install_permission` | destination is not writable by the user | error |
 | `compose_install_failed` | other install/placement failure | error |
 | `compose_recheck_failed` | installed, but `docker compose version` still fails | error |
+| `upgrade_release_unavailable` | the checksum list or the pinned release tag could not be resolved | error (exit 1) |
+| `upgrade_download_failed` | the release asset download failed | error (exit 1) |
+| `upgrade_integrity_unavailable` | the checksum list has no usable entry for this platform | error (exit 1) |
+| `upgrade_integrity_mismatch` | the downloaded SHA-256 does not match the published value | error (exit 1) |
+| `upgrade_permission` | the install location is not writable by the user | error (exit 1) |
+| `upgrade_verify_failed` | the candidate or installed executable failed the `--version` check | error (exit 1) |
+| `upgrade_failed` | another self-upgrade failure | error (exit 1) |
 | `no_configuration` | no Compose file in the target folder | error |
 | `invalid_configuration` | Compose file cannot be parsed/validated | error |
 | `target_invalid` | path/file/env input is missing or not a file/folder | error |
@@ -2934,7 +2997,7 @@ as verified.
   ticket #10 and previous-good rollback by ticket #11.
 - Good-version history beyond the single record (rollback has no multi-version
   picker). The TUI plan/confirm component is generic; `install-compose`,
-  `update`, `backup`, `restore`, `rollback`, `generate-git-hook`,
+  `update`, `upgrade`, `backup`, `restore`, `rollback`, `generate-git-hook`,
   `generate-s3-hook` and `init` are planners in this build, and
   `secrets`/`backup`/`restore`/`generate-git-hook`/`generate-s3-hook`/
   `environments`/`init` use the generic wizard. An ordinary update shows its plan

@@ -1,7 +1,8 @@
 # 배포 산출물 빌드와 플랫폼 검증
 
-이 문서는 dcraft 실행 파일을 만드는 사람과 검증하는 사람을 위한 기록입니다. 사용자 시작 안내는
-[install.md](install.md)에 있습니다. 이 산출물은 외부 릴리스로 게시되지 않았고 자동 업데이트도 없습니다.
+이 문서는 dcraft 실행 파일을 만드는 사람과 검증하는 사람을 위한 기록입니다. 설치와 갱신 안내는
+[install.md](install.md)에 있습니다. `v*` 태그를 push하면 검증을 통과한 산출물이 GitHub Release로
+게시됩니다.
 
 ## 빌드
 
@@ -17,6 +18,7 @@ VERSION=v0.1.0 scripts/build.sh
 | `DIST_DIR` | `<repo>/dist` | 출력 폴더. 비어 있어야 함 |
 | `TARGETS` | 네 대상 전체 | 공백으로 구분한 부분 집합 |
 | `GO` | `go` | 사용할 Go 도구 |
+| `COPY_UNVERSIONED` | `0`(꺼짐) | `1`이면 각 산출물과 바이트가 같은 버전 없는 복사본 `dcraft_<os>_<arch>`를 추가로 만듦 |
 
 대상은 `darwin/amd64`, `darwin/arm64`, `linux/amd64`, `linux/arm64` 네 가지입니다. Windows 네이티브 대상은
 없으며 WSL2는 Linux 실행 파일을 사용하는 경로로만 지원합니다.
@@ -32,6 +34,10 @@ dist/
   SHA256SUMS        # `<sha256>  <파일 이름>` 네 줄
   build-info.json   # version, commit, build_date, go_version, 파일별 플랫폼/해시
 ```
+
+`COPY_UNVERSIONED=1`로 빌드하면 같은 폴더에 버전 없는 복사본 `dcraft_darwin_amd64`,
+`dcraft_darwin_arm64`, `dcraft_linux_amd64`, `dcraft_linux_arm64`가 하나씩 더 생깁니다. 복사본은 대응
+산출물과 바이트가 같고, `SHA256SUMS`와 `build-info.json`에는 들어가지 않습니다.
 
 `scripts/build.sh`는 macOS와 Linux에서 같은 방식으로 실행됩니다. Windows에서는 WSL2 안에서 실행하세요.
 검증 명령과 다른 점은 없습니다.
@@ -87,7 +93,10 @@ go test -count=1 ./test/dist
 - `TestBuildProducesFourArtifactsWithIntegrityMetadata` — 네 산출물, Mach-O/ELF 헤더와 CPU, `go version -m`의
   모듈/`-trimpath`/`CGO_ENABLED=0`/GOOS/GOARCH, 바이너리에 박힌 버전/커밋/날짜, `SHA256SUMS`,
   `build-info.json`, darwin/arm64 산출물의 `--help`/`--version`/빈 폴더 `status`/비대화형 무명령/TUI 실행
+- `TestBuildCreatesVersionlessCopiesWhenRequested` — `COPY_UNVERSIONED=1`에서 산출물 8개, 복사본 바이트
+  동일, 체크섬/메타데이터는 버전 포함 산출물 4개만 유지
 - `TestRebuildProducesIdenticalArtifactsAndIdentification` — 같은 입력으로 두 번 빌드해 체크섬과 메타데이터 동일
+- `TestRebuildWithVersionlessCopiesProducesIdenticalOutput` — 복사본을 켠 두 빌드의 산출물·복사본·체크섬·메타데이터 동일
 - `TestPlainBuildKeepsDevelopmentDefaults` — ldflags 없는 빌드가 `dev`/`none`/`unknown`으로 식별
 
 Docker 실행 검사(명시적으로 켜고 Docker가 있을 때만):
@@ -105,19 +114,54 @@ linux/arm64 각각에서 `--help`, `--version`, 빈 폴더 `status`, Compose 파
 
 ## 검증 매트릭스
 
-| 플랫폼 | 이번에 실제 실행 | 교차 빌드/검사만 | 비고 |
+| 플랫폼 | 이번 저장소 검증에서 실제 실행 | 교차 빌드/검사만 | 비고 |
 |---|---|---|---|
 | darwin/arm64 | 예 | — | macOS Apple Silicon, 위 네이티브 검사 |
 | linux/amd64 | 예 | — | Docker `alpine:3`, Rosetta/에뮬레이션 여부는 호스트에 따름 |
 | linux/arm64 | 예 | — | Docker `alpine:3` |
-| darwin/amd64 | 아니요 | 예 | 형식·메타데이터만 확인, 실행하지 않음 |
+| darwin/amd64 | 아니요 | 예 | 로컬 `test/dist`는 형식·메타데이터만 확인. 태그 릴리스 워크플로의 `macos-15-intel` 러너가 실제 실행 |
 | WSL2 | 아니요 | — | 지원 사용 경로, 이번 환경에서 미검증 |
 | Windows 네이티브 | 아니요 | — | 지원하지 않음 |
 
-실행하지 않은 플랫폼은 검증 통과로 표시하지 않습니다.
+실행하지 않은 플랫폼은 검증 통과로 표시하지 않습니다. darwin/amd64의 실제 실행은 태그 릴리스
+워크플로에만 있고, 이번 검증에서는 태그를 push하지 않아 실행을 확인하지 않았습니다(티켓 #48).
 
-## CI
+## 릴리스 게시
 
-`.github/workflows/dist-artifacts.yml`은 `v*` 태그 push에서 네 산출물을 빌드해 워크플로 아티팩트로
-올립니다. GitHub Release를 만들지 않고 게시하거나 배포하지 않으며 저장소 비밀값을 쓰지 않습니다.
-자동 업데이트와 자동 릴리스는 없습니다.
+`v*` 태그를 push하면 `.github/workflows/release.yml`이 공개 GitHub Release를 만듭니다. 릴리스 페이지는
+<https://github.com/rootmyself/dcraft/releases>입니다. 워크플로는 다음 순서로 실행되며, 어느 단계든
+실패하면 릴리스가 만들어지지 않습니다.
+
+1. `test` — gofmt, vet, build, `go test ./internal/...`, TUI 골든 검사, `go test ./test/dist`
+2. `build` — `VERSION=<태그>`, `COPY_UNVERSIONED=1`로 `scripts/build.sh`를 실행하고 `dist/`를 워크플로
+   아티팩트로 올림
+3. `macos-verify` — `macos-15`(Apple Silicon, arm64)와 `macos-15-intel`(Intel, amd64) 러너에서 각
+   아키텍처의 darwin 산출물을 내려받아 `--version`, `--help`, 빈 폴더 `status --json`의
+   `no_configuration` 진단을 실제 실행으로 확인
+4. `release` — 두 `macos-verify` 실행이 모두 성공한 뒤에만 `gh release create`로 공개 릴리스 게시
+
+게시 자산은 열 개입니다.
+
+- 버전 포함 산출물 4개: `dcraft_<태그>_<os>_<arch>`
+- 같은 바이트의 버전 없는 복사본 4개: `dcraft_<os>_<arch>`
+- `SHA256SUMS`: 버전 포함 산출물 4개의 체크섬
+- `build-info.json`: 버전, 커밋, 빌드 시각, Go 도구 버전, 파일별 플랫폼·해시
+
+설치 스크립트와 `dcraft upgrade`는 버전 없는 복사본을 내려받고 `SHA256SUMS`에 있는 같은 플랫폼의
+버전 포함 항목 체크섬으로 검증합니다. 버전 포함 산출물은 릴리스 페이지에서 직접 받는 경로와 식별
+확인에 씁니다.
+
+릴리스 본문은 `docs/releases/<태그>.md`가 있으면 `--notes-file`로 그 파일을 쓰고, 없으면
+`--generate-notes`의 자동 생성 노트로 대체합니다. 파일 이름과 사전 릴리스 규칙은
+[릴리스 노트](releases/README.md)에 있습니다.
+
+태그에 `v` 뒤 하이픈이 있으면(예: `v0.1.0-rc.1`) `--prerelease`로 게시되어 최신 정식 릴리스 조회에
+잡히지 않습니다. `dcraft upgrade`는 `--to`가 없으면 `releases/latest`를 사용하므로 사전 릴리스는
+자동 대상에서 빠지고, `--to <태그>`로만 지정할 수 있습니다. 정식 릴리스가 아직 없으면 최신 조회가
+실패해 `upgrade_release_unavailable` 진단으로 끝나며 실행 파일은 바뀌지 않습니다.
+
+워크플로 전체 권한은 `contents: read`이고 릴리스 job만 `contents: write`입니다. `GH_TOKEN`에는 저장소
+기본 `secrets.GITHUB_TOKEN`을 쓰며 별도 비밀값이나 서드파티 릴리스 액션을 만들지 않습니다.
+
+`.github/workflows/test.yml`은 브랜치 push와 pull request에서 같은 테스트를 실행합니다. Docker를 쓰는
+e2e 검사는 태그 워크플로에 넣지 않았습니다.

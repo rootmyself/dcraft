@@ -459,12 +459,6 @@ func (e *Engine) resolveTarget(ctx context.Context, rec *recorder, req Request, 
 // one. A wizard "steps" run is the read-only preview that collects those
 // answers, so it is exempt from the conditional check; the "apply" run is not.
 func (e *Engine) requiredApproval(ctx context.Context, req Request, desc Descriptor, feature Feature, target Target) (ApprovalKind, error) {
-	// A targetless feature operates on no project, and the descriptor cannot
-	// declare an approval. A conditional approval inspection would need a
-	// target, so it is skipped rather than called with a zero one.
-	if desc.Targetless {
-		return ApprovalNone, nil
-	}
 	wizardSteps := desc.Wizard && req.Options["wizard"] == "steps"
 	if required := desc.Approval; required != ApprovalNone && !wizardSteps && !HasApproval(req.Approvals, required) {
 		return required, nil
@@ -605,7 +599,7 @@ func (e *Engine) Plan(ctx context.Context, req Request, sink Sink) (report PlanR
 	// A plan lists every independent approval the run will need, including a
 	// feature's conditionally required one. It never consumes an approval.
 	required := uniqueApprovals(desc.Approval)
-	if conditional, ok := feature.(ConditionalApproval); ok && !desc.Targetless && !(desc.Wizard && req.Options["wizard"] == "steps") {
+	if conditional, ok := feature.(ConditionalApproval); ok && !(desc.Wizard && req.Options["wizard"] == "steps") {
 		kind, condErr := e.conditionalApproval(ctx, conditional, req, target)
 		if condErr != nil {
 			if isCanceled(ctx, condErr) {

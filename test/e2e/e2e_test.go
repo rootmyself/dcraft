@@ -37,7 +37,9 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	binaryPath = filepath.Join(dir, "dcraft")
-	build := exec.Command("go", "build", "-o", binaryPath, "./cmd/dcraft")
+	// The dcraft_e2e tag registers the test-only DCRAFT_RELEASE_BASE_URL
+	// override. Production and release builds never use this tag.
+	build := exec.Command("go", "build", "-tags", "dcraft_e2e", "-o", binaryPath, "./cmd/dcraft")
 	build.Dir = moduleRoot
 	out, err := build.CombinedOutput()
 	if err != nil {

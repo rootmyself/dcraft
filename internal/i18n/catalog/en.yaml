@@ -30,6 +30,8 @@ messages:
     en: data restore
   - id: approval.file_overwrite.label
     en: file overwrite
+  - id: approval.tool_upgrade.label
+    en: tool upgrade
   - id: approval.extra.label
     en: extra
   - id: diagnostic.approval.required
@@ -391,6 +393,122 @@ messages:
     en: "Longest time to check the running state after the update (whole seconds, 1 to 3600). Without a healthcheck it shows 'running, app unverified'."
   - id: feature.update.menu.run.label
     en: "Update services"
+  - id: feature.upgrade.title
+    en: "Tool upgrade"
+  - id: feature.upgrade.summary
+    en: "Replace the running dcraft with the latest stable release, or an explicit version"
+  - id: feature.upgrade.menu.run.label
+    en: "Tool upgrade"
+  - id: feature.upgrade.menu.run.summary
+    en: "Replace the dcraft executable with a new release"
+  - id: feature.upgrade.flag.check.usage
+    en: "Report whether a change is available without changing any file."
+  - id: feature.upgrade.flag.to.usage
+    en: "Release tag to install (for example v0.2.0). Omit for the latest stable release."
+  - id: feature.upgrade.stage.resolve
+    en: "Release check"
+  - id: feature.upgrade.stage.download
+    en: "Download"
+  - id: feature.upgrade.stage.verify
+    en: "Checksum and run check"
+  - id: feature.upgrade.stage.replace
+    en: "Replace executable"
+  - id: feature.upgrade.stage.recheck
+    en: "Post-replace run check"
+  - id: feature.upgrade.diagnostic.invalid_to
+    en: "Invalid release tag: %s. Use letters, digits, dot, underscore, plus and hyphen only."
+  - id: feature.upgrade.next_action.invalid_to
+    en: "Run dcraft upgrade --check to see whether an update is available."
+  - id: feature.upgrade.diagnostic.release_unavailable
+    en: "Could not read the release information."
+  - id: feature.upgrade.next_action.release_network
+    en: "Check the network connection and release address, then run again."
+  - id: feature.upgrade.next_action.release_retry
+    en: "Run dcraft upgrade --check to check for a change again."
+  - id: feature.upgrade.next_action.no_change
+    en: "The existing executable was not changed."
+  - id: feature.upgrade.diagnostic.download_failed
+    en: "Could not download the new executable."
+  - id: feature.upgrade.next_action.download_retry
+    en: "Try again later or check the published release assets."
+  - id: feature.upgrade.diagnostic.integrity_unavailable
+    en: "The release checksum list has no entry for this platform."
+  - id: feature.upgrade.next_action.integrity_check
+    en: "Check the SHA256SUMS and release asset publication."
+  - id: feature.upgrade.diagnostic.integrity_mismatch
+    en: "The downloaded file checksum does not match the published value."
+  - id: feature.upgrade.next_action.integrity_retry
+    en: "Download again, or republish the release asset."
+  - id: feature.upgrade.diagnostic.permission
+    en: "Cannot write to the install location: %s"
+  - id: feature.upgrade.next_action.permission_check
+    en: "Check the install folder write permission, then run again."
+  - id: feature.upgrade.next_action.permission_no_sudo
+    en: "dcraft does not request administrator rights on your behalf."
+  - id: feature.upgrade.next_action.permission_no_change
+    en: "The existing executable was not changed."
+  - id: feature.upgrade.diagnostic.verify_pending
+    en: "The new executable did not pass the --version check, so it was not installed."
+  - id: feature.upgrade.next_action.verify_pending_no_change
+    en: "The existing executable was not changed."
+  - id: feature.upgrade.next_action.verify_retry
+    en: "Check the release asset, then run the same command again."
+  - id: feature.upgrade.diagnostic.verify_installed
+    en: "The new executable replaced the old one but did not pass the --version check."
+  - id: feature.upgrade.next_action.verify_manual
+    en: "Check the installed version with dcraft --version."
+  - id: feature.upgrade.diagnostic.not_wired
+    en: "The tool upgrade wiring is not ready."
+  - id: feature.upgrade.next_action.not_wired
+    en: "Reinstall dcraft or run the same command again."
+  - id: feature.upgrade.diagnostic.failed
+    en: "The tool upgrade failed."
+  - id: feature.upgrade.next_action.failed_check
+    en: "Check the current installation with dcraft --version."
+  - id: feature.upgrade.next_action.failed_retry
+    en: "If the problem continues, check the release assets and install permission, then run again."
+  - id: feature.upgrade.plan.header
+    en: "Tool upgrade plan"
+  - id: feature.upgrade.plan.header_check
+    en: "Tool upgrade check"
+  - id: feature.upgrade.plan.source_line
+    en: "Source: %s"
+  - id: feature.upgrade.plan.current_line
+    en: "Current version: %s"
+  - id: feature.upgrade.plan.target_line
+    en: "Target version: %s"
+  - id: feature.upgrade.plan.destination_line
+    en: "Install path: %s"
+  - id: feature.upgrade.plan.permission_line
+    en: "Permission: %s must be writable; otherwise nothing is changed"
+  - id: feature.upgrade.plan.change_line
+    en: "Planned change: replace the executable"
+  - id: feature.upgrade.plan.no_change_line
+    en: "No change: already the latest version"
+  - id: feature.upgrade.plan.check_change_line
+    en: "Result: differs from the target version; nothing is changed"
+  - id: feature.upgrade.plan.check_same_line
+    en: "Result: already the target version; nothing is changed"
+  - id: feature.upgrade.plan.check_note
+    en: "--check reads only the checksum list and does not download or change the executable"
+  - id: feature.upgrade.plan.check_effect
+    en: "Change: none. --check reads only the checksum list and changes no file"
+  - id: feature.upgrade.plan.effect
+    en: "Change: replace only the executable; state, settings and rollback records stay"
+  - id: feature.upgrade.present.changed_header
+    en: "Tool version changed: %s → %s"
+  - id: feature.upgrade.present.up_to_date_header
+    en: "Already the latest version: %s"
+  - id: feature.upgrade.present.check_change_header
+    en: "Change available: %s → %s"
+  - id: feature.upgrade.present.check_same_header
+    en: "No change: already the latest version %s"
+  - id: feature.upgrade.present.checksum_line
+    en: "Checksum verified"
+  - id: feature.upgrade.present.version_line
+    en: "Run check: %s"
+  - id: feature.upgrade.present.next_line
+    en: "Next: run dcraft upgrade --check to check the upgrade state"
   - id: feature.init.title
     en: "First setup"
   - id: feature.init.menu.run.summary
@@ -827,6 +945,12 @@ messages:
     en: "If the target file appeared or changed after the preview, preview again. dcraft does not overwrite without approval."
   - id: core.approval.file_overwrite.help_action_three
     en: "The existing file was not changed."
+  - id: core.approval.tool_upgrade.help_action_one
+    en: "To upgrade from automation, pass --approve tool_upgrade. --check reports whether a change is available without approval."
+  - id: core.approval.tool_upgrade.help_action_two
+    en: "Change: replaces only the current executable with the new release. The state folder, settings and rollback records are unchanged."
+  - id: core.approval.tool_upgrade.help_action_three
+    en: "dcraft does not download or replace anything without approval."
   - id: core.diagnostic.preflight_failed
     en: "Environment check did not complete."
   - id: core.diagnostic.preflight_failed_next
@@ -1014,7 +1138,7 @@ messages:
   - id: ui.cli.flag.environment.usage
     en: "Environment alias (required when registered in .dcraft.yaml)"
   - id: ui.cli.flag.approve.usage
-    en: "Explicit approval (install, script_trust, previous_version, data_restore, file_overwrite)"
+    en: "Explicit approval (install, script_trust, previous_version, data_restore, file_overwrite, tool_upgrade)"
   - id: ui.cli.flag.service.usage
     en: "Target Compose services (repeatable)"
   - id: ui.cli.flag.lang.usage
@@ -1044,7 +1168,7 @@ messages:
   - id: ui.cli.error.write
     en: "Error: could not write the result: %v\n"
   - id: ui.cli.error.unknown_approval
-    en: "Unknown approval kind: %s (install, script_trust, previous_version, data_restore, file_overwrite)"
+    en: "Unknown approval kind: %s (install, script_trust, previous_version, data_restore, file_overwrite, tool_upgrade)"
   - id: ui.cli.help_non_interactive
     en: "dcraft: no interactive terminal, so the screen was not opened.\nRun a command instead:\n"
   - id: ui.cli.non_interactive.help_json

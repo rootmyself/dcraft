@@ -22,6 +22,7 @@ type fakeInstaller struct {
 	existsErr  error
 	installErr error
 	installs   []string
+	replaces   []string
 	written    map[string][]byte
 }
 
@@ -34,6 +35,22 @@ func (f *fakeInstaller) Exists(path string) (bool, error) {
 
 func (f *fakeInstaller) InstallAtomic(src, dest string, mode fs.FileMode) error {
 	f.installs = append(f.installs, dest)
+	if f.installErr != nil {
+		return f.installErr
+	}
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	if f.written == nil {
+		f.written = map[string][]byte{}
+	}
+	f.written[dest] = data
+	return nil
+}
+
+func (f *fakeInstaller) ReplaceAtomic(src, dest string, mode fs.FileMode) error {
+	f.replaces = append(f.replaces, dest)
 	if f.installErr != nil {
 		return f.installErr
 	}
