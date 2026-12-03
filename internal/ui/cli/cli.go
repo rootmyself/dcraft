@@ -394,6 +394,8 @@ func parseApprovals(values []string, cat *i18n.Catalog) ([]core.ApprovalKind, er
 			kind = core.ApprovalDataRestore
 		case "file_overwrite":
 			kind = core.ApprovalFileOverwrite
+		case "tool_upgrade":
+			kind = core.ApprovalToolUpgrade
 		default:
 			return nil, errors.New(cat.Text(msgUnknownApproval, v))
 		}

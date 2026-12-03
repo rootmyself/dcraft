@@ -21,6 +21,8 @@ const (
 	msgWorkingDirUnknown = i18n.MsgID("core.diagnostic.working_dir_unknown")
 	msgWorkingDirAction  = i18n.MsgID("core.diagnostic.working_dir_next")
 
+	msgApprovalToolUpgrade = i18n.MsgID("approval.tool_upgrade.label")
+
 	msgApprovalRequiredActionOne = i18n.MsgID("core.approval.required.help_action_one")
 	msgApprovalRequiredActionTwo = i18n.MsgID("core.approval.required.help_action_two")
 
@@ -31,6 +33,10 @@ const (
 	msgApprovalFileOverwriteActionOne   = i18n.MsgID("core.approval.file_overwrite.help_action_one")
 	msgApprovalFileOverwriteActionTwo   = i18n.MsgID("core.approval.file_overwrite.help_action_two")
 	msgApprovalFileOverwriteActionThree = i18n.MsgID("core.approval.file_overwrite.help_action_three")
+
+	msgApprovalUpgradeActionOne   = i18n.MsgID("core.approval.tool_upgrade.help_action_one")
+	msgApprovalUpgradeActionTwo   = i18n.MsgID("core.approval.tool_upgrade.help_action_two")
+	msgApprovalUpgradeActionThree = i18n.MsgID("core.approval.tool_upgrade.help_action_three")
 
 	msgPreflightFailed       = i18n.MsgID("core.diagnostic.preflight_failed")
 	msgPreflightFailedAction = i18n.MsgID("core.diagnostic.preflight_failed_next")
@@ -140,6 +146,12 @@ func approvalRequiredActions(c *i18n.Catalog, kind ApprovalKind) []string {
 			msgText(c, msgApprovalFileOverwriteActionOne),
 			msgText(c, msgApprovalFileOverwriteActionTwo),
 			msgText(c, msgApprovalFileOverwriteActionThree),
+		}
+	case ApprovalToolUpgrade:
+		return []string{
+			msgText(c, msgApprovalUpgradeActionOne),
+			msgText(c, msgApprovalUpgradeActionTwo),
+			msgText(c, msgApprovalUpgradeActionThree),
 		}
 	}
 	return []string{

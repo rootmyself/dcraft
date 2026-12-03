@@ -159,6 +159,92 @@ func TestTargetlessFeatureDoesNotResolveReadOnlyIdentity(t *testing.T) {
 	}
 }
 
+// A targetless feature may still need a conditional approval: the decision is
+// based on its own options, not on a project. The engine must enforce it in Run
+// and list it in Plan, while the descriptor itself declares none.
+type targetlessConditional struct {
+	*testFeature
+	kind core.ApprovalKind
+	ran  bool
+	plan bool
+	got  core.Target
+}
+
+func (f *targetlessConditional) RequiredApproval(ctx context.Context, in core.Invocation) (core.ApprovalKind, error) {
+	f.got = in.Target
+	return f.kind, nil
+}
+
+func (f *targetlessConditional) Run(ctx context.Context, in core.Invocation) (any, error) {
+	f.ran = true
+	return "upgraded", nil
+}
+
+func (f *targetlessConditional) Plan(ctx context.Context, in core.Invocation) (core.Plan, error) {
+	f.plan = true
+	return core.Plan{Text: text("도구 갱신 계획")}, nil
+}
+
+func TestTargetlessConditionalApprovalIsEnforcedInRun(t *testing.T) {
+	feature := &targetlessConditional{
+		testFeature: &testFeature{desc: targetlessDescriptor("upgrade")},
+		kind:        core.ApprovalToolUpgrade,
+	}
+	h := newHarness(t, feature)
+
+	res := h.run(t, core.Request{Feature: "upgrade"})
+	if res.Outcome != core.OutcomeFailure {
+		t.Fatalf("outcome = %q, want failure", res.Outcome)
+	}
+	if res.RequiredApproval != core.ApprovalToolUpgrade {
+		t.Fatalf("required approval = %q, want tool_upgrade", res.RequiredApproval)
+	}
+	if res.ExitCode() != 2 {
+		t.Fatalf("exit = %d, want 2", res.ExitCode())
+	}
+	if feature.ran {
+		t.Fatal("targetless feature ran without its conditional approval")
+	}
+	if feature.got.ProjectDir != "" || feature.got.Environment != "" ||
+		len(feature.got.Files) != 0 || len(feature.got.EnvFiles) != 0 ||
+		len(feature.got.Profiles) != 0 || feature.got.ProjectName != "" {
+		t.Fatalf("conditional approval saw target %+v, want the zero value", feature.got)
+	}
+
+	res = h.run(t, core.Request{
+		Feature:   "upgrade",
+		Approvals: []core.ApprovalKind{core.ApprovalToolUpgrade},
+	})
+	if res.Outcome != core.OutcomeSuccess {
+		t.Fatalf("approved outcome = %q diagnostics=%+v", res.Outcome, res.Diagnostics)
+	}
+	if !feature.ran {
+		t.Fatal("targetless feature did not run after the approval")
+	}
+}
+
+func TestTargetlessConditionalApprovalIsListedInPlan(t *testing.T) {
+	feature := &targetlessConditional{
+		testFeature: &testFeature{desc: targetlessDescriptor("upgrade")},
+		kind:        core.ApprovalToolUpgrade,
+	}
+	h := newHarness(t, feature)
+
+	report := h.engine.Plan(context.Background(), core.Request{Feature: "upgrade"}, nil)
+	if report.Failed() {
+		t.Fatalf("plan failed: %+v", report.Diagnostics)
+	}
+	if len(report.RequiredApprovals) != 1 || report.RequiredApprovals[0] != core.ApprovalToolUpgrade {
+		t.Fatalf("required approvals = %v, want tool_upgrade", report.RequiredApprovals)
+	}
+	if !feature.plan {
+		t.Fatal("plan did not reach the targetless feature")
+	}
+	if feature.ran {
+		t.Fatal("plan ran the feature")
+	}
+}
+
 type planningTargetless struct {
 	*testFeature
 }

@@ -30,6 +30,8 @@ messages:
     en: data restore
   - id: approval.file_overwrite.label
     en: file overwrite
+  - id: approval.tool_upgrade.label
+    en: tool upgrade
   - id: approval.extra.label
     en: extra
   - id: diagnostic.approval.required
@@ -827,6 +829,12 @@ messages:
     en: "If the target file appeared or changed after the preview, preview again. dcraft does not overwrite without approval."
   - id: core.approval.file_overwrite.help_action_three
     en: "The existing file was not changed."
+  - id: core.approval.tool_upgrade.help_action_one
+    en: "To upgrade from automation, pass --approve tool_upgrade. --check reports whether a change is available without approval."
+  - id: core.approval.tool_upgrade.help_action_two
+    en: "Change: replaces only the current executable with the new release. The state folder, settings and rollback records are unchanged."
+  - id: core.approval.tool_upgrade.help_action_three
+    en: "dcraft does not download or replace anything without approval."
   - id: core.diagnostic.preflight_failed
     en: "Environment check did not complete."
   - id: core.diagnostic.preflight_failed_next
@@ -1014,7 +1022,7 @@ messages:
   - id: ui.cli.flag.environment.usage
     en: "Environment alias (required when registered in .dcraft.yaml)"
   - id: ui.cli.flag.approve.usage
-    en: "Explicit approval (install, script_trust, previous_version, data_restore, file_overwrite)"
+    en: "Explicit approval (install, script_trust, previous_version, data_restore, file_overwrite, tool_upgrade)"
   - id: ui.cli.flag.service.usage
     en: "Target Compose services (repeatable)"
   - id: ui.cli.flag.lang.usage
@@ -1044,7 +1052,7 @@ messages:
   - id: ui.cli.error.write
     en: "Error: could not write the result: %v\n"
   - id: ui.cli.error.unknown_approval
-    en: "Unknown approval kind: %s (install, script_trust, previous_version, data_restore, file_overwrite)"
+    en: "Unknown approval kind: %s (install, script_trust, previous_version, data_restore, file_overwrite, tool_upgrade)"
   - id: ui.cli.help_non_interactive
     en: "dcraft: no interactive terminal, so the screen was not opened.\nRun a command instead:\n"
   - id: ui.cli.non_interactive.help_json
