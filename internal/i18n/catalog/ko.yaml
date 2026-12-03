@@ -394,6 +394,122 @@ messages:
     ko: "갱신 후 실행 상태를 확인할 최대 시간(정수 초, 1~3600). healthcheck가 없으면 'running, 앱 확인 안 됨'으로 표시."
   - id: feature.update.menu.run.label
     ko: "서비스 갱신"
+  - id: feature.upgrade.title
+    ko: "도구 갱신"
+  - id: feature.upgrade.summary
+    ko: "실행 중인 dcraft를 최신 정식 릴리스로 바꾸고, 필요하면 특정 버전으로 되돌림."
+  - id: feature.upgrade.menu.run.label
+    ko: "도구 갱신"
+  - id: feature.upgrade.menu.run.summary
+    ko: "dcraft 실행 파일을 새 릴리스로 교체."
+  - id: feature.upgrade.flag.check.usage
+    ko: "변경 여부만 확인하고 파일을 바꾸지 않음."
+  - id: feature.upgrade.flag.to.usage
+    ko: "설치할 릴리스 태그 (예: v0.2.0). 생략하면 최신 정식 릴리스."
+  - id: feature.upgrade.stage.resolve
+    ko: "릴리스 확인"
+  - id: feature.upgrade.stage.download
+    ko: "내려받기"
+  - id: feature.upgrade.stage.verify
+    ko: "체크섬·실행 확인"
+  - id: feature.upgrade.stage.replace
+    ko: "실행 파일 교체"
+  - id: feature.upgrade.stage.recheck
+    ko: "교체 후 실행 확인"
+  - id: feature.upgrade.diagnostic.invalid_to
+    args: [tag:string]
+    ko: "올바르지 않은 릴리스 태그: %s. 영문·숫자·점·밑줄·더하기·하이픈만 사용."
+  - id: feature.upgrade.next_action.invalid_to
+    ko: "dcraft upgrade --check로 갱신 가능 여부 확인."
+  - id: feature.upgrade.diagnostic.release_unavailable
+    ko: "릴리스 정보를 확인할 수 없음."
+  - id: feature.upgrade.next_action.release_network
+    ko: "네트워크 연결과 릴리스 주소 확인 후 다시 실행."
+  - id: feature.upgrade.next_action.release_retry
+    ko: "dcraft upgrade --check로 변경 여부 다시 확인."
+  - id: feature.upgrade.next_action.no_change
+    ko: "기존 실행 파일은 변경하지 않음."
+  - id: feature.upgrade.diagnostic.download_failed
+    ko: "새 실행 파일을 내려받지 못함."
+  - id: feature.upgrade.next_action.download_retry
+    ko: "잠시 후 다시 실행하거나 릴리스 자산 게시 상태 확인."
+  - id: feature.upgrade.diagnostic.integrity_unavailable
+    ko: "릴리스 체크섬 목록에서 이 플랫폼의 항목을 찾지 못함."
+  - id: feature.upgrade.next_action.integrity_check
+    ko: "SHA256SUMS와 릴리스 자산 게시 상태 확인."
+  - id: feature.upgrade.diagnostic.integrity_mismatch
+    ko: "내려받은 파일의 체크섬이 게시된 값과 다름."
+  - id: feature.upgrade.next_action.integrity_retry
+    ko: "다시 내려받아 확인하거나 릴리스 자산을 다시 게시."
+  - id: feature.upgrade.diagnostic.permission
+    args: [path:string]
+    ko: "설치 위치에 쓸 수 없음: %s"
+  - id: feature.upgrade.next_action.permission_check
+    ko: "설치 폴더의 쓰기 권한 확인 후 다시 실행."
+  - id: feature.upgrade.next_action.permission_no_sudo
+    ko: "dcraft는 관리자 권한을 대신 요청하지 않음."
+  - id: feature.upgrade.next_action.permission_no_change
+    ko: "기존 실행 파일은 변경하지 않음."
+  - id: feature.upgrade.diagnostic.verify_pending
+    ko: "새 실행 파일이 --version 확인을 통과하지 못해 교체하지 않음."
+  - id: feature.upgrade.next_action.verify_pending_no_change
+    ko: "기존 실행 파일은 변경하지 않음."
+  - id: feature.upgrade.next_action.verify_retry
+    ko: "릴리스 자산을 확인한 뒤 같은 명령 다시 실행."
+  - id: feature.upgrade.diagnostic.verify_installed
+    ko: "새 실행 파일로 교체했지만 --version 확인을 통과하지 못함."
+  - id: feature.upgrade.next_action.verify_manual
+    ko: "dcraft --version으로 현재 설치된 버전 확인."
+  - id: feature.upgrade.diagnostic.not_wired
+    ko: "도구 갱신 구성이 준비되지 않음."
+  - id: feature.upgrade.next_action.not_wired
+    ko: "dcraft를 다시 설치하거나 같은 명령 다시 실행."
+  - id: feature.upgrade.diagnostic.failed
+    ko: "도구 갱신에 실패함."
+  - id: feature.upgrade.next_action.failed_check
+    ko: "dcraft --version으로 현재 설치 상태 확인."
+  - id: feature.upgrade.next_action.failed_retry
+    ko: "문제가 계속되면 릴리스 자산과 설치 권한 확인 후 다시 실행."
+  - id: feature.upgrade.plan.header
+    ko: "도구 갱신 계획"
+  - id: feature.upgrade.plan.header_check
+    ko: "도구 갱신 확인"
+  - id: feature.upgrade.plan.current_line
+    args: [version:string]
+    ko: "현재 버전: %s"
+  - id: feature.upgrade.plan.target_line
+    args: [version:string]
+    ko: "대상 버전: %s"
+  - id: feature.upgrade.plan.destination_line
+    args: [path:string]
+    ko: "설치 경로: %s"
+  - id: feature.upgrade.plan.change_line
+    ko: "변경 예정: 실행 파일 교체"
+  - id: feature.upgrade.plan.no_change_line
+    ko: "변경 없음: 이미 최신 버전"
+  - id: feature.upgrade.plan.check_note
+    ko: "--check는 체크섬 목록만 읽고 실행 파일을 내려받거나 바꾸지 않음"
+  - id: feature.upgrade.plan.effect
+    ko: "변경 내용: 실행 파일만 교체. 상태 폴더·설정·롤백 기록은 변경하지 않음"
+  - id: feature.upgrade.present.changed_header
+    args: [current:string, target:string]
+    ko: "도구 갱신 완료: %s → %s"
+  - id: feature.upgrade.present.up_to_date_header
+    args: [target:string]
+    ko: "이미 최신 버전: %s"
+  - id: feature.upgrade.present.check_change_header
+    args: [current:string, target:string]
+    ko: "갱신 가능: %s → %s"
+  - id: feature.upgrade.present.check_same_header
+    args: [target:string]
+    ko: "변경 없음: 이미 최신 버전 %s"
+  - id: feature.upgrade.present.checksum_line
+    ko: "체크섬 확인함"
+  - id: feature.upgrade.present.version_line
+    args: [output:string]
+    ko: "실행 확인: %s"
+  - id: feature.upgrade.present.next_line
+    ko: "다음: dcraft upgrade --check로 갱신 상태 확인"
   - id: feature.init.title
     ko: "최초 구성"
   - id: feature.init.menu.run.summary
