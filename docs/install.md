@@ -190,10 +190,11 @@ dcraft 실행 파일을 실행했다는 뜻이 아닙니다.
 
 실행 파일의 실제 실행 검증은 [배포 산출물 빌드와 플랫폼 검증](distribution.md#검증-매트릭스)을
 따릅니다. 이 저장소의 로컬 검증에서는 darwin/arm64, linux/amd64, linux/arm64를 실제 실행했고
-darwin/amd64는 교차 빌드와 형식·메타데이터 검사만 했습니다. 태그 릴리스 워크플로는 darwin/arm64를
-`macos-15`(Apple Silicon)에서, darwin/amd64를 `macos-15-intel`(Intel)에서 실제 실행하도록 구성했지만,
-이번 검증에서는 태그를 push하지 않아 그 실행을 확인하지 않았습니다(티켓 #48). WSL2는 이번 검증에서
-실제 실행하지 않았습니다. Windows 네이티브는 지원하지 않습니다.
+darwin/amd64는 교차 빌드와 형식·메타데이터 검사만 했습니다. 태그 릴리스 워크플로에서는
+darwin/arm64를 `macos-15`(Apple Silicon)에서, darwin/amd64를 `macos-15-intel`(Intel)에서 실제
+실행해 확인했습니다. 정식 `v0.1.0` 릴리스 실측은 macOS arm64에서 설치·갱신·되돌리기까지 수행했고,
+Linux는 기존 컨테이너 검증 범위를 따릅니다. WSL2는 이번 검증에서 실제 실행하지 않았습니다. Windows
+네이티브는 지원하지 않습니다.
 
 Linux 컨테이너 검증은 Docker Engine이 컨테이너 밖에 있다는 전제로 수행했습니다. 컨테이너 안에 Docker를
 설치하거나 연결하지 않았습니다. 이 검증은 전체 제품 완성이나 정식 출시를 뜻하지 않습니다.

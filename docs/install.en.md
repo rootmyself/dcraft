@@ -201,10 +201,10 @@ platforms.
 Real execution of the executable follows the
 [distribution build and platform verification](distribution.md#검증-매트릭스) (Korean). In this
 repository's local verification, darwin/arm64, linux/amd64 and linux/arm64 were run for real;
-darwin/amd64 received only a cross build and format/metadata checks. The tag release workflow is
-configured to run darwin/arm64 on `macos-15` (Apple Silicon) and darwin/amd64 on `macos-15-intel`
-(Intel), but this verification did not push a tag, so that execution was not observed (ticket #48).
-WSL2 was not run in this verification. Native Windows is not supported.
+darwin/amd64 received only a cross build and format/metadata checks in the local suite. The tag
+release workflow ran darwin/arm64 on `macos-15` (Apple Silicon) and darwin/amd64 on
+`macos-15-intel` (Intel). The stable `v0.1.0` measurement installed, upgraded and rolled back on
+macOS arm64. WSL2 was not run in this verification. Native Windows is not supported.
 
 The Linux container verification assumed Docker Engine outside the container. Docker was not
 installed in or connected from the container. This verification does not mean the whole product is
