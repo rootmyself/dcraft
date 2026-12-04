@@ -79,6 +79,7 @@ dcraft language --set ko   # Store Korean
 
 - [Install and get started](docs/install.en.md): install script, first run, tool upgrade, troubleshooting
 - [Secret references](docs/secrets.en.md): environment variable, file and AWS Secrets Manager sources
+- [Release note rules](docs/releases/README.md): note file names and the prerelease rule
 
 ## Development
 
@@ -98,6 +99,37 @@ Design documents:
 - [Internationalization contract](docs/i18n.md)
 - [Host-script generator contract](docs/host-script-generators.md)
 - [Copy tone guide](docs/copy-tone.en.md)
+
+## Release
+
+Releases are published as public GitHub Releases from `v*` tags. The maintainer prepares the
+release notes and pushes the tag; the workflow then runs verification and publishing in order.
+See [Distribution builds](docs/distribution.md) for the full procedure and
+[release note rules](docs/releases/README.md) (Korean) for the note format.
+
+1. Prepare the release notes at `docs/releases/<tag>.md`. The file must be part of the commit the tag
+   points to. Without it, generated notes are used instead.
+2. Pushing a `v*` tag runs `.github/workflows/release.yml`. The `test` job checks gofmt, then runs
+   `go vet ./...`, `go build ./...`, `go test ./internal/...`, `scripts/tui-golden.sh -check` and
+   `go test ./test/dist`.
+3. The `build` job runs `scripts/build.sh` with `VERSION=<tag>` and `COPY_UNVERSIONED=1`, then
+   uploads `dist/` as a workflow artifact.
+4. The `macos-verify` job runs each architecture's binary on `macos-15` (arm64) and
+   `macos-15-intel` (amd64). It executes `--version`, `--help` and an empty-folder `status --json`
+   with the `no_configuration` diagnostic. Both runs must pass before the next step.
+5. The `release` job publishes a public GitHub Release with `gh release create`. It has ten assets:
+   four versioned binaries `dcraft_<tag>_<os>_<arch>`, four byte-identical unversioned copies
+   `dcraft_<os>_<arch>`, `SHA256SUMS` (checksums of the four versioned binaries) and
+   `build-info.json`.
+6. A failure in any step means no release is created. On branch pushes and pull requests,
+   `.github/workflows/test.yml` runs the same tests.
+
+A hyphen after the `v` in the tag (for example `v0.1.0-rc.1`) publishes a prerelease that is not
+returned by `releases/latest`. `dcraft upgrade` targets the latest stable release by default; name a
+prerelease or an older version only with `--to <tag>`. Publishing uses only the repository's default
+`GITHUB_TOKEN` (`contents: write`), with no custom secret and no third-party release action.
+Creating tags, pushing them and publishing releases happen only after the maintainer approves them
+explicitly.
 
 ## License
 
