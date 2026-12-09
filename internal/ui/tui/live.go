@@ -37,6 +37,10 @@ type liveState struct {
 	notice string
 	// stopping reports that a detach has been requested.
 	stopping bool
+	// signal wakes the render loop when a stream ends. It is closed on detach
+	// before the repaint channel closes, so a feature goroutine that is still
+	// reporting an exit cannot send on a closed channel.
+	signal *liveSignal
 	// once closes the streams exactly once when the run ends.
 	once sync.Once
 }
@@ -51,10 +55,32 @@ type liveStream struct {
 	view *termview.View
 	// writer feeds the grid and signals the repaint.
 	writer *liveWriter
+	// mu guards the exit state: a feature goroutine records it while the
+	// render loop reads it for the tab label.
+	mu sync.Mutex
 	// done reports that this stream's process has ended on its own.
 	done bool
 	// err is the failure this stream ended with, empty for a clean exit.
 	err string
+}
+
+// finish records that the stream's process ended. It is called from the
+// feature's own goroutine, so the exit state is written under the lock the tab
+// label reads it with.
+func (s *liveStream) finish(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.done = true
+	if err != nil {
+		s.err = err.Error()
+	}
+}
+
+// state is the exit state the tab label draws.
+func (s *liveStream) state() (done bool, err string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.done, s.err
 }
 
 // liveMaxTabs is how many log streams one screen may show. A single screen
@@ -105,13 +131,60 @@ func (w *liveWriter) close() {
 	w.closed = true
 }
 
+// liveSignal is the repaint signal the fanout sends on. The channel itself is
+// owned by the screen; the mutex makes a send and the close on detach mutually
+// exclusive, because StreamDone runs on a feature goroutine that may still be
+// reporting an exit after the screen was released.
+type liveSignal struct {
+	mu     sync.Mutex
+	ch     chan struct{}
+	closed bool
+}
+
+func newLiveSignal(ch chan struct{}) *liveSignal {
+	return &liveSignal{ch: ch}
+}
+
+func (s *liveSignal) signal() {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
+	select {
+	case s.ch <- struct{}{}:
+	default:
+	}
+}
+
+// close stops the signal before the render loop closes the channel.
+func (s *liveSignal) close() {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.closed = true
+}
+
 // fanout is the TUI's implementation of core.Fanout: it hands a feature one
 // stream per service and records how each stream ended, so a log screen can
 // label a finished tab and keep the others running.
 type fanout struct {
-	m *Model
-	// labels are the streams the screen draws, in tab order.
-	labels []string
+	// streams are this screen's tabs, snapshotted at setupLive. The feature's
+	// goroutine reads this slice, never the model, and the slice never changes
+	// after setup: a detach clears the model's reference without touching it.
+	streams []*liveStream
+	// signal asks the render loop for a repaint after a stream ends.
+	signal *liveSignal
+	// width and height are the child's terminal size when the run started. The
+	// grid follows a later resize on its own, so the size a stream hands out
+	// does not need to read the model from a goroutine.
+	width  int
+	height int
 }
 
 func (f *fanout) Stream(label string) core.IO {
@@ -119,16 +192,13 @@ func (f *fanout) Stream(label string) core.IO {
 	if stream == nil {
 		return core.IO{}
 	}
-	return core.IO{Stdout: stream.writer, Stderr: stream.writer, Width: f.m.bodyWidth(), Height: f.m.liveBandRows()}
+	return core.IO{Stdout: stream.writer, Stderr: stream.writer, Width: f.width, Height: f.height}
 }
 
 // stream finds the live stream a label names, creating none: setupLive already
 // made exactly the tabs the selection declared, in the same order.
 func (f *fanout) stream(label string) *liveStream {
-	if f.m.live == nil {
-		return nil
-	}
-	for _, stream := range f.m.live.streams {
+	for _, stream := range f.streams {
 		if stream.name == label {
 			return stream
 		}
@@ -141,25 +211,10 @@ func (f *fanout) StreamDone(label string, err error) {
 	if stream == nil {
 		return
 	}
-	stream.done = true
-	if err != nil {
-		stream.err = err.Error()
-	}
+	stream.finish(err)
 	// A finished stream repaints once so the tab row states the new state even
 	// when the child wrote nothing else.
-	f.m.signalLive()
-}
-
-// signalLive asks the render loop for one repaint without blocking a feature
-// goroutine.
-func (m *Model) signalLive() {
-	if m.liveCh == nil {
-		return
-	}
-	select {
-	case m.liveCh <- struct{}{}:
-	default:
-	}
+	f.signal.signal()
 }
 
 // setupLive wires a live feature's streams. Both modes get a grid: a log stream
@@ -177,7 +232,7 @@ func (m *Model) setupLive(f core.Feature) {
 	// draw under the header and footer.
 	ch := make(chan struct{}, liveNotifyCapacity)
 	m.liveCh = ch
-	m.live = &liveState{mode: live.LiveMode()}
+	m.live = &liveState{mode: live.LiveMode(), signal: newLiveSignal(ch)}
 
 	if live.LiveMode() == core.LiveAttach {
 		stream := m.newLiveStream("")
@@ -211,10 +266,12 @@ func (m *Model) setupLive(f core.Feature) {
 	// came to see. Scrolling up stops following until the bottom is reached.
 	m.liveTop = 0
 	m.liveFollow = true
+	// The size and the stream list are snapshotted here: Stream and StreamDone
+	// run on the feature's goroutine, so they must never read the model.
+	width, height := m.bodyWidth(), m.liveBandRows()
 	m.req.IO = core.IO{
-		Width:  m.bodyWidth(),
-		Height: m.liveBandRows(),
-		Fanout: &fanout{m: m, labels: names},
+		Width: width, Height: height,
+		Fanout: &fanout{streams: streams, signal: m.live.signal, width: width, height: height},
 	}
 	// The single-stream case also fills Stdout/Stderr: a feature that watches
 	// one service does not need the fanout, and a plain writer keeps that path
@@ -311,8 +368,10 @@ func (m *Model) closeLive() {
 		return
 	}
 	m.live.once.Do(func() {
-		// Stop the writers signalling before the channel closes: a feature
-		// goroutine may still be writing when its run is cancelled.
+		// Stop the feature goroutines signalling before the channel closes: a
+		// feature may still be writing or reporting an exit when its run is
+		// cancelled.
+		m.live.signal.close()
 		for _, stream := range m.live.streams {
 			stream.writer.close()
 			_ = stream.view.Close()
@@ -547,10 +606,11 @@ func (m *Model) liveTabRow() string {
 	parts := make([]string, 0, len(m.live.streams))
 	for i, stream := range m.live.streams {
 		label := stream.name
+		done, err := stream.state()
 		switch {
-		case stream.err != "":
+		case err != "":
 			label += m.text(msgLiveTabFailed)
-		case stream.done:
+		case done:
 			label += m.text(msgLiveTabDone)
 		}
 		if i == m.live.selected {
