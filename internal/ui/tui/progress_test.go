@@ -89,6 +89,26 @@ func pump(t *testing.T, m *Model, q *msgQueue, settle time.Duration) {
 	}
 }
 
+// pumpUntil runs queued messages until cond holds. A test that inspects a
+// particular stage of a run must stop on that stage instead of sampling a wall
+// clock window: under -race the same window can land one message earlier.
+func pumpUntil(t *testing.T, m *Model, q *msgQueue, what string, cond func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for %s; view:\n%s", what, m.View())
+		}
+		select {
+		case msg := <-q.ch:
+			nm, cmd := m.Update(msg)
+			*m = *(nm.(*Model))
+			q.launch(cmd)
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
 func logRows(view string) int {
 	rows := 0
 	for _, line := range strings.Split(view, "\n") {
@@ -162,7 +182,18 @@ func TestProgressLogHidesWhenFewerThanThreeRowsRemain(t *testing.T) {
 	m.theme = *plainTheme()
 	resize(t, m, 80, 9)
 	q := startCmds(m.begin(f))
-	pump(t, m, q, 300*time.Millisecond)
+	// The run passes through a transient state where only resolve_target has
+	// been reported: the middle stage then keeps the limited timeline to one
+	// row, so three rows remain and the log is legitimately drawn. Wait for the
+	// settled state this test describes: the resolve and preflight stages are
+	// reported, the timeline takes its two-row allowance, and fewer than three
+	// rows remain.
+	pumpUntil(t, m, q, "the scripted log and the settled two-row timeline", func() bool {
+		return len(m.progress.view.Lines()) >= len(f.lines) &&
+			m.currentStage != nil &&
+			m.currentStage.Name == core.StageNamePreflight &&
+			m.currentStage.Status == core.StageSucceeded
+	})
 
 	view := m.View()
 	if strings.Contains(view, "line-") {
