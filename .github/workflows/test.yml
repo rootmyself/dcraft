@@ -44,6 +44,12 @@ jobs:
         run: go build ./...
       - name: Unit tests
         run: go test ./internal/...
+      - name: Race tests
+        env:
+          # The visual snapshot suite takes longer than go test's default
+          # 10-minute package timeout under the race detector.
+          GOFLAGS: -timeout=60m
+        run: go test -race ./internal/...
       - name: Golden snapshots are current
         run: scripts/tui-golden.sh -check
       - name: Distribution tests
