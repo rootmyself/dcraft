@@ -196,9 +196,10 @@ func (c *Compose) InspectImage(ctx context.Context, ref string) (data.ImageInfo,
 	return data.ImageInfo{ID: id, Refs: refs, Bytes: doc.Size}, nil
 }
 
-// SaveImage implements data.Backend. The captured stream is written to
-// hostDir/image.tar. It is read-only for the stack: docker save does not touch
-// a container, so no service needs to stop.
+// SaveImage implements data.Backend. docker save writes hostDir/image.tar
+// directly through --output so dcraft never buffers the payload, and the file
+// is removed on every failure path. It is read-only for the stack: docker save
+// does not touch a container, so no service needs to stop.
 func (c *Compose) SaveImage(ctx context.Context, t core.Target, ref, hostDir string) (data.OpResult, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
@@ -209,27 +210,46 @@ func (c *Compose) SaveImage(ctx context.Context, t core.Target, ref, hostDir str
 			NextActions: []string{resolveText(msgImageRefRequiredAction)},
 		})
 	}
+	// The command runs in the project directory, so a relative hostDir must be
+	// anchored to the caller's working directory before docker sees it.
+	absDir, err := filepath.Abs(hostDir)
+	if err != nil {
+		return data.OpResult{}, fmt.Errorf("resolve image artifact directory: %w", err)
+	}
+	path := filepath.Join(absDir, data.ArchiveImageFile)
+	removePartial := func() {
+		_ = os.Remove(path)
+	}
 	res, runErr := c.run(ctx, execx.Command{
 		Name: "docker",
-		Args: []string{"save", ref},
+		Args: []string{"save", "--output", path, ref},
 		Dir:  t.ProjectDir,
 	})
-	output := c.Redact(ctx, t, summarize(res.Combined()))
+	output := c.Redact(ctx, t, summarize(string(res.Stderr)))
 	if ctxErr := ctx.Err(); ctxErr != nil {
+		removePartial()
 		return data.OpResult{Output: output}, ctxErr
 	}
 	if runErr != nil {
+		removePartial()
 		return data.OpResult{Output: output}, runErr
 	}
 	if !res.Succeeded() {
+		removePartial()
 		return data.OpResult{Output: output}, fmt.Errorf("docker save exited with status %d", res.ExitCode)
 	}
-	if len(res.Stdout) == 0 {
+	info, statErr := os.Stat(path)
+	if statErr != nil {
+		removePartial()
+		return data.OpResult{Output: output}, fmt.Errorf("docker save wrote no image payload: %w", statErr)
+	}
+	if info.Size() == 0 {
+		removePartial()
 		return data.OpResult{Output: output}, fmt.Errorf("docker save wrote no image payload")
 	}
-	path := filepath.Join(hostDir, data.ArchiveImageFile)
-	if err := os.WriteFile(path, res.Stdout, 0o600); err != nil {
-		return data.OpResult{Output: output}, fmt.Errorf("write image payload: %w", err)
+	if err := os.Chmod(path, 0o600); err != nil {
+		removePartial()
+		return data.OpResult{Output: output}, fmt.Errorf("set image payload mode: %w", err)
 	}
 	return data.OpResult{Output: output}, nil
 }
