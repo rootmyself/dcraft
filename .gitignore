@@ -12,3 +12,21 @@ _workspace/
 
 # Retired shell-script version, kept locally only
 /legacy/
+
+# Local plans and audit notes
+.plans/
+.audit/
+
+# Local agent/tool config
+.claude/
+.paseo/
+
+# Local build binary
+/dcraft
+
+# Local scratch outputs
+*.test
+*.out
+
+# Local environment file
+.env
