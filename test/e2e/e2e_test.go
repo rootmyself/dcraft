@@ -184,7 +184,17 @@ case "$*" in
       echo "docker save: $DOCKER_FAKE_SAVE_FAIL" >&2
       exit 1
     fi
-    printf 'fake docker-save stream'
+    out=""
+    prev=""
+    for a in "$@"; do
+      if [ "$prev" = "--output" ]; then out="$a"; fi
+      prev="$a"
+    done
+    if [ -n "$out" ]; then
+      printf 'fake docker-save stream' > "$out"
+    else
+      printf 'fake docker-save stream'
+    fi
     exit 0 ;;
   *" ps -a -q")
     # No containers: image resolution then falls back to each service's

@@ -107,7 +107,11 @@ func TestSaveImageWritesTheStreamIntoTheArtifact(t *testing.T) {
 			t.Fatalf("output path = %q, want absolute %q", path, want)
 		}
 		// Docker creates the host-mode file itself; the backend must tighten it.
+		// Chmod explicitly so a restrictive umask cannot mask a missing chmod.
 		if err := os.WriteFile(path, []byte("save-stream"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(path, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return execx.Result{
