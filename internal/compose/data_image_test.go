@@ -80,27 +80,68 @@ func TestInspectImageFailsCleanlyWhenTheImageIsMissing(t *testing.T) {
 	}
 }
 
-// TestSaveImageWritesTheStreamIntoTheArtifact proves the payload name and that
-// no compose stop/start is involved: docker save is read-only.
+// saveOutputArg checks the docker save --output form and returns the path.
+func saveOutputArg(t *testing.T, cmd execx.Command) string {
+	t.Helper()
+	if cmd.Name != "docker" || len(cmd.Args) != 4 ||
+		cmd.Args[0] != "save" || cmd.Args[1] != "--output" {
+		t.Fatalf("unexpected command: %s %v", cmd.Name, cmd.Args)
+	}
+	return cmd.Args[2]
+}
+
+// TestSaveImageWritesTheStreamIntoTheArtifact proves docker writes the payload
+// directly with --output (no stdout buffering), the mode is forced to 0600, the
+// output text comes from stderr only, and no compose stop/start is involved.
 func TestSaveImageWritesTheStreamIntoTheArtifact(t *testing.T) {
 	runner := imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
-		line := cmd.Name + " " + strings.Join(cmd.Args, " ")
-		if line != "docker save sha256:abc" {
-			return execx.Result{Stderr: []byte("unexpected: " + line), ExitCode: 1}, nil
+		path := saveOutputArg(t, cmd)
+		if cmd.Args[3] != "sha256:abc" {
+			t.Fatalf("ref arg = %q", cmd.Args[3])
 		}
-		return execx.Result{Stdout: []byte("save-stream")}, nil
+		if cmd.Dir != "/project" {
+			t.Fatalf("dir = %q, want the project dir", cmd.Dir)
+		}
+		want := filepath.Join(filepath.Dir(path), data.ArchiveImageFile)
+		if path != want || !filepath.IsAbs(path) {
+			t.Fatalf("output path = %q, want absolute %q", path, want)
+		}
+		// Docker creates the host-mode file itself; the backend must tighten it.
+		// Chmod explicitly so a restrictive umask cannot mask a missing chmod.
+		if err := os.WriteFile(path, []byte("save-stream"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(path, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return execx.Result{
+			Stderr: []byte("stderr-note\n"),
+			Stdout: []byte("stdout-noise"),
+		}, nil
 	})
 	c := New(runner, nil)
 	dir := t.TempDir()
-	if _, err := c.SaveImage(context.Background(), dataTarget("/project"), "sha256:abc", dir); err != nil {
+	res, err := c.SaveImage(context.Background(), dataTarget("/project"), "sha256:abc", dir)
+	if err != nil {
 		t.Fatalf("SaveImage: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, data.ArchiveImageFile))
+	if res.Output != "stderr-note" {
+		t.Fatalf("output = %q, want stderr only", res.Output)
+	}
+	path := filepath.Join(dir, data.ArchiveImageFile)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if string(raw) != "save-stream" {
 		t.Fatalf("payload = %q", raw)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("mode = %o, want 600", info.Mode().Perm())
 	}
 	for _, line := range runner.CallLines() {
 		if strings.Contains(line, " compose ") && strings.Contains(line, " stop") {
@@ -109,13 +150,137 @@ func TestSaveImageWritesTheStreamIntoTheArtifact(t *testing.T) {
 	}
 }
 
-func TestSaveImageFailsWhenTheEngineWritesNoPayload(t *testing.T) {
+// TestSaveImagePassesAnAbsoluteOutputPath covers a relative hostDir: the
+// command runs in the project directory, so the --output path must not resolve
+// against the project dir.
+func TestSaveImagePassesAnAbsoluteOutputPath(t *testing.T) {
+	tmp := t.TempDir()
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(cwd, tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.IsAbs(rel) {
+		t.Fatalf("test setup: %q is still absolute", rel)
+	}
+	var gotPath string
 	runner := imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
+		gotPath = saveOutputArg(t, cmd)
+		if !filepath.IsAbs(gotPath) {
+			t.Fatalf("output path = %q, want absolute", gotPath)
+		}
+		if err := os.WriteFile(gotPath, []byte("payload"), 0o600); err != nil {
+			t.Fatal(err)
+		}
 		return execx.Result{}, nil
 	})
 	c := New(runner, nil)
-	if _, err := c.SaveImage(context.Background(), dataTarget("/project"), "sha256:abc", t.TempDir()); err == nil {
-		t.Fatal("an empty save stream was accepted as an image")
+	if _, err := c.SaveImage(context.Background(), dataTarget("/project"), "sha256:abc", rel); err != nil {
+		t.Fatalf("SaveImage: %v", err)
+	}
+	want := filepath.Join(tmp, data.ArchiveImageFile)
+	if gotPath != want {
+		t.Fatalf("output path = %q, want %q", gotPath, want)
+	}
+	if raw, err := os.ReadFile(want); err != nil || string(raw) != "payload" {
+		t.Fatalf("payload at resolved path = %q, err=%v", raw, err)
+	}
+}
+
+// TestSaveImageLeavesNoPartialArtifact proves every failure path removes
+// whatever docker wrote (including a partial file) and rejects a missing or
+// empty payload.
+func TestSaveImageLeavesNoPartialArtifact(t *testing.T) {
+	t.Run("empty ref", func(t *testing.T) {
+		runner := imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
+			t.Fatalf("empty ref ran a command: %s %v", cmd.Name, cmd.Args)
+			return execx.Result{}, nil
+		})
+		if _, err := New(runner, nil).SaveImage(context.Background(), dataTarget("/project"), "  ", t.TempDir()); err == nil {
+			t.Fatal("empty image ref was accepted")
+		}
+	})
+
+	cases := []struct {
+		name    string
+		setup   func(t *testing.T, ctx context.Context, cancel context.CancelFunc, cmd execx.Command) (execx.Result, error)
+		wantErr string
+	}{
+		{
+			name: "missing payload",
+			setup: func(t *testing.T, _ context.Context, _ context.CancelFunc, cmd execx.Command) (execx.Result, error) {
+				saveOutputArg(t, cmd)
+				return execx.Result{}, nil
+			},
+		},
+		{
+			name: "zero byte payload",
+			setup: func(t *testing.T, _ context.Context, _ context.CancelFunc, cmd execx.Command) (execx.Result, error) {
+				if err := os.WriteFile(saveOutputArg(t, cmd), nil, 0o600); err != nil {
+					t.Fatal(err)
+				}
+				return execx.Result{}, nil
+			},
+		},
+		{
+			name: "non-zero exit",
+			setup: func(t *testing.T, _ context.Context, _ context.CancelFunc, cmd execx.Command) (execx.Result, error) {
+				if err := os.WriteFile(saveOutputArg(t, cmd), []byte("partial"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				return execx.Result{Stderr: []byte("boom"), ExitCode: 1}, nil
+			},
+		},
+		{
+			name: "runner error",
+			setup: func(t *testing.T, _ context.Context, _ context.CancelFunc, cmd execx.Command) (execx.Result, error) {
+				if err := os.WriteFile(saveOutputArg(t, cmd), []byte("partial"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				return execx.Result{}, errors.New("exec failed")
+			},
+		},
+		{
+			name: "canceled context",
+			setup: func(t *testing.T, ctx context.Context, cancel context.CancelFunc, cmd execx.Command) (execx.Result, error) {
+				if err := os.WriteFile(saveOutputArg(t, cmd), []byte("partial"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				cancel()
+				return execx.Result{}, nil
+			},
+			wantErr: "context canceled",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			runner := imageRunner(t, func(cmd execx.Command) (execx.Result, error) {
+				return tc.setup(t, ctx, cancel, cmd)
+			})
+			dir := t.TempDir()
+			_, err := New(runner, nil).SaveImage(ctx, dataTarget("/project"), "sha256:abc", dir)
+			if err == nil {
+				t.Fatal("failure was accepted")
+			}
+			if tc.wantErr != "" && !errors.Is(err, context.Canceled) {
+				t.Fatalf("err = %v, want %s", err, tc.wantErr)
+			}
+			entries, readErr := os.ReadDir(dir)
+			if readErr != nil {
+				t.Fatal(readErr)
+			}
+			for _, entry := range entries {
+				if entry.Name() == data.ArchiveImageFile {
+					t.Fatalf("partial %s remains after %s", entry.Name(), tc.name)
+				}
+			}
+		})
 	}
 }
 
