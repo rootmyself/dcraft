@@ -12,7 +12,3 @@ type hostFileKey struct {
 func hostFileIdentity(info os.FileInfo) (hostFileKey, uint64, bool) {
 	return hostFileKey{}, 0, false
 }
-
-func openHostSource(path string) (*os.File, error) {
-	return os.Open(path)
-}
