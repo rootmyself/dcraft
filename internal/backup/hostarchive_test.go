@@ -514,6 +514,11 @@ func runBounded(fn func() error, timeout time.Duration) (error, bool) {
 	}
 }
 
+func isFIFOUnsupported(err error) bool {
+	return errors.Is(err, syscall.ENOTSUP) || errors.Is(err, syscall.EOPNOTSUPP) ||
+		errors.Is(err, syscall.ENOSYS) || errors.Is(err, syscall.EPERM)
+}
+
 func TestHostArchiveHelpersRejectFIFOSwapAfterLstat(t *testing.T) {
 	const timeout = 2 * time.Second
 	for _, helper := range []string{"walkHostSubdir", "writeHostFile"} {
@@ -557,13 +562,19 @@ func TestHostArchiveHelpersRejectFIFOSwapAfterLstat(t *testing.T) {
 				if replacement == "direct" {
 					if err := syscall.Mkfifo(victim, 0o600); err != nil {
 						_ = root.Close()
-						t.Skipf("mkfifo is unavailable: %v", err)
+						if isFIFOUnsupported(err) {
+							t.Skipf("mkfifo is unavailable: %v", err)
+						}
+						t.Fatalf("mkfifo %s: %v", victim, err)
 					}
 				} else {
 					fifo := filepath.Join(source, "fifo")
 					if err := syscall.Mkfifo(fifo, 0o600); err != nil {
 						_ = root.Close()
-						t.Skipf("mkfifo is unavailable: %v", err)
+						if isFIFOUnsupported(err) {
+							t.Skipf("mkfifo is unavailable: %v", err)
+						}
+						t.Fatalf("mkfifo %s: %v", fifo, err)
 					}
 					if err := os.Symlink("fifo", victim); err != nil {
 						_ = root.Close()
