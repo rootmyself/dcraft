@@ -7,6 +7,10 @@ import (
 	"syscall"
 )
 
+// hostOpenNonblockFlag keeps opening a swapped-in FIFO from blocking; the
+// SameFile and regular-file checks reject it after the open.
+const hostOpenNonblockFlag = syscall.O_NONBLOCK
+
 type hostFileKey struct {
 	dev uint64
 	ino uint64

@@ -21,7 +21,7 @@ import (
 //
 // destFile must not exist. The caller uses a fresh .partial directory, so a
 // pre-existing destination symlink can never be followed.
-func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
+func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) (retErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -36,7 +36,11 @@ func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
 	if err != nil {
 		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, err)
 	}
-	defer sourceRoot.Close()
+	defer func() {
+		if closeErr := sourceRoot.Close(); retErr == nil && closeErr != nil {
+			retErr = fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, closeErr)
+		}
+	}()
 	openedRoot, err := sourceRoot.Lstat(".")
 	if err != nil {
 		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, err)
@@ -79,6 +83,9 @@ func writeHostTree(ctx context.Context, tw *tar.Writer, sourceRoot *os.Root, sou
 // the Lstat result with os.SameFile; without that check a subfolder swapped for
 // a symlink mid-walk could redirect the rest of the walk.
 func walkHostTree(ctx context.Context, tw *tar.Writer, root *os.Root, dirPath, relDir string, dirInfo os.FileInfo, hardlinks map[hostFileKey]string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	dir, err := root.Open(".")
 	if err != nil {
 		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, err)
@@ -148,7 +155,11 @@ func walkHostEntry(ctx context.Context, tw *tar.Writer, parentRoot *os.Root, ele
 }
 
 func walkHostSubdir(ctx context.Context, tw *tar.Writer, parentRoot *os.Root, elem, dirPath, rel string, info os.FileInfo, hardlinks map[hostFileKey]string) (walkErr error) {
-	childRoot, err := parentRoot.OpenRoot(elem)
+	// OpenRoot has no flags, and opening a FIFO or an in-root symlink to one
+	// blocks. Appending "/." makes os.Root require a directory, so a swapped-in
+	// FIFO fails with ENOTDIR instead. SameFile still guards against an in-root
+	// directory symlink, which os.Root follows even with "/.".
+	childRoot, err := parentRoot.OpenRoot(elem + "/.")
 	if err != nil {
 		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, err)
 	}
@@ -218,7 +229,7 @@ func hostHeader(root *os.Root, info os.FileInfo, path, elem, name string, hardli
 }
 
 func writeHostFile(ctx context.Context, tw *tar.Writer, root *os.Root, elem, path string, info os.FileInfo, hdr *tar.Header) error {
-	f, err := root.OpenFile(elem, os.O_RDONLY, 0)
+	f, err := root.OpenFile(elem, os.O_RDONLY|hostOpenNonblockFlag, 0)
 	if err != nil {
 		return fmt.Errorf("%w: open %q: %v", ErrBindInvalid, path, err)
 	}
