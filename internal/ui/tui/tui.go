@@ -131,9 +131,6 @@ type Model struct {
 	// active alias that could not be used and for an environment screen that
 	// had nothing to open.
 	envNotice string
-	// envCreated is the alias a successful wizard apply issued; the reload
-	// selects it and the run starts on it.
-	envCreated string
 	// envNotices are the one-time completions of an environment change. They
 	// are drawn under the result and cleared by the next key or run.
 	envNotices []string
@@ -375,8 +372,8 @@ type environmentListMsg struct {
 	// same pass as the list so the startup screen can start on it directly.
 	active core.EnvironmentActive
 	// startup marks the one list read that opens the session. Only that read
-	// consults the recorded alias; the switch list and a post-wizard reload
-	// always show the list.
+	// consults the recorded alias; the switch list always shows the
+	// list.
 	startup bool
 }
 
@@ -475,18 +472,6 @@ func (m *Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case environmentListMsg:
 		if m.phase != phaseLoadingEnvironments {
-			return m, nil
-		}
-		if m.envCreated != "" {
-			if msg.err == nil {
-				m.envs = msg.envs
-			} else {
-				m.notice = m.text(msgEnvReloadFailed, msg.err.Error())
-			}
-			m.target.Environment = m.envCreated
-			m.facts.Environment = m.envCreated
-			m.envCreated = ""
-			m.phase = phaseReady
 			return m, nil
 		}
 		if msg.startup && msg.err == nil && msg.active.Name != "" && !msg.active.Invalid {
@@ -1084,9 +1069,9 @@ func (m *Model) listEnvironmentsCmd() tea.Cmd {
 	engine := m.engine
 	ctx := m.ctx
 	req := m.target
-	// Only the startup read consults the recorded alias. The switch list and
-	// the post-wizard reload always show the list.
-	startup := m.envScreen == envScreenStartup && m.phase == phaseLoadingEnvironments && m.envCreated == ""
+	// Only the startup read consults the recorded alias. The switch list
+	// always shows the list.
+	startup := m.envScreen == envScreenStartup && m.phase == phaseLoadingEnvironments
 	return func() tea.Msg {
 		envs, _, err := engine.Environments(ctx, req)
 		msg := environmentListMsg{envs: envs, err: err, startup: startup}
