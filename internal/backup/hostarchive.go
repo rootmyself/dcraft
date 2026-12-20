@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -21,7 +21,7 @@ import (
 //
 // destFile must not exist. The caller uses a fresh .partial directory, so a
 // pre-existing destination symlink can never be followed.
-func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
+func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) (retErr error) {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -32,6 +32,22 @@ func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
 	if !rootInfo.IsDir() {
 		return fmt.Errorf("%w: %s is not a folder", ErrBindInvalid, sourceDir)
 	}
+	sourceRoot, err := os.OpenRoot(sourceDir)
+	if err != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, err)
+	}
+	defer func() {
+		if closeErr := sourceRoot.Close(); retErr == nil && closeErr != nil {
+			retErr = fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, closeErr)
+		}
+	}()
+	openedRoot, err := sourceRoot.Lstat(".")
+	if err != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, sourceDir, err)
+	}
+	if !os.SameFile(rootInfo, openedRoot) {
+		return fmt.Errorf("%w: %q changed while it was being archived", ErrBindInvalid, sourceDir)
+	}
 
 	out, err := os.OpenFile(destFile, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
@@ -40,7 +56,7 @@ func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
 	gz := gzip.NewWriter(out)
 	tw := tar.NewWriter(gz)
 
-	writeErr := writeHostTree(ctx, tw, sourceDir)
+	writeErr := writeHostTree(ctx, tw, sourceRoot, sourceDir, rootInfo)
 	if closeErr := tw.Close(); writeErr == nil {
 		writeErr = closeErr
 	}
@@ -56,47 +72,115 @@ func ArchiveHostDir(ctx context.Context, sourceDir, destFile string) error {
 	return writeErr
 }
 
-func writeHostTree(ctx context.Context, tw *tar.Writer, sourceDir string) error {
+func writeHostTree(ctx context.Context, tw *tar.Writer, sourceRoot *os.Root, sourceDir string, rootInfo os.FileInfo) error {
 	hardlinks := map[hostFileKey]string{}
-	return filepath.WalkDir(sourceDir, func(path string, entry fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return fmt.Errorf("%w: %s: %v", ErrBindInvalid, path, walkErr)
-		}
+	return walkHostTree(ctx, tw, sourceRoot, sourceDir, ".", rootInfo, hardlinks)
+}
+
+// walkHostTree keeps one *os.Root per directory so every source lookup stays
+// relative to that directory's handle. *os.Root still follows symlinks that
+// resolve inside the root, so a folder opened with OpenRoot is compared against
+// the Lstat result with os.SameFile; without that check a subfolder swapped for
+// a symlink mid-walk could redirect the rest of the walk.
+func walkHostTree(ctx context.Context, tw *tar.Writer, root *os.Root, dirPath, relDir string, dirInfo os.FileInfo, hardlinks map[hostFileKey]string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	dir, err := root.Open(".")
+	if err != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, err)
+	}
+	entries, readErr := dir.ReadDir(-1)
+	closeErr := dir.Close()
+	if readErr != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, readErr)
+	}
+	if closeErr != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, closeErr)
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
+
+	name := "./"
+	if relDir != "." {
+		name = "./" + filepath.ToSlash(relDir)
+	}
+	hdr, err := hostHeader(root, dirInfo, dirPath, ".", name, hardlinks)
+	if err != nil {
+		return err
+	}
+	if err := tw.WriteHeader(hdr); err != nil {
+		return fmt.Errorf("%w: write %q: %v", ErrBindInvalid, dirPath, err)
+	}
+
+	for _, entry := range entries {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		info, err := entry.Info()
-		if err != nil {
-			return fmt.Errorf("%w: %s: %v", ErrBindInvalid, path, err)
+		childName := entry.Name()
+		childPath := filepath.Join(dirPath, childName)
+		childRel := childName
+		if relDir != "." {
+			childRel = filepath.Join(relDir, childName)
 		}
-		rel, err := filepath.Rel(sourceDir, path)
+		info, err := root.Lstat(childName)
 		if err != nil {
-			return fmt.Errorf("%w: %s: %v", ErrBindInvalid, path, err)
+			return fmt.Errorf("%w: %s: %v", ErrBindInvalid, childPath, err)
 		}
-		name := "./"
-		if rel != "." {
-			if err := validateHostName(rel); err != nil {
-				return err
-			}
-			name = "./" + filepath.ToSlash(rel)
-		}
-		hdr, err := hostHeader(info, path, name, hardlinks)
-		if err != nil {
+		if err := walkHostEntry(ctx, tw, root, childName, childPath, childRel, info, hardlinks); err != nil {
 			return err
 		}
-		if err := tw.WriteHeader(hdr); err != nil {
-			return fmt.Errorf("%w: write %q: %v", ErrBindInvalid, path, err)
+	}
+	return nil
+}
+
+func walkHostEntry(ctx context.Context, tw *tar.Writer, parentRoot *os.Root, elem, entryPath, rel string, info os.FileInfo, hardlinks map[hostFileKey]string) error {
+	if err := validateHostName(rel); err != nil {
+		return err
+	}
+	if info.Mode().IsDir() {
+		return walkHostSubdir(ctx, tw, parentRoot, elem, entryPath, rel, info, hardlinks)
+	}
+	name := "./" + filepath.ToSlash(rel)
+	hdr, err := hostHeader(parentRoot, info, entryPath, elem, name, hardlinks)
+	if err != nil {
+		return err
+	}
+	if err := tw.WriteHeader(hdr); err != nil {
+		return fmt.Errorf("%w: write %q: %v", ErrBindInvalid, entryPath, err)
+	}
+	if hdr.Typeflag != tar.TypeReg {
+		return nil
+	}
+	return writeHostFile(ctx, tw, parentRoot, elem, entryPath, info, hdr)
+}
+
+func walkHostSubdir(ctx context.Context, tw *tar.Writer, parentRoot *os.Root, elem, dirPath, rel string, info os.FileInfo, hardlinks map[hostFileKey]string) (walkErr error) {
+	// OpenRoot has no flags, and opening a FIFO or an in-root symlink to one
+	// blocks. Appending "/." makes os.Root require a directory, so a swapped-in
+	// FIFO fails with ENOTDIR instead. SameFile still guards against an in-root
+	// directory symlink, which os.Root follows even with "/.".
+	childRoot, err := parentRoot.OpenRoot(elem + "/.")
+	if err != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, err)
+	}
+	defer func() {
+		if closeErr := childRoot.Close(); walkErr == nil && closeErr != nil {
+			walkErr = fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, closeErr)
 		}
-		if hdr.Typeflag != tar.TypeReg {
-			return nil
-		}
-		return writeHostFile(ctx, tw, path, info, hdr)
-	})
+	}()
+	opened, err := childRoot.Lstat(".")
+	if err != nil {
+		return fmt.Errorf("%w: %s: %v", ErrBindInvalid, dirPath, err)
+	}
+	if !os.SameFile(info, opened) {
+		return fmt.Errorf("%w: %q changed while it was being archived", ErrBindInvalid, dirPath)
+	}
+	return walkHostTree(ctx, tw, childRoot, dirPath, rel, info, hardlinks)
 }
 
 // hostHeader builds the tar header for one host entry. It never follows a
 // symlink: a symlink is stored as a symlink and its target is only metadata.
-func hostHeader(info os.FileInfo, path, name string, hardlinks map[hostFileKey]string) (*tar.Header, error) {
+func hostHeader(root *os.Root, info os.FileInfo, path, elem, name string, hardlinks map[hostFileKey]string) (*tar.Header, error) {
 	mode := info.Mode()
 	var hdr *tar.Header
 	var err error
@@ -104,7 +188,7 @@ func hostHeader(info os.FileInfo, path, name string, hardlinks map[hostFileKey]s
 	case mode.IsDir(), mode&os.ModeNamedPipe != 0, (mode&os.ModeDevice != 0):
 		hdr, err = tar.FileInfoHeader(info, "")
 	case mode&os.ModeSymlink != 0:
-		target, readErr := os.Readlink(path)
+		target, readErr := root.Readlink(elem)
 		if readErr != nil {
 			return nil, fmt.Errorf("%w: read link %q: %v", ErrBindInvalid, path, readErr)
 		}
@@ -144,8 +228,8 @@ func hostHeader(info os.FileInfo, path, name string, hardlinks map[hostFileKey]s
 	return hdr, nil
 }
 
-func writeHostFile(ctx context.Context, tw *tar.Writer, path string, info os.FileInfo, hdr *tar.Header) error {
-	f, err := openHostSource(path)
+func writeHostFile(ctx context.Context, tw *tar.Writer, root *os.Root, elem, path string, info os.FileInfo, hdr *tar.Header) error {
+	f, err := root.OpenFile(elem, os.O_RDONLY|hostOpenNonblockFlag, 0)
 	if err != nil {
 		return fmt.Errorf("%w: open %q: %v", ErrBindInvalid, path, err)
 	}
@@ -154,7 +238,7 @@ func writeHostFile(ctx context.Context, tw *tar.Writer, path string, info os.Fil
 	if err != nil {
 		return fmt.Errorf("%w: stat %q: %v", ErrBindInvalid, path, err)
 	}
-	if !current.Mode().IsRegular() || current.Size() != hdr.Size {
+	if !os.SameFile(info, current) || !current.Mode().IsRegular() || current.Size() != hdr.Size {
 		return fmt.Errorf("%w: %q changed while it was being archived", ErrBindInvalid, path)
 	}
 	n, err := io.Copy(tw, io.LimitReader(ctxReader{ctx: ctx, r: f}, hdr.Size))

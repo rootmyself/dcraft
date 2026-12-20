@@ -2684,8 +2684,10 @@ Path rules:
   recorded as `other` and not materialized by host verification. Sockets and
   backslash names are refused; a file whose size changes while it is read fails
   explicitly. Host tar is a live read, not a filesystem snapshot: an in-place
-  write that keeps the same size cannot be detected. The destination is opened
-  with `O_EXCL` inside a fresh `.partial` directory, so a pre-existing
+  write that keeps the same size cannot be detected. The walk is anchored to
+  per-directory handles, so a subfolder swapped for a symlink mid-backup is
+  never followed, and a detected swap fails explicitly. The destination is
+  opened with `O_EXCL` inside a fresh `.partial` directory, so a pre-existing
   destination symlink is never followed. Verification still uses
   `backup.Verify` and a fresh temporary extraction directory.
 - `manifest.source.kind` is `bind` with `host_path`; `volume_key` and
