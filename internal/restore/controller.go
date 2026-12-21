@@ -587,7 +587,10 @@ func (c *Controller) checkSpace(ctx context.Context, current ContentSummary, saf
 	if checker == nil {
 		checker = DiskSpace{}
 	}
-	available, err := checker.AvailableBytes(safetyDir)
+	available, err := checker.AvailableBytes(ctx, safetyDir)
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return ctxErr
+	}
 	if err != nil {
 		return nil
 	}

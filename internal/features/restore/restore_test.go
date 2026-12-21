@@ -28,7 +28,7 @@ func (c fixedClock) Now() time.Time { return c.now }
 
 type ampleSpace struct{}
 
-func (ampleSpace) AvailableBytes(string) (int64, error) { return 1 << 40, nil }
+func (ampleSpace) AvailableBytes(context.Context, string) (int64, error) { return 1 << 40, nil }
 
 // fakeBackend is the published restore capability as the feature sees it. Only
 // the image methods matter here; the volume half returns empty facts so the

@@ -230,7 +230,10 @@ func (e *Executor) Execute(ctx context.Context, in core.Invocation, req Executio
 		if checker == nil {
 			checker = DiskSpace{}
 		}
-		available, spaceErr := checker.AvailableBytes(req.SafetyDir)
+		available, spaceErr := checker.AvailableBytes(ctx, req.SafetyDir)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
 		if spaceErr != nil {
 			report.Warnings = append(report.Warnings, text(msgSafetySpaceFailed, redact(spaceErr.Error())))
 			return nil
