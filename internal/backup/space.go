@@ -1,34 +1,79 @@
 package backup
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
+
+// dfTimeout bounds one df invocation. A process stuck in an uninterruptible
+// wait is abandoned by the caller after this long; its goroutine finishes when
+// the process eventually returns.
+const dfTimeout = 10 * time.Second
 
 // SpaceChecker reports free bytes on the filesystem that holds the backup
 // output. The default reads the host filesystem with `df`; the controller
 // tests replace it with a fake.
 type SpaceChecker interface {
-	AvailableBytes(path string) (int64, error)
+	AvailableBytes(ctx context.Context, path string) (int64, error)
 }
 
 // DiskSpace is the production SpaceChecker.
-type DiskSpace struct{}
+type DiskSpace struct {
+	// timeout overrides dfTimeout in tests; zero uses dfTimeout.
+	timeout time.Duration
+}
 
 // AvailableBytes implements SpaceChecker for the host filesystem above path.
-// An unreadable path is reported as an error, and the caller skips the check
-// rather than failing a backup it cannot size.
-func (DiskSpace) AvailableBytes(path string) (int64, error) {
+// An unreadable path or an expired df timeout is reported as an error, and the
+// caller skips the check rather than failing a backup it cannot size. Caller
+// cancellation is reported immediately even when the df process never exits.
+func (d DiskSpace) AvailableBytes(ctx context.Context, path string) (int64, error) {
 	dir := nearestExistingDir(path)
-	out, err := exec.Command("df", "-Pk", dir).Output()
-	if err != nil {
+	if err := ctx.Err(); err != nil {
 		return 0, fmt.Errorf("df %s: %w", dir, err)
 	}
-	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	timeout := d.timeout
+	if timeout <= 0 {
+		timeout = dfTimeout
+	}
+	childCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	cmd := exec.CommandContext(childCtx, "df", "-Pk", dir)
+	type result struct {
+		out []byte
+		err error
+	}
+	// The buffer lets the process goroutine finish after we stop waiting.
+	done := make(chan result, 1)
+	go func() {
+		out, err := cmd.Output()
+		done <- result{out: out, err: err}
+	}()
+	var res result
+	select {
+	case <-childCtx.Done():
+		if err := ctx.Err(); err != nil {
+			return 0, fmt.Errorf("df %s: %w", dir, err)
+		}
+		return 0, fmt.Errorf("df %s: %w", dir, context.DeadlineExceeded)
+	case res = <-done:
+		if err := ctx.Err(); err != nil {
+			return 0, fmt.Errorf("df %s: %w", dir, err)
+		}
+		if childCtx.Err() == context.DeadlineExceeded {
+			return 0, fmt.Errorf("df %s: %w", dir, context.DeadlineExceeded)
+		}
+	}
+	if res.err != nil {
+		return 0, fmt.Errorf("df %s: %w", dir, res.err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(res.out)), "\n")
 	if len(lines) < 2 {
 		return 0, fmt.Errorf("df %s: unexpected output", dir)
 	}
