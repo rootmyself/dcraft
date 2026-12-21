@@ -658,6 +658,40 @@ func TestControllerStalledDFCancellationReturnsPromptlyWithoutProceeding(t *test
 	}
 }
 
+func TestControllerStalledDFTimeoutContinuesToSuccessfulRestore(t *testing.T) {
+	artifactDir, _ := writeArtifact(t, referenceEntries(), nil)
+	backend := defaultBackend()
+	controller, _, _ := newRestoreController(t, backend, "proj", DiskSpace{timeout: 300 * time.Millisecond})
+	marker := filepath.Join(t.TempDir(), "df-calls")
+	installFakeDF(t, stalledDFScript(marker))
+	start := time.Now()
+	payload, err := controller.Run(context.Background(), restoreInvocation(t, t.TempDir(), artifactDir, nil))
+	elapsed := time.Since(start)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if elapsed > 1500*time.Millisecond {
+		t.Fatalf("space timeout took %s, want prompt continuation", elapsed)
+	}
+	raw, readErr := os.ReadFile(marker)
+	if readErr != nil || len(raw) == 0 {
+		t.Fatalf("fake df was not exercised: read=%q err=%v", raw, readErr)
+	}
+	report := payload.(Payload).Restore
+	if report.DataState != DataReplaced {
+		t.Fatalf("data state = %s", report.DataState)
+	}
+	if len(report.Warnings) == 0 {
+		t.Fatal("space timeout did not record a warning")
+	}
+	events := strings.Join(backend.events, ",")
+	for _, want := range []string{"stop:app", "archive:proj_data", "empty", "extract:", "verify", "start:app"} {
+		if !strings.Contains(events, want) {
+			t.Fatalf("timeout stopped continuation: missing %q in %s", want, events)
+		}
+	}
+}
+
 func hasCategory(err error, category core.Category) bool {
 	var ce *core.Error
 	if !errors.As(err, &ce) {

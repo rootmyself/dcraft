@@ -6,12 +6,16 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
 
 func installFakeDF(t *testing.T, script string) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX shell df fixture is unavailable on Windows")
+	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "df")
 	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
@@ -22,11 +26,11 @@ func installFakeDF(t *testing.T, script string) {
 
 func stalledDFScript(marker string) string {
 	return fmt.Sprintf("#!/bin/sh\ntrap '' TERM INT\n"+
-		"touch %q\n"+
+		"echo call >> %q\n"+
 		"sleep 2\n"+
 		"cat <<'EOF'\n"+
 		"Filesystem 1024-blocks Used Available Capacity Mounted on\n"+
-		"/dev/disk1 1000 400 600 40%% /tmp\n"+
+		"/dev/disk1 100000000 400 99999999 1%% /tmp\n"+
 		"EOF\n", marker)
 }
 
