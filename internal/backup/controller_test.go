@@ -1317,16 +1317,25 @@ func TestRunContinuesWhenSpaceCheckTimesOut(t *testing.T) {
 	backend.defaultImages(t)
 	controller, _ := newControllerWithSpace(t, backend, fakeNames{name: "proj"}, t.TempDir(), DiskSpace{timeout: 500 * time.Millisecond})
 
-	start := time.Now()
-	payload, err := controller.Run(context.Background(), imageInvocation(t, projectDir, output, "app"))
-	if err != nil {
-		t.Fatalf("Run: %v", err)
+	type runResult struct {
+		payload any
+		err     error
 	}
-	if elapsed := time.Since(start); elapsed > 2*time.Second {
-		t.Fatalf("space timeout blocked the backup for %v", elapsed)
-	}
-	if len(payload.(Payload).Backup.Artifacts) != 1 {
-		t.Fatalf("artifacts = %+v", payload.(Payload).Backup.Artifacts)
+	done := make(chan runResult, 1)
+	go func() {
+		payload, err := controller.Run(context.Background(), imageInvocation(t, projectDir, output, "app"))
+		done <- runResult{payload: payload, err: err}
+	}()
+	select {
+	case res := <-done:
+		if res.err != nil {
+			t.Fatalf("Run: %v", res.err)
+		}
+		if len(res.payload.(Payload).Backup.Artifacts) != 1 {
+			t.Fatalf("artifacts = %+v", res.payload.(Payload).Backup.Artifacts)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("space timeout blocked the backup")
 	}
 }
 
