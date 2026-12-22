@@ -801,6 +801,9 @@ func (c *Controller) checkImageSpace(ctx context.Context, selected []data.DataSo
 	if len(images) == 0 || strings.TrimSpace(outputDir) == "" {
 		return nil
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	var needed int64
 	for _, src := range images {
 		bytes := src.ImageBytes
@@ -821,12 +824,23 @@ func (c *Controller) checkImageSpace(ctx context.Context, selected []data.DataSo
 	if needed == 0 {
 		return nil
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	checker := c.cfg.Space
 	if checker == nil {
 		checker = DiskSpace{}
 	}
-	available, err := checker.AvailableBytes(outputDir)
+	available, err := checker.AvailableBytes(ctx, outputDir)
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return ctxErr
+	}
 	if err != nil {
+		// A canceled check must stop the run; a timeout or other df failure is
+		// still skipped like an unreadable filesystem.
+		if errors.Is(err, context.Canceled) {
+			return err
+		}
 		return nil
 	}
 	if available < needed {

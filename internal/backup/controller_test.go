@@ -52,10 +52,16 @@ type fakeSpace struct {
 	available int64
 	err       error
 	checked   []string
+	ctx       context.Context
+	onCheck   func(context.Context)
 }
 
-func (f *fakeSpace) AvailableBytes(path string) (int64, error) {
+func (f *fakeSpace) AvailableBytes(ctx context.Context, path string) (int64, error) {
 	f.checked = append(f.checked, path)
+	f.ctx = ctx
+	if f.onCheck != nil {
+		f.onCheck(ctx)
+	}
 	return f.available, f.err
 }
 
@@ -1227,4 +1233,143 @@ func containsNotice(notices []string, substring string) bool {
 		}
 	}
 	return false
+}
+
+// Cancellation must stop the run even when the space checker itself ignores
+// cancellation and returns success or an ordinary error.
+func TestRunStopsWhenSpaceCheckIsCanceled(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		available int64
+		checkErr  error
+	}{
+		{name: "success", available: 1 << 40},
+		{name: "failure", checkErr: errors.New("df failed")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			projectDir := t.TempDir()
+			output := filepath.Join(t.TempDir(), "backups")
+			id := "sha256:" + strings.Repeat("66", 32)
+			backend := &fakeBackend{
+				projectName: "proj",
+				sources: []data.DataSource{
+					volumeSource("data", "proj_data", "app"),
+					imageSource("app", id, "app", 1<<20),
+				},
+				runtime: []data.ServiceRuntime{{Service: "app", State: "running"}},
+				consumers: map[string][]data.ContainerConsumer{
+					"proj_data": {{Name: "proj-app-1", Project: "proj", Service: "app", State: "running"}},
+				},
+			}
+			backend.defaultArchive(t)
+			backend.defaultImages(t)
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			space := &fakeSpace{
+				available: tc.available,
+				err:       tc.checkErr,
+				onCheck: func(got context.Context) {
+					if got != ctx {
+						t.Error("space check did not receive the operation context")
+					}
+					cancel()
+				},
+			}
+			controller, _ := newControllerWithSpace(t, backend, fakeNames{name: "proj"}, t.TempDir(), space)
+			in := invocation(t, projectDir, output, "data")
+			in.OptionLists["image"] = []string{"app"}
+
+			_, err := controller.Run(ctx, in)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("error = %v, want context.Canceled", err)
+			}
+			if len(space.checked) != 1 {
+				t.Fatalf("space checks = %d, want 1", len(space.checked))
+			}
+			backend.mu.Lock()
+			events := append([]string{}, backend.events...)
+			backend.mu.Unlock()
+			if len(events) != 0 {
+				t.Fatalf("canceled backup advanced past the space check: %v", events)
+			}
+			artifacts, listErr := List(output)
+			if listErr != nil && !errors.Is(listErr, os.ErrNotExist) {
+				t.Fatal(listErr)
+			}
+			if len(artifacts) != 0 {
+				t.Fatalf("canceled backup left artifacts: %+v", artifacts)
+			}
+		})
+	}
+}
+
+// A df that exceeds its timeout is an ordinary check failure, not a
+// cancellation, so the backup skips the check and continues.
+func TestRunContinuesWhenSpaceCheckTimesOut(t *testing.T) {
+	installStalledDf(t)
+	projectDir := t.TempDir()
+	output := filepath.Join(t.TempDir(), "backups")
+	id := "sha256:" + strings.Repeat("77", 32)
+	backend := &fakeBackend{
+		projectName: "proj",
+		sources:     []data.DataSource{imageSource("app", id, "app", 1<<20)},
+	}
+	backend.defaultImages(t)
+	controller, _ := newControllerWithSpace(t, backend, fakeNames{name: "proj"}, t.TempDir(), DiskSpace{timeout: 500 * time.Millisecond})
+
+	type runResult struct {
+		payload any
+		err     error
+	}
+	done := make(chan runResult, 1)
+	go func() {
+		payload, err := controller.Run(context.Background(), imageInvocation(t, projectDir, output, "app"))
+		done <- runResult{payload: payload, err: err}
+	}()
+	select {
+	case res := <-done:
+		if res.err != nil {
+			t.Fatalf("Run: %v", res.err)
+		}
+		if len(res.payload.(Payload).Backup.Artifacts) != 1 {
+			t.Fatalf("artifacts = %+v", res.payload.(Payload).Backup.Artifacts)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("space timeout blocked the backup")
+	}
+}
+
+// checkImageSpace itself must report cancellation rather than treating the
+// check as skippable, whether the checker returned success or an ordinary error.
+func TestCheckImageSpacePropagatesCancellation(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		available int64
+		checkErr  error
+	}{
+		{name: "success", available: 1 << 40},
+		{name: "failure", checkErr: errors.New("df failed")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			space := &fakeSpace{
+				available: tc.available,
+				err:       tc.checkErr,
+				onCheck: func(got context.Context) {
+					if got != ctx {
+						t.Error("space check did not receive the operation context")
+					}
+					cancel()
+				},
+			}
+			controller, _ := newControllerWithSpace(t, &fakeBackend{}, fakeNames{name: "proj"}, t.TempDir(), space)
+			selected := []data.DataSource{imageSource("app", "sha256:"+strings.Repeat("88", 32), "app", 1<<20)}
+
+			err := controller.checkImageSpace(ctx, selected, t.TempDir())
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("error = %v, want context.Canceled", err)
+			}
+		})
+	}
 }

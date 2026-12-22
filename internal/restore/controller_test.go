@@ -208,10 +208,16 @@ type fakeSpace struct {
 	available int64
 	err       error
 	checked   []string
+	onCheck   func()
+	ctxDone   bool
 }
 
-func (f *fakeSpace) AvailableBytes(path string) (int64, error) {
+func (f *fakeSpace) AvailableBytes(ctx context.Context, path string) (int64, error) {
 	f.checked = append(f.checked, path)
+	if f.onCheck != nil {
+		f.onCheck()
+	}
+	f.ctxDone = ctx.Err() != nil
 	return f.available, f.err
 }
 
@@ -590,6 +596,99 @@ func TestRunMissingTargetAndExplicitMapping(t *testing.T) {
 	}
 	if len(backend.events) != 0 {
 		t.Fatalf("refused mismatch touched data: %v", backend.events)
+	}
+}
+
+func TestControllerCancellationDuringSpaceCheckPreventsProceeding(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		avail int64
+		err   error
+	}{
+		{name: "checker success", avail: 1 << 30},
+		{name: "checker failure", avail: 0, err: errors.New("df failed")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			artifactDir, _ := writeArtifact(t, referenceEntries(), nil)
+			backend := defaultBackend()
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			space := &fakeSpace{available: tc.avail, err: tc.err, onCheck: cancel}
+			controller, _, _ := newRestoreController(t, backend, "proj", space)
+			_, err := controller.Run(ctx, restoreInvocation(t, t.TempDir(), artifactDir, nil))
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("err = %v, want canceled", err)
+			}
+			if !space.ctxDone {
+				t.Fatal("space checker did not receive the operation context")
+			}
+			if len(backend.events) != 0 {
+				t.Fatalf("canceled check touched the backend: %v", backend.events)
+			}
+		})
+	}
+}
+
+func TestControllerStalledDFCancellationReturnsPromptlyWithoutProceeding(t *testing.T) {
+	artifactDir, _ := writeArtifact(t, referenceEntries(), nil)
+	backend := defaultBackend()
+	controller, _, _ := newRestoreController(t, backend, "proj", DiskSpace{})
+	in := restoreInvocation(t, t.TempDir(), artifactDir, nil)
+	marker := filepath.Join(t.TempDir(), "df-started")
+	installFakeDF(t, stalledDFScript(marker))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		_, err := controller.Run(ctx, in)
+		done <- err
+	}()
+	waitForFile(t, marker)
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("err = %v, want canceled", err)
+		}
+	case <-time.After(750 * time.Millisecond):
+		t.Fatal("stalled df cancellation did not return promptly")
+	}
+	if len(backend.events) != 0 {
+		t.Fatalf("canceled check touched the backend: %v", backend.events)
+	}
+}
+
+func TestControllerStalledDFTimeoutContinuesToSuccessfulRestore(t *testing.T) {
+	artifactDir, _ := writeArtifact(t, referenceEntries(), nil)
+	backend := defaultBackend()
+	controller, _, _ := newRestoreController(t, backend, "proj", DiskSpace{timeout: 300 * time.Millisecond})
+	marker := filepath.Join(t.TempDir(), "df-calls")
+	installFakeDF(t, stalledDFScript(marker))
+	start := time.Now()
+	payload, err := controller.Run(context.Background(), restoreInvocation(t, t.TempDir(), artifactDir, nil))
+	elapsed := time.Since(start)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if elapsed > 1500*time.Millisecond {
+		t.Fatalf("space timeout took %s, want prompt continuation", elapsed)
+	}
+	raw, readErr := os.ReadFile(marker)
+	if readErr != nil || len(raw) == 0 {
+		t.Fatalf("fake df was not exercised: read=%q err=%v", raw, readErr)
+	}
+	report := payload.(Payload).Restore
+	if report.DataState != DataReplaced {
+		t.Fatalf("data state = %s", report.DataState)
+	}
+	if len(report.Warnings) == 0 {
+		t.Fatal("space timeout did not record a warning")
+	}
+	events := strings.Join(backend.events, ",")
+	for _, want := range []string{"stop:app", "archive:proj_data", "empty", "extract:", "verify", "start:app"} {
+		if !strings.Contains(events, want) {
+			t.Fatalf("timeout stopped continuation: missing %q in %s", want, events)
+		}
 	}
 }
 

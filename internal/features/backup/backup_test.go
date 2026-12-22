@@ -78,7 +78,7 @@ func (fakeClock) Now() time.Time { return time.Date(2026, 11, 23, 12, 0, 0, 0, t
 // under test.
 type fakeSpace struct{}
 
-func (fakeSpace) AvailableBytes(string) (int64, error) { return 1 << 40, nil }
+func (fakeSpace) AvailableBytes(context.Context, string) (int64, error) { return 1 << 40, nil }
 
 func newFeature(t *testing.T, backend *fakeBackend) *Feature {
 	t.Helper()
